@@ -2045,9 +2045,10 @@ async function switchCity(city: CityCode, landingCoords?: [number, number], anim
 
 /** Below this the camera is passing over a region, not looking at a place. */
 const BOOKMARK_MIN_ZOOM = 10
-let worldDirectoryIndex: { directory: WorldDirectory; index: Map<number, number> } | null = null
+type WorldIndex = { directory: WorldDirectory; index: Map<number, number> }
+let worldDirectoryIndex: WorldIndex | null = null
 /** A block's row count by its z12 tile, from the world directory (followWindowFloor). */
-let blockRows: { world: NonNullable<typeof worldDirectoryIndex>; rowsAt: (bx: number, by: number) => number } | null = null
+let blockRows: { world: WorldIndex; rowsAt: (bx: number, by: number) => number } | null = null
 let bookmarkFollowing = false
 
 async function worldIndex() {
@@ -2080,12 +2081,14 @@ async function followWindowFloor() {
   if (!mapWindow || !map || windowFlight || disposed) return
   const world = await worldIndex().catch(() => null)
   if (!world || mapRef.value !== map || windowFlight || disposed) return
-  if (blockRows?.world !== world) {
+  let rows = blockRows
+  if (!rows || rows.world !== world) {
     const { directory, index } = world
-    blockRows = { world, rowsAt: (bx, by) => { const i = index.get(blockKey(bx, by)); return i === undefined ? 0 : directory.blocks[i + 1] } }
+    rows = { world, rowsAt: (bx, by) => { const i = index.get(blockKey(bx, by)); return i === undefined ? 0 : directory.blocks[i + 1] } }
+    blockRows = rows
   }
   const { lng, lat } = map.getCenter()
-  const floor = windowFloorAt(mapWindow.policy, blockRows.rowsAt, lng, lat)
+  const floor = windowFloorAt(mapWindow.policy, rows.rowsAt, lng, lat)
   if (floor === map.getMinZoom()) return
   if (map.getZoom() < floor - 0.001) {
     map.easeTo({ zoom: floor, duration: 400 })

@@ -63,7 +63,7 @@ describe('the floor follows the ground', () => {
     }
   }
   // A cell one in from the north-west corner of its z12 block (4x4 cells).
-  const camera = cellCentre(4956 * 4 + 1, 6060 * 4 + 1)
+  const camera = cellCentre(1239 * 4 + 1, 1515 * 4 + 1)
   const PHONE = { width: 375, height: 812 }
   const policy: WindowPolicy = { floorZoom: 13, budgetRows: 450_000, radiusCells: 3, adaptive: { minZoom: 11, ...PHONE } }
   const everywhere = (rows: number) => () => rows
