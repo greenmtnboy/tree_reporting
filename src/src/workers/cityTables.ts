@@ -65,7 +65,7 @@ export const WEB_MERCATOR_MAX = 20037508.342789244
 export const WEB_MERCATOR_WORLD = WEB_MERCATOR_MAX * 2
 
 /** The icon categories; `default` is every form the atlas has no icon for. */
-export const TREE_FORMS = ['default', 'palm', 'broadleaf', 'conifer', 'spreading', 'columnar', 'ornamental', 'weeping', 'multi_trunk'] as const
+export const TREE_FORMS = ['default', 'palm', 'broadleaf', 'conifer', 'spreading', 'columnar', 'ornamental', 'weeping', 'multi_trunk', 'shrub'] as const
 
 /** ENUM types the tree tables declare, in creation order; dropped in reverse. */
 export const CITY_ENUM_TYPES = {

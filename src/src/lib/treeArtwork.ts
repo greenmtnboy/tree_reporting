@@ -125,6 +125,12 @@ const copsePads = register([
   leafPad(27, 42, 17, 13, 8, .4), leafPad(74, 44, 16, 12, 8, 2.1), leafPad(50, 47, 20, 11, 8, 1.2),
   leafPad(35, 28, 17, 14, 9, 1.7), leafPad(66, 30, 16, 13, 9, .2), leafPad(51, 18, 15, 12, 8, 2.9), leafPad(50, 34, 14, 12, 7, .7),
 ], .1037, .9006, .08)
+// A shrub: a low mound wider than it is tall, its foliage down nearly to the ground, the lowest
+// masses the broadest. No bole: a few short stems show only at the foot.
+const shrubPads = register([
+  leafPad(22, 72, 16, 14, 8, .4), leafPad(78, 71, 16, 14, 8, 2.1), leafPad(50, 76, 26, 12, 9, 1.2),
+  leafPad(36, 60, 18, 15, 9, 1.7), leafPad(64, 59, 18, 15, 9, .2), leafPad(50, 52, 16, 12, 8, 2.9),
+], .06, .94, .4)
 // The plain ovoid tree.
 const plainPads = register([
   leafPad(43, 48, 15, 13, 8, .4), leafPad(59, 47, 14, 13, 8, 2.1), leafPad(50, 52, 13, 10, 7, 1.2),
@@ -171,6 +177,7 @@ const layered: Partial<Record<TreeForm, { layers: Points[][]; drop: number; cast
   columnar: { layers: [columnPads], drop: 0.06 },
   ornamental: { layers: [cherryPads], drop: 0.06 },
   multi_trunk: { layers: [copsePads], drop: 0.07 },
+  shrub: { layers: [shrubPads], drop: 0.05 },
   default: { layers: [plainPads], drop: 0.07 },
 }
 
@@ -242,6 +249,11 @@ export function treeArtwork(form: TreeForm, appearance: TreeAppearance = 'leafy'
       // The stems rise from one stool and lean apart.
       trunk = [...stem(0.3, 0.43, 0.458, 0.9, 0.05), ...stem(0.5, 0.35, 0.505, 0.9, 0.056), ...stem(0.715, 0.45, 0.552, 0.9, 0.049)]
       foliage = copsePads.map(polygon)
+      break
+    case 'shrub':
+      // Stems fanning from one root, hidden by the mound but for the foot.
+      trunk = [...stem(0.36, 0.8, 0.47, 0.95, 0.03, 0.016), ...stem(0.5, 0.76, 0.5, 0.95, 0.034, 0.018), ...stem(0.64, 0.8, 0.53, 0.95, 0.03, 0.016)]
+      foliage = shrubPads.map(polygon)
       break
     default:
       trunk = [...stem(0.5, 0.46, 0.5, 0.95, 0.075), ...stem(0.63, 0.46, 0.5, 0.7, 0.032)]

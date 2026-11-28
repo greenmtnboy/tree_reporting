@@ -17,6 +17,7 @@ export type TreeForm =
   | 'spreading'
   | 'weeping'
   | 'multi_trunk'
+  | 'shrub'
   | 'default'
 
 export interface RawLandmark {

@@ -579,7 +579,7 @@ SENTINEL_ENRICHMENT: dict[str, dict[str, object]] = {
         "description": (
             "The source recorded this as a shrub without identifying the species."
         ),
-        "tree_form": "multi_trunk",
+        "tree_form": "shrub",
     },
     CACTUS_SPECIES: {
         "common_names": ["Cactus (species not recorded)"],

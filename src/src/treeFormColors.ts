@@ -9,6 +9,7 @@ export const CATEGORY_COLORS: Record<TreeForm, string> = {
   weeping:     '#26A69A',
   ornamental:  '#EC407A',
   multi_trunk: '#8D6E63',
+  shrub:       '#9E9D24',
   default:     '#81C784',
 }
 

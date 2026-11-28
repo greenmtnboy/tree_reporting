@@ -101,7 +101,7 @@ ENUMS: dict[str, list[str]] = {
     "root_behavior": ["non-invasive", "moderate", "invasive"],
     "tree_form": [
         "broadleaf", "conifer", "palm", "columnar", "ornamental",
-        "spreading", "weeping", "multi_trunk", "default",
+        "spreading", "weeping", "multi_trunk", "shrub", "default",
     ],
     "photo_license": sorted(_te._INAT_ACCEPTABLE_LICENSES),
     "trunk_photo_license": sorted(_te._INAT_ACCEPTABLE_LICENSES),

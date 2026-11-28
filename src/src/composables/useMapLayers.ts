@@ -30,6 +30,7 @@ const TREE_CATEGORIES: TreeForm[] = [
   'spreading',
   'weeping',
   'multi_trunk',
+  'shrub',
   'default',
 ]
 

@@ -51,6 +51,7 @@ export const CATEGORY_LABELS: Record<TreeForm, string> = {
   spreading: 'Spreading',
   weeping: 'Weeping',
   multi_trunk: 'Multi-trunk',
+  shrub: 'Shrub',
   default: 'Other',
 }
 
@@ -124,6 +125,7 @@ const ALL_CATEGORIES: TreeForm[] = [
   'spreading',
   'weeping',
   'multi_trunk',
+  'shrub',
   'default',
 ]
 

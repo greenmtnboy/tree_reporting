@@ -62,7 +62,7 @@ export const SPECIES_SENTINELS: readonly SpeciesSentinel[] = [
   {
     species: SHRUB_SPECIES,
     label: 'Shrub (species not recorded)',
-    treeForm: 'multi_trunk',
+    treeForm: 'shrub',
     note: 'The source recorded this as a shrub without identifying the species.',
   },
   {

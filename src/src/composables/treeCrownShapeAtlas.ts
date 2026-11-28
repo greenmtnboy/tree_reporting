@@ -1,10 +1,14 @@
 import type { TreeAppearance } from '../lib/leaflessArtwork'
 import { CROWN_FORMS, crownShape, edgeOverGradient } from '../lib/crownShapes'
 
-/** Texels across a crown's unit disc (its diameter). */
-const IMAGE_SIZE = 128
+/**
+ * Texels across a crown's unit disc (its diameter). Four cells of 120 and their gutters fit the
+ * 512 texels across, so ten forms (twelve slots) still fit in three rows of one 512 square; the
+ * leafless atlas, twice as fine, fits its 1024 the same way.
+ */
+const IMAGE_SIZE = 120
 const GUTTER = 4
-export const CROWN_ATLAS_COLUMNS = 3
+export const CROWN_ATLAS_COLUMNS = 4
 export const CROWN_ATLAS_ROWS = Math.ceil(CROWN_FORMS.length / CROWN_ATLAS_COLUMNS)
 /**
  * A power of two each way, so WebGL 1 can mipmap it too: a crown a few pixels across reads a
