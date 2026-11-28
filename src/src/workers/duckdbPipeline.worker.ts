@@ -80,6 +80,8 @@ import {
   cellsForTile,
   cellsInBox,
   chunksToEvict,
+  windowFloorAt,
+  windowRadiusCells,
   type Chunk,
   type WindowPolicy,
 } from './cityWindow'
@@ -249,6 +251,28 @@ let contextCity: string | null = null
 const DESKTOP_POLICY: WindowPolicy = { cellZoom: BLOCK_ZOOM, floorZoom: 9, budgetRows: 3_000_000, radiusCells: 2 }
 /** What the main thread asked for (cityWindow.ts): a phone's tight window, or the desktop's. */
 let windowPolicy: WindowPolicy = DESKTOP_POLICY
+
+/**
+ * The floor and keep-radius at the camera: the policy's, or on a phone whose
+ * floor follows the ground (cityWindow.ts windowFloorAt), the floor the
+ * blocks under the camera allow and the radius that covers the screen there.
+ * Kept per camera cell; the map's minZoom asks the same function.
+ */
+let windowAt: { cell: number; policy: WindowPolicy; manifest: WorldManifest; floor: number; radius: number } | null = null
+function currentWindow(): { floor: number; radius: number } {
+  const win = world, adaptive = windowPolicy.adaptive
+  if (!win || !adaptive || !activeViewportCenter) return { floor: windowPolicy.floorZoom, radius: windowPolicy.radiusCells }
+  const { lng, lat } = activeViewportCenter
+  const at = cellAt(lng, lat, CELL_ZOOM)
+  const cell = cellKey(at.x, at.y, CELL_ZOOM)
+  if (windowAt?.cell !== cell || windowAt.policy !== windowPolicy || windowAt.manifest !== win.manifest) {
+    const blocks = win.manifest.blocks
+    const floor = windowFloorAt(windowPolicy, (bx, by) => blocks.get(blockKey(bx, by))?.rows ?? 0, lng, lat)
+    const radius = Math.max(windowPolicy.radiusCells, windowRadiusCells(floor, adaptive.width, adaptive.height))
+    windowAt = { cell, policy: windowPolicy, manifest: win.manifest, floor, radius }
+  }
+  return windowAt
+}
 
 /** The zoom of the cells the window holds. */
 function cellZoom(): number {
@@ -1019,7 +1043,8 @@ function windowCoversTile(z: number, x: number, y: number): boolean {
 function windowAllowsTile(z: number, x: number, y: number): boolean {
   const win = world
   if (!win) return true
-  if (z < Math.floor(windowPolicy.floorZoom)) return false
+  const { floor, radius } = currentWindow()
+  if (z < Math.floor(floor)) return false
   if (!activeViewportCenter) return true
   const cz = win.cellZoom
   const camera = cellAt(activeViewportCenter.lng, activeViewportCenter.lat, cz)
@@ -1027,7 +1052,7 @@ function windowAllowsTile(z: number, x: number, y: number): boolean {
   const middle = z >= cz
     ? cellFromKey(cellsForTile(z, x, y, cz)[0], cz)
     : { x: x * span + span / 2, y: y * span + span / 2 }
-  return cellDistance(middle, camera) <= windowPolicy.radiusCells + span / 2
+  return cellDistance(middle, camera) <= radius + span / 2
 }
 
 /** Load whichever of `keys` are not held, gathering concurrent requests into one load. */
@@ -1184,7 +1209,7 @@ async function loadWindowCells(win: World, cells: number[]): Promise<void> {
     const droppable = [...win.chunks.values()].filter((chunk) => !fresh.has(chunk.table) && !chunk.cells.some((key) => win.pins.has(key)))
     const evict = chunksToEvict(droppable, camera,
       windowPolicy.budgetRows - [...win.chunks.values()].filter((chunk) => !droppable.includes(chunk)).reduce((sum, chunk) => sum + chunk.rows, 0),
-      windowPolicy.radiusCells, cz)
+      currentWindow().radius, cz)
     for (const name of evict) {
       for (const key of win.chunks.get(name)?.cells ?? []) win.cellTable.delete(key)
       win.chunks.delete(name)

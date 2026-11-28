@@ -326,7 +326,8 @@ row (`dbhColorSql`), like the tree-form colours.
   arrived. Splitting the blocks over some size into their z14 cells in the
   manifest would let the middle of the view draw first.
 - **A phone's travel between cities is still the selector's flight.** Its
-  zoom floor is 13, so it cannot zoom out and pan across a state; what is
+  zoom floor follows the ground but goes no further out than z11 (z13 over
+  the densest metros), so it cannot zoom out and pan across a state; what is
   seamless on a phone is a border (Boston into its neighbours).
 - **The per-city projections are still published.** They are the block
   job's input and the bookmark's city-wide reads. Building the blocks from

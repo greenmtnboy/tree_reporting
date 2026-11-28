@@ -647,6 +647,9 @@ export class TreeCrownLayer implements CustomLayerInterface {
       uniform float u_halo;
       ${webgl2 ? 'in' : 'varying'} vec2 v_uv;
       ${webgl2 ? 'flat in' : 'varying'} float v_top;` : ''}
+      ${this.simplified ? `// Device pixels per CSS pixel: crownPixels measures in device pixels (fwidth), and a ring
+      // drawn that wide is a third as wide on a 3x phone screen as on a desktop monitor.
+      uniform float u_pixel_ratio;` : ''}
       ${webgl2 ? 'out vec4 fragColor;' : ''}
       void main() {
         ${this.simplified ? `
@@ -654,14 +657,21 @@ export class TreeCrownLayer implements CustomLayerInterface {
         float shade;
         vec4 crown = crownPixels(${derivatives ? 'max(fwidth(length(v_corner)), 0.002)' : '0.025'}, shade);
         float edge = 1.0 - smoothstep(-0.5, 0.5, crown.x);
-        float width = max(1.8, 0.025 * crown.z);
-        float ring = smoothstep(-width - 1.0, -width, crown.x);
-        // Strokes only once the crown is big enough on screen to read them.
-        float stroke = (1.0 - smoothstep(0.4, 1.1, crown.y)) * (1.0 - ring) * smoothstep(14.0, 28.0, crown.z);
+        // Widths and the size thresholds are CSS pixels, scaled to the device's.
+        float px = u_pixel_ratio;
+        float width = max(1.6 * px, 0.03 * crown.z);
+        float ring = smoothstep(-width - px, -width, crown.x);
+        // Strokes and foliage masses only once the crown is big enough on screen to read them.
+        float visible = smoothstep(10.0 * px, 22.0 * px, crown.z);
+        float stroke = (1.0 - smoothstep(0.5 * px, 1.2 * px, crown.y)) * (1.0 - ring) * visible;
         // A broken outline identifies a model estimate; solid means recorded.
         float dash = v_color.a > 0.5 ? 1.0 : step(0.28, fract((atan(v_corner.y, v_corner.x) + 3.141593) * 12.0 / 6.283186));
+        // The inside: a light wash, deepened where the atlas marks overlapping foliage masses
+        // (the same texel's alpha the desktop canopy shades with), so the form reads inside the
+        // outline as well as at it, while the basemap and the trunk dot still show through.
+        float wash = 0.1 + visible * 0.3 * shade / ${FOLIAGE_SHADE.toFixed(3)};
         // Bare branches are the drawing itself: no wash, no outline, the ink alone.
-        float alpha = edge * ${this.shapes ? 'mix(0.05 + ring * dash * 0.65 + stroke * 0.3, 0.8 * dash, u_bare_pass)' : '(0.05 + ring * dash * 0.65 + stroke * 0.3)'} * v_fade * u_opacity;
+        float alpha = edge * ${this.shapes ? 'mix(wash + ring * dash * 0.75 + stroke * 0.4, 0.8 * dash, u_bare_pass)' : '(wash + ring * dash * 0.75)'} * v_fade * u_opacity;
         ${webgl2 ? 'fragColor' : 'gl_FragColor'} = vec4(v_color.rgb * alpha, alpha);
         ` : `
         if (u_halo > 0.5) {
@@ -756,7 +766,7 @@ export class TreeCrownLayer implements CustomLayerInterface {
     this.programReady = false
     this.buffer = gl.createBuffer()!
     this.attributes = ['a_center', 'a_corner', 'a_radius', 'a_color', 'a_uv', 'a_shape'].map(name => gl.getAttribLocation(program, name))
-    this.uniforms = Object.fromEntries(['u_matrix', 'u_camera', 'u_budget_camera', 'u_meters', 'u_budget_distance', 'u_opacity', 'u_distance', 'u_viewport', 'u_right', 'u_view_angle', 'u_reach', 'u_halo', 'u_crowns', 'u_crowns_ready', 'u_distance_scale', 'u_bare_ready', 'u_bare_distance', 'u_bare_crowns', 'u_bare_pass']
+    this.uniforms = Object.fromEntries(['u_matrix', 'u_camera', 'u_budget_camera', 'u_meters', 'u_budget_distance', 'u_opacity', 'u_distance', 'u_viewport', 'u_right', 'u_view_angle', 'u_reach', 'u_halo', 'u_crowns', 'u_crowns_ready', 'u_distance_scale', 'u_bare_ready', 'u_bare_distance', 'u_bare_crowns', 'u_bare_pass', 'u_pixel_ratio']
       .map(name => [name, gl.getUniformLocation(program, name)]))
     // By unit (see `textures`): the side sprites' atlas on the desktop, the overhead crowns both
     // renderers read, then the leafless twins of each.
@@ -846,6 +856,7 @@ export class TreeCrownLayer implements CustomLayerInterface {
     gl.uniform1f(this.uniforms.u_reach, Number.isFinite(this.reach) ? this.reach : 1e9)
     const arrival = Math.min(1, (performance.now() - this.appearedAt) / 300)
     gl.uniform1f(this.uniforms.u_opacity, opacity * (this.simplified ? arrival : 1))
+    if (this.simplified) gl.uniform1f(this.uniforms.u_pixel_ratio, this.map.getPixelRatio())
     if (!this.programReady) {
       this.programReady = true
       gl.uniform1i(this.uniforms.u_distance, 0)
