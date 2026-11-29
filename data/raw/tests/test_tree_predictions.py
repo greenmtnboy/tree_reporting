@@ -316,6 +316,18 @@ ENRICHMENT = {
     "Quercus rubra": ("Quercus", "broadleaf"),
 }
 
+# The species' mature maxima (height, spread, in feet), the cap on a published
+# prediction. Set low on Quercus rubra so its generated trees, surveyed up to
+# ~20 m, are capped in what is published while their surveys are still judged
+# against the uncapped estimate.
+MATURE_MAX_FT = {"Quercus rubra": (30.0, 25.0)}
+PREDICTION_CAP_RATIO = 1.5
+
+
+def cap_m(species: str, which: int) -> float | None:
+    value = MATURE_MAX_FT.get(species, (None, None))[which]
+    return value * 0.3048 * PREDICTION_CAP_RATIO if value else None
+
 
 def generated_trees() -> list[tuple]:
     """The population the fits are made on: three genera along a power law each.
@@ -379,6 +391,7 @@ def reference_trees() -> list[dict]:
         trees.append(
             {
                 "tree_id": tree_id,
+                "species": species,
                 "genus": ENRICHMENT.get(species, (None, None))[0],
                 "class": fallback_class(species),
                 "dbh_cm": dbh_in * 2.54 if dbh_in and dbh_in > 0 else None,
@@ -506,7 +519,9 @@ def reference(rows) -> dict:
         row["predicted_height_m"] = None
         if applied and stem is not None:
             _, _, f = applied
-            row["predicted_height_m"] = scale_of(f) * min(max(stem, 1.0), 10 ** f["xmax"]) ** f["b"]
+            row["allometric_height_m"] = scale_of(f) * min(max(stem, 1.0), 10 ** f["xmax"]) ** f["b"]
+            cap = cap_m(t["species"], 0)
+            row["predicted_height_m"] = min(row["allometric_height_m"], cap) if cap else row["allometric_height_m"]
             row["gate_low"] = 10 ** (-c["height_band_sigmas"] * f["s"] - f["s"] ** 2 * LN_10 / 2)
             row["gate_high"] = 10 ** (c["height_band_sigmas"] * f["s"] - f["s"] ** 2 * LN_10 / 2)
         out[t["tree_id"]] = row
@@ -537,8 +552,11 @@ def fixture_files(tmp_path_factory) -> dict[str, Path]:
         "INSERT INTO rollup VALUES (?, 'USSFO', 'PREDICTED_USSFO', ?, NULL, NULL, ?, ?, 6.5)",
         [(tree_id, species, *(point or (None, None))) for tree_id, species, point, _, _ in DETECTIONS],
     )
-    conn.execute("CREATE TABLE enrichment (species VARCHAR, genus VARCHAR, tree_form VARCHAR)")
-    conn.executemany("INSERT INTO enrichment VALUES (?, ?, ?)", [(s, g, f) for s, (g, f) in ENRICHMENT.items()])
+    conn.execute("CREATE TABLE enrichment (species VARCHAR, genus VARCHAR, tree_form VARCHAR, mature_height_max_ft DOUBLE, canopy_spread_max_ft DOUBLE)")
+    conn.executemany(
+        "INSERT INTO enrichment VALUES (?, ?, ?, ?, ?)",
+        [(s, g, f, *MATURE_MAX_FT.get(s, (None, None))) for s, (g, f) in ENRICHMENT.items()],
+    )
     # The published LIDAR heights: the city's own parquet carries them beside
     # its trees, and a tree under no surveyed crown has a null height. The fits
     # read them from it (tree_height_source.preql), and so does the city's
@@ -950,9 +968,30 @@ def test_every_population_height_is_judged_as_the_reference_judges_it(prediction
         row = got[tree_id]
         if row["height_check"] not in ("accepted", "out_of_band"):
             continue
-        ratio = row["height_m"] / expected["predicted_height_m"]
+        # Judged against the uncapped estimate: the species cap is on what is published, not on the gate.
+        ratio = row["height_m"] / expected["allometric_height_m"]
         inside = expected["gate_low"] <= ratio <= expected["gate_high"]
         assert (row["height_check"] == "accepted") == inside, (tree_id, row, expected)
+
+
+def test_the_species_cap(predictions, reference, rows):
+    """A published prediction is capped at 1.5x the species' mature maximum; the gate is not."""
+    got = by_id(predictions)
+    height_cap, crown_cap = cap_m("Quercus rubra", 0), cap_m("Quercus rubra", 1)
+    quercus = [t for t in got if t.startswith("quercus-")]
+    capped_heights = capped_crowns = 0
+    for tree_id in quercus:
+        row, expected = got[tree_id], reference["trees"][tree_id]
+        assert row["predicted_height_m"] == pytest.approx(min(expected["allometric_height_m"], height_cap), rel=1e-5), row
+        assert row["predicted_crown_width_m"] <= crown_cap + 1e-4, row
+        capped_heights += expected["allometric_height_m"] > height_cap
+        capped_crowns += row["predicted_crown_width_m"] == pytest.approx(crown_cap, rel=1e-5)
+    assert capped_heights and capped_crowns, "the fixture must cap some of Quercus' heights and crowns"
+    # A species with no mature range is not capped: Acer's crowns follow the fit to the end of its tail.
+    acer = genus_row(rows, "Acer")
+    assert got["t-acer-30"]["predicted_crown_width_m"] == pytest.approx(crown_from(acer, 30.0), rel=1e-6)
+    # Surveyed oaks taller than the cap are still accepted against the uncapped estimate.
+    assert any(got[t]["height_check"] == "accepted" and got[t]["height_m"] > height_cap for t in quercus)
 
 
 # --- the published fits ------------------------------------------------------------
