@@ -98,6 +98,7 @@ const PUBLISHED_TREE_FILTER_TABLE = 'published_tree_filter_ids'
 
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
 import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT } from '../lib/foliageSeason'
+import { SpeciesSizeLookup, speciesSizeSql } from '../lib/speciesSize'
 import type { InitStage } from '../lib/loadProgress'
 import { encodePointTiles, type PointProperty } from './pointTiles'
 import { SparseBlock, type Box } from './sparseBlocks'
@@ -110,6 +111,8 @@ import {
 let foliageDefaults: { cell: number; genus: string; deciduous: boolean }[] = []
 /** Each tree's leaf-off months by its species code: rebuilt with each world, whose species ENUM it is keyed on. */
 let foliage = FoliageLookup.none()
+/** Each species' typical mature size, for a tree with none of its own (lib/speciesSize). */
+let speciesSize = SpeciesSizeLookup.none()
 
 /** The source layer a tree with no colour lands in: the style's own fallback colour. */
 const MVT_FALLBACK_LAYER = '#66BB6A'
@@ -937,6 +940,7 @@ async function loadWorld(early?: EarlyFiles): Promise<void> {
     }
   })
   foliage = await buildFoliageLookup()
+  speciesSize = await buildSpeciesSizeLookup()
   windowGeneration += 1
   world = {
     manifest,
@@ -978,6 +982,21 @@ async function buildFoliageLookup(): Promise<FoliageLookup> {
   } catch (e) {
     console.warn('[Perf] duckdb-worker:foliage-lookup:failed', e)
     return FoliageLookup.none()
+  }
+}
+
+/** The species-size lookup over the world's species ENUM; empty if the enrichment table failed to load. */
+async function buildSpeciesSizeLookup(): Promise<SpeciesSizeLookup> {
+  try {
+    const table = await conn!.query(speciesSizeSql(CITY_ENUM_TYPES.species))
+    const code = table.getChild('code')!, spread = table.getChild('spread_m')!, height = table.getChild('height_m')!
+    const num = (v: unknown) => v == null ? null : Number(v)
+    return SpeciesSizeLookup.fromRows(Array.from({ length: table.numRows }, (_, i) => ({
+      code: Number(code.get(i)), spread_m: num(spread.get(i)), height_m: num(height.get(i)),
+    })))
+  } catch (e) {
+    console.warn('[Perf] duckdb-worker:species-size-lookup:failed', e)
+    return SpeciesSizeLookup.none()
   }
 }
 
@@ -2489,6 +2508,8 @@ async function getMapTrees(camera: TreeRenderView): Promise<TreeCrownColumns> {
   // Each tree's leaf-off months, from its species code and where it stands (lib/foliageSeason).
   const lookup = foliage, code = result.getChild('species_code')!, leafOff = new Uint16Array(n)
   for (let i = 0; i < n; i++) leafOff[i] = lookup.leafOff(Number(code.get(i) ?? -1), columns.lat[i], columns.lng[i])
+  // A tree with no size of its own is drawn at its species' typical mature size (lib/speciesSize).
+  speciesSize.fillCrowns(columns.width, columns.height, (i) => Number(code.get(i) ?? -1))
   columns.leafOff = leafOff
   return columns
 }
@@ -2572,6 +2593,8 @@ async function getPointChunks(rowsKey: string, keys: number[]): Promise<PointChu
       species: columnArray(table, 'species_code', Int32Array),
     })
     const { notable: flags, species, ...drawn } = columns
+    // A dot with no crown of its own is as wide as its species' typical crown (lib/speciesSize).
+    speciesSize.fillCrownBytes(drawn.crown, species)
     const leafOff = chunkLeafOff(foliage, keys, offsets, drawn.x, drawn.y, species)
     const grids = gridOrderChunks(offsets, drawn.x, drawn.y, { dbh: drawn.dbh, crown: drawn.crown, color: drawn.color, rowid: drawn.rowid, leafOff, notable: flags })
     const notable = flaggedRows(flags)
