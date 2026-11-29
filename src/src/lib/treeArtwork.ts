@@ -125,11 +125,12 @@ const copsePads = register([
   leafPad(27, 42, 17, 13, 8, .4), leafPad(74, 44, 16, 12, 8, 2.1), leafPad(50, 47, 20, 11, 8, 1.2),
   leafPad(35, 28, 17, 14, 9, 1.7), leafPad(66, 30, 16, 13, 9, .2), leafPad(51, 18, 15, 12, 8, 2.9), leafPad(50, 34, 14, 12, 7, .7),
 ], .1037, .9006, .08)
-// A shrub: a low mound wider than it is tall, its foliage down nearly to the ground, the lowest
-// masses the broadest. No bole: a few short stems show only at the foot.
+// A shrub: one rounded dome wider than it is tall, its foliage down nearly to the ground. A big
+// crown mass with shoulders either side and a broad skirt, so the silhouette is a smooth arc rather
+// than a row of bumps. No bole: a few short stems show only at the foot.
 const shrubPads = register([
-  leafPad(22, 72, 16, 14, 8, .4), leafPad(78, 71, 16, 14, 8, 2.1), leafPad(50, 76, 26, 12, 9, 1.2),
-  leafPad(36, 60, 18, 15, 9, 1.7), leafPad(64, 59, 18, 15, 9, .2), leafPad(50, 52, 16, 12, 8, 2.9),
+  leafPad(23, 71, 17, 15, 10, .4), leafPad(77, 70, 17, 15, 10, 2.1), leafPad(50, 73, 30, 14, 12, 1.2),
+  leafPad(33, 59, 18, 16, 10, 1.7), leafPad(67, 58, 18, 16, 10, .2), leafPad(50, 52, 24, 19, 12, 2.9),
 ], .06, .94, .4)
 // The plain ovoid tree.
 const plainPads = register([

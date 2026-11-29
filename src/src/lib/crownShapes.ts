@@ -190,22 +190,8 @@ function frond(along: number, lateral: number, length: number): number {
   return Math.max(lateral - reach, (offset - .5 * (1 - .8 * out ** 1.5)) * LEAFLET_PITCH * .8)
 }
 
-// A shrub's masses: one in the middle and seven round it, unequal and unevenly spaced, each
-// [x, y, radius, turn]. Each outer one is set out until its farthest lobe touches the disc's edge.
-const shrubMasses = [[.02, -.03, .42, .3], ...[0, 47, 97, 148, 199, 247, 301].map((deg, i) => {
-  const a = deg * Math.PI / 180 + .2, radius = [.41, .36, .39, .34, .4, .37, .35][i], turn = i * 1.7
-  const reach = (out: number) => {
-    let far = 0
-    for (let k = 0; k < 360; k++) {
-      const t = k * TAU / 360, rim = radius * headProfile(t + turn)
-      far = Math.max(far, Math.hypot(out * Math.cos(a) + rim * Math.cos(t), out * Math.sin(a) + rim * Math.sin(t)))
-    }
-    return far
-  }
-  let out = 1 - radius
-  for (let step = 0; step < 4; step++) out += .998 - reach(out)
-  return [out * Math.cos(a), out * Math.sin(a), radius, turn]
-})]
+// A shrub's oval: its breadth against its length.
+const SHRUB_OVAL = .88
 
 // A weeping crown: a dome whose rim hangs in rounded, uneven bulges (never points).
 const mop = skyline([[0,.84,1],[31,.82,.96],[66,.85,.99],[97,.81,.95],[131,.84,1],[166,.83,.97],[199,.80,.96],[232,.85,1],[263,.82,.96],[296,.84,.99],[329,.81,.97]])
@@ -274,16 +260,14 @@ export function crownShape(form: TreeForm, x: number, y: number, appearance: Tre
       return contoured(edge, [mid, top])
     }
     case 'shrub': {
-      // A low clump seen from above: many small rounded masses packed round one middle, no
-      // single head. Its rim is a ring of small lobes, finer than any tree's.
-      let edge = 1, mid = 1, top = 1
-      for (const [cx, cy, radius, turn] of shrubMasses) {
-        const dx = x - cx, dy = y - cy
-        edge = Math.min(edge, Math.sqrt(dx*dx + dy*dy) - radius * headProfile(Math.atan2(dy,dx) + turn))
-        const rings = mound(headProfile, dx, dy, radius, turn, .66, .3)
-        mid = Math.min(mid, rings[0]); top = Math.min(top, rings[1])
+      // A clipped bush seen from above: one smooth oval, a little longer than wide, and the
+      // dome's two contours inside it. Each tree's turn points it its own way.
+      const oval = (scale: number) => {
+        const u = x / scale, v = y / (SHRUB_OVAL * scale), rho = Math.hypot(u, v) || 1e-6
+        // The ellipse's radial offset scaled back to a distance, so its outline keeps one width.
+        return (rho - 1) * rho / Math.hypot(u / scale, v / (SHRUB_OVAL * scale))
       }
-      return contoured(edge, [mid, top])
+      return contoured(oval(1), [oval(.8), oval(.45)])
     }
     case 'broadleaf': return contoured(r - broadleaf(a + Math.PI / 9), mound(broadleaf, x, y, 1, Math.PI / 9))
     default: return contoured(r - generic(a), mound(generic, x, y))
