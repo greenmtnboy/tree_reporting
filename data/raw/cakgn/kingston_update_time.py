@@ -36,10 +36,12 @@ LAYER_URL = (
     "511fd5299053486daf48c6466332320c/rest/services/Eng/City_Owned_Trees/"
     "FeatureServer/0"
 )
+# The Hub catalogue lists the dataset by its service URL, without the layer index.
+HUB_REST_URL = LAYER_URL.rsplit("/", 1)[0]
 
 
 def fetch_modified_at() -> datetime:
-    return hub_last_modified(HUB_HOST, LAYER_URL)
+    return hub_last_modified(HUB_HOST, HUB_REST_URL)
 
 
 if __name__ == "__main__":

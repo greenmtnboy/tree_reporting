@@ -27,6 +27,8 @@ LAYER_URL = (
     "https://api.cityofkingston.ca/gis_unfed/rest/services/Planning/"
     "DesignatedHeritageSite/FeatureServer/4"
 )
+# The Hub catalogue lists the dataset by its service URL, without the layer index.
+HUB_REST_URL = LAYER_URL.rsplit("/", 1)[0]
 LAYER = FeatureLayer(LAYER_URL)
 
 
@@ -41,7 +43,7 @@ def fetch_modified_at() -> datetime:
     stamps: list[datetime] = []
     errors: list[Exception] = []
     for read in (lambda: field_max(LAYER, "OHA_DESIGNATION"),
-                 lambda: hub_last_modified(HUB_HOST, LAYER_URL)):
+                 lambda: hub_last_modified(HUB_HOST, HUB_REST_URL)):
         try:
             stamps.append(read())
         except UpstreamUnavailable as exc:
