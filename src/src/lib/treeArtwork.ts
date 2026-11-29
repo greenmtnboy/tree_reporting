@@ -125,13 +125,13 @@ const copsePads = register([
   leafPad(27, 42, 17, 13, 8, .4), leafPad(74, 44, 16, 12, 8, 2.1), leafPad(50, 47, 20, 11, 8, 1.2),
   leafPad(35, 28, 17, 14, 9, 1.7), leafPad(66, 30, 16, 13, 9, .2), leafPad(51, 18, 15, 12, 8, 2.9), leafPad(50, 34, 14, 12, 7, .7),
 ], .1037, .9006, .08)
-// A shrub: a round cluster of big overlapping masses, about as tall as it is wide, on a short
-// trunk that forks just under it. Listed back to front: each mass is its own layer, so the
-// overlaps read as one cloud lying in front of the next.
+// A shrub: a short, squarish mound in one mass, wider than tall but not by much, its foliage
+// nearly to the ground; only a stub of trunk shows at the foot.
+// One broad body with a low cap on top and a skirt at the base: no waist between upper and lower
+// masses, so the outline is a rounded box rather than a top overhanging its base.
 const shrubPads = register([
-  leafPad(58, 30, 19, 18, 9, 2.1), leafPad(36, 40, 20, 19, 9, .4), leafPad(70, 46, 17, 16, 9, 1.2),
-  leafPad(28, 58, 16, 15, 8, 1.7), leafPad(72, 64, 16, 13, 8, 2.9), leafPad(50, 62, 22, 14, 9, .2),
-], .12, .88, .1)
+  leafPad(50, 60, 38, 25, 14, 1.2), leafPad(50, 44, 28, 13, 11, 2.9), leafPad(50, 74, 35, 12, 14, .4),
+], .1, .9, .3)
 // The plain ovoid tree.
 const plainPads = register([
   leafPad(43, 48, 15, 13, 8, .4), leafPad(59, 47, 14, 13, 8, 2.1), leafPad(50, 52, 13, 10, 7, 1.2),
@@ -178,7 +178,7 @@ const layered: Partial<Record<TreeForm, { layers: Points[][]; drop: number; cast
   columnar: { layers: [columnPads], drop: 0.06 },
   ornamental: { layers: [cherryPads], drop: 0.06 },
   multi_trunk: { layers: [copsePads], drop: 0.07 },
-  shrub: { layers: shrubPads.map(pad => [pad]), drop: 0.05 },
+  shrub: { layers: [shrubPads], drop: 0.06 },
   default: { layers: [plainPads], drop: 0.07 },
 }
 
@@ -252,8 +252,8 @@ export function treeArtwork(form: TreeForm, appearance: TreeAppearance = 'leafy'
       foliage = copsePads.map(polygon)
       break
     case 'shrub':
-      // A short trunk forking just under the cluster.
-      trunk = [...stem(0.5, 0.64, 0.5, 0.95, 0.05, 0.03), ...stem(0.41, 0.7, 0.5, 0.86, 0.024, 0.012), ...stem(0.6, 0.69, 0.5, 0.85, 0.023, 0.012)]
+      // A stub of trunk under the mound.
+      trunk = stem(0.5, 0.84, 0.5, 0.95, 0.05, 0.04)
       foliage = shrubPads.map(polygon)
       break
     default:

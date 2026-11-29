@@ -260,14 +260,15 @@ export function crownShape(form: TreeForm, x: number, y: number, appearance: Tre
       return contoured(edge, [mid, top])
     }
     case 'shrub': {
-      // A clipped bush seen from above: one smooth oval, a little longer than wide, and the
-      // dome's two contours inside it. Each tree's turn points it its own way.
-      const oval = (scale: number) => {
+      // A clipped bush seen from above: one oval, a little longer than wide, its rim the plain
+      // tree's shallow lobes, and the dome's two contours inside it. Each tree's turn points it
+      // its own way.
+      const oval = (scale: number, turn = 0) => {
         const u = x / scale, v = y / (SHRUB_OVAL * scale), rho = Math.hypot(u, v) || 1e-6
-        // The ellipse's radial offset scaled back to a distance, so its outline keeps one width.
-        return (rho - 1) * rho / Math.hypot(u / scale, v / (SHRUB_OVAL * scale))
+        // The radial offset scaled back to a distance, so the outline keeps one width.
+        return (rho - generic(Math.atan2(v, u) + turn)) * rho / Math.hypot(u / scale, v / (SHRUB_OVAL * scale))
       }
-      return contoured(oval(1), [oval(.8), oval(.45)])
+      return contoured(oval(1), [oval(.8), oval(.46, 2.3)])
     }
     case 'broadleaf': return contoured(r - broadleaf(a + Math.PI / 9), mound(broadleaf, x, y, 1, Math.PI / 9))
     default: return contoured(r - generic(a), mound(generic, x, y))

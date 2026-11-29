@@ -62,12 +62,12 @@ const upright: Record<TreeForm, Branch[]> = {
     branch([50,50],[43,32],[45,17],1.4), branch([50,38],[54,24],[53,13],1.2),
     branch([50,77],[62,63],[63,49],1.8), branch([49,62],[35,54],[35,43],1.5),
   ],
-  // A shrub in winter: a short trunk, then thin canes fanning up and out to fill its cluster.
+  // A shrub in winter: thin canes fanning from the ground to fill its short, squarish mound.
   shrub: [
-    branch([50,95],[50,85],[50,74],3.2,2.4),
-    branch([50,76],[40,55],[30,28],2,.4), branch([50,76],[60,52],[66,20],2,.4),
-    branch([50,76],[47,50],[47,14],1.9,.35), branch([50,76],[30,68],[16,52],1.6,.3),
-    branch([50,76],[71,67],[85,50],1.6,.3), branch([50,76],[56,58],[60,36],1.6,.3),
+    branch([50,95],[49,78],[50,32],2.4,.4),
+    branch([50,95],[40,72],[28,35],2,.35), branch([50,95],[60,72],[72,34],2,.35),
+    branch([50,95],[30,84],[13,52],1.7,.3), branch([50,95],[70,84],[87,51],1.7,.3),
+    branch([50,95],[45,68],[39,31],1.7,.3), branch([50,95],[56,68],[62,31],1.7,.3),
   ],
   default: [
     branch([50,95],[50,62],[48,32],5.8,1.4),
