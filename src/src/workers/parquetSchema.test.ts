@@ -183,7 +183,7 @@ describe('parquet schema', () => {
   // The same for a sentinel whose growth form changed: the published row may
   // still carry the old form (named here) until the next enrichment run.
   // Remove the entry once it has published.
-  const PENDING_FORMS = new Map<string, string>([['Shrub', 'multi_trunk']])
+  const PENDING_FORMS = new Map<string, string>()
   test('tree_enrichment holds one authored row per species sentinel', async () => {
     await withDuckDB(async (conn) => {
       const literals = SPECIES_SENTINELS.map((s) => `'${s.species.replace(/'/g, "''")}'`).join(', ')
