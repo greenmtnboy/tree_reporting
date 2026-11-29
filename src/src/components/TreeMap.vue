@@ -213,6 +213,7 @@
             <span class="tc-label">Ecological fit</span><span class="tc-value">{{ selectedTree.ecological_fit }}</span>
           </template>
         </div>
+        <TreeScaleFigure v-if="selectedTreeScale" :scale="selectedTreeScale" />
         <div v-if="checkinStats && (simplified || checkinStats.count > 0)" class="tc-social" data-testid="tree-checkin-count">
           <span class="tc-social-count">{{ checkinCountLabel }}</span>
         </div>
@@ -424,6 +425,8 @@ import {
 } from '../lib/geo'
 import { THINKING_PHRASES } from '../constants/loadingPhrases'
 import { CROWN_ZOOM_START, validTreeHeight } from '../lib/treeCrowns'
+import { resolveTreeScale } from '../lib/treeScale'
+import TreeScaleFigure from './TreeScaleFigure.vue'
 import { applyMapUrlFilters, DBH_LEGEND, hasMapUrlFilters, MAP_FILTER_FIELDS, readMapColorBy, readMapUrlFilters } from '../lib/mapUrlFilters'
 import { FOLIAGE_LEGEND_NOTE, FOLIAGE_PHASE_LABEL, foliagePhase, speciesShadeSql } from '../lib/foliageSeason'
 import { MAP_DATE_PARAM, mapDateChoice, parseMapDate } from '../lib/mapDate'
@@ -1104,6 +1107,8 @@ interface PopupTreeRow {
   height_m: number | null
   /** The allometric height from the trunk diameter; null where nothing to size from. */
   predicted_height_m: number | null
+  /** The allometric crown spread the map draws where none was recorded. */
+  predicted_crown_width_m: number | null
   tree_form: string | null
   ecological_fit: string | null
   is_evergreen: boolean | null
@@ -1136,6 +1141,7 @@ interface PopupTreeRow {
 
 const selectedTree = ref<PopupTreeRow | null>(null)
 const selectedTreeHeight = computed(() => selectedTree.value ? formatTreeHeight(selectedTree.value) : null)
+const selectedTreeScale = computed(() => selectedTree.value ? resolveTreeScale(selectedTree.value) : null)
 const streetViewOpen = ref(false)
 watch(() => selectedTree.value?.tree_id, () => { streetViewOpen.value = false })
 // Desktop Street View is a panel on the right with the card docked down the
@@ -1753,6 +1759,7 @@ async function showTreeCard(feature: GeoJSON.Feature, fallbackCoords: [number, n
         tf.crown_width_m,
         tf.height_m,
         tf.predicted_height_m,
+        tf.predicted_crown_width_m,
         tf.tree_form,
         CASE
           WHEN se.native_ecoregions IS NULL OR len(se.native_ecoregions) = 0 THEN NULL
