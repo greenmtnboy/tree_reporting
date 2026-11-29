@@ -44,7 +44,7 @@
     <button type="button" @click="chooseFullDetail()">Try full detail</button>
     <button type="button" aria-label="Dismiss" @click="windowNoticeDismissed = true">&times;</button>
   </div>
-  <div v-if="floorHintVisible" class="map-floor-hint" role="status">Zoomed out as far as this phone can hold</div>
+  <div v-if="floorHintVisible" class="map-floor-hint" role="status">Zoomed out as far as this phone can hold here</div>
   <div v-if="nearbyEmpty && !isInitialLoading && !displayError" class="nearby-empty" role="status">
     {{ hasUrlFilters ? 'No matching trees in this view. Try zooming out or clearing the filters.' : 'No mapped trees in this view. Try zooming out or exploring a city.' }}
   </div>
@@ -428,7 +428,8 @@ import { applyMapUrlFilters, DBH_LEGEND, hasMapUrlFilters, MAP_FILTER_FIELDS, re
 import { FOLIAGE_LEGEND_NOTE, FOLIAGE_PHASE_LABEL, foliagePhase, speciesShadeSql } from '../lib/foliageSeason'
 import { MAP_DATE_PARAM, mapDateChoice, parseMapDate } from '../lib/mapDate'
 import { notableToken, TREES_AT_TOKEN, UNKNOWN_SHADE_COLOR } from '../workers/cityTables'
-import { bookmarkAt, directoryIndex, type WorldDirectory } from '../workers/worldBlocks'
+import { blockKey, bookmarkAt, directoryIndex, type WorldDirectory } from '../workers/worldBlocks'
+import { windowFloorAt } from '../workers/cityWindow'
 
 const { resolvedTheme } = useTheme()
 let releaseMapTheme: (() => void) | undefined
@@ -573,6 +574,8 @@ setWindowPolicy(mapWindow?.policy ?? null)
 const windowNoticeDismissed = ref(false)
 const floorHintVisible = ref(false)
 let floorHintShown = false
+/** Set while the city-switch flight has lifted the floor (followWindowFloor). */
+let windowFlight = false
 let floorHintTimer: ReturnType<typeof setTimeout> | null = null
 let loadSettleTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -1612,6 +1615,8 @@ watch(lifecyclePhase, (phase) => {
   if (phase === 'ready' && mapWindow) {
     if (loadSettleTimer) clearTimeout(loadSettleTimer)
     loadSettleTimer = setTimeout(markMapLoadSettled, 8000)
+    // The first view's floor, before any move asks.
+    void followWindowFloor()
   }
 })
 
@@ -1980,6 +1985,7 @@ async function switchCity(city: CityCode, landingCoords?: [number, number], anim
       // cities) and fetches no tiles until it lands: the old city's window
       // has nothing to draw along the way.
       if (mapWindow) {
+        windowFlight = true
         mapRef.value?.setMinZoom(0)
         setAutoTileFetchEnabled(false)
       }
@@ -1998,8 +2004,10 @@ async function switchCity(city: CityCode, landingCoords?: [number, number], anim
         })
       } finally {
         if (mapWindow) {
+          windowFlight = false
           mapRef.value?.setMinZoom(mapWindow.policy.floorZoom)
           setAutoTileFetchEnabled(true)
+          void followWindowFloor()
         }
       }
     } else {
@@ -2037,7 +2045,10 @@ async function switchCity(city: CityCode, landingCoords?: [number, number], anim
 
 /** Below this the camera is passing over a region, not looking at a place. */
 const BOOKMARK_MIN_ZOOM = 10
-let worldDirectoryIndex: { directory: WorldDirectory; index: Map<number, number> } | null = null
+type WorldIndex = { directory: WorldDirectory; index: Map<number, number> }
+let worldDirectoryIndex: WorldIndex | null = null
+/** A block's row count by its z12 tile, from the world directory (followWindowFloor). */
+let blockRows: { world: WorldIndex; rowsAt: (bx: number, by: number) => number } | null = null
 let bookmarkFollowing = false
 
 async function worldIndex() {
@@ -2055,6 +2066,35 @@ function bookmarkUnderCamera(world: NonNullable<typeof worldDirectoryIndex>): Ci
   const centre = map.getCenter()
   const city = bookmarkAt(world.directory, world.index, centre.lng, centre.lat)
   return city && city in CITY_CONFIG ? city : null
+}
+
+/**
+ * A phone's zoom-out floor follows the ground under the camera
+ * (cityWindow.ts windowFloorAt): out to z11 where the trees a view could pull
+ * in fit the budget, the tier's floor over dense ground. The worker's tile
+ * gate asks the same function of the same block counts. A camera left below
+ * the floor of the ground it has panned onto eases in to it; that ease's own
+ * moveend then sets the floor.
+ */
+async function followWindowFloor() {
+  const map = mapRef.value
+  if (!mapWindow || !map || windowFlight || disposed) return
+  const world = await worldIndex().catch(() => null)
+  if (!world || mapRef.value !== map || windowFlight || disposed) return
+  let rows = blockRows
+  if (!rows || rows.world !== world) {
+    const { directory, index } = world
+    rows = { world, rowsAt: (bx, by) => { const i = index.get(blockKey(bx, by)); return i === undefined ? 0 : directory.blocks[i + 1] } }
+    blockRows = rows
+  }
+  const { lng, lat } = map.getCenter()
+  const floor = windowFloorAt(mapWindow.policy, rows.rowsAt, lng, lat)
+  if (floor === map.getMinZoom()) return
+  if (map.getZoom() < floor - 0.001) {
+    map.easeTo({ zoom: floor, duration: 400 })
+    return
+  }
+  map.setMinZoom(floor)
 }
 
 async function followBookmark() {
@@ -2476,7 +2516,7 @@ onMounted(async () => {
     // The first pinch against the floor says why the map stops there.
     map.on('zoomend', (e) => {
       if (floorHintShown || !(e as { originalEvent?: unknown }).originalEvent) return
-      if (map.getZoom() > mapWindow.policy.floorZoom + 0.05) return
+      if (map.getZoom() > map.getMinZoom() + 0.05) return
       floorHintShown = true
       floorHintVisible.value = true
       floorHintTimer = setTimeout(() => { floorHintVisible.value = false }, 4000)
@@ -2541,7 +2581,7 @@ onMounted(async () => {
       }
     })
 
-    map.on('moveend', () => { logIconLayerSnapshot('moveend'); void followBookmark() })
+    map.on('moveend', () => { logIconLayerSnapshot('moveend'); void followBookmark(); void followWindowFloor() })
 
     map.on('idle', () => {
       if (hasUrlFilters.value && treesResident()) {

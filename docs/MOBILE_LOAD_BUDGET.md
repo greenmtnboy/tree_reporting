@@ -385,10 +385,22 @@ How it works (`src/workers/cityWindow.ts`, `src/composables/useMapWindow.ts`):
   map draws a heatmap layer for: a window lists every override colour and
   every category default, rather than reading them off the held rows, so a
   colour first met in a cell loaded later still draws.
-- **The floor.** `minZoom` 13, rotation off (a rotated screen's corners
-  reach a fifth further out), lifted for the city-switch flight with tile
-  fetching paused. The first pinch against it shows a one-line hint.
-- **Tiers.** `normal`: floor z13, 300k rows. `low`: floor z14, 150k rows,
+- **The floor.** The tier's floor (z13) holds over dense ground; elsewhere
+  it follows the ground (`windowFloorAt` in `cityWindow.ts`, since
+  2026-11-28): out to z11 wherever the world blocks under the tiles a view
+  there could ask for (screen plus a quarter-screen margin, a block partly
+  under counted whole) hold no more rows than the budget. The map's
+  `minZoom` and the worker's tile gate and keep-radius ask the same function
+  of the same block counts; a camera panned onto denser ground eases in to
+  its floor. From the 2026-11-28 manifest, 173 of 194 cities fit z12
+  everywhere and 159 fit z11; Boston's metro (up to 384k rows in one block
+  after the gap fill), Bogota, Madrid and the densest parts of San Francisco
+  and New York keep z13. Rotation off (a rotated screen's corners reach a
+  fifth further out), lifted for the city-switch flight with tile fetching
+  paused. The first pinch against it shows a one-line hint.
+- **Tiers.** `normal`: floor z13, 450k rows (300k until 2026-11-28, set when
+  each load scanned the unsorted city file; not yet re-measured on the
+  blocks). `low`: floor z14, 150k rows,
   for a phone reporting `navigator.deviceMemory` of 4 or less, or one whose
   last city load never settled (a flag set before the load and cleared 8 s
   after the first view is up; Safari's memory reload leaves it set). The low

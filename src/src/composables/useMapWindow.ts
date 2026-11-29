@@ -1,18 +1,24 @@
 import type { WindowPolicy } from '../workers/cityWindow'
-import { CELL_ZOOM } from '../workers/cityWindow'
+import { windowRadiusCells } from '../workers/cityWindow'
 
 /**
  * How much of a city a phone holds at once (workers/cityWindow.ts).
  *
  * A phone's map cannot zoom out past a floor, and holds only the trees of the
- * ground near the camera. The floor and the row budget come from measuring
- * Boston's densest square with every predicted tree (docs/MOBILE_LOAD_BUDGET.md):
- * a phone screen at z13 shows about 143k trees there, and a whole-file load
- * of 300k to 500k keeps the walk to z18 under 900 MB. The budget is the low
- * end because each window load still scans the unsorted city file and the
- * wasm heap keeps that transient; raise it once the projection is written in
- * Hilbert order (docs/TRILOGY_ORDER_BY_SPEC.md) and re-measured. Predictions
- * are being run for every city, so one floor serves them all.
+ * ground near the camera. The tier's floor is where the densest ground stops
+ * the map; elsewhere the floor follows the ground (cityWindow.ts
+ * windowFloorAt): the map may zoom out to ADAPTIVE_MIN_ZOOM wherever the world
+ * blocks a view there could pull in hold no more rows than the budget. From
+ * the November 2026 manifest that is 173 of 194 cities everywhere at z12 and
+ * 159 at z11; Boston's metro with its predicted trees (up to 384k rows in one
+ * block), Bogota, Madrid and the densest parts of San Francisco and New York
+ * keep z13.
+ *
+ * The budget was 300k because each window load scanned the unsorted city file
+ * and the wasm heap kept that transient (docs/MOBILE_LOAD_BUDGET.md, where a
+ * whole-file load of 300k to 500k kept the walk to z18 under 900 MB). The
+ * window now range-reads cell-ordered world blocks, so the normal tier takes
+ * 450k; re-measure with `pnpm bench:memory` on the phone profile.
  *
  * Two tiers. `normal` is a current phone on a first visit. `low` is a phone
  * that says it has little memory (`navigator.deviceMemory`, Android), or one
@@ -22,9 +28,12 @@ import { CELL_ZOOM } from '../workers/cityWindow'
 export type MapWindowTier = 'normal' | 'low'
 
 const TIERS: Record<MapWindowTier, { floorZoom: number; budgetRows: number }> = {
-  normal: { floorZoom: 13, budgetRows: 300_000 },
+  normal: { floorZoom: 13, budgetRows: 450_000 },
   low: { floorZoom: 14, budgetRows: 150_000 },
 }
+
+/** How far out a phone may zoom where the ground is sparse enough; tiles coarser than z10 read no cells (worker windowCellsForTile). */
+export const ADAPTIVE_MIN_ZOOM = 11
 
 /** Set while a city load is running; still set on the next visit means the tab was reloaded mid-load. */
 const LOAD_PENDING_KEY = 'arborary:map-load-pending'
@@ -46,16 +55,6 @@ function storage(kind: 'local' | 'session'): Storage | null {
   } catch {
     return null
   }
-}
-
-/**
- * How many cells from the camera a tile may pull trees in: the screen at the
- * floor zoom, half its longer side plus a quarter-screen margin, in cells.
- * MapLibre draws a z14 cell 512 * 2^(zoom - 14) pixels wide.
- */
-export function windowRadiusCells(floorZoom: number, width: number, height: number): number {
-  const cellPx = 512 * 2 ** (floorZoom - CELL_ZOOM)
-  return Math.ceil(((Math.max(width, height) / 2) * 1.25) / cellPx) + 1
 }
 
 /** The window for this phone, or null for a layout that holds the whole city. */
@@ -86,7 +85,12 @@ export function resolveMapWindow(isPhone: boolean): MapWindow | null {
   return {
     tier,
     reason,
-    policy: { floorZoom, budgetRows, radiusCells: windowRadiusCells(floorZoom, window.innerWidth, window.innerHeight) },
+    policy: {
+      floorZoom,
+      budgetRows,
+      radiusCells: windowRadiusCells(floorZoom, window.innerWidth, window.innerHeight),
+      adaptive: { minZoom: ADAPTIVE_MIN_ZOOM, width: window.innerWidth, height: window.innerHeight },
+    },
   }
 }
 
