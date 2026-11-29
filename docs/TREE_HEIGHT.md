@@ -30,8 +30,10 @@ staged. Two things were checked and left out (2026-11-29):
   and every estimated row's species is imputed. None of it is read.
 - **`Width`** on the estimated trees is modelled from the height (about
   0.66 x for tall trees), so for those crowns the radius says no more than
-  the height. The shaded gate (below) still works on the street trees,
-  whose `CROWN_AREA` is measured.
+  the height. That still grows with a taller neighbour's crown, so the
+  shaded gate (below) works on them, against a street tree's stem or an
+  imagery prediction's own crown; it is coarser than on the street-tree
+  crowns, whose `CROWN_AREA` is measured.
 
 The flight stops at the District line, so the county cities around DC
 publish no height.
@@ -162,7 +164,9 @@ stem before the map draws it, and publishes the verdict as `height_check`:
 | `shaded` | the matched crown's radius (`height_crown_radius_m`, published by the city model) is more than `shaded_crown_ratio` (3) times the radius the crown model predicts from the stem | `predicted_height_m` |
 | `out_of_band` | the height is outside 3 standard deviations of the height fit's log residual for the tree's genus, either way (`height_gate_low` / `height_gate_high`, multipliers on the uncapped prediction, `allometric_height_m`) | `predicted_height_m` |
 | `accepted` | neither | `height_m` |
-| `unchecked` | no stem someone measured: imagery predictions and reviewed satellite detections (their diameter is a model's, read off the same crown), and trees whose diameter comes from their age | `height_m` |
+| `shaded` (imagery) | an imagery prediction or reviewed satellite detection whose matched crown's radius is more than `shaded_crown_ratio` times half its own crown width read off the image (`crown_width_m`) | nothing (no prediction to fall back to) |
+| `crown_checked` | an imagery detection within that ratio; the band is not applied, since its diameter is a model's read off the same crown | `height_m` |
+| `unchecked` | no stem someone measured and no imaged crown: trees whose diameter comes from their age, and detections without a crown width | `height_m` |
 
 `height_m` stays what the survey said, for curation; `accepted_height_m` is
 what passed, and is what the browser projection publishes as its `height_m`.
