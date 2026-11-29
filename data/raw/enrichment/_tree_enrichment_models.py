@@ -130,7 +130,7 @@ class TreeEnrichment(BaseModel):
             "birch, cinnamon for a madrone, mottled cream-olive for a plane. None if unknown."
         ),
     )
-    tree_form: Literal["broadleaf", "conifer", "palm", "columnar", "ornamental", "spreading", "weeping", "multi_trunk", "default"] = Field(
+    tree_form: Literal["broadleaf", "conifer", "palm", "columnar", "ornamental", "spreading", "weeping", "multi_trunk", "shrub", "default"] = Field(
         description=(
             "Visual silhouette tree form for map icon rendering. "
             "palm = fan fronds on tall slender trunk (palms). "
@@ -141,6 +141,9 @@ class TreeEnrichment(BaseModel):
             "spreading = wide flat canopy, broader than tall (plane trees, acacias). "
             "weeping = drooping canopy with pendulous branches (weeping willow, bottlebrush forms). "
             "multi_trunk = clustered trunks supporting a broad crown (crape myrtle, paperbark forms). "
+            "shrub = grown as a shrub: many stems from the ground, foliage down to it, mature height usually under 5 m / 16 ft "
+            "(oleander, privet, hibiscus, cotoneaster, box, camellia, rhododendron, lilac). Not a small tree with a single trunk "
+            "or a few trunks and a raised crown (hawthorn, crabapple, serviceberry, crape myrtle, Japanese tree lilac). "
             "default = generic round tree when shape is unclear."
         )
     )

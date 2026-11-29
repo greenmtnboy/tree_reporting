@@ -62,6 +62,13 @@ const upright: Record<TreeForm, Branch[]> = {
     branch([50,50],[43,32],[45,17],1.4), branch([50,38],[54,24],[53,13],1.2),
     branch([50,77],[62,63],[63,49],1.8), branch([49,62],[35,54],[35,43],1.5),
   ],
+  // A shrub in winter: thin canes fanning from the ground to fill its short, squarish mound.
+  shrub: [
+    branch([50,95],[49,78],[50,32],2.4,.4),
+    branch([50,95],[40,72],[28,35],2,.35), branch([50,95],[60,72],[72,34],2,.35),
+    branch([50,95],[30,84],[13,52],1.7,.3), branch([50,95],[70,84],[87,51],1.7,.3),
+    branch([50,95],[45,68],[39,31],1.7,.3), branch([50,95],[56,68],[62,31],1.7,.3),
+  ],
   default: [
     branch([50,95],[50,62],[48,32],5.8,1.4),
     branch([49,59],[36,43],[30,31],2.4), branch([49,53],[62,41],[69,24],2.3),
@@ -163,6 +170,8 @@ function makePlan(form: TreeForm) {
     spreading: [0, 23, 67, 119, 179, 207, 253, 310],
     weeping: [0, 36, 80, 123, 168, 204, 251, 291, 329],
     multi_trunk: [90, 149, 213, 269, 331, 29, 197, 257, 317, 17, 77, 137, 325, 25, 85, 145, 205, 265],
+    // Many canes from one root, each thin.
+    shrub: [0, 27, 55, 79, 106, 131, 160, 186, 211, 237, 264, 289, 316, 339],
     default: [0, 43, 86, 128, 176, 215, 258, 305, 336],
   }
 
@@ -217,7 +226,7 @@ function makePlan(form: TreeForm) {
       start[0] + (end[0] - start[0]) * .46 - radius * .12 * Math.sin(turn),
       start[1] + (end[1] - start[1]) * .46 + radius * .12 * Math.cos(angle) * Math.sin(turn),
     ]
-    const main = branch(start, control, end, form === 'palm' ? 1.7 : form === 'multi_trunk' ? 2.4 : 3.1, .22)
+    const main = branch(start, control, end, form === 'palm' ? 1.7 : form === 'multi_trunk' ? 2.4 : form === 'shrub' ? 1.5 : 3.1, .22)
     branches.push(main)
     if (form === 'palm') continue
 

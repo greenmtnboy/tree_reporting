@@ -75,7 +75,7 @@ property species.bloom_months list<int>; # 1-12
 property species.wildlife_value enum<string>['low', 'moderate', 'high'];
 property species.fire_risk enum<string>['low', 'moderate', 'high'];
 
-property species.tree_form string; # broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | default
+property species.tree_form string; # broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | shrub | default
 
 property species.usda_zone_min int;
 property species.usda_zone_max int;

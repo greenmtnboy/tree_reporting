@@ -150,6 +150,7 @@ export const TREE_FORM_LABELS: Record<string, string> = {
   spreading: 'Spreading',
   weeping: 'Weeping',
   multi_trunk: 'Multi-trunk',
+  shrub: 'Shrub',
 }
 
 export const SOURCE_KIND_ORDER = ['municipal', 'osm', 'community', 'satellite', 'predicted'] as const

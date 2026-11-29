@@ -10,6 +10,7 @@ import {
   sentinelLabelSql,
   sentinelTreeFormSql,
 } from './species'
+import { TREE_FORMS } from '../workers/cityTables'
 
 /**
  * The SQL helpers are interpolated into the worker's `trees_fast` build, where
@@ -52,10 +53,7 @@ describe('species sentinels', () => {
   test('sentinel tree forms are values the worker CASE maps to an icon', () => {
     // The worker collapses anything it does not recognise to 'default', so an
     // unlisted form silently loses the icon it was meant to keep.
-    const known = new Set([
-      'palm', 'broadleaf', 'conifer', 'spreading', 'columnar',
-      'ornamental', 'weeping', 'multi_trunk', 'default',
-    ])
+    const known = new Set<string>(TREE_FORMS)
     for (const s of SPECIES_SENTINELS) {
       expect(known, `${s.species} -> ${s.treeForm}`).toContain(s.treeForm)
     }

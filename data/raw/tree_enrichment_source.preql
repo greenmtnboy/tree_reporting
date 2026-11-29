@@ -31,7 +31,7 @@
 import tree_common;
 
 key genus string; # the genus the enrichment table assigns the species -- corrected for a misspelt binomial, and occasionally a superseded name (Sapium for Triadica)
-property species.tree_form string; # broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | default
+property species.tree_form string; # broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | shrub | default
 property species.common_names list<string>; # ordered by familiarity; the first is what the map shows as the tree's name
 property species.native_ecoregions list<int>; # ecoregion_id values where the species is native
 property species.is_evergreen bool; # keeps its leaves through the year; null where the enrichment could not say (foliage_defaults.preql)

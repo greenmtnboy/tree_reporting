@@ -11,7 +11,7 @@ import { leaflessCrown, type TreeAppearance } from './leaflessArtwork'
  */
 
 /** The forms, in the sprite atlases' order; an index into it is what a vertex carries. */
-export const CROWN_FORMS: TreeForm[] = ['broadleaf', 'conifer', 'palm', 'columnar', 'ornamental', 'spreading', 'weeping', 'multi_trunk', 'default']
+export const CROWN_FORMS: TreeForm[] = ['broadleaf', 'conifer', 'palm', 'columnar', 'ornamental', 'spreading', 'weeping', 'multi_trunk', 'shrub', 'default']
 const DEFAULT_FORM = CROWN_FORMS.indexOf('default')
 const FORM_INDEX = new Map<string, number>(CROWN_FORMS.map((form, i) => [form, i]))
 /** Quarter turns and their mirror images: they map the crown's square onto itself, so no turn samples outside its cell. */
@@ -190,6 +190,9 @@ function frond(along: number, lateral: number, length: number): number {
   return Math.max(lateral - reach, (offset - .5 * (1 - .8 * out ** 1.5)) * LEAFLET_PITCH * .8)
 }
 
+// A shrub's oval: its breadth against its length.
+const SHRUB_OVAL = .93
+
 // A weeping crown: a dome whose rim hangs in rounded, uneven bulges (never points).
 const mop = skyline([[0,.84,1],[31,.82,.96],[66,.85,.99],[97,.81,.95],[131,.84,1],[166,.83,.97],[199,.80,.96],[232,.85,1],[263,.82,.96],[296,.84,.99],[329,.81,.97]])
 
@@ -255,6 +258,17 @@ export function crownShape(form: TreeForm, x: number, y: number, appearance: Tre
         mid = Math.min(mid, rings[0]); top = Math.min(top, rings[1])
       }
       return contoured(edge, [mid, top])
+    }
+    case 'shrub': {
+      // A clipped bush seen from above: one oval, a little longer than wide, its rim the plain
+      // tree's shallow lobes, and the dome's two contours inside it. Each tree's turn points it
+      // its own way.
+      const oval = (scale: number, turn = 0) => {
+        const u = x / scale, v = y / (SHRUB_OVAL * scale), rho = Math.hypot(u, v) || 1e-6
+        // The radial offset scaled back to a distance, so the outline keeps one width.
+        return (rho - generic(Math.atan2(v, u) + turn)) * rho / Math.hypot(u / scale, v / (SHRUB_OVAL * scale))
+      }
+      return contoured(oval(1), [oval(.8), oval(.46, 2.3)])
     }
     case 'broadleaf': return contoured(r - broadleaf(a + Math.PI / 9), mound(broadleaf, x, y, 1, Math.PI / 9))
     default: return contoured(r - generic(a), mound(generic, x, y))

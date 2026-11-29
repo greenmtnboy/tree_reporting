@@ -90,7 +90,7 @@ const ENRICHMENT_CONCEPTS = `- genus (string) / family (string)
 - bloom_months (list of month numbers 1-12 in which the species flowers). Test membership with N in bloom_months: trees in bloom this month are WHERE ${_monthNumber} in bloom_months. There is no season concept.
 - wildlife_value (string) - low | moderate | high
 - fire_risk (string) - low | moderate | high
-- tree_form (string) - broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | default
+- tree_form (string) - broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | shrub | default
 - usda_zone_min / usda_zone_max (int)
 - native_ecoregions (list of ecoregion ids where the species is native)
 - foliage_colors (list of CSS hex strings) - the species' growing-season leaf shade(s), most common first; sparse coverage

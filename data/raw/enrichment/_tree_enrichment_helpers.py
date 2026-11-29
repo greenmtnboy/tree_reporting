@@ -30,6 +30,7 @@ TREE_FORM_MAP: dict[str, str] = {
     "ornamental": "ornamental",
     "weeping": "weeping",
     "multi_trunk": "multi_trunk",
+    "shrub": "shrub",
     "default": "default",
 }
 
