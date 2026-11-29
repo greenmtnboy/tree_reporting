@@ -253,6 +253,8 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Boston (notable trees) | Tree Boston - Big Old Trees of Boston (volunteer registry) | https://treeboston.org/bot/ |
 | Burlington VT | City of Burlington GIS - Tree Sites | https://maps.burlingtonvt.gov/ |
 | Washington, DC | Open Data DC - Urban Forestry Street Trees | https://opendata.dc.gov/datasets/DCGIS::urban-forestry-street-trees |
+| Washington, DC (National Mall) | National Park Service - Cherry Trees, National Mall and Memorial Parks (public domain) | https://www.arcgis.com/home/item.html?id=5a35a9920b054e33a4d8ae08cb41592a |
+| Washington, DC (tree height) | DDOT - DC Estimated Trees, 2022 LiDAR (CC BY 4.0) | https://opendata.dc.gov/datasets/b144ccc8c2824ee080e41d0ef5a3f396 |
 | Los Angeles | LA GeoHub - Trees (Bureau of Street Services) | https://www.arcgis.com/home/item.html?id=266c6255b1fc4ae8b8f100d8696e1fa4 |
 | West Hollywood | City of West Hollywood - City Tree Inventory (2015, CC0) | https://data.weho.org/d/qqwt-wx9z |
 | Tempe | City of Tempe - Tree Inventory | https://data.tempe.gov/datasets/tempegov::tree-inventory |

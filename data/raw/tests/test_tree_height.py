@@ -32,7 +32,9 @@ from shared.canopy import (  # noqa: E402
     CROWN_SCHEMA,
     RADIUS_MAX_M,
     RADIUS_MIN_M,
+    CanopyLayer,
     build_height_table,
+    crown_radius_ft,
     height_staging_name,
 )
 from shared.ingest import SNAP_CELL_LAT_DEG, SNAP_CELL_LON_DEG, snap_cell_for  # noqa: E402
@@ -131,6 +133,20 @@ def test_a_merged_stand_is_capped(raster):
 
 def test_implausible_heights_are_dropped(raster):
     assert crown_at(raster, 300, 0) is None
+
+
+@pytest.mark.parametrize(
+    "kind, value, radius",
+    [
+        ("radius", 10.0, 10.0),
+        ("diameter", 40.0, 20.0),  # DC's LIDAR trees publish a crown width
+        ("area", math.pi * 100.0, 10.0),  # DC's street trees, a crown area
+        ("area", 0.0, 0.0),
+    ],
+)
+def test_each_radius_kind_reads_as_a_radius(kind, value, radius):
+    layer = CanopyLayer("T", None, "h", "r", "point", 2022, radius_kind=kind)
+    assert crown_radius_ft(layer, value) == pytest.approx(radius)
 
 
 def test_one_row_per_cell(raster):

@@ -2,10 +2,15 @@ import ..tree_common;
 import ..community_tree_info;
 import ..satellite_tree_info;
 import ..tree_dedup;
+import ..tree_height;
 
-auto uswas_published_data_updated_through <- greatest(uswas_data_updated_through, uswas_community_data_updated_through, uswas_osm_data_updated_through, uswas_satellite_data_updated_through, uswas_predicted_data_updated_through);
+property <*>.washingtondc_city_data_updated_through datetime; # when the Urban Forestry Division's street-tree layer is through
+property <*>.nps_nama_cherry_data_updated_through datetime; # when the National Park Service's National Mall cherry-tree layer is through
+property <*>.uswas_canopy_data_updated_through datetime; # GCS publication time of the staged LIDAR canopy-height lookup
+auto uswas_published_data_updated_through <- greatest(uswas_data_updated_through, uswas_community_data_updated_through, uswas_osm_data_updated_through, uswas_satellite_data_updated_through, uswas_predicted_data_updated_through, uswas_canopy_data_updated_through);
+auto uswas_data_updated_through <- greatest(washingtondc_city_data_updated_through, nps_nama_cherry_data_updated_through);
 
-key uswas_source enum<string>['WASHINGTONDC_OPENDATA', 'COMMUNITY_USWAS', 'OSM_USWAS', 'SATELLITE_USWAS', 'PREDICTED_USWAS']; # originating dataset for the row
+key uswas_source enum<string>['WASHINGTONDC_OPENDATA', 'NPS_NAMA_CHERRY', 'COMMUNITY_USWAS', 'OSM_USWAS', 'SATELLITE_USWAS', 'PREDICTED_USWAS']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -13,9 +18,43 @@ auto uswas_source_label <- concat(uswas_source, '');
 merge uswas_source_label into source_label;
 
 root datasource washingtondc_update_time (
-    data_updated_through: uswas_data_updated_through
+    data_updated_through: washingtondc_city_data_updated_through
 )
 file `./washingtondc_update_time.py`;
+
+# The National Mall cherry trees' hosted layer, by its own editingInfo.
+root datasource nps_nama_cherry_update_time (
+    data_updated_through: nps_nama_cherry_data_updated_through
+)
+file `./nps_cherry_update_time.py`;
+
+# GCS publication time of the staged LIDAR canopy-height lookup (see
+# ../../canopy_staging/); it moves when the `canopy-uswas` job publishes a
+# rebuilt table, and that is what re-heights every tree.
+root datasource uswas_canopy_update_time (
+    data_updated_through: uswas_canopy_data_updated_through
+)
+file `./washingtondc_canopy_probe.py`;
+
+# --- Tree height ---------------------------------------------------------------
+#
+# Two layers off DC's LIDAR, rasterised onto the position grid by
+# shared/canopy.py: one row per cell under a crown.  The street trees' own
+# crowns (the Urban Forestry Division matched one to each tree) and DDOT's
+# 1.23M estimated trees, which are every other tree in the District: parks,
+# federal land, yards.  ../tree_height.preql keys every raw row into the grid
+# and carries the crown's height through the cluster merge; the partitions
+# need no column.  The flight stops at the District line, so the county
+# cities around it publish no height.
+root datasource uswas_canopy_height (
+    canopy_cell: canopy_cell,
+    canopy_crown_id: canopy_crown_id,
+    canopy_height_m: canopy_height_m,
+    canopy_crown_radius_m: canopy_crown_radius_m,
+    canopy_source: canopy_source,
+)
+grain (canopy_cell)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswas_canopy_height.parquet`;
 
 # Only this city's column, so an approval elsewhere does not mark USWAS's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -62,6 +101,16 @@ root partial datasource washingtondc_raw_tree_info extends tree_partition (
 )
 complete where city = 'USWAS' and uswas_source = 'WASHINGTONDC_OPENDATA'
 file `./washingtondc_tree_info.py`;
+
+# The National Park Service's cherry trees on the National Mall and Memorial
+# Parks (Tidal Basin, East and West Potomac Park, the Washington Monument
+# grounds): ground the street-tree layer does not cover.  See
+# ./nps_cherry_tree_info.py.
+root partial datasource nps_nama_cherry_raw_tree_info extends tree_partition (
+    data_source: uswas_source,
+)
+complete where city = 'USWAS' and uswas_source = 'NPS_NAMA_CHERRY'
+file `./nps_cherry_tree_info.py`;
 
 
 # Approved community submissions for this city. The shared ingest script
@@ -122,10 +171,13 @@ merge merged_longitude into longitude;
 # ../tree_dedup.preql.
 partial datasource washingtondc_tree_info extends published_tree_info (
     data_source: uswas_source,
+    ?height_m,
+    ?height_crown_radius_m,
     uswas_published_data_updated_through,
 )
 complete where city = 'USWAS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswas_tree_info_v{data_version}.parquet`
 freshness by uswas_published_data_updated_through
 assert @source_kept(tree_id, uswas_source, 'WASHINGTONDC_OPENDATA', 0.75)
+assert @source_kept(tree_id, uswas_source, 'NPS_NAMA_CHERRY', 0.75)
 assert @source_kept(tree_id, uswas_source, 'OSM_USWAS', 0.75);

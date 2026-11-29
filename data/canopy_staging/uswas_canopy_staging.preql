@@ -1,0 +1,33 @@
+# LIDAR canopy-height lookup for Washington, DC, run by the `canopy-uswas`
+# [[cloud.job]] in ../trilogy.toml.  Two layers rasterised into one table: the
+# LIDAR crowns DC's Urban Forestry Division matched to its street trees, and
+# DDOT's 1.23M "DC Estimated Trees" off the 2022 LIDAR (every tree the
+# division does not manage); what is shared with other cities lives in
+# staging_common.preql.
+
+import staging_common;
+
+root datasource uswas_canopy_height_rows (
+    canopy_cell: canopy_cell,
+    city: city,
+    canopy_crown_id: canopy_crown_id,
+    canopy_height_m: canopy_height_m,
+    canopy_crown_radius_m: canopy_crown_radius_m,
+    canopy_source: canopy_source,
+)
+grain (canopy_cell)
+file `./canopy_height_rows.py`
+where city = 'USWAS';
+
+datasource uswas_canopy_height (
+    canopy_cell,
+    city,
+    canopy_crown_id,
+    canopy_height_m,
+    canopy_crown_radius_m,
+    canopy_source,
+    canopy_staged_through,
+)
+grain (canopy_cell)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswas_canopy_height.parquet`:`gcs://trilogy_public_models/duckdb/staging/uswas_canopy_height.parquet`
+freshness by canopy_staged_through;

@@ -209,6 +209,7 @@ export const DATA_SOURCE_LABELS: Record<string, string> = {
   SYRACUSE_OPENDATA: 'Syracuse Open Data',
   TEMPE_OPENDATA: 'City of Tempe',
   WASHINGTONDC_OPENDATA: 'Open Data DC',
+  NPS_NAMA_CHERRY: 'National Park Service (National Mall cherry trees)',
   WATERTOWN: 'City of Watertown',
   WEST_HOLLYWOOD: 'West Hollywood Open Data',
   // <<< sync_cities: data source labels

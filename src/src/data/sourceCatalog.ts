@@ -233,6 +233,8 @@ export const TREE_INVENTORY_SOURCES: CitySourceLink[] = [
   { city: 'Vienna', label: 'Stadt Wien Open Data - Baumkataster (BAUMKATOGD, CC BY 4.0; Datenquelle: Stadt Wien - data.wien.gv.at)', url: 'https://www.data.gv.at/katalog/dataset/c91a4635-8b7d-43fe-9b27-d95dec8392a7' },
   { city: 'Waltham', label: 'Community submissions, OpenStreetMap and the Boston metro aerial-imagery run (no municipal inventory)' },
   { city: 'Washington, DC', label: 'Open Data DC (Urban Forestry Street Trees)', url: 'https://opendata.dc.gov/datasets/DCGIS::urban-forestry-street-trees' },
+  { city: 'Washington, DC', label: 'National Park Service - Cherry Trees, National Mall and Memorial Parks (public domain)', url: 'https://www.arcgis.com/home/item.html?id=5a35a9920b054e33a4d8ae08cb41592a' },
+  { city: 'Washington, DC', label: 'Tree height: DDOT DC Estimated Trees, 2022 LiDAR (CC BY 4.0)', url: 'https://opendata.dc.gov/datasets/b144ccc8c2824ee080e41d0ef5a3f396' },
   { city: 'Waterloo', label: 'City of Waterloo - Street Tree Inventory (Waterloo Open Data User Licence)', url: 'https://data.waterloo.ca/datasets/2447415303e74bb9acdf0f43c2236b72' },
   { city: 'Watertown', label: 'City of Watertown - 2022 Tree Inventory (MapGeo)', url: 'https://watertownma.mapgeo.io/' },
   { city: 'Welland', label: 'City of Welland Open Data - Welland Trees (Open Government Licence - City of Welland; contains information licensed under the Open Government Licence - City of Welland)', url: 'https://www.arcgis.com/home/item.html?id=afcb6b5308de40b1830a3ebb2369a83b' },

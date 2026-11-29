@@ -18,12 +18,15 @@ County, Alexandria, Fairfax County, Montgomery and Prince George's), whose
 county lines meet it.
 """
 territory = [[38.7916, 38.9959, -77.1198, -76.9093]]
-municipal_sources = ["WASHINGTONDC_OPENDATA"]
+municipal_sources = ["WASHINGTONDC_OPENDATA", "NPS_NAMA_CHERRY"]
 dedup_note = """
 35.1% over n=558.
 """
 dedup_cell_metres = 10
-data_freshness = "probe"
+data_freshness_note = """
+defined in the city model: the greatest of its two municipal probes
+"""
+data_freshness = "model"
 data_freshness_comment = "when Washington DC data is through"
 osm_freshness_comment = "GCS publication time of Washington DC's staged OSM parquet"
 satellite = true
@@ -31,18 +34,34 @@ predicted = true
 
 [labels]
 WASHINGTONDC_OPENDATA = "Open Data DC"
+NPS_NAMA_CHERRY = "National Park Service (National Mall cherry trees)"
 
 [[tree_sources]]
 label = "Open Data DC (Urban Forestry Street Trees)"
 url = "https://opendata.dc.gov/datasets/DCGIS::urban-forestry-street-trees"
+
+[[tree_sources]]
+label = "National Park Service - Cherry Trees, National Mall and Memorial Parks (public domain)"
+url = "https://www.arcgis.com/home/item.html?id=5a35a9920b054e33a4d8ae08cb41592a"
+
+[[tree_sources]]
+label = "Tree height: DDOT DC Estimated Trees, 2022 LiDAR (CC BY 4.0)"
+url = "https://opendata.dc.gov/datasets/b144ccc8c2824ee080e41d0ef5a3f396"
 
 [[landmark_sources]]
 label = "No landmark dataset in production yet (empty placeholder parquet)"
 
 [jobs.city]
 schedule = "0 40 11 * * *"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 2400
+memory_mb = 6144
+note = """
+Memory is for the LIDAR height lookup (canopy-uswas): Boston's 6.4M-cell
+table cost about 0.2 GiB per million cells in its city build, and DC's two
+layers stage about 12M (2026-11-29 samples: 8.5 cells a crown, 83% of a
+Rock Creek box under a crown, 42% of Capitol Hill, 12% downtown).  Boston's
+size, an executor that exists; measure the first build and trim.
+"""
 
 [jobs.osm]
 schedule = "0 30 2 * * FRI"

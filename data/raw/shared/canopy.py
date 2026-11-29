@@ -26,18 +26,20 @@ The table this module builds is that question precomputed on a grid, the way
     cell up, and carries the crown's height through the cluster merge.
 
 Circles, not the crowns' own polygons, so every source has one shape:
-Boston publishes centroids and a radius only, and Cambridge's radius is the
-equal-area radius of its polygon.  The ~10% of area a circle misses on an
+Boston publishes centroids and a radius only, Cambridge's radius is the
+equal-area radius of its polygon, DC's street trees carry a crown area and
+its LIDAR trees a crown width (`CanopyLayer.radius_kind`).  The ~10% of area a circle misses on an
 elongated crown is a tree on the edge going unmatched, not a wrong height.
 
-Heights are published in US feet by both cities and converted here; the
-staged column is metres.  Both surveys are 2024 snapshots that will not move
-until the next survey, so the job that stages this runs by hand, not on a
-cron (see docs/TREE_HEIGHT.md).
+Heights are published in US feet by every city so far and converted here;
+the staged column is metres.  The surveys are one-off snapshots (Boston's and
+Cambridge's 2024, DC's 2022) that will not move until the next flight, so the
+job that stages this runs by hand, not on a cron (see docs/TREE_HEIGHT.md).
 """
 
 from __future__ import annotations
 
+import math
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -64,6 +66,7 @@ FEET_TO_METRES = 0.3048
 # survey, a portal republishes one, or the rasteriser below changes.
 CANOPY_STAGED_THROUGH: dict[str, datetime] = {
     "USBOS": datetime(2026, 10, 29, tzinfo=timezone.utc),
+    "USWAS": datetime(2026, 11, 29, tzinfo=timezone.utc),
 }
 
 # A crown shorter than this is a shrub or a hedge the segmentation kept, and a
@@ -93,6 +96,11 @@ class CanopyLayer:
     radius_field: str
     geometry: str  # 'point' (centroids) or 'polygon' (crowns; read as centroids)
     survey_year: int
+    # What *radius_field* measures, in feet or square feet: the crown's
+    # 'radius', its 'diameter' (a crown width), or its 'area', which is read
+    # as the equal-area circle's radius.
+    radius_kind: str = "radius"
+    where: str = "1=1"
 
 
 CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
@@ -121,6 +129,55 @@ CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
             radius_field="Radius",
             geometry="polygon",
             survey_year=2024,
+        ),
+    ),
+    "USWAS": (
+        # The District's own street trees, each carrying the LIDAR crown the
+        # Urban Forestry Division matched to it: `MAX_CROWN_HEIGHT` (feet,
+        # the crown's highest return over the ground) and `CROWN_AREA`
+        # (square feet).  165k of the layer's 224k points have both.  The
+        # point is the inventory trunk, so each street tree finds its own
+        # crown at distance zero.  These crowns are the reason the second
+        # layer has holes: see below.
+        CanopyLayer(
+            label="DC_UFD_LIDAR",
+            layer=FeatureLayer(
+                "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/"
+                "Urban_Tree_Canopy/MapServer/23",
+                timeout=180,
+            ),
+            height_field="MAX_CROWN_HEIGHT",
+            radius_field="CROWN_AREA",
+            radius_kind="area",
+            geometry="point",
+            # The layer does not say which flight; DC's last is 2022.
+            survey_year=2022,
+            where="RETIREDDT IS NULL AND MAX_CROWN_HEIGHT > 0 AND CROWN_AREA > 0",
+        ),
+        # DDOT's "DC Estimated Trees": 1.23M trees off the District's 2022
+        # LIDAR by Esri's "Extract Trees using Cluster Analysis", every tree
+        # the Urban Forestry Division does not manage (park, federal,
+        # private), with `Height` (feet) and `Width` (crown width, feet).
+        # LIDAR trees within 2 m of a UFD tree were removed as duplicates,
+        # which is why the UFD crowns above are staged beside them.  CC BY
+        # 4.0.  Not the "DC Trees" layer (Urban_Tree_Canopy/MapServer/11):
+        # that one has the same points, but its heights are i-Tree's
+        # species-adjusted output (the median is half the LIDAR's) and its
+        # species are imputed, so it is not read at all.  `Width` is itself
+        # modelled from the height (about 0.66 x for tall trees), so for these
+        # crowns the radius says no more than the height does.
+        CanopyLayer(
+            label="DC_LIDAR_2022",
+            layer=FeatureLayer(
+                "https://services.arcgis.com/neT9SoYxizqTHZPH/arcgis/rest/services/"
+                "DC_Estimated_Trees/FeatureServer/0",
+                timeout=180,
+            ),
+            height_field="Height",
+            radius_field="Width",
+            radius_kind="diameter",
+            geometry="point",
+            survey_year=2022,
         ),
     ),
 }
@@ -174,6 +231,17 @@ def _as_float(value) -> float | None:
     return number if number == number else None
 
 
+def crown_radius_ft(source: CanopyLayer, value: float) -> float:
+    """*value* of the layer's radius field as a radius, in feet."""
+    if source.radius_kind == "radius":
+        return value
+    if source.radius_kind == "diameter":
+        return value / 2
+    if source.radius_kind == "area":
+        return math.sqrt(value / math.pi) if value > 0 else 0.0
+    raise ValueError(f"{source.label}: unknown radius_kind {source.radius_kind!r}")
+
+
 def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
     """One layer's crowns as centroid, height and radius, in metres.
 
@@ -185,6 +253,7 @@ def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
     for page in iter_features(
         source.layer,
         out_fields=f"OBJECTID,{source.height_field},{source.radius_field}",
+        where=source.where,
         return_geometry=source.geometry == "point",
         extra_params=extra,
     ):
@@ -202,7 +271,7 @@ def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
             columns["latitude"].append(point.get("y"))
             columns["longitude"].append(point.get("x"))
             columns["height_m"].append(round(height_ft * FEET_TO_METRES, 2))
-            columns["radius_m"].append(round(radius_ft * FEET_TO_METRES, 2))
+            columns["radius_m"].append(round(crown_radius_ft(source, radius_ft) * FEET_TO_METRES, 2))
         print(f"{source.label}: {len(columns['crown_id'])} crowns read", file=sys.stderr)
     return pa.table(columns, schema=CROWN_SCHEMA)
 

@@ -5264,14 +5264,19 @@ schedule = "0 0 15 * * SAT,TUE"
 timeout_seconds = 1200
 memory_mb = 1024
 
+# Memory is for the LIDAR height lookup (canopy-uswas): Boston's 6.4M-cell
+# table cost about 0.2 GiB per million cells in its city build, and DC's two
+# layers stage about 12M (2026-11-29 samples: 8.5 cells a crown, 83% of a
+# Rock Creek box under a crown, 42% of Capitol Hill, 12% downtown).  Boston's
+# size, an executor that exists; measure the first build and trim.
 [[cloud.job]]
 key = "city-uswas"
 name = "urban-tree-city-uswas"
 entrypoint = "raw/uswas/washingtondc_tree_info.preql"
 operation = "refresh"
 schedule = "0 40 11 * * *"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 2400
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-uswat"
@@ -7988,6 +7993,18 @@ operation = "refresh"
 timeout_seconds = 3600
 memory_mb = 3072
 
+# Washington, DC: the street trees' own LIDAR crowns (165k) and DDOT's 1.23M
+# "DC Estimated Trees" from the 2022 LIDAR.  About 1.4M crowns at up to
+# 2,000 a request, two and a half times Boston's, and the estimated trees are
+# forest crowns around 6 m across, so the raster is the bigger part.
+[[cloud.job]]
+key = "canopy-uswas"
+name = "urban-tree-canopy-uswas"
+entrypoint = "canopy_staging/uswas_canopy_staging.preql"
+operation = "refresh"
+timeout_seconds = 3600
+memory_mb = 6144
+
 # ===========================================================================
 # Per-city derived tables: predictions and the browser projection
 # ===========================================================================
@@ -9907,7 +9924,7 @@ entrypoint = "raw/uswas/washingtondc_tree_derived.preql"
 operation = "refresh"
 schedule = "0 40 11 * * *"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-uswat"

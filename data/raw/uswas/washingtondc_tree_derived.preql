@@ -5,8 +5,8 @@
 import ..city_derived;
 
 root datasource washingtondc_tree_info extends published_city_trees (
-    raw('''cast(null as float)'''): ?height_m,
-    raw('''cast(null as float)'''): ?height_crown_radius_m,
+    height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_info_v{data_version}.parquet`;
 
