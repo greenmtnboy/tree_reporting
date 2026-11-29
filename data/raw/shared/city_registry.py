@@ -226,7 +226,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USSWA": (),
     "USSYR": ("SYRACUSE_OPENDATA",),
     "USTEM": ("TEMPE_OPENDATA",),
-    "USWAS": ("WASHINGTONDC_OPENDATA",),
+    "USWAS": ("WASHINGTONDC_OPENDATA", "NPS_NAMA_CHERRY"),
     "USWAT": ("WATERTOWN",),
     "USWEL": (),
     "USWHO": ("WEST_HOLLYWOOD",),

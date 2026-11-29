@@ -246,6 +246,22 @@ end;
 # A tree whose stem nobody measured keeps its survey height, `unchecked`. A
 # shaded or out-of-band tree falls back to its predicted height on the map;
 # `height_m` keeps what the survey said, for curation.
+#
+# An imagery detection (`PREDICTED_*`, `SATELLITE_*`) has no stem to judge by,
+# but it has a crown of its own read off the image (`crown_width_m`), and that
+# is a better witness than a stem: the same `shaded` test, against the crown
+# the tree was seen to have rather than one predicted from its diameter. A
+# detection whose survey crown is past the ratio is `shaded` and publishes no
+# height (it has no predicted one to fall back to); one within it is
+# `crown_checked`. The band needs a stem, so it does not apply.
+auto height_crown_imaged <- case
+    when (data_source like 'PREDICTED_%' or data_source like 'SATELLITE_%') and crown_width_m > 0 then true
+    else false
+end;
+auto height_imaged_shaded <- case
+    when height_crown_radius_m > shaded_crown_ratio * crown_width_m / 2 then true
+    else false
+end;
 
 # The band, as multiples of the bias-corrected prediction: the residual's
 # bounds, less the correction the prediction already carries.
@@ -255,6 +271,8 @@ auto height_gate_high <- @height_gate(height_band_sigmas, height_sigma);
 
 auto height_check <- case
     when height_m is null then null
+    when height_crown_imaged and height_imaged_shaded then 'shaded'
+    when height_crown_imaged then 'crown_checked'
     when not height_stem_measured or allometric_height_m is null then 'unchecked'
     when height_shaded then 'shaded'
     when height_m > allometric_height_m * height_gate_high then 'out_of_band'
@@ -265,7 +283,7 @@ end;
 # The height the map draws: the survey's where it passed or could not be
 # checked, else nothing, and the map falls back to predicted_height_m.
 auto accepted_height_m <- case
-    when height_check = 'accepted' or height_check = 'unchecked' then height_m
+    when height_check = 'accepted' or height_check = 'crown_checked' or height_check = 'unchecked' then height_m
     else null
 end;
 

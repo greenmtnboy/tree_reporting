@@ -426,7 +426,8 @@ property <*>.ussyr_data_updated_through datetime; # when Syracuse data is throug
 property <*>.ussyr_osm_data_updated_through datetime; # GCS publication time of Syracuse's staged OSM parquet
 property <*>.ustem_data_updated_through datetime; # when Tempe data is through
 property <*>.ustem_osm_data_updated_through datetime; # mtime of Tempe's committed OSM staging parquet
-property <*>.uswas_data_updated_through datetime; # when Washington DC data is through
+# defined in the city model: the greatest of its two municipal probes
+# property <*>.uswas_data_updated_through datetime; # when Washington DC data is through
 property <*>.uswas_osm_data_updated_through datetime; # GCS publication time of Washington DC's staged OSM parquet
 property <*>.uswat_data_updated_through datetime; # when Watertown data is through
 property <*>.uswat_osm_data_updated_through datetime; # GCS publication time of Watertown's staged OSM parquet

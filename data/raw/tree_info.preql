@@ -987,7 +987,10 @@ root partial datasource tempe_tree_info extends app_city_trees ()
 complete where city = 'USTEM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustem_tree_info_v{data_version}.parquet`;
 
-root partial datasource washingtondc_tree_info extends app_city_trees ()
+root partial datasource washingtondc_tree_info extends app_city_trees (
+    height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
+)
 complete where city = 'USWAS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_info_v{data_version}.parquet`;
 

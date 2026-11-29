@@ -8,9 +8,40 @@ LIDAR canopy survey. Boston's metro is the pilot, from two surveys:
 | `BOSTON_LIDAR_2024` | [BPRD Tree_Canopy_Data_2024 / 12, Tree Centroids 2024](https://gisportal.boston.gov/arcgis/rest/services/BPRD/Tree_Canopy_Data_2024/FeatureServer/12) | 496,683 | point + `Radius` | feet (`Height` is a string column) |
 | `CAMBRIDGE_LIDAR_2024` | [ENVIRONMENTAL_TreeCanopy2024](https://www.cambridgema.gov/gis/gisdatadictionary/environmental/environmental_treecanopy2024) ([FeatureServer](https://services1.arcgis.com/WnzC35krSYGuYov4/arcgis/rest/services/Tree_Canopy_2024/FeatureServer/0)) | 60,347 | crown polygon + `Radius` | feet (`Height_ft`, 98th percentile of the nDSM) |
 
+Washington, DC is the second, from two layers off the District's LIDAR:
+
+| Survey | Layer | Crowns | Shape | Units |
+|---|---|---|---|---|
+| `DC_UFD_LIDAR` | [Urban Forestry Street Trees](https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Urban_Tree_Canopy/MapServer/23) (`MAX_CROWN_HEIGHT`, `CROWN_AREA`) | 165k of 224k street trees | the inventory trunk + crown area | feet, square feet |
+| `DC_LIDAR_2022` | [DC Estimated Trees](https://opendata.dc.gov/datasets/b144ccc8c2824ee080e41d0ef5a3f396) (DDOT, CC BY 4.0) | 1.23M | treetop point + crown `Width` | feet |
+
+The estimated trees are Esri's "Extract Trees using Cluster Analysis" run on
+the 2022 flight: every tree the Urban Forestry Division does not manage
+(parks, federal land, yards). DDOT removed any within 2 m of a UFD tree as a
+duplicate, so a street tree's own crown is missing from that layer and has
+to come from the street-tree layer's crown fields; that is why both are
+staged. Two things were checked and left out (2026-11-29):
+
+- **"DC Trees"** ([MapServer/11](https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Urban_Tree_Canopy/MapServer/11),
+  1.99M rows) is the same estimated points plus the inventory, run through
+  i-Tree Eco. Its `HEIGHT` for an estimated tree is i-Tree's, not the
+  LIDAR's (a 99 ft LIDAR tree reads 14 ft there), its 405 extra points per
+  1,113 in a Rock Creek sample are short infill with no LIDAR counterpart,
+  and every estimated row's species is imputed. None of it is read.
+- **`Width`** on the estimated trees is modelled from the height (about
+  0.66 x for tall trees), so for those crowns the radius says no more than
+  the height. That still grows with a taller neighbour's crown, so the
+  shaded gate (below) works on them, against a street tree's stem or an
+  imagery prediction's own crown; it is coarser than on the street-tree
+  crowns, whose `CROWN_AREA` is measured.
+
+The flight stops at the District line, so the county cities around DC
+publish no height.
+
 The model is `data/raw/tree_height.preql`, the builder is
 `data/raw/shared/canopy.py`, the staging job is
-`data/canopy_staging/usbos_canopy_staging.preql` (`canopy-usbos`), and the
+`data/canopy_staging/{code}_canopy_staging.preql` (`canopy-usbos`,
+`canopy-uswas`), and the
 tests are `data/raw/tests/test_tree_height.py`.
 
 ## Why it is a lookup and not a source
@@ -133,7 +164,9 @@ stem before the map draws it, and publishes the verdict as `height_check`:
 | `shaded` | the matched crown's radius (`height_crown_radius_m`, published by the city model) is more than `shaded_crown_ratio` (3) times the radius the crown model predicts from the stem | `predicted_height_m` |
 | `out_of_band` | the height is outside 3 standard deviations of the height fit's log residual for the tree's genus, either way (`height_gate_low` / `height_gate_high`, multipliers on the uncapped prediction, `allometric_height_m`) | `predicted_height_m` |
 | `accepted` | neither | `height_m` |
-| `unchecked` | no stem someone measured: imagery predictions and reviewed satellite detections (their diameter is a model's, read off the same crown), and trees whose diameter comes from their age | `height_m` |
+| `shaded` (imagery) | an imagery prediction or reviewed satellite detection whose matched crown's radius is more than `shaded_crown_ratio` times half its own crown width read off the image (`crown_width_m`) | nothing (no prediction to fall back to) |
+| `crown_checked` | an imagery detection within that ratio; the band is not applied, since its diameter is a model's read off the same crown | `height_m` |
+| `unchecked` | no stem someone measured and no imaged crown: trees whose diameter comes from their age, and detections without a crown width | `height_m` |
 
 `height_m` stays what the survey said, for curation; `accepted_height_m` is
 what passed, and is what the browser projection publishes as its `height_m`.
