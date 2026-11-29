@@ -1,0 +1,131 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Alexandria publishes no tree inventory on an open portal: a community-only
+# city (EXTENDING.md), its territory the county's real line
+# (boundaries/usalx.json), with satellite, predicted and OSM rows and no
+# municipal term in its watermark.
+
+auto usalx_published_data_updated_through <- greatest(usalx_community_data_updated_through, usalx_osm_data_updated_through, usalx_satellite_data_updated_through, usalx_predicted_data_updated_through);
+
+key usalx_source enum<string>['COMMUNITY_USALX', 'OSM_USALX', 'SATELLITE_USALX', 'PREDICTED_USALX']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usalx_source_label <- concat(usalx_source, '');
+merge usalx_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USALX's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usalx_community_update_time (
+    usalx_community_data_updated_through: usalx_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usalx_satellite_update_time (
+    usalx_satellite_data_updated_through: usalx_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# Bulk imagery predictions: the publication time of the staged file this town
+# reads, which is the Washington, DC run's (PREDICTED_STAGED_WITH).
+root datasource usalx_predicted_update_time (
+    usalx_predicted_data_updated_through: usalx_predicted_data_updated_through
+)
+file `../predicted_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded. Not a local mtime -- git does not preserve
+# it, so a committed staging file makes every fresh clone look like new data.
+root datasource usalx_osm_update_time (
+    data_updated_through: usalx_osm_data_updated_through
+)
+file `./alexandria_osm_probe.py`;
+
+# Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
+# the shared raw_* columns; a source that names a column differently re-binds
+# it here (`dbh: ?raw_dbh`).
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USALX and makes
+# it a disjoint partition, and the `where` clause is what actually filters --
+# `complete where` asserts, it does not promise a predicate.  A submission
+# recorded under another city that stands in Alexandria arrives here as USALX
+# (`territory_city` in shared/ingest.py).
+root partial datasource usalx_community_tree_info extends tree_partition (
+    data_source: usalx_source,
+    species: ?raw_species,
+)
+complete where city = 'USALX' and usalx_source = 'COMMUNITY_USALX'
+file `../community_tree_info.py`
+where city = 'USALX';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection recorded under a neighbour that stands in Alexandria is
+# re-homed the same way.
+root partial datasource usalx_satellite_tree_info extends tree_partition (
+    data_source: usalx_source,
+    species: ?raw_species,
+)
+complete where city = 'USALX' and usalx_source = 'SATELLITE_USALX'
+file `../satellite_tree_info.py`
+where city = 'USALX';
+
+
+# Bulk aerial-imagery predictions, published without per-tree review (see
+# ../predicted_tree_info.py): the rows of the Washington, DC run that
+# fall inside Alexandria.  The weakest class in the shared merge: any tree another
+# source has absorbs the prediction and takes none of its values.  No
+# `source_kept` guard: a new run at a stricter threshold may rightly shed a
+# quarter of them.
+root partial datasource usalx_predicted_tree_info extends tree_partition (
+    data_source: usalx_source,
+    species: ?raw_species,
+)
+complete where city = 'USALX' and usalx_source = 'PREDICTED_USALX'
+file `../predicted_tree_info.py`
+where city = 'USALX';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
+# by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
+# is the city's territory (tools/sync_osm_territory.py keeps it so): a
+# staged extract keeps the territory it was cut with until its next firing.
+root partial datasource usalx_osm_tree_info extends tree_partition (
+    data_source: usalx_source,
+    species: ?raw_species,
+)
+complete where city = 'USALX' and usalx_source = 'OSM_USALX'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usalx_osm_staging.parquet`
+where (raw_latitude >= 38.7852 and raw_latitude < 38.845 and raw_longitude >= -77.1444 and raw_longitude < -77.0372);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster; this city's grid
+# cell size and its calibration live in DEDUP_CELL_METRES in shared/ingest.py.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM (`test_every_city_refuses_a_collapsed_build`); predicted rows carry none.
+partial datasource alexandria_tree_info extends published_tree_info (
+    data_source: usalx_source,
+    ?species,
+    usalx_published_data_updated_through,
+)
+complete where city = 'USALX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usalx_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usalx_tree_info_v{data_version}.parquet`
+freshness by usalx_published_data_updated_through
+assert @source_kept(tree_id, usalx_source, 'OSM_USALX', 0.75);

@@ -243,6 +243,9 @@ property <*>.sgsin_data_updated_through datetime; # when Singapore data is throu
 property <*>.sgsin_osm_data_updated_through datetime; # GCS publication time of Singapore's staged OSM parquet
 property <*>.twtpe_data_updated_through datetime; # when Taipei data is through
 property <*>.twtpe_osm_data_updated_through datetime; # GCS publication time of Taipei's staged OSM parquet
+property <*>.usalx_osm_data_updated_through datetime; # GCS publication time of Alexandria's staged OSM parquet
+property <*>.usarc_data_updated_through datetime; # when Arlington County's DPR Trees layer is through
+property <*>.usarc_osm_data_updated_through datetime; # GCS publication time of Arlington County's staged OSM parquet
 property <*>.usarl_data_updated_through datetime; # when Arlington, MA data is through
 property <*>.usarl_osm_data_updated_through datetime; # GCS publication time of Arlington, MA's staged OSM parquet
 property <*>.usatl_data_updated_through datetime; # when Atlanta data is through
@@ -305,6 +308,9 @@ property <*>.useug_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.useve_osm_data_updated_through datetime; # GCS publication time of Everett's staged OSM parquet
 property <*>.usevn_data_updated_through datetime; # when Evanston data is through
 property <*>.usevn_osm_data_updated_through datetime; # GCS publication time of Evanston's staged OSM parquet
+property <*>.usfch_data_updated_through datetime; # when Falls Church's Public_Trees layer is through
+property <*>.usfch_osm_data_updated_through datetime; # GCS publication time of Falls Church's staged OSM parquet
+property <*>.usffx_osm_data_updated_through datetime; # GCS publication time of Fairfax County's staged OSM parquet
 property <*>.usfsd_data_updated_through datetime; # when Sioux Falls data is through
 property <*>.usfsd_osm_data_updated_through datetime; # GCS publication time of Sioux Falls's staged OSM parquet
 property <*>.usgeg_data_updated_through datetime; # when Spokane data is through
@@ -328,6 +334,7 @@ property <*>.uslyf_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.uslyn_osm_data_updated_through datetime; # GCS publication time of Lynn's staged OSM parquet
 property <*>.usmbh_osm_data_updated_through datetime; # GCS publication time of Marblehead's staged OSM parquet
 property <*>.usmed_osm_data_updated_through datetime; # GCS publication time of Medford's staged OSM parquet
+property <*>.usmgc_osm_data_updated_through datetime; # GCS publication time of Montgomery County, MD's staged OSM parquet
 property <*>.usmhd_data_updated_through datetime; # when Moorhead data is through
 property <*>.usmhd_osm_data_updated_through datetime; # GCS publication time of Moorhead's staged OSM parquet
 property <*>.usmil_osm_data_updated_through datetime; # GCS publication time of Milton's staged OSM parquet
@@ -345,8 +352,6 @@ property <*>.usnol_data_updated_through datetime; # when New Orleans data is thr
 property <*>.usnol_osm_data_updated_through datetime; # GCS publication time of New Orleans's staged OSM parquet
 property <*>.usnpv_data_updated_through datetime; # when Naperville data is through
 property <*>.usnpv_osm_data_updated_through datetime; # GCS publication time of Naperville's staged OSM parquet
-# property <*>.usnva_data_updated_through datetime; # derived in usnva/nova_tree_info.preql from its two inventories
-property <*>.usnva_osm_data_updated_through datetime; # GCS publication time of Northern Virginia's staged OSM parquet
 property <*>.usnwt_osm_data_updated_through datetime; # GCS publication time of Newton's staged OSM parquet
 property <*>.usnyc_data_updated_through datetime; # when NYC data is through
 property <*>.usnyc_osm_data_updated_through datetime; # GCS publication time of New York City's staged OSM parquet
@@ -358,6 +363,7 @@ property <*>.usosw_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.usoxr_data_updated_through datetime; # when Oxnard data is through
 property <*>.usoxr_osm_data_updated_through datetime; # GCS publication time of Oxnard's staged OSM parquet
 property <*>.uspea_osm_data_updated_through datetime; # GCS publication time of Peabody's staged OSM parquet
+property <*>.uspgc_osm_data_updated_through datetime; # GCS publication time of Prince George's County's staged OSM parquet
 property <*>.usphl_data_updated_through datetime; # when Philadelphia data is through
 property <*>.usphl_osm_data_updated_through datetime; # GCS publication time of Philadelphia's staged OSM parquet
 property <*>.uspie_data_updated_through datetime; # when Pinellas County data is through
@@ -432,6 +438,8 @@ property <*>.uswnc_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.uswnt_osm_data_updated_through datetime; # GCS publication time of Winthrop's staged OSM parquet
 # <<< sync_cities: city freshness
 # >>> sync_cities: predicted freshness
+property <*>.usalx_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Alexandria reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usarc_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Arlington County reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usarl_predicted_data_updated_through datetime; # GCS publication time of the Boston run Arlington, MA reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usbel_predicted_data_updated_through datetime; # GCS publication time of the Boston run Belmont reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usbev_predicted_data_updated_through datetime; # GCS publication time of the Boston run Beverly reads its predictions from (PREDICTED_STAGED_WITH)
@@ -443,11 +451,14 @@ property <*>.usche_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.usdan_predicted_data_updated_through datetime; # GCS publication time of the Boston run Danvers reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usded_predicted_data_updated_through datetime; # GCS publication time of the Boston run Dedham reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.useve_predicted_data_updated_through datetime; # GCS publication time of the Boston run Everett reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usfch_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Falls Church reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usffx_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Fairfax County reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uslax_predicted_data_updated_through datetime; # GCS publication time of Los Angeles's staged bulk imagery predictions (predicted_update_time.py)
 property <*>.uslyf_predicted_data_updated_through datetime; # GCS publication time of the Boston run Lynnfield reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uslyn_predicted_data_updated_through datetime; # GCS publication time of the Boston run Lynn reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmbh_predicted_data_updated_through datetime; # GCS publication time of the Boston run Marblehead reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmed_predicted_data_updated_through datetime; # GCS publication time of the Boston run Medford reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usmgc_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Montgomery County, MD reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmil_predicted_data_updated_through datetime; # GCS publication time of the Boston run Milton reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmld_predicted_data_updated_through datetime; # GCS publication time of the Boston run Malden reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmrs_predicted_data_updated_through datetime; # GCS publication time of the Boston run Melrose reads its predictions from (PREDICTED_STAGED_WITH)
@@ -455,6 +466,7 @@ property <*>.usnah_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.usnee_predicted_data_updated_through datetime; # GCS publication time of the Boston run Needham reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usnwt_predicted_data_updated_through datetime; # GCS publication time of the Boston run Newton reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uspea_predicted_data_updated_through datetime; # GCS publication time of the Boston run Peabody reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.uspgc_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Prince George's County reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usqcy_predicted_data_updated_through datetime; # GCS publication time of the Boston run Quincy reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usrev_predicted_data_updated_through datetime; # GCS publication time of the Boston run Revere reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussal_predicted_data_updated_through datetime; # GCS publication time of the Boston run Salem, MA reads its predictions from (PREDICTED_STAGED_WITH)

@@ -1,0 +1,146 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Arlington County's inventory was a partition of Northern Virginia (USNVA), a union
+# of Arlington, Falls Church and Fairfax County, until 2026-11.  It is its own
+# city now, its territory the county's real line (boundaries/usarc.json),
+# with community, satellite, predicted and OSM rows beside the inventory.
+
+auto usarc_published_data_updated_through <- greatest(usarc_data_updated_through, usarc_community_data_updated_through, usarc_osm_data_updated_through, usarc_satellite_data_updated_through, usarc_predicted_data_updated_through);
+
+key usarc_source enum<string>['ARLINGTON', 'COMMUNITY_USARC', 'OSM_USARC', 'SATELLITE_USARC', 'PREDICTED_USARC']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usarc_source_label <- concat(usarc_source, '');
+merge usarc_source_label into source_label;
+
+root datasource arlington_county_update_time (
+    data_updated_through: usarc_data_updated_through
+)
+file `./arlington_county_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USARC's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usarc_community_update_time (
+    usarc_community_data_updated_through: usarc_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usarc_satellite_update_time (
+    usarc_satellite_data_updated_through: usarc_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# Bulk imagery predictions: the publication time of the staged file this town
+# reads, which is the Washington, DC run's (PREDICTED_STAGED_WITH).
+root datasource usarc_predicted_update_time (
+    usarc_predicted_data_updated_through: usarc_predicted_data_updated_through
+)
+file `../predicted_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded. Not a local mtime -- git does not preserve
+# it, so a committed staging file makes every fresh clone look like new data.
+root datasource usarc_osm_update_time (
+    data_updated_through: usarc_osm_data_updated_through
+)
+file `./arlington_county_osm_probe.py`;
+
+# Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
+# the shared raw_* columns; a source that names a column differently re-binds
+# it here (`dbh: ?raw_dbh`).
+
+root partial datasource arlington_county_raw_tree_info extends tree_partition (
+    data_source: usarc_source,
+    species: ?raw_species,
+)
+complete where city = 'USARC' and usarc_source = 'ARLINGTON'
+file `./arlington_county_tree_info.py`;
+
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USARC and makes
+# it a disjoint partition, and the `where` clause is what actually filters --
+# `complete where` asserts, it does not promise a predicate.  A submission
+# recorded under another city that stands in Arlington County arrives here as USARC
+# (`territory_city` in shared/ingest.py).
+root partial datasource usarc_community_tree_info extends tree_partition (
+    data_source: usarc_source,
+    species: ?raw_species,
+)
+complete where city = 'USARC' and usarc_source = 'COMMUNITY_USARC'
+file `../community_tree_info.py`
+where city = 'USARC';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection recorded under a neighbour that stands in Arlington County is
+# re-homed the same way.
+root partial datasource usarc_satellite_tree_info extends tree_partition (
+    data_source: usarc_source,
+    species: ?raw_species,
+)
+complete where city = 'USARC' and usarc_source = 'SATELLITE_USARC'
+file `../satellite_tree_info.py`
+where city = 'USARC';
+
+
+# Bulk aerial-imagery predictions, published without per-tree review (see
+# ../predicted_tree_info.py): the rows of the Washington, DC run that
+# fall inside Arlington County.  The weakest class in the shared merge: any tree another
+# source has absorbs the prediction and takes none of its values.  No
+# `source_kept` guard: a new run at a stricter threshold may rightly shed a
+# quarter of them.
+root partial datasource usarc_predicted_tree_info extends tree_partition (
+    data_source: usarc_source,
+    species: ?raw_species,
+)
+complete where city = 'USARC' and usarc_source = 'PREDICTED_USARC'
+file `../predicted_tree_info.py`
+where city = 'USARC';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
+# by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
+# is the city's territory (tools/sync_osm_territory.py keeps it so): a
+# staged extract keeps the territory it was cut with until its next firing.
+root partial datasource usarc_osm_tree_info extends tree_partition (
+    data_source: usarc_source,
+    species: ?raw_species,
+)
+complete where city = 'USARC' and usarc_source = 'OSM_USARC'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usarc_osm_staging.parquet`
+where (raw_latitude >= 38.8273 and raw_latitude < 38.9344 and raw_longitude >= -77.1723 and raw_longitude < -77.0321);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster; this city's grid
+# cell size and its calibration live in DEDUP_CELL_METRES in shared/ingest.py.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The two `@source_kept` lines are the same guard
+# for the inventory and OSM (`test_every_city_refuses_a_collapsed_build`);
+# predicted rows carry none.
+partial datasource arlington_county_tree_info extends published_tree_info (
+    data_source: usarc_source,
+    ?species,
+    usarc_published_data_updated_through,
+)
+complete where city = 'USARC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usarc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usarc_tree_info_v{data_version}.parquet`
+freshness by usarc_published_data_updated_through
+assert @source_kept(tree_id, usarc_source, 'ARLINGTON', 0.75)
+assert @source_kept(tree_id, usarc_source, 'OSM_USARC', 0.75);

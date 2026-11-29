@@ -1,0 +1,146 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Falls Church's inventory was a partition of Northern Virginia (USNVA), a union
+# of Arlington, Falls Church and Fairfax County, until 2026-11.  It is its own
+# city now, its territory the county's real line (boundaries/usfch.json),
+# with community, satellite, predicted and OSM rows beside the inventory.
+
+auto usfch_published_data_updated_through <- greatest(usfch_data_updated_through, usfch_community_data_updated_through, usfch_osm_data_updated_through, usfch_satellite_data_updated_through, usfch_predicted_data_updated_through);
+
+key usfch_source enum<string>['FALLS_CHURCH', 'COMMUNITY_USFCH', 'OSM_USFCH', 'SATELLITE_USFCH', 'PREDICTED_USFCH']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usfch_source_label <- concat(usfch_source, '');
+merge usfch_source_label into source_label;
+
+root datasource falls_church_update_time (
+    data_updated_through: usfch_data_updated_through
+)
+file `./falls_church_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USFCH's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usfch_community_update_time (
+    usfch_community_data_updated_through: usfch_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usfch_satellite_update_time (
+    usfch_satellite_data_updated_through: usfch_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# Bulk imagery predictions: the publication time of the staged file this town
+# reads, which is the Washington, DC run's (PREDICTED_STAGED_WITH).
+root datasource usfch_predicted_update_time (
+    usfch_predicted_data_updated_through: usfch_predicted_data_updated_through
+)
+file `../predicted_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded. Not a local mtime -- git does not preserve
+# it, so a committed staging file makes every fresh clone look like new data.
+root datasource usfch_osm_update_time (
+    data_updated_through: usfch_osm_data_updated_through
+)
+file `./falls_church_osm_probe.py`;
+
+# Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
+# the shared raw_* columns; a source that names a column differently re-binds
+# it here (`dbh: ?raw_dbh`).
+
+root partial datasource falls_church_raw_tree_info extends tree_partition (
+    data_source: usfch_source,
+    species: ?raw_species,
+)
+complete where city = 'USFCH' and usfch_source = 'FALLS_CHURCH'
+file `./falls_church_tree_info.py`;
+
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USFCH and makes
+# it a disjoint partition, and the `where` clause is what actually filters --
+# `complete where` asserts, it does not promise a predicate.  A submission
+# recorded under another city that stands in Falls Church arrives here as USFCH
+# (`territory_city` in shared/ingest.py).
+root partial datasource usfch_community_tree_info extends tree_partition (
+    data_source: usfch_source,
+    species: ?raw_species,
+)
+complete where city = 'USFCH' and usfch_source = 'COMMUNITY_USFCH'
+file `../community_tree_info.py`
+where city = 'USFCH';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection recorded under a neighbour that stands in Falls Church is
+# re-homed the same way.
+root partial datasource usfch_satellite_tree_info extends tree_partition (
+    data_source: usfch_source,
+    species: ?raw_species,
+)
+complete where city = 'USFCH' and usfch_source = 'SATELLITE_USFCH'
+file `../satellite_tree_info.py`
+where city = 'USFCH';
+
+
+# Bulk aerial-imagery predictions, published without per-tree review (see
+# ../predicted_tree_info.py): the rows of the Washington, DC run that
+# fall inside Falls Church.  The weakest class in the shared merge: any tree another
+# source has absorbs the prediction and takes none of its values.  No
+# `source_kept` guard: a new run at a stricter threshold may rightly shed a
+# quarter of them.
+root partial datasource usfch_predicted_tree_info extends tree_partition (
+    data_source: usfch_source,
+    species: ?raw_species,
+)
+complete where city = 'USFCH' and usfch_source = 'PREDICTED_USFCH'
+file `../predicted_tree_info.py`
+where city = 'USFCH';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
+# by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
+# is the city's territory (tools/sync_osm_territory.py keeps it so): a
+# staged extract keeps the territory it was cut with until its next firing.
+root partial datasource usfch_osm_tree_info extends tree_partition (
+    data_source: usfch_source,
+    species: ?raw_species,
+)
+complete where city = 'USFCH' and usfch_source = 'OSM_USFCH'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usfch_osm_staging.parquet`
+where (raw_latitude >= 38.8724 and raw_latitude < 38.8999 and raw_longitude >= -77.195 and raw_longitude < -77.1497);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster; this city's grid
+# cell size and its calibration live in DEDUP_CELL_METRES in shared/ingest.py.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The two `@source_kept` lines are the same guard
+# for the inventory and OSM (`test_every_city_refuses_a_collapsed_build`);
+# predicted rows carry none.
+partial datasource falls_church_tree_info extends published_tree_info (
+    data_source: usfch_source,
+    ?species,
+    usfch_published_data_updated_through,
+)
+complete where city = 'USFCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfch_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usfch_tree_info_v{data_version}.parquet`
+freshness by usfch_published_data_updated_through
+assert @source_kept(tree_id, usfch_source, 'FALLS_CHURCH', 0.75)
+assert @source_kept(tree_id, usfch_source, 'OSM_USFCH', 0.75);

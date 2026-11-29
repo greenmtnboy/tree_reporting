@@ -117,6 +117,8 @@ property <*>.nzwlg_community_data_updated_through datetime; # when approved comm
 property <*>.ptlis_community_data_updated_through datetime; # when approved community submissions for PTLIS are through
 property <*>.sgsin_community_data_updated_through datetime; # when approved community submissions for SGSIN are through
 property <*>.twtpe_community_data_updated_through datetime; # when approved community submissions for TWTPE are through
+property <*>.usalx_community_data_updated_through datetime; # when approved community submissions for USALX are through
+property <*>.usarc_community_data_updated_through datetime; # when approved community submissions for USARC are through
 property <*>.usarl_community_data_updated_through datetime; # when approved community submissions for USARL are through
 property <*>.usatl_community_data_updated_through datetime; # when approved community submissions for USATL are through
 property <*>.usaur_community_data_updated_through datetime; # when approved community submissions for USAUR are through
@@ -151,6 +153,8 @@ property <*>.useln_community_data_updated_through datetime; # when approved comm
 property <*>.useug_community_data_updated_through datetime; # when approved community submissions for USEUG are through
 property <*>.useve_community_data_updated_through datetime; # when approved community submissions for USEVE are through
 property <*>.usevn_community_data_updated_through datetime; # when approved community submissions for USEVN are through
+property <*>.usfch_community_data_updated_through datetime; # when approved community submissions for USFCH are through
+property <*>.usffx_community_data_updated_through datetime; # when approved community submissions for USFFX are through
 property <*>.usfsd_community_data_updated_through datetime; # when approved community submissions for USFSD are through
 property <*>.usgeg_community_data_updated_through datetime; # when approved community submissions for USGEG are through
 property <*>.usgjt_community_data_updated_through datetime; # when approved community submissions for USGJT are through
@@ -165,6 +169,7 @@ property <*>.uslyf_community_data_updated_through datetime; # when approved comm
 property <*>.uslyn_community_data_updated_through datetime; # when approved community submissions for USLYN are through
 property <*>.usmbh_community_data_updated_through datetime; # when approved community submissions for USMBH are through
 property <*>.usmed_community_data_updated_through datetime; # when approved community submissions for USMED are through
+property <*>.usmgc_community_data_updated_through datetime; # when approved community submissions for USMGC are through
 property <*>.usmhd_community_data_updated_through datetime; # when approved community submissions for USMHD are through
 property <*>.usmil_community_data_updated_through datetime; # when approved community submissions for USMIL are through
 property <*>.usmld_community_data_updated_through datetime; # when approved community submissions for USMLD are through
@@ -176,7 +181,6 @@ property <*>.usnap_community_data_updated_through datetime; # when approved comm
 property <*>.usnee_community_data_updated_through datetime; # when approved community submissions for USNEE are through
 property <*>.usnol_community_data_updated_through datetime; # when approved community submissions for USNOL are through
 property <*>.usnpv_community_data_updated_through datetime; # when approved community submissions for USNPV are through
-property <*>.usnva_community_data_updated_through datetime; # when approved community submissions for USNVA are through
 property <*>.usnwt_community_data_updated_through datetime; # when approved community submissions for USNWT are through
 property <*>.usnyc_community_data_updated_through datetime; # when approved community submissions for USNYC are through
 property <*>.usoak_community_data_updated_through datetime; # when approved community submissions for USOAK are through
@@ -184,6 +188,7 @@ property <*>.usopk_community_data_updated_through datetime; # when approved comm
 property <*>.usosw_community_data_updated_through datetime; # when approved community submissions for USOSW are through
 property <*>.usoxr_community_data_updated_through datetime; # when approved community submissions for USOXR are through
 property <*>.uspea_community_data_updated_through datetime; # when approved community submissions for USPEA are through
+property <*>.uspgc_community_data_updated_through datetime; # when approved community submissions for USPGC are through
 property <*>.usphl_community_data_updated_through datetime; # when approved community submissions for USPHL are through
 property <*>.uspie_community_data_updated_through datetime; # when approved community submissions for USPIE are through
 property <*>.uspit_community_data_updated_through datetime; # when approved community submissions for USPIT are through

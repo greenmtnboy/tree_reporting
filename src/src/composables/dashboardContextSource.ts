@@ -657,6 +657,18 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Tropical & Subtropical Moist Broadleaf Forests',
     realm: 'indo_malay',
   },
+  USALX: {
+    ecoregionId: 399, // Southeast US conifer savannas
+    usdaZone: 7,
+    biome: 'Temperate Grasslands, Savannas & Shrublands',
+    realm: 'nearctic',
+  },
+  USARC: {
+    ecoregionId: 399, // Southeast US conifer savannas
+    usdaZone: 7,
+    biome: 'Temperate Grasslands, Savannas & Shrublands',
+    realm: 'nearctic',
+  },
   USARL: {
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
@@ -861,6 +873,18 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
+  USFCH: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  USFFX: {
+    ecoregionId: 330, // Appalachian Piedmont forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USFSD: {
     ecoregionId: 388, // Central Tallgrass prairie
     usdaZone: 5,
@@ -945,6 +969,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'nearctic',
   },
+  USMGC: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USMHD: {
     ecoregionId: 397, // Northern Tallgrass prairie
     usdaZone: 4,
@@ -1011,12 +1041,6 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
-  USNVA: {
-    ecoregionId: 330, // Appalachian Piedmont forests
-    usdaZone: 7,
-    biome: 'Temperate Broadleaf & Mixed Forests',
-    realm: 'nearctic',
-  },
   USNWT: {
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
@@ -1057,6 +1081,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
     biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  USPGC: {
+    ecoregionId: 399, // Southeast US conifer savannas
+    usdaZone: 7,
+    biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
   USPHL: {

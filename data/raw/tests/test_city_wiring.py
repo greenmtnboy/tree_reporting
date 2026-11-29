@@ -309,7 +309,8 @@ def test_city_is_attributed(code: str):
         lines = [
             line
             for line in catalog_block(const).splitlines()
-            if f"city: '{name}'" in line
+            # sync_cities double-quotes a name with an apostrophe (Prince George's County).
+            if f"city: '{name}'" in line or f'city: "{name}"' in line
         ]
         assert lines, (
             f"{code} ({name}) has no entry in {const} in "

@@ -192,15 +192,16 @@ def test_denver_is_its_own_line():
 
 
 def test_a_polygon_inside_a_rectangle_city_is_carved_out_of_it():
-    """The District against Northern Virginia's staircase, Oakland's bay line
-    against San Francisco's box.  Los Angeles was a box with Santa Monica
+    """Oakland's bay line against San Francisco's box.  (The District was carved
+    out of Northern Virginia's staircase until the Virginia counties became
+    polygon cities.)  Los Angeles was a box with Santa Monica
     carved out; it is a polygon now (with West Hollywood's), so the two
     simply meet and nothing is carved."""
     assert carved_out_of("USLAX") == ()
     assert in_city_territory("USSMO", 34.0100, -118.4960)  # the pier
     assert not in_city_territory("USLAX", 34.0100, -118.4960)
     assert in_city_territory("USLAX", 34.0522, -118.2437)  # downtown Los Angeles
-    assert "USWAS" in carved_out_of("USNVA") and "USOAK" in carved_out_of("USSFO")
+    assert "USOAK" in carved_out_of("USSFO") and carved_out_of("USARC") == ()
 
 
 def test_a_row_is_rehomed_within_its_family_and_nowhere_else():
@@ -271,12 +272,20 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (43.288, -79.790): ("CAHAM", "CABUR"),  # Hamilton Beach Strip
         (43.302, -79.860): ("CABUR", "CAHAM"),  # Aldershot
         (43.326, -79.800): ("CABUR", "CAHAM"),  # downtown Burlington
-        (38.896, -77.072): ("USNVA", "USWAS"),  # Rosslyn
-        (38.905, -77.065): ("USWAS", "USNVA"),  # Georgetown
-        (38.871, -77.056): ("USNVA", "USWAS"),  # the Pentagon
-        (38.889, -77.050): ("USWAS", "USNVA"),  # Lincoln Memorial
-        (38.851, -77.040): ("USNVA", "USWAS"),  # Reagan National
-        (38.805, -77.045): ("USNVA", "USWAS"),  # Old Town Alexandria
+        (38.896, -77.072): ("USARC", "USWAS"),  # Rosslyn
+        (38.905, -77.065): ("USWAS", "USARC"),  # Georgetown
+        (38.871, -77.056): ("USARC", "USWAS"),  # the Pentagon
+        (38.889, -77.050): ("USWAS", "USARC"),  # Lincoln Memorial
+        (38.851, -77.040): ("USARC", "USWAS"),  # Reagan National
+        (38.805, -77.045): ("USALX", "USWAS"),  # Old Town Alexandria
+        (38.9807, -77.0910): ("USMGC", "USWAS"),  # downtown Bethesda
+        (38.9907, -77.0261): ("USMGC", "USWAS"),  # downtown Silver Spring
+        (38.9601, -77.0757): ("USWAS", "USMGC"),  # Friendship Heights, DC side
+        (38.9807, -76.9369): ("USPGC", "USMGC"),  # College Park
+        (38.8828, -76.9161): ("USPGC", "USWAS"),  # Capitol Heights
+        (38.7830, -77.0168): ("USPGC", "USALX"),  # National Harbor
+        (38.8823, -77.1711): ("USFCH", "USFFX"),  # Falls Church, an enclave of Fairfax County
+        (38.9187, -77.2311): ("USFFX", "USARC"),  # Tysons
     }
     for (lat, lon), (owner, other) in cases.items():
         assert in_city_territory(owner, lat, lon), (lat, lon, owner)
@@ -288,8 +297,8 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
 # ---------------------------------------------------------------------------
 #
 # The extract fetches only the territory, but a staged file keeps the one it
-# was cut with until the city's weekly re-extract: when USNVA carved Arlington
-# out of USWAS (#171), USWAS's staged file still held 7,115 Virginia trees and
+# was cut with until the city's weekly re-extract: when Northern Virginia (USNVA,
+# since split into its counties) carved Arlington out of USWAS (#171), USWAS's staged file still held 7,115 Virginia trees and
 # the rollup carried 5,153 OSM ids under both cities.  Each model filters on
 # read, so a territory change takes effect on the next city build.
 
@@ -349,4 +358,4 @@ def test_the_published_boundaries_are_the_files():
 
 def test_osm_cities_are_every_city_with_a_staged_extract():
     """The parametrized check above covers every city whose model reads one."""
-    assert {"USWAS", "USNVA", "USBOS", "CAMTL", "CALON"} <= set(_osm_models())
+    assert {"USWAS", "USARC", "USBOS", "CAMTL", "CALON"} <= set(_osm_models())
