@@ -235,9 +235,7 @@ test('enlarged sprite edges stay sharp and all materials share one draw and four
         gl.readPixels(Math.round(anchor.x + x * 190), canvas.height - Math.round(anchor.y + y * 190), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, value)
         return Array.from(value)
       }
-      // A shrub's stems show only at its foot, and its mound is low.
-      const shrub = crown.category === 'shrub'
-      return { form: crown.category, trunk: pixel(0, shrub ? -0.03 : -0.1), leaf: pixel(0, crown.category === 'palm' ? -0.75 : shrub ? -0.3 : -0.55), bloom: crown.category === 'ornamental' ? pixel(-0.1, -0.63) : null }
+      return { form: crown.category, trunk: pixel(0, -0.1), leaf: pixel(0, crown.category === 'palm' ? -0.75 : -0.55), bloom: crown.category === 'ornamental' ? pixel(-0.1, -0.63) : null }
     })
     // Count actual draw submissions for the custom layer, excluding basemap.
     let draws = 0
