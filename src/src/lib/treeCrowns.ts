@@ -20,6 +20,12 @@ export const MIN_SPRITE_PX = 4
 /** Metres; the crown a desktop sprite is drawn with when the tree has no measured or predicted width. */
 export const DEFAULT_CROWN_WIDTH = 6
 /**
+ * How much darker a tree's own colour is in the faint rim every renderer draws round it, a pixel
+ * or so inside its edge: neighbouring trees of one colour then read as trees, not one blob. From
+ * the distance each shader already has, so it costs no texture read or draw.
+ */
+export const TREE_RIM_DARKEN = 0.2
+/**
  * Desktop sprites seen from above. An upright sprite shortens with the angle the camera looks
  * down at it (by the cosine of that elevation), and between these two elevations it turns into
  * a disc of its crown: the tree as seen from overhead, foreshortened to sin(elevation) as tall as

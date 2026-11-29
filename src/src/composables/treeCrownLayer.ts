@@ -4,7 +4,7 @@ import {
   CROWN_DISTANCE_FULL, CROWN_DISTANCE_MAX, SPRITE_DISTANCE_KEY, SPRITE_LIMIT_KEY, CROWN_ZOOM_START,
   crownZoomOpacity, mercatorPoint, metersPerMercatorUnit,
   spriteOpacity, SPRITE_CROWN_ZOOM_START, MIN_SPRITE_PX, REACH_FADE,
-  SPRITE_TOPDOWN_START_DEG, SPRITE_TOPDOWN_FULL_DEG, spriteViewShape,
+  SPRITE_TOPDOWN_START_DEG, SPRITE_TOPDOWN_FULL_DEG, spriteViewShape, TREE_RIM_DARKEN,
   type CrownCamera, type TreeRenderView,
 } from '../lib/treeCrowns'
 import { CROWN_STRIDE as STRIDE, emptyCrownBatch, type CrownBatch, type CrownBatchOptions, type SpriteCellGeometry } from '../lib/crownBatch'
@@ -701,7 +701,10 @@ export class TreeCrownLayer implements CustomLayerInterface {
           vec3 aa = vec3(sideAA);
           vec3 coverage = smoothstep(vec3(0.5) - aa, vec3(0.5) + aa, distance);
           vec4 trunk = vec4(vec3(93.0, 64.0, 55.0) / 255.0 * coverage.r, coverage.r);
-          vec4 foliage = vec4(v_color.rgb * material.a * coverage.g, coverage.g);
+          // The faint rim, a pixel inside the foliage's edge (aa is half a pixel in the channel's
+          // units); gone on a sprite too small for the channel's range to hold it.
+          float rim = (1.0 - smoothstep(0.5 + 2.0 * aa.g, 0.5 + 3.0 * aa.g, distance.g)) * (1.0 - smoothstep(0.12, 0.16, aa.g));
+          vec4 foliage = vec4(v_color.rgb * material.a * (1.0 - ${TREE_RIM_DARKEN.toFixed(2)} * rim) * coverage.g, coverage.g);
           // A blossom on the crown's shaded underside takes most of that shade.
           vec4 blooms = vec4(vec3(248.0, 187.0, 208.0) / 255.0 * mix(1.0, material.a, 0.7) * coverage.b, coverage.b);
           vec4 tree = foliage + trunk * (1.0 - foliage.a);
@@ -727,7 +730,9 @@ export class TreeCrownLayer implements CustomLayerInterface {
           // Overlapping foliage masses break up large areas of one colour (baked in the atlas's
           // alpha, treeCrownShapeAtlas foliageShade); faded out at marker sizes, where the
           // contour alone carries the form.
-          float value = 1.0 - 0.07 * rim - visible * (0.15 * stroke + shade);
+          // The faint rim a pixel inside the outline (crown.x is in pixels), on a crown big enough for it.
+          float edgeRim = (1.0 - smoothstep(0.8, 1.8, -crown.x)) * smoothstep(6.0, 12.0, crown.z);
+          float value = (1.0 - 0.07 * rim - visible * (0.15 * stroke + shade)) * (1.0 - ${TREE_RIM_DARKEN.toFixed(2)} * edgeRim);
           vec3 lit = v_color.rgb * value;
           float petals = v_flowering * visible * (1.0 - smoothstep(-0.5, 0.5, crown.y));
           lit = mix(lit, vec3(248.0, 187.0, 208.0) / 255.0, petals * 0.86);
