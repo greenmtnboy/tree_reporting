@@ -33,6 +33,9 @@ async function withDuckDB<T>(fn: (conn: Awaited<ReturnType<DuckDBInstance['conne
 // the edge cache (the old ETag) and the next the new object, and DuckDB aborts
 // the read ("this likely means the remote file has changed"). A query string
 // of its own for this run sends every read to the object as it is now.
+// Cities a PR retires: the live manifest lists them until publish-world-blocks runs
+// after the merge. Drop a code once the rebuilt manifest no longer names it.
+const RETIRED_CITIES = new Set(['USNVA'])
 const RUN_CB = Math.floor(Math.random() * 2 ** 32)
 const fresh = (url: string) => `${url}${url.includes('?') ? '&' : '?'}cb=${RUN_CB}`
 
@@ -250,6 +253,7 @@ describe('parquet schema', () => {
     expect([...manifest.blocks.values()].reduce((n, b) => n + b.rows, 0)).toBe(manifest.trees)
     // Every bookmark the manifest lists is a city the app knows, and holds trees.
     for (const city of manifest.cities) {
+      if (RETIRED_CITIES.has(city.code)) continue
       expect(CITY_CONFIG[city.code], `${city.code} is in the manifest but not in cityConfig.json`).toBeTruthy()
       expect(city.trees).toBeGreaterThan(0)
     }
