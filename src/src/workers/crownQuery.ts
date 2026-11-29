@@ -90,6 +90,6 @@ WITH ${baseQuery === null ? '' : `${source.trees ? `trees AS (${source.trees}), 
     AND EXISTS (SELECT 1 FROM base WHERE base.tree_id = tf.tree_id)`}
 )
 SELECT id, lng, lat, width, measured, color, category, dbh, height, notable, species_code FROM nearby
-${camera.bounds ? '' : `WHERE width IS NOT NULL AND distance_squared < ${CROWN_DISTANCE_MAX ** 2}`}
+${camera.bounds ? '' : `WHERE (width IS NOT NULL OR species_code >= 0) AND distance_squared < ${CROWN_DISTANCE_MAX ** 2}`}
 ORDER BY distance_squared, id LIMIT ${camera.bounds ? spriteLimit(camera) : MAX_CROWNS}`
 }

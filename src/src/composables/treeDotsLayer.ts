@@ -9,7 +9,7 @@ import {
   hexRgb, lngLatFrom3857, lngLatTo3857, metresPerPixel,
   pointsNear, relativeMatrix,
 } from '../lib/treeDots'
-import { DEFAULT_CROWN_WIDTH, MAX_CROWN_WIDTH, REACH_FADE } from '../lib/treeCrowns'
+import { DEFAULT_CROWN_WIDTH, MAX_CROWN_WIDTH, REACH_FADE, TREE_RIM_DARKEN } from '../lib/treeCrowns'
 import { NOTABLE_GLOW_ALPHA, NOTABLE_GLOW_PX, NOTABLE_GLOW_RGB } from '../lib/notableGlow'
 import { leafOffBit } from '../lib/foliageSeason'
 import { mapDate } from '../lib/mapDate'
@@ -225,6 +225,8 @@ void main() {
   float d = length(p) * (2.0 * (v_radius + v_glow) + 2.0);
   float a = clamp(v_radius - d + 0.5, 0.0, 1.0) * v_opacity;
   vec3 color = v_color;
+  // The faint rim: a pixel inside the disc's edge, on a disc big enough to have an inside.
+  color *= 1.0 - ${TREE_RIM_DARKEN.toFixed(2)} * smoothstep(v_radius - 1.6, v_radius - 0.6, d) * smoothstep(2.0, 4.0, v_radius);
   if (v_bare > 0.5) {
     // A bare tree, no texture: a thin wash with a small upright skeleton on it, a trunk and
     // leader with two limbs and a twig a side (mirrored about the trunk), as the sprites' bare

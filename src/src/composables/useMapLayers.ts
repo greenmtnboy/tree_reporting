@@ -2,7 +2,7 @@ import type { Ref, ComputedRef } from 'vue'
 import maplibregl from 'maplibre-gl'
 import type { Landmark, TreeForm } from '../types'
 import { TreeCrownLayer } from './treeCrownLayer'
-import { SPRITE_CROWN_ZOOM_START, SPRITE_OPAQUE_ZOOM } from '../lib/treeCrowns'
+import { SPRITE_CROWN_ZOOM_START, SPRITE_OPAQUE_ZOOM, TREE_RIM_DARKEN } from '../lib/treeCrowns'
 import { NOTABLE_GLOW_ALPHA, NOTABLE_GLOW_COLOR, NOTABLE_GLOW_PX } from '../lib/notableGlow'
 import { TreeDotsLayer, type TreeDotsPick } from './treeDotsLayer'
 import { useDuckDB } from './useDuckDB'
@@ -218,8 +218,15 @@ function circleLayerSpec(hexColor: string | null, simplified: boolean): maplibre
           CIRCLE_ZOOM_OPACITY_END, 0]) as maplibregl.ExpressionSpecification,
       'circle-pitch-alignment': 'map',
       'circle-pitch-scale': 'map',
+      // The faint rim every renderer draws (lib/treeCrowns TREE_RIM_DARKEN): a dark stroke at low
+      // alpha over the tree's own colour, so a run of one colour reads as trees, not a blob. It
+      // fades in with the circles; the circle shader computes the stroke either way.
       'circle-stroke-width': 0.65,
-      'circle-stroke-color': 'rgba(255,255,255,0)',
+      'circle-stroke-color': `rgba(0,0,0,${TREE_RIM_DARKEN})`,
+      'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'],
+        CIRCLE_ZOOM_OPACITY_START, 0,
+        CIRCLE_ZOOM_OPACITY_START + 0.1, 1,
+        ...(simplified ? [] : [CIRCLE_ZOOM_OPACITY_END - 0.1, 1, CIRCLE_ZOOM_OPACITY_END, 0])] as maplibregl.ExpressionSpecification,
     },
   }
 }
