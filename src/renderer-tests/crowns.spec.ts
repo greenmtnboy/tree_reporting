@@ -235,7 +235,9 @@ test('enlarged sprite edges stay sharp and all materials share one draw and four
         gl.readPixels(Math.round(anchor.x + x * 190), canvas.height - Math.round(anchor.y + y * 190), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, value)
         return Array.from(value)
       }
-      return { form: crown.category, trunk: pixel(0, -0.1), leaf: pixel(0, crown.category === 'palm' ? -0.75 : -0.55), bloom: crown.category === 'ornamental' ? pixel(-0.1, -0.63) : null }
+      // A shrub's stems show only at its foot, and its mound is low.
+      const shrub = crown.category === 'shrub'
+      return { form: crown.category, trunk: pixel(0, shrub ? -0.03 : -0.1), leaf: pixel(0, crown.category === 'palm' ? -0.75 : shrub ? -0.3 : -0.55), bloom: crown.category === 'ornamental' ? pixel(-0.1, -0.63) : null }
     })
     // Count actual draw submissions for the custom layer, excluding basemap.
     let draws = 0
@@ -248,7 +250,9 @@ test('enlarged sprite edges stay sharp and all materials share one draw and four
   })
   expect(gallery.error).toBe(0)
   expect(gallery.draws).toBe(1)
-  expect(gallery.vertices).toBe(9 * 6)
+  // One tree of each form, six vertices each.
+  expect(gallery.samples.length).toBe(10)
+  expect(gallery.vertices).toBe(gallery.samples.length * 6)
   expect(gallery.clippedTips).toBe(false)
   for (const sample of gallery.samples) {
     expect(sample.trunk.slice(0, 3), sample.form).toEqual([93, 64, 55])
@@ -398,11 +402,11 @@ test('overhead, each form draws its own crown inside its width, on the desktop a
   for (const mobile of [false, true]) {
     await page.evaluate(mobile => {
       const { map, crowns } = (window as any).crownTest
-      const forms = ['broadleaf', 'conifer', 'palm', 'columnar', 'ornamental', 'spreading', 'weeping', 'multi_trunk', 'default']
+      const forms = ['broadleaf', 'conifer', 'palm', 'columnar', 'ornamental', 'spreading', 'weeping', 'multi_trunk', 'shrub', 'default']
       const center = map.getCenter()
-      // One 12 m crown of each form on a 3 x 3 grid 15 m apart, all seen from nearly straight above.
+      // One 12 m crown of each form on a 4 x 3 grid 15 m apart, all seen from nearly straight above.
       crowns.splice(0, crowns.length, ...forms.map((category, i) => ({
-        id: category, lng: center.lng + (i % 3 - 1) * 15 / (111320 * Math.cos(center.lat * Math.PI / 180)), lat: center.lat + (Math.floor(i / 3) - 1) * 15 / 111320,
+        id: category, lng: center.lng + (i % 4 - 1.5) * 15 / (111320 * Math.cos(center.lat * Math.PI / 180)), lat: center.lat + (Math.floor(i / 4) - 1) * 15 / 111320,
         width: 12, measured: true, color: '#4CAF50', category,
       })))
       if (mobile) document.querySelector<HTMLButtonElement>('#mobile')!.click()

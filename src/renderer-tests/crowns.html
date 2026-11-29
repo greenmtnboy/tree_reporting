@@ -106,7 +106,8 @@
     const width = map.getCanvas().clientWidth, height = map.getCanvas().clientHeight
     const size = Math.min(190, height / 3 - 15)
     crowns.splice(0, crowns.length, ...SPRITE_FORMS.map((category, i) => {
-      const point = map.unproject([(i % 3 + 0.5) * width / 3, (Math.floor(i / 3) + 1) * height / 3 - 5])
+      // Four to a row: ten forms in three rows, each specimen still 190 px tall.
+      const point = map.unproject([(i % 4 + 0.5) * width / 4, (Math.floor(i / 4) + 1) * height / 3 - 5])
       return { id: category, lng: point.lng, lat: point.lat, width: size * metresPerPixel * treeArtwork(category).crownFraction, measured: true, color: '#4CAF50', category }
     }))
     map.getSource('trees').setData({ type: 'FeatureCollection', features: crowns.map(crown => ({

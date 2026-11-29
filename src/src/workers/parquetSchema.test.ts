@@ -180,6 +180,10 @@ describe('parquet schema', () => {
   // sentinel is listed here while its PR is open, and removed once the next
   // enrichment run has published the row; every other sentinel is gated hard.
   const PENDING_SENTINELS = new Set<string>()
+  // The same for a sentinel whose growth form changed: the published row may
+  // still carry the old form (named here) until the next enrichment run.
+  // Remove the entry once it has published.
+  const PENDING_FORMS = new Map<string, string>([['Shrub', 'multi_trunk']])
   test('tree_enrichment holds one authored row per species sentinel', async () => {
     await withDuckDB(async (conn) => {
       const literals = SPECIES_SENTINELS.map((s) => `'${s.species.replace(/'/g, "''")}'`).join(', ')
@@ -207,7 +211,11 @@ describe('parquet schema', () => {
       for (const row of rows) {
         const sentinel = SPECIES_SENTINELS.find((s) => s.species === row.species)!
         expect(row.label, `${row.species} label`).toBe(sentinel.label)
-        expect(row.tree_form, `${row.species} tree_form`).toBe(sentinel.treeForm)
+        if (PENDING_FORMS.get(row.species as string) === row.tree_form) {
+          console.warn(`${row.species} still publishes tree_form ${row.tree_form}; the next enrichment run from main writes ${sentinel.treeForm}`)
+        } else {
+          expect(row.tree_form, `${row.species} tree_form`).toBe(sentinel.treeForm)
+        }
         // The Orania row had both. A sentinel names itself and its growth form,
         // and claims nothing else.
         expect(row.genus, `${row.species} must claim no genus`).toBeNull()
