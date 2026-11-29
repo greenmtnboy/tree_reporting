@@ -5,13 +5,15 @@ boundary, a county inventory (Fairfax County publishes none, so it is `null`)
 and a calibration inventory of the neighbouring jurisdictions, each row
 traceable to a raw snapshot kept in the bundle.
 
-The bundle's `city` is `USFFX`, the model pilot's code for the county.  The
-public pipeline has no USFFX: Fairfax County sits inside USNVA's territory,
-whose two municipal sources are the Arlington and Falls Church ingests this
-script reuses, so a calibration row's `species` is exactly what USNVA
-publishes.  Calibration rows carry their own jurisdiction's code (USARL,
-USFCH, USALX, USFXC: bundle-local, chosen not to collide with the city
-registry) plus `pipeline_city` and the pipeline's `data_source` label.
+The bundle's `city` is `USFFX`, the model pilot's code for the county and
+since 2026-11 the pipeline's too (a county city with OSM, community and
+imagery rows; it publishes no inventory).  The Arlington and Falls Church
+ingests this script reuses are the pipeline's USARC and USFCH sources, so a
+calibration row's `species` is exactly what they publish.  Calibration rows
+carry their own jurisdiction's code (USARL, USFCH, USALX, USFXC: bundle-local,
+fixed before the pipeline's codes; USARL here is Arlington County, not the
+registry's Arlington, MA) plus `pipeline_city` and the pipeline's
+`data_source` label.
 
 Fairfax City's inventory (USFXC) comes from a copy a George Mason University
 account published on ArcGIS Online, not from the City, and the item states no
@@ -108,9 +110,19 @@ PROVENANCE_COLUMNS = [
 ]
 
 
+# The pipeline ingest each calibration adapter is, and the pipeline city whose
+# bounds a bundle jurisdiction's coordinates are validated against.
+ADAPTERS = {
+    "arlington_tree_info": RAW / "usarc" / "arlington_county_tree_info.py",
+    "falls_church_tree_info": RAW / "usfch" / "falls_church_tree_info.py",
+}
+PIPELINE_CITY = {"ARLINGTON": "USARC", "FALLS_CHURCH": "USFCH"}
+BOUNDS_CITY = {"USARL": "USARC", "USFCH": "USFCH", "USALX": "USALX", "USFXC": "USFFX"}
+
+
 def load_adapter(name: str):
-    path = RAW / "usnva" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(f"usnva_{name}", path)
+    path = ADAPTERS[name]
+    spec = importlib.util.spec_from_file_location(f"bundle_{name}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -269,7 +281,7 @@ def finish(table: pa.Table, *, code: str, fips: str, jurisdiction: str, selectio
            data_source: str | None, pipeline_label: str, stages: dict) -> pa.Table:
     """Coordinates, the shared schema, then this bundle's identity columns."""
     before = table.num_rows
-    table = validate_coordinates(table, city=jurisdiction, city_code="USNVA")
+    table = validate_coordinates(table, city=jurisdiction, city_code=BOUNDS_CITY[code])
     stages["dropped_coordinates"] = before - table.num_rows
     before = table.num_rows
     if data_source is None:
@@ -280,7 +292,7 @@ def finish(table: pa.Table, *, code: str, fips: str, jurisdiction: str, selectio
     stages["delivered"] = table.num_rows
     n = table.num_rows
     table = table.set_column(table.schema.get_field_index("city"), "city", pa.array([code] * n))
-    for name, value in (("pipeline_city", "USNVA" if data_source else None), ("jurisdiction", jurisdiction),
+    for name, value in (("pipeline_city", PIPELINE_CITY.get(data_source) if data_source else None), ("jurisdiction", jurisdiction),
                         ("jurisdiction_fips", fips), ("selection", selection)):
         table = table.append_column(name, pa.array([value] * n, type=pa.string()))
     return table.select(INVENTORY_COLUMNS + PROVENANCE_COLUMNS)
@@ -340,11 +352,11 @@ def arlington(out: Path) -> tuple[pa.Table, dict, dict]:
         "license": "Arlington County GIS data disclaimer (ArcGIS item licenseInfo; no open-data licence named)",
         "coverage": "County-maintained trees: street, median, park, school and VDOT/State right-of-way; private land absent",
         "role": "calibration_inventory",
-        "bundle_city": "USARL", "pipeline_city": "USNVA", "data_source": "ARLINGTON",
+        "bundle_city": "USARL", "pipeline_city": "USARC", "data_source": "ARLINGTON",
         "source_last_edited": esri_ms_to_iso((info.get("editingInfo") or {}).get("dataLastEditDate")),
         "item": item_metadata(adapter.LAYER.url),
         "snapshot": snap,
-        "extraction": "data/raw/usnva/arlington_tree_info.py transform, then shared.ingest validate_coordinates and enforce_tree_schema",
+        "extraction": "data/raw/usarc/arlington_county_tree_info.py transform, then shared.ingest validate_coordinates and enforce_tree_schema",
     }
     return table, stages, source
 
@@ -388,11 +400,11 @@ def falls_church(out: Path) -> tuple[pa.Table, dict, dict]:
         "license": "Public ArcGIS Online layer; no licence or terms published on the item",
         "coverage": "2004 inventory of public trees: street, park, school and facility sites; private land absent",
         "role": "calibration_inventory",
-        "bundle_city": "USFCH", "pipeline_city": "USNVA", "data_source": "FALLS_CHURCH",
+        "bundle_city": "USFCH", "pipeline_city": "USFCH", "data_source": "FALLS_CHURCH",
         "source_last_edited": esri_ms_to_iso((info.get("editingInfo") or {}).get("dataLastEditDate")),
         "item": item_metadata(adapter.LAYER.url),
         "snapshot": snap,
-        "extraction": "data/raw/usnva/falls_church_tree_info.py transform, then shared.ingest validate_coordinates and enforce_tree_schema",
+        "extraction": "data/raw/usfch/falls_church_tree_info.py transform, then shared.ingest validate_coordinates and enforce_tree_schema",
     }
     return table, stages, source
 
@@ -615,8 +627,8 @@ def write_audit(out: Path, report: dict, manifest: dict) -> None:
         "# Fairfax County source bundle audit", "",
         f"Bundle `{out.name}`, built {manifest['built_at']} from repo commit `{manifest['extraction']['repo_commit']}`"
         f" by `{manifest['extraction']['script']}`.", "",
-        f"Bundle city `{CITY}` ({JURISDICTION}). The public pipeline has no `{CITY}`: the county is part of "
-        "`USNVA` (Northern Virginia), which publishes Arlington and Falls Church plus OpenStreetMap for the rest.", "",
+        f"Bundle city `{CITY}` ({JURISDICTION}). The public pipeline's `{CITY}` publishes no county inventory "
+        "(OpenStreetMap, community and imagery rows only); Arlington and Falls Church are its `USARC` and `USFCH`.", "",
         "## Boundary", "",
     ]
     b = report["boundary"]
@@ -668,8 +680,8 @@ def write_audit(out: Path, report: dict, manifest: dict) -> None:
     lines += [
         "## Overlap and duplication", "",
         f"The sources are disjoint jurisdictions. Cross-source point pairs closer than {report['near_pair_metres']} m: "
-        f"{pairs or 'none'}. The pipeline's own cell dedup (`tree_dedup.preql`, USNVA cell "
-        "0.00008983 x 0.00011531 degrees) applies to the published USNVA trees, which merge OSM as well; OSM rows "
+        f"{pairs or 'none'}. The pipeline's own cell dedup (`tree_dedup.preql`, a 10 m cell "
+        "for USARC and USFCH) applies to the published trees, which merge OSM as well; OSM rows "
         "are not in this bundle.", "",
         "## Acquisition terms", "",
     ]
@@ -694,7 +706,7 @@ LIMITATIONS = [
     "Unresolved mappings: Arlington common names that resolve to no taxon (listed above, about 120 rows, mostly `Other Species`) and the ambiguous hybrid `Oak, Hybrid Black/Red` publish as Unknown; Alexandria's varieties (`Fraxinus americana var biltmoreana`, `Crataegus intricata var. Bilt.`, `Cedrus atlantica glauca`) are reduced to the species by the central rule.",
     "Arlington's planting dates (`Installed`) start in 2012 and exist only for trees the county planted since; older trees have none.",
     "Alexandria's layer is notable/champion trees only (large specimens, public and private); it is a heavily size-biased selection, its DBH is derived from girth, and it should not be used to estimate species frequency.",
-    "Calibration jurisdiction codes USARL, USFCH, USALX and USFXC are bundle-local; the public pipeline carries Arlington and Falls Church as city USNVA with data_source ARLINGTON / FALLS_CHURCH and publishes neither Alexandria nor Fairfax City.",
+    "Calibration jurisdiction codes USARL, USFCH, USALX and USFXC are bundle-local; the public pipeline carries Arlington and Falls Church as cities USARC and USFCH with data_source ARLINGTON / FALLS_CHURCH and publishes neither Alexandria's notable trees nor Fairfax City.",
 ]
 
 
@@ -737,7 +749,7 @@ def main() -> None:
 
     extraction = out / "extraction"
     extraction.mkdir()
-    for path in (Path(__file__), RAW / "usnva" / "arlington_tree_info.py", RAW / "usnva" / "falls_church_tree_info.py"):
+    for path in (Path(__file__), *ADAPTERS.values()):
         shutil.copy2(path, extraction / path.name)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=RAW, capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=RAW, capture_output=True, text=True).stdout.strip()
@@ -754,9 +766,9 @@ def main() -> None:
         "sha256": {name: sha256(out / name) for name in ("boundary.geojson", "calibration-inventory.parquet")},
         "built_at": now(),
         "jurisdiction_codes": {
-            "USFFX": {"jurisdiction": JURISDICTION, "fips": "51059", "pipeline_city": "USNVA (territory, OSM only)"},
-            "USARL": {"jurisdiction": "Arlington County, Virginia", "fips": "51013", "pipeline_city": "USNVA", "data_source": "ARLINGTON"},
-            "USFCH": {"jurisdiction": "City of Falls Church, Virginia", "fips": "51610", "pipeline_city": "USNVA", "data_source": "FALLS_CHURCH"},
+            "USFFX": {"jurisdiction": JURISDICTION, "fips": "51059", "pipeline_city": "USFFX (no inventory)"},
+            "USARL": {"jurisdiction": "Arlington County, Virginia", "fips": "51013", "pipeline_city": "USARC", "data_source": "ARLINGTON"},
+            "USFCH": {"jurisdiction": "City of Falls Church, Virginia", "fips": "51610", "pipeline_city": "USFCH", "data_source": "FALLS_CHURCH"},
             "USALX": {"jurisdiction": "City of Alexandria, Virginia", "fips": "51510", "pipeline_city": None, "data_source": "ALEXANDRIA_NOTABLE"},
             "USFXC": {"jurisdiction": "City of Fairfax, Virginia", "fips": "51600", "pipeline_city": None,
                       "data_source": "FAIRFAX_CITY_GMU_COPY", "license_status": UNCLEAR_LICENSE},

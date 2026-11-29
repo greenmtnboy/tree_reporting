@@ -121,6 +121,8 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "PTLIS": ("LISBON_OPENDATA",),
     "SGSIN": ("SINGAPORE_NPARKS",),
     "TWTPE": ("TAIPEI_OPENDATA",),
+    "USALX": (),
+    "USARC": ("ARLINGTON",),
     "USARL": ("ARLINGTON_MA",),
     "USATL": ("TREES_ATLANTA",),
     "USAUR": (),
@@ -155,6 +157,8 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USEUG": ("EUGENE_OPENDATA",),
     "USEVE": (),
     "USEVN": ("EVANSTON_OPENDATA",),
+    "USFCH": ("FALLS_CHURCH",),
+    "USFFX": (),
     "USFSD": ("SIOUXFALLS_OPENDATA",),
     "USGEG": ("SPOKANE_OPENDATA",),
     "USGJT": ("GRAND_JUNCTION_OPENDATA",),
@@ -169,6 +173,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USLYN": (),
     "USMBH": (),
     "USMED": (),
+    "USMGC": (),
     "USMHD": ("MOORHEAD_OPENDATA",),
     "USMIL": (),
     "USMLD": (),
@@ -180,7 +185,6 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USNEE": (),
     "USNOL": ("NEW_ORLEANS_OPENDATA",),
     "USNPV": ("NAPERVILLE_OPENDATA",),
-    "USNVA": ("ARLINGTON", "FALLS_CHURCH"),
     "USNWT": (),
     "USNYC": ("NYC_OPENDATA",),
     "USOAK": ("OAKLAND_OPENDATA",),
@@ -188,6 +192,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USOSW": (),
     "USOXR": ("OXNARD_OPENDATA",),
     "USPEA": (),
+    "USPGC": (),
     "USPHL": ("PHILADELPHIA_OPENDATA",),
     "USPIE": ("PINELLAS_COUNTY_OPENDATA",),
     "USPIT": ("PITTSBURGH_OPENDATA",),
@@ -338,6 +343,8 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "PTLIS": "OSM_PTLIS",
     "SGSIN": "OSM_SGSIN",
     "TWTPE": "OSM_TWTPE",
+    "USALX": "OSM_USALX",
+    "USARC": "OSM_USARC",
     "USARL": "OSM_USARL",
     "USATL": "OSM_USATL",
     "USAUR": "OSM_USAUR",
@@ -372,6 +379,8 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USEUG": "OSM_USEUG",
     "USEVE": "OSM_USEVE",
     "USEVN": "OSM_USEVN",
+    "USFCH": "OSM_USFCH",
+    "USFFX": "OSM_USFFX",
     "USFSD": "OSM_USFSD",
     "USGEG": "OSM_USGEG",
     "USGJT": "OSM_USGJT",
@@ -386,6 +395,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USLYN": "OSM_USLYN",
     "USMBH": "OSM_USMBH",
     "USMED": "OSM_USMED",
+    "USMGC": "OSM_USMGC",
     "USMHD": "OSM_USMHD",
     "USMIL": "OSM_USMIL",
     "USMLD": "OSM_USMLD",
@@ -397,7 +407,6 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USNEE": "OSM_USNEE",
     "USNOL": "OSM_USNOL",
     "USNPV": "OSM_USNPV",
-    "USNVA": "OSM_USNVA",
     "USNWT": "OSM_USNWT",
     "USNYC": "OSM_USNYC",
     "USOAK": "OSM_USOAK",
@@ -405,6 +414,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USOSW": "OSM_USOSW",
     "USOXR": "OSM_USOXR",
     "USPEA": "OSM_USPEA",
+    "USPGC": "OSM_USPGC",
     "USPHL": "OSM_USPHL",
     "USPIE": "OSM_USPIE",
     "USPIT": "OSM_USPIT",
@@ -559,6 +569,8 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "PTLIS": (38.68, 38.8, -9.24, -9.08),
     "SGSIN": (1.15, 1.48, 103.59, 104.1),
     "TWTPE": (24.95, 25.22, 121.45, 121.68),
+    "USALX": (38.78, 38.85, -77.149, -77.032),
+    "USARC": (38.822, 38.939, -77.177, -77.027),
     "USARL": (42.3974, 42.4363, -71.2027, -71.1322),
     "USATL": (33.5, 34.1, -84.75, -84.05),
     "USAUR": (41.6798, 41.8222, -88.4083, -88.2049),
@@ -600,6 +612,8 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USEUG": (43.97, 44.14, -123.21, -122.98),
     "USEVE": (42.3865, 42.4243, -71.0765, -71.0282),
     "USEVN": (42.0, 42.09, -87.75, -87.65),
+    "USFCH": (38.867, 38.905, -77.2, -77.145),
+    "USFFX": (38.599, 39.063, -77.542, -77.036),
     "USFSD": (43.45, 43.6454, -96.8607, -96.5981),
     "USGEG": (47.58, 47.76, -117.6041, -117.3),
     "USGJT": (39.01, 39.16, -108.7, -108.45),
@@ -614,6 +628,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USLYN": (42.4382, 42.5123, -71.0117, -70.9014),
     "USMBH": (42.4554, 42.5288, -70.8991, -70.7675),
     "USMED": (42.3962, 42.4535, -71.1499, -71.0712),
+    "USMGC": (38.929, 39.359, -77.533, -76.883),
     "USMHD": (46.8, 46.96, -96.82, -96.6477),
     "USMIL": (42.2007, 42.2781, -71.1308, -71.0313),
     "USMLD": (42.4125, 42.4448, -71.0895, -71.0203),
@@ -625,7 +640,6 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USNEE": (42.2548, 42.3166, -71.3013, -71.1882),
     "USNOL": (29.85, 30.2, -90.15, -89.6),
     "USNPV": (41.66, 41.83, -88.3, -88.05),
-    "USNVA": (38.59, 39.07, -77.55, -77.03),
     "USNWT": (42.2829, 42.3679, -71.2703, -71.1568),
     "USNYC": (40.45, 40.95, -74.3, -73.65),
     "USOAK": (37.6317, 37.89, -122.3559, -122.11),
@@ -633,6 +647,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USOSW": (41.6372, 41.7194, -88.4185, -88.2602),
     "USOXR": (34.1179, 34.27, -119.336, -119.11),
     "USPEA": (42.4947, 42.5704, -71.0349, -70.9127),
+    "USPGC": (38.53, 39.136, -77.091, -76.665),
     "USPHL": (39.86, 40.14, -75.29, -74.95),
     "USPIE": (27.6, 28.18, -82.86, -82.58),
     "USPIT": (40.36, 40.51, -80.1, -79.86),
@@ -1207,6 +1222,17 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
         (1.44, 1.452, 103.66, 103.8),
     ),
     "TWTPE": ((24.95, 25.22, 121.45, 121.68),),
+    # Alexandria's own line (boundaries/usalx.json), the Census county layer:
+    # in Virginia the county or independent city is the local government for
+    # land no incorporated place covers, so the DC-metro cities are counties
+    # and their towns stay inside them.
+    "USALX": ((38.7852, 38.845, -77.1444, -77.0372),),
+    # Arlington County's own line (boundaries/usarc.json), the Census county
+    # layer: in Virginia the county or independent city is the local
+    # government for land no incorporated place covers, so the DC-metro cities
+    # are counties and their towns stay inside them.
+    # Part of Northern Virginia (USNVA) until 2026-11.
+    "USARC": ((38.8273, 38.9344, -77.1723, -77.0321),),
     "USARL": ((42.3974, 42.4363, -71.2027, -71.1322),),
     # Trees Atlanta plants across the metro (Sandy Springs, Dunwoody, Clarkston,
     # South Fulton, Tucker), not only inside the city limits.
@@ -1249,6 +1275,18 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USEUG": ((43.97, 44.14, -123.21, -122.98),),
     "USEVE": ((42.3865, 42.4243, -71.0765, -71.0282),),
     "USEVN": ((42.0191, 42.0718, -87.7325, -87.665),),
+    # Falls Church's own line (boundaries/usfch.json), the Census county
+    # layer: in Virginia the county or independent city is the local
+    # government for land no incorporated place covers, so the DC-metro cities
+    # are counties and their towns stay inside them.
+    # Part of Northern Virginia (USNVA) until 2026-11.
+    "USFCH": ((38.8724, 38.8999, -77.195, -77.1497),),
+    # Fairfax County's own line (boundaries/usffx.json), the Census county
+    # layer: in Virginia the county or independent city is the local
+    # government for land no incorporated place covers, so the DC-metro cities
+    # are counties and their towns stay inside them.
+    # Part of Northern Virginia (USNVA) until 2026-11.
+    "USFFX": ((38.6045, 39.0577, -77.5371, -77.0413),),
     "USFSD": ((43.4642, 43.6454, -96.8607, -96.5981),),
     "USGEG": ((47.5867, 47.7588, -117.6041, -117.3038),),
     "USGJT": ((39.0194, 39.1534, -108.6759, -108.4595),),
@@ -1268,6 +1306,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USLYN": ((42.4382, 42.5123, -71.0117, -70.9014),),
     "USMBH": ((42.4554, 42.5288, -70.8991, -70.7675),),
     "USMED": ((42.3962, 42.4535, -71.1499, -71.0712),),
+    # Montgomery County's own line (boundaries/usmgc.json), the Census county
+    # layer: in Maryland the county is the local government for land no
+    # incorporated place covers, so the DC-metro cities are counties and their
+    # towns stay inside them.
+    "USMGC": ((38.9343, 39.3536, -77.5277, -76.8885),),
     "USMHD": ((46.811, 46.9487, -96.8002, -96.6477),),
     "USMIL": ((42.2007, 42.2781, -71.1308, -71.0313),),
     "USMLD": ((42.4125, 42.4448, -71.0895, -71.0203),),
@@ -1279,25 +1322,6 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USNEE": ((42.2548, 42.3166, -71.3013, -71.1882),),
     "USNOL": ((29.8666, 30.1987, -90.1401, -89.625),),
     "USNPV": ((41.6662, 41.8219, -88.2354, -88.0885),),
-    # The Potomac's Virginia shore, carved against USWAS; north of DC the
-    # river bends west and the land east of it is Maryland, which is nobody's.
-    "USNVA": (
-        (38.59, 38.78, -77.55, -77.03),
-        (38.78, 38.8, -77.55, -77.04),
-        (38.8, 38.82, -77.55, -77.039),
-        (38.82, 38.84, -77.55, -77.043),
-        (38.84, 38.86, -77.55, -77.031),
-        (38.86, 38.875, -77.55, -77.052),
-        (38.875, 38.89, -77.55, -77.058),
-        (38.89, 38.9, -77.55, -77.068),
-        (38.9, 38.91, -77.55, -77.075),
-        (38.91, 38.92, -77.55, -77.09),
-        (38.92, 38.94, -77.55, -77.115),
-        (38.94, 38.96, -77.55, -77.14),
-        (38.96, 38.99, -77.55, -77.18),
-        (38.99, 39.03, -77.55, -77.24),
-        (39.03, 39.07, -77.55, -77.3),
-    ),
     "USNWT": ((42.2829, 42.3679, -71.2703, -71.1568),),
     "USNYC": ((40.4765, 40.9178, -74.2589, -73.7001),),
     "USOAK": ((37.6317, 37.8854, -122.3559, -122.1147),),
@@ -1305,6 +1329,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USOSW": ((41.6372, 41.7194, -88.4185, -88.2602),),
     "USOXR": ((34.1179, 34.261, -119.336, -119.1195),),
     "USPEA": ((42.4947, 42.5704, -71.0349, -70.9127),),
+    # Prince George's County's own line (boundaries/uspgc.json), the Census
+    # county layer: in Maryland the county is the local government for land no
+    # incorporated place covers, so the DC-metro cities are counties and their
+    # towns stay inside them.
+    "USPGC": ((38.5353, 39.1314, -77.0864, -76.6695),),
     "USPHL": ((39.8674, 40.138, -75.2803, -74.9557),),
     "USPIE": ((27.6, 28.18, -82.86, -82.58),),
     "USPIT": ((40.3615, 40.5011, -80.0954, -79.8658),),
@@ -1339,8 +1368,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USSWA": ((42.4495, 42.4909, -70.9342, -70.8386),),
     "USSYR": ((42.9841, 43.0862, -76.2045, -76.0742),),
     "USTEM": ((33.32, 33.4647, -111.9786, -111.8772),),
-    # The District's line runs along the Potomac's Virginia shore; USNVA's
-    # staircase gives up whatever of its ground the polygon takes.
+    # The District's line (boundaries/uswas.json) runs along the Potomac's
+    # Virginia shore; its neighbours are the county cities around it (Arlington
+    # County, Alexandria, Fairfax County, Montgomery and Prince George's), whose
+    # county lines meet it.
     "USWAS": ((38.7916, 38.9959, -77.1198, -76.9093),),
     "USWAT": ((42.3584, 42.3861, -71.2171, -71.1399),),
     "USWEL": ((42.2696, 42.3281, -71.3298, -71.2275),),
@@ -1817,6 +1848,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # inventory plants at a 4.2 m median, second only to Tokyo, so the
     # asymmetry argues for not widening on an ambiguous reading.
     "TWTPE": 10,
+    "USALX": 10,
+    # Calibrated 2026-11-06 as part of Northern Virginia (USNVA) on its first build
+    # (31,351 staged OSM nodes against 37,828 Arlington and Falls Church anchors).
+    # Mutual-NN 92.1% in the 2-5 m band (n=581) collapsing to 31.8% in 5-10 m
+    # (n=264): guarantee 5 m.
+    "USARC": 10,
     # Arlington, MA measured 2026-11-25 against its staged extract
     # (osm_dedup_validation.py with the ingest's local parquet, 116 OSM
     # trees): mutual-NN 100% under 5m, 67% in 5-10m, 43% in 10-20m.  The
@@ -1929,6 +1966,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-24 (osm_dedup_validation): 4m flags 108, 2.8% false;
     # 6m adds 16 true for 9 false (9.0% false).
     "USEVN": 4,
+    # Calibrated 2026-11-06 as part of Northern Virginia (USNVA) on its first build
+    # (31,351 staged OSM nodes against 37,828 Arlington and Falls Church anchors).
+    # Mutual-NN 92.1% in the 2-5 m band (n=581) collapsing to 31.8% in 5-10 m
+    # (n=264): guarantee 5 m.
+    "USFCH": 10,
+    "USFFX": 10,
     # osm_dedup_validation (2026-11-22): 6 m flags 1,245, 0.9% false, 85.6% recall;
     # 8 m adds 62 for 28 more false.
     "USFSD": 6,
@@ -1966,6 +2009,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USLYN": 10,
     "USMBH": 10,
     "USMED": 10,
+    "USMGC": 10,
     # Calibrated 2026-11-24 (osm_dedup_validation): 4m flags 1059, 2.8% false;
     # 6m adds 73 true for 32 false (5.3% false).
     "USMHD": 4,
@@ -1999,10 +2043,6 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 4->6 removes 464 duplicates for 38 hidden trees (12.2),
     # 6->8 removes 136 for 153 (0.89), so 6 m.
     "USNPV": 6,
-    # Calibrated 2026-11-06 on the first build (31,351 staged OSM nodes against
-    # 37,828 Arlington and Falls Church anchors).  Mutual-NN 92.1% in the 2-5 m
-    # band (n=581) collapsing to 31.8% in 5-10 m (n=264): guarantee 5 m.
-    "USNVA": 10,
     # Newton, Milton, Peabody, Lynn, Medford, Quincy: no inventory, so
     # nothing to calibrate against; community submissions are the only
     # anchors, and a predicted row never anchors.  Default.
@@ -2020,6 +2060,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # marginal 5.2 true per false at 8m, 0.8 at 10m.
     "USOXR": 8,
     "USPEA": 10,
+    "USPGC": 10,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run).
     # 11,429 staged OSM nodes against 151,922 anchors.  The 5-10 m band is
@@ -2259,6 +2300,8 @@ OSM_CITY_NAMES: dict[str, str] = {
     "PTLIS": "Lisbon",
     "SGSIN": "Singapore",
     "TWTPE": "Taipei",
+    "USALX": "Alexandria",
+    "USARC": "Arlington County",
     "USARL": "Arlington, MA",
     "USATL": "Atlanta",
     "USAUR": "Aurora, IL",
@@ -2293,6 +2336,8 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USEUG": "Eugene",
     "USEVE": "Everett",
     "USEVN": "Evanston",
+    "USFCH": "Falls Church",
+    "USFFX": "Fairfax County",
     "USFSD": "Sioux Falls",
     "USGEG": "Spokane",
     "USGJT": "Grand Junction",
@@ -2307,6 +2352,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USLYN": "Lynn",
     "USMBH": "Marblehead",
     "USMED": "Medford",
+    "USMGC": "Montgomery County",
     "USMHD": "Moorhead",
     "USMIL": "Milton",
     "USMLD": "Malden",
@@ -2318,7 +2364,6 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USNEE": "Needham",
     "USNOL": "New Orleans",
     "USNPV": "Naperville",
-    "USNVA": "Northern Virginia",
     "USNWT": "Newton",
     "USNYC": "New York City",
     "USOAK": "Oakland",
@@ -2326,6 +2371,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USOSW": "Oswego, IL",
     "USOXR": "Oxnard",
     "USPEA": "Peabody",
+    "USPGC": "Prince George's County",
     "USPHL": "Philadelphia",
     "USPIE": "Pinellas County",
     "USPIT": "Pittsburgh",
@@ -2370,6 +2416,8 @@ OSM_CITY_NAMES: dict[str, str] = {
 
 
 SATELLITE_DATA_SOURCES: dict[str, str] = {
+    "USALX": "SATELLITE_USALX",
+    "USARC": "SATELLITE_USARC",
     "USARL": "SATELLITE_USARL",
     "USBEL": "SATELLITE_USBEL",
     "USBEV": "SATELLITE_USBEV",
@@ -2381,11 +2429,14 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USDAN": "SATELLITE_USDAN",
     "USDED": "SATELLITE_USDED",
     "USEVE": "SATELLITE_USEVE",
+    "USFCH": "SATELLITE_USFCH",
+    "USFFX": "SATELLITE_USFFX",
     "USLAX": "SATELLITE_USLAX",
     "USLYF": "SATELLITE_USLYF",
     "USLYN": "SATELLITE_USLYN",
     "USMBH": "SATELLITE_USMBH",
     "USMED": "SATELLITE_USMED",
+    "USMGC": "SATELLITE_USMGC",
     "USMIL": "SATELLITE_USMIL",
     "USMLD": "SATELLITE_USMLD",
     "USMRS": "SATELLITE_USMRS",
@@ -2394,6 +2445,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USNWT": "SATELLITE_USNWT",
     "USNYC": "SATELLITE_USNYC",
     "USPEA": "SATELLITE_USPEA",
+    "USPGC": "SATELLITE_USPGC",
     "USQCY": "SATELLITE_USQCY",
     "USREV": "SATELLITE_USREV",
     "USSAL": "SATELLITE_USSAL",
@@ -2412,6 +2464,8 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
 
 
 PREDICTED_DATA_SOURCES: dict[str, str] = {
+    "USALX": "PREDICTED_USALX",
+    "USARC": "PREDICTED_USARC",
     "USARL": "PREDICTED_USARL",
     "USBEL": "PREDICTED_USBEL",
     "USBEV": "PREDICTED_USBEV",
@@ -2423,11 +2477,14 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USDAN": "PREDICTED_USDAN",
     "USDED": "PREDICTED_USDED",
     "USEVE": "PREDICTED_USEVE",
+    "USFCH": "PREDICTED_USFCH",
+    "USFFX": "PREDICTED_USFFX",
     "USLAX": "PREDICTED_USLAX",
     "USLYF": "PREDICTED_USLYF",
     "USLYN": "PREDICTED_USLYN",
     "USMBH": "PREDICTED_USMBH",
     "USMED": "PREDICTED_USMED",
+    "USMGC": "PREDICTED_USMGC",
     "USMIL": "PREDICTED_USMIL",
     "USMLD": "PREDICTED_USMLD",
     "USMRS": "PREDICTED_USMRS",
@@ -2435,6 +2492,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USNEE": "PREDICTED_USNEE",
     "USNWT": "PREDICTED_USNWT",
     "USPEA": "PREDICTED_USPEA",
+    "USPGC": "PREDICTED_USPGC",
     "USQCY": "PREDICTED_USQCY",
     "USREV": "PREDICTED_USREV",
     "USSAL": "PREDICTED_USSAL",
@@ -2453,6 +2511,8 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
 
 
 PREDICTED_STAGED_WITH: dict[str, str] = {
+    "USALX": "USWAS",
+    "USARC": "USWAS",
     "USARL": "USBOS",
     "USBEL": "USBOS",
     "USBEV": "USBOS",
@@ -2463,10 +2523,13 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USDAN": "USBOS",
     "USDED": "USBOS",
     "USEVE": "USBOS",
+    "USFCH": "USWAS",
+    "USFFX": "USWAS",
     "USLYF": "USBOS",
     "USLYN": "USBOS",
     "USMBH": "USBOS",
     "USMED": "USBOS",
+    "USMGC": "USWAS",
     "USMIL": "USBOS",
     "USMLD": "USBOS",
     "USMRS": "USBOS",
@@ -2474,6 +2537,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USNEE": "USBOS",
     "USNWT": "USBOS",
     "USPEA": "USBOS",
+    "USPGC": "USWAS",
     "USQCY": "USBOS",
     "USREV": "USBOS",
     "USSAL": "USBOS",

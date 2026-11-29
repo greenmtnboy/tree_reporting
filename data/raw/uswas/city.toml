@@ -12,8 +12,10 @@ biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
 bounds = [38.78, 39.01, -77.15, -76.88]
 territory_note = """
-The District's line runs along the Potomac's Virginia shore; USNVA's
-staircase gives up whatever of its ground the polygon takes.
+The District's line (boundaries/uswas.json) runs along the Potomac's
+Virginia shore; its neighbours are the county cities around it (Arlington
+County, Alexandria, Fairfax County, Montgomery and Prince George's), whose
+county lines meet it.
 """
 territory = [[38.7916, 38.9959, -77.1198, -76.9093]]
 municipal_sources = ["WASHINGTONDC_OPENDATA"]

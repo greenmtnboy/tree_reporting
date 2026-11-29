@@ -1,0 +1,73 @@
+# Falls Church's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USFCH"
+name = "Falls Church"
+slug = "falls_church"
+center = [-77.1711, 38.8823]
+osm_name = "Falls Church"
+ecoregion = 339
+ecoregion_name = "Northeast US Coastal forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "nearctic"
+bounds = [38.867, 38.905, -77.2, -77.145]
+territory_note = """
+Falls Church's own line (boundaries/usfch.json), the Census county
+layer: in Virginia the county or independent city is the local
+government for land no incorporated place covers, so the DC-metro cities
+are counties and their towns stay inside them.
+Part of Northern Virginia (USNVA) until 2026-11.
+"""
+territory = [[38.8724, 38.8999, -77.195, -77.1497]]
+municipal_sources = ["FALLS_CHURCH"]
+dedup_note = """
+Calibrated 2026-11-06 as part of Northern Virginia (USNVA) on its first build
+(31,351 staged OSM nodes against 37,828 Arlington and Falls Church anchors).
+Mutual-NN 92.1% in the 2-5 m band (n=581) collapsing to 31.8% in 5-10 m
+(n=264): guarantee 5 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+data_freshness_comment = "when Falls Church's Public_Trees layer is through"
+satellite = true
+predicted = true
+predicted_staged_with = "USWAS"
+
+[labels]
+FALLS_CHURCH = "City of Falls Church GIS"
+
+[[tree_sources]]
+label = "City of Falls Church GIS - Public Trees (2004 inventory)"
+url = "https://services1.arcgis.com/2hmXRAz4ofcdQP6p/arcgis/rest/services/Public_Trees/FeatureServer/0"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 30 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USFCH`.
+"""
+
+[jobs.osm]
+schedule = "0 15 18 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 15 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

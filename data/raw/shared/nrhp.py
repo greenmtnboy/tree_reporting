@@ -8,6 +8,11 @@ districts are areas, and a listing whose `STATUS` is not `Listed` (removed,
 pending) is not a landmark.  Keyed `{prefix}-nr-{NRIS_Refnum}`, with
 `CertDate` as `year_designated`.  NPS data is a US federal work.
 
+A city that is a county (Montgomery County, MD) has no `City` of its own:
+the listings name Bethesda or Silver Spring.  Passing no *city_name* keeps
+the listings that stand inside the city's boundary polygon instead
+(`shared.boundary.city_boundary`), which every county city has.
+
 Many US cities publish no register of their own, and many that do publish
 one beside this; both read it through here.  A city that needs a different
 filter (a city line rather than the `City` field, dedup against its own
@@ -20,6 +25,7 @@ from datetime import datetime
 
 import pyarrow as pa
 
+from shared.boundary import city_boundary
 from shared.ingest import CITY_BOUNDS
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, esri_ms_to_datetime, iter_features
 
@@ -58,9 +64,22 @@ def bounds_query(city_code: str) -> dict[str, str]:
     }
 
 
+def anchor(geometry: dict | None) -> tuple[float, float] | None:
+    """(lat, lon) a listing stands at: its point, else its first ring's mean vertex."""
+    if not geometry:
+        return None
+    if "x" in geometry and "y" in geometry:
+        return geometry["y"], geometry["x"]
+    rings = geometry.get("rings") or []
+    if not rings or not rings[0]:
+        return None
+    ring = rings[0]
+    return sum(p[1] for p in ring) / len(ring), sum(p[0] for p in ring) / len(ring)
+
+
 def national_register(
     city_code: str,
-    city_name: str,
+    city_name: str | None,
     prefix: str,
     columns: tuple[str, ...] = COLUMNS,
     *,
@@ -68,7 +87,8 @@ def national_register(
 ) -> dict[str, list]:
     """The city's listings as column lists keyed by *columns*.
 
-    *city_name* is matched against the listing's `City`, case-insensitively.
+    *city_name* is matched against the listing's `City`, case-insensitively;
+    None keeps the listings inside the city's boundary polygon instead.
     A column in *columns* this does not fill stays empty, as the per-city
     copies this replaced left it.  Raises when nothing is found unless
     *required* is False: a city whose only source is the register has
@@ -77,6 +97,11 @@ def national_register(
     """
     seen: set[str] = set()
     rows: dict[str, list] = {k: [] for k in columns}
+    boundary = None
+    if city_name is None:
+        boundary = city_boundary(city_code)
+        if boundary is None:
+            raise RuntimeError(f"{city_code} has no boundary polygon to cut the register with")
     for layer in NRHP_LAYERS:
         for page in iter_features(
             layer, out_fields=NRHP_FIELDS, return_geometry=True, out_sr=4326,
@@ -89,8 +114,13 @@ def national_register(
                 wkt = esri_geometry_to_wkt(feature.get("geometry"))
                 if not ref or not name or wkt is None or ref in seen:
                     continue
-                if (clean(attrs.get("City")) or "").lower() != city_name.lower():
-                    continue
+                if boundary is None:
+                    if (clean(attrs.get("City")) or "").lower() != city_name.lower():
+                        continue
+                else:
+                    at = anchor(feature.get("geometry"))
+                    if at is None or not boundary.contains(*at):
+                        continue
                 if clean(attrs.get("STATUS")) != "Listed":
                     continue
                 if (clean(attrs.get("ResType")) or "").lower() == "district":
@@ -105,12 +135,12 @@ def national_register(
                 rows["register_number"].append(ref)
                 rows["year_designated"].append(int(cert[:4]) if cert[:4].isdigit() else None)
     if required and not rows["landmark_id"]:
-        raise RuntimeError(f"no National Register listings found in {city_name}")
+        raise RuntimeError(f"no National Register listings found in {city_name or city_code}")
     return rows
 
 
 def national_register_table(
-    city_code: str, city_name: str, prefix: str, *, required: bool = True
+    city_code: str, city_name: str | None, prefix: str, *, required: bool = True
 ) -> pa.Table:
     """The landmark table of a city whose only source is the register.
 

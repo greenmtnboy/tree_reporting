@@ -3230,7 +3230,8 @@ def territory_where(boxes: tuple[Box, ...]) -> str:
 
     The extract (shared/osm.py) already fetches only the territory, but it
     runs weekly and a staged file keeps the territory it was cut with: when
-    USNVA carved Arlington out of USWAS's box (#171), USWAS's extract from the
+    Northern Virginia (USNVA, since split into its counties) carved Arlington
+    out of USWAS's box (#171), USWAS's extract from the
     week before still held 7,115 Virginia trees, and the rollup carried 5,153
     OSM ids under both cities until the next firing.  Filtering at read time
     makes a territory change take effect on the next city build.  Written into

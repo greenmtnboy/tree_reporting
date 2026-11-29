@@ -7,6 +7,7 @@
 
     cd data/raw && uv run tools/fetch_boundary.py --code USCAM --state 25 --name Cambridge
     cd data/raw && uv run tools/fetch_boundary.py --code USSEA --at -122.3321,47.6062
+    cd data/raw && uv run tools/fetch_boundary.py --code USMGC --county 24031
 
 The source is the Census Bureau's TIGERweb: public domain, and each layer is
 one tessellation for the whole country (so two neighbours' polygons share
@@ -19,6 +20,11 @@ their edge exactly).
   the consolidated city, else the incorporated place, that contains the
   point.  Places never overlap one another, but a place and a county
   subdivision can: neighbours must come from the same layer.
+- `--county GEOID` (five-digit state + county FIPS) reads the county layer,
+  for a city that is a county: in Maryland and Virginia the county (or the
+  independent city, a county equivalent) is the local government for land
+  no incorporated place covers.  A county and the places inside it overlap,
+  so a county city's neighbours are counties too (DC is both).
 
 A city outside the US needs its own source; write the same one-feature file
 by hand and record where it came from in the properties.
@@ -48,6 +54,7 @@ SERVICE_URL = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Pla
 LAYER_URL = f"{SERVICE_URL}/1/query"
 # The current vintage's layers that hold a city, tried in this order by --at.
 PLACE_LAYERS = {3: "Consolidated Cities", 4: "Incorporated Places"}
+COUNTY_URL = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query"
 HEADERS = {"User-Agent": "urban-tree-reporting boundary fetch"}
 
 
@@ -72,6 +79,28 @@ def fetch(state: str, name: str) -> dict:
         found = [f["properties"].get("NAME") for f in features]
         raise SystemExit(f"expected one subdivision named {name!r} in state {state}, found {found}")
     return features[0], "County Subdivisions", LAYER_URL
+
+
+def fetch_county(geoid: str) -> tuple[dict, str, str]:
+    if not (geoid.isdigit() and len(geoid) == 5):
+        raise SystemExit("--county is the five-digit state + county FIPS GEOID, e.g. 24031")
+    response = requests.get(
+        COUNTY_URL,
+        params={
+            "where": f"GEOID='{geoid}'",
+            "outFields": "GEOID,BASENAME,NAME",
+            "outSR": 4326,
+            "geometryPrecision": 6,
+            "f": "geojson",
+        },
+        headers=HEADERS,
+        timeout=120,
+    )
+    response.raise_for_status()
+    features = response.json().get("features") or []
+    if len(features) != 1:
+        raise SystemExit(f"expected one county with GEOID {geoid}, found {len(features)}")
+    return features[0], "Counties", COUNTY_URL
 
 
 def fetch_at(longitude: float, latitude: float) -> tuple[dict, str, str]:
@@ -120,15 +149,18 @@ def main() -> None:
     ap.add_argument("--state", help="Two-digit state FIPS code, e.g. 25 (with --name)")
     ap.add_argument("--name", help="The town's county-subdivision BASENAME in TIGER, e.g. Cambridge")
     ap.add_argument("--at", help="LON,LAT inside the city: its consolidated city or incorporated place")
+    ap.add_argument("--county", help="Five-digit county GEOID, for a city that is a county, e.g. 24031")
     args = ap.parse_args()
 
-    if args.at:
+    if args.county:
+        feature, layer_name, url = fetch_county(args.county)
+    elif args.at:
         longitude, latitude = (float(v) for v in args.at.split(","))
         feature, layer_name, url = fetch_at(longitude, latitude)
     elif args.state and args.name:
         feature, layer_name, url = fetch(args.state, args.name)
     else:
-        raise SystemExit("pass --at LON,LAT, or --state and --name")
+        raise SystemExit("pass --at LON,LAT, --county GEOID, or --state and --name")
     boundary = Boundary(rings_of(feature["geometry"]))
     document = {
         "type": "FeatureCollection",

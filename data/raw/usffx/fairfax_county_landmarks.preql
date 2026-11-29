@@ -1,0 +1,23 @@
+import ..landmark_common;
+
+root datasource fairfax_county_landmarks_update_time (
+    data_updated_through: usffx_landmark_data_updated_through
+)
+file `./fairfax_county_landmarks_probe.py`;
+
+# Fairfax County's historic-sites register.  See fairfax_county_landmarks.py.
+root partial datasource raw_fairfax_county_landmark_info extends landmark_partition (
+    property_type: ?property_type,
+    year_built: ?year_built,
+)
+complete where city = 'USFFX'
+file `./fairfax_county_landmarks.py`;
+
+partial datasource fairfax_county_landmark_info extends published_landmark_info (
+    ?property_type,
+    ?year_built,
+    usffx_landmark_data_updated_through,
+)
+complete where city = 'USFFX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/usffx_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/usffx_landmark_info_v{data_version}.parquet`
+freshness by usffx_landmark_data_updated_through;

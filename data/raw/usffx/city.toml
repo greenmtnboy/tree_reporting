@@ -1,0 +1,66 @@
+# Fairfax County's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USFFX"
+name = "Fairfax County"
+slug = "fairfax_county"
+center = [-77.357, 38.8536]
+osm_name = "Fairfax County"
+ecoregion = 330
+ecoregion_name = "Appalachian Piedmont forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "nearctic"
+bounds = [38.599, 39.063, -77.542, -77.036]
+territory_note = """
+Fairfax County's own line (boundaries/usffx.json), the Census county
+layer: in Virginia the county or independent city is the local
+government for land no incorporated place covers, so the DC-metro cities
+are counties and their towns stay inside them.
+Part of Northern Virginia (USNVA) until 2026-11.
+"""
+territory = [[38.6045, 39.0577, -77.5371, -77.0413]]
+municipal_sources = []
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+predicted_staged_with = "USWAS"
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the Washington, DC aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "Fairfax County GIS - Inventory of Historic Sites"
+url = "https://services1.arcgis.com/ioennV6PpG5Xodq0/arcgis/rest/services/Historic_Sites_Inventory/FeatureServer/0"
+
+[jobs.city]
+schedule = "0 20 16 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USFFX`.
+"""
+
+[jobs.osm]
+schedule = "0 0 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+memory_mb_note = """
+A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+extract (as USNVA).
+"""
+
+[jobs.landmarks]
+schedule = "0 26 4 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""
