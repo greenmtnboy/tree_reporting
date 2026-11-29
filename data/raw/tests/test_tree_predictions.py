@@ -364,8 +364,8 @@ ALL_TREES = FIXTURE_TREES + generated_trees()
 # (tree_id, species, point, height_m, height_crown_radius_m)
 DETECTIONS = [
     ("pred-surveyed", "Unknown deciduous", POINT_A, 14.0, 3.0),
-    # Under a neighbour's crown: 12 m radius against its own 6.5 m width.
-    ("pred-shaded",   "Unknown deciduous", POINT_A, 25.0, 12.0),
+    # Under a survey crown far wider than its own imaged one: still its height.
+    ("pred-wide",     "Unknown deciduous", POINT_A, 25.0, 12.0),
     ("pred-bare",     "Unknown deciduous", POINT_A, None, None),
     ("pred-nowhere",  "Unknown",           None,    None, None),
 ]
@@ -855,12 +855,14 @@ def test_imagery_detections_publish_only_a_surveyed_height(fit_files, tmp_path):
     got = by_id(published(built, "usbos_tree_predictions"))
     assert "pred-bare" not in got and "pred-nowhere" not in got
     row = got["pred-surveyed"]
-    assert row["accepted_height_m"] == pytest.approx(14.0) and row["height_check"] == "crown_checked", row
+    assert row["accepted_height_m"] == pytest.approx(14.0) and row["height_check"] == "unchecked", row
     assert row["predicted_crown_width_m"] is None and row["predicted_height_m"] is None, row
     assert row["crown_width_m"] == pytest.approx(6.5), "the detector's own crown is carried"
-    shaded = got["pred-shaded"]
-    assert shaded["height_check"] == "shaded", "a survey crown past the ratio of the imaged one is a neighbour's"
-    assert shaded["height_m"] == pytest.approx(25.0) and shaded["accepted_height_m"] is None, shaded
+    wide = got["pred-wide"]
+    assert wide["height_check"] == "unchecked" and wide["accepted_height_m"] == pytest.approx(25.0), (
+        "a detection is canopy top: a survey crown wider than its imaged one is the "
+        "detector splitting a crown, not an understorey tree, so the height stands"
+    )
     assert len([t for t in got if not t.startswith("pred-")]) == len(ALL_TREES)
 
 
