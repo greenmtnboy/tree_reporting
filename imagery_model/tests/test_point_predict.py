@@ -53,6 +53,26 @@ def test_source_seams_use_coverage_not_zero_pixels(tmp_path, axis, nodata):
     assert (valid & np.all(image == 0, axis=0)).sum() == (2 if nodata is None else 0)
 
 
+def test_overlap_order_and_untagged_dc_white_fill(tmp_path):
+    import rasterio
+
+    md = _source(tmp_path, "md_m_3807708_ne_18_030_20230901_20231018", 0, 8, 8, 8, 125)
+    va = _source(tmp_path, "va_overlap", 0, 8, 8, 8, 80)
+    with rasterio.open(md.assets["image"].href, "r+") as ds:
+        data = ds.read()
+        data[:, :, 4:] = 255
+        data[0, 0, 0] = 255  # One saturated channel is photographed ground.
+        ds.write(data)
+    options = dict(crs="EPSG:26919", west=0, north=8, pixels=8, resolution_m=1, bands=[1, 2, 3, 4])
+    for order in ([md, va], [va, md]):
+        image, valid, used = point_predict.read_tile(order, **options)
+        assert used == [md.id, va.id] and valid.all()
+        assert image[:, 0, 0].tolist() == [255, 125, 125, 125]
+        assert (image[:, :, 4:] == 80).all()
+    _, valid, _ = point_predict.read_tile([md], **options)
+    assert valid[:, :4].all() and not valid[:, 4:].any()
+
+
 def test_missing_neighbour_stays_invalid_and_source_mask_is_respected(tmp_path):
     item = _source(tmp_path, "partial", 0, 8, 4, 8, 100, masked=True)
     image, valid, used = point_predict.read_tile(

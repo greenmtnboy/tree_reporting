@@ -20,7 +20,7 @@ trees come from every published city parquet whose envelope meets the tile,
 so a tile on a city boundary shows the trees of both.  The bundle's ``city``
 is the one whose territory holds the tile centre.
 
-The fetched window is cached under ``artifacts/point-tiles/coverage-v2`` with
+The fetched window is cached under ``artifacts/point-tiles/coverage-v3`` with
 its source items and an explicit coverage mask. Legacy point-tiles caches are
 preserved but never used, including for context neighbours. Predicting the
 same place with a later model reuses the versioned imagery.
@@ -43,6 +43,7 @@ import io
 import json
 import math
 import os
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 import sys
@@ -67,7 +68,13 @@ PARQUET_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees
 # One predictions file per city (data/raw/city_derived.preql).
 PREDICTIONS_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees/{code}_tree_predictions_v2.parquet"
 MIN_VALID_FRACTION = 0.9
-IMAGERY_CACHE_VERSION = "coverage-v2"
+IMAGERY_CACHE_VERSION = "coverage-v3"
+# These two NAIP quads contain white rectangles in all four bands, with no
+# nodata tag and an all-valid TIFF mask. Some have no overlapping 2023 quad.
+WHITE_FILL_ITEMS = {
+    "md_m_3807708_ne_18_030_20230901_20231018",
+    "md_m_3807708_nw_18_030_20230901_20231018",
+}
 # A NAIP search or read that stalls fails instead of hanging a bulk batch
 # overnight (bulk_predict waits out a network failure and retries the tile).
 # GDAL reads these from the environment when it opens a URL.
@@ -337,9 +344,7 @@ def tile_items(items_at_point: list[Any], bounds: dict[str, float], stac_url: st
     by_id = {item.id: item for item in search.items()}
     for item in items_at_point:
         by_id.setdefault(item.id, item)
-    # The point's own items first, so they win where items overlap.
-    first = [item.id for item in items_at_point]
-    return [by_id[i] for i in first] + [by_id[i] for i in sorted(by_id) if i not in first]
+    return list(by_id.values())
 
 
 def read_tile(
@@ -363,7 +368,9 @@ def read_tile(
     image = np.zeros((len(bands), pixels, pixels), dtype=np.uint8)
     valid = np.zeros((pixels, pixels), dtype=bool)
     used: list[str] = []
-    for item in items:
+    # Centre and context tiles share a cache. An overlap must resolve to the
+    # same acquisition whichever path first requests the tile.
+    for item in sorted(items, key=lambda candidate: candidate.id):
         if valid.all():
             break
         with rasterio.open(item.assets["image"].href) as source:
@@ -372,8 +379,9 @@ def read_tile(
             # Read it explicitly: with five bands read_masks can still be all_valid.
             alpha = next((i for i, c in enumerate(source.colorinterp, 1)
                           if c == ColorInterp.alpha), None)
+            nodata = {"src_nodata": 255} if item.id in WHITE_FILL_ITEMS else {}
             with WarpedVRT(
-                source, crs=crs, transform=transform, width=pixels, height=pixels,
+                source, crs=crs, transform=transform, width=pixels, height=pixels, **nodata,
                 resampling=Resampling.bilinear, add_alpha=alpha is None,
             ) as warped:
                 data = warped.read(bands)
@@ -610,6 +618,27 @@ def own_cohorts(run_dir: Path) -> list[Path]:
     ]
 
 
+def city_cohort(cohorts: list[Path], city: str | None) -> Path | None:
+    """The cohort whose config a prediction for *city* takes: its validation
+    cohort (`validation-usbos`), else its newest flight's
+    (`validation-uswas-naip-2025`), else any other cohort of the city; None
+    when the run evaluated nothing there.  A suffix match alone missed every
+    flight-named cohort and fell back to the run's first cohort, another
+    city's."""
+    if not city:
+        return None
+    lc = city.lower()
+    pattern = re.compile(rf"^(?P<kind>[a-z]+(?:-[a-z]+)*?)-{lc}(?:-naip-(?P<year>\d{{4}}))?(?P<review>-review-[0-9a-f]+)?$")
+    ranked = []
+    for path in cohorts:
+        match = pattern.match(path.parent.name)
+        if match is None:
+            continue
+        ranked.append((match["kind"] != "validation", match["review"] is not None,
+                       -int(match["year"] or 9999), path.parent.name, path))
+    return min(ranked)[-1] if ranked else None
+
+
 def resolve_device(name: str = "auto"):
     """(torch device, DirectML adapter or None) for a --device value: ``auto``
     (CUDA when present, else the CPU), any torch device string, or
@@ -708,8 +737,7 @@ class Predictor:
         cohorts = own_cohorts(self.run_dir)
         if not cohorts:
             raise SystemExit(f"{self.run_dir} has no evaluation to take the config and taxonomy from")
-        preferred = [c for c in cohorts if city_hint and c.parent.name.endswith(city_hint.lower())]
-        metadata_path = (preferred or cohorts)[0]
+        metadata_path = city_cohort(cohorts, city_hint) or cohorts[0]
         self.metadata = read_json(metadata_path)
         self.taxonomy = read_json(metadata_path.parent / "taxonomy.json")
         self.config = self.metadata["config"]
