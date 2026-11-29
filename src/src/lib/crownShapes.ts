@@ -191,7 +191,7 @@ function frond(along: number, lateral: number, length: number): number {
 }
 
 // A shrub's oval: its breadth against its length.
-const SHRUB_OVAL = .88
+const SHRUB_OVAL = .93
 
 // A weeping crown: a dome whose rim hangs in rounded, uneven bulges (never points).
 const mop = skyline([[0,.84,1],[31,.82,.96],[66,.85,.99],[97,.81,.95],[131,.84,1],[166,.83,.97],[199,.80,.96],[232,.85,1],[263,.82,.96],[296,.84,.99],[329,.81,.97]])
