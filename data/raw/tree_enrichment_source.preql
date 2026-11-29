@@ -35,6 +35,8 @@ property species.tree_form string; # broadleaf | conifer | palm | columnar | orn
 property species.common_names list<string>; # ordered by familiarity; the first is what the map shows as the tree's name
 property species.native_ecoregions list<int>; # ecoregion_id values where the species is native
 property species.is_evergreen bool; # keeps its leaves through the year; null where the enrichment could not say (foliage_defaults.preql)
+property species.mature_height_max_ft float; # the top of the species' typical mature height; caps a predicted height (tree_predictions.preql)
+property species.canopy_spread_max_ft float; # the top of its typical mature spread; caps a predicted crown
 
 root datasource tree_enrichment (
     species: ~species,
@@ -43,6 +45,8 @@ root datasource tree_enrichment (
     common_names: ?common_names,
     native_ecoregions: ?native_ecoregions,
     is_evergreen: ?is_evergreen,
+    mature_height_max_ft: ?mature_height_max_ft,
+    canopy_spread_max_ft: ?canopy_spread_max_ft,
 )
 grain (species)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tree_enrichment_v{data_version}.parquet`;

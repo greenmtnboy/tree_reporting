@@ -146,7 +146,29 @@ auto crown_dbh_source <- case
     else null
 end;
 
-auto predicted_crown_width_m <- @crown_width_at(crown_input_dbh_cm);
+auto allometric_crown_width_m <- @crown_width_at(crown_input_dbh_cm);
+
+# --- The species cap -------------------------------------------------------
+#
+# The allometry is fitted on trees. A shrub's stem (often measured at its base,
+# or several stems summed) runs it far past anything the species grows to:
+# Bogota's Senna multiglandulosa came out 14.7 m tall where the species tops out
+# near 4 m. So a published prediction is capped at `prediction_cap_ratio` times
+# the top of the species' typical mature range, where the enrichment has one.
+# The ratio is generous on purpose: a genuine old giant outgrows its species'
+# typical range, and an enrichment range can run low; it is the order-of-
+# magnitude miss the cap is for. Measurements are never capped, and the gate on
+# an observed height (below) judges it against the uncapped estimate, so a
+# surveyed giant is not thrown out for being taller than its species usually is.
+const prediction_cap_ratio <- 1.5;
+const feet_to_m <- 0.3048;
+auto predicted_height_cap_m <- case when mature_height_max_ft > 0 then mature_height_max_ft * feet_to_m * prediction_cap_ratio else null end;
+auto predicted_crown_cap_m <- case when canopy_spread_max_ft > 0 then canopy_spread_max_ft * feet_to_m * prediction_cap_ratio else null end;
+
+auto predicted_crown_width_m <- case
+    when allometric_crown_width_m > predicted_crown_cap_m then cast(predicted_crown_cap_m as float)
+    else allometric_crown_width_m
+end;
 
 # The observed crown, where a source recorded one (tree_common's crown_width_m:
 # Tokyo's survey, an OSM diameter_crown tag, a reviewed satellite crown), is
@@ -206,7 +228,12 @@ end;
 
 # A palm gets no height, as it gets no crown: its trunk does not thicken with
 # its height, and no palm stands under a Boston crown to fit.
-auto predicted_height_m <- cast(height_scale * (height_dbh_cm ** height_b) as float);
+auto allometric_height_m <- cast(height_scale * (height_dbh_cm ** height_b) as float);
+# The published height: the allometric one under the species cap (above).
+auto predicted_height_m <- case
+    when allometric_height_m > predicted_height_cap_m then cast(predicted_height_cap_m as float)
+    else allometric_height_m
+end;
 
 # --- The gates on an observed height ---------------------------------------
 #
@@ -228,10 +255,10 @@ auto height_gate_high <- @height_gate(height_band_sigmas, height_sigma);
 
 auto height_check <- case
     when height_m is null then null
-    when not height_stem_measured or predicted_height_m is null then 'unchecked'
+    when not height_stem_measured or allometric_height_m is null then 'unchecked'
     when height_shaded then 'shaded'
-    when height_m > predicted_height_m * height_gate_high then 'out_of_band'
-    when height_m < predicted_height_m * height_gate_low then 'out_of_band'
+    when height_m > allometric_height_m * height_gate_high then 'out_of_band'
+    when height_m < allometric_height_m * height_gate_low then 'out_of_band'
     else 'accepted'
 end;
 

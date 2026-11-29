@@ -131,7 +131,7 @@ stem before the map draws it, and publishes the verdict as `height_check`:
 | `height_check` | Rule | Map draws |
 |---|---|---|
 | `shaded` | the matched crown's radius (`height_crown_radius_m`, published by the city model) is more than `shaded_crown_ratio` (3) times the radius the crown model predicts from the stem | `predicted_height_m` |
-| `out_of_band` | the height is outside 3 standard deviations of the height fit's log residual for the tree's genus, either way (`height_gate_low` / `height_gate_high`, multipliers on the prediction) | `predicted_height_m` |
+| `out_of_band` | the height is outside 3 standard deviations of the height fit's log residual for the tree's genus, either way (`height_gate_low` / `height_gate_high`, multipliers on the uncapped prediction, `allometric_height_m`) | `predicted_height_m` |
 | `accepted` | neither | `height_m` |
 | `unchecked` | no stem someone measured: imagery predictions and reviewed satellite detections (their diameter is a model's, read off the same crown), and trees whose diameter comes from their age | `height_m` |
 
@@ -196,6 +196,19 @@ the LIDAR fit missed by 2.8 m with no bias in any diameter band (DBH alone,
 3.0 m; one constant, 4.0 m). It is a northeastern-US street tree wherever it
 is applied until another city's survey is added, so the map labels every
 predicted height an estimate.
+
+**The species cap.** The fit is a tree's. A shrub's stem (often measured at its
+base, or several stems summed) runs it far past anything the species grows to:
+Bogota's *Senna multiglandulosa* came out 14.7 m tall against a species that
+tops out near 4 m. So the published `predicted_height_m` and
+`predicted_crown_width_m` are capped at `prediction_cap_ratio` (1.5) times the
+top of the species' typical mature height and spread, where the enrichment
+table has them (`mature_height_max_ft`, `canopy_spread_max_ft`). The ratio is
+generous on purpose, so a genuine old giant and a range that runs low are left
+alone; it is for the order-of-magnitude miss. Measurements are never capped,
+and the gate above judges a survey height against the uncapped estimate
+(`allometric_height_m`), so a surveyed giant is not rejected for being taller
+than its species usually is.
 
 The predictions also carry the observed `height_m` and its crown's radius,
 read from the height cities' parquets by `tree_height_source.preql`, and the

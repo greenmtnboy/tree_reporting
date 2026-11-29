@@ -512,7 +512,8 @@ predicted crown width (a genus-level power law fitted on Tallo, committed as
 growing at its division fit's rate rather than clamping, since most genus fits
 stop short of the map's veterans), a diameter predicted from planting age where the tree
 has a date and no diameter, a predicted height (a genus-level power law
-fitted on the map's own LIDAR-heighted trees), the observed LIDAR
+fitted on the map's own LIDAR-heighted trees; both predictions are capped at
+1.5 times the species' typical mature maximum, `docs/TREE_HEIGHT.md`), the observed LIDAR
 `height_m` carried beside it (read from the city's own parquet; a city with
 no survey binds it to null), a stand-density covariate, and
 a null placeholder for age. Each crown and diameter prediction records the
