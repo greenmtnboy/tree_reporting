@@ -47,7 +47,7 @@ dies loses at most the tile it was on:
     ``point_predict.OnnxNetwork``): the same values as the CPU to 1e-5, ~50x
     faster on an RX 6800 XT, so imagery reads become the bottleneck.
     NAIP windows are cached under
-    ``artifacts/point-tiles/coverage-v2`` and a cached tile is found from the plan's UTM
+    ``artifacts/point-tiles/coverage-v3`` and a cached tile is found from the plan's UTM
     zone, so predicting again with a later run neither reads imagery nor
     searches the STAC catalog (it uses the newest year cached).
 
@@ -1157,7 +1157,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="auto (CUDA, else CPU), a torch device, or dml / dml:N for an AMD or Intel GPU on Windows")
     p.add_argument("--retry-errors", action="store_true")
     p.add_argument("--refresh-imagery", action="store_true",
-                   help="also rerun legacy records against coverage-v2 imagery; resumable, no publication")
+                   help="also rerun legacy records against coverage-v3 imagery; resumable, no publication")
     p.add_argument("--tile-list", default=None,
                    help="restrict to a JSON array of plan record stems (i_j); combine with --refresh-imagery")
     p.add_argument("--no-context", action="store_true", help="predict each tile alone (edge artefacts; 1/4 the passes)")
