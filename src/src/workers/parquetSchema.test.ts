@@ -35,7 +35,7 @@ async function withDuckDB<T>(fn: (conn: Awaited<ReturnType<DuckDBInstance['conne
 // of its own for this run sends every read to the object as it is now.
 // Cities a PR retires: the live manifest lists them until publish-world-blocks runs
 // after the merge. Drop a code once the rebuilt manifest no longer names it.
-const RETIRED_CITIES = new Set(['USNVA'])
+const RETIRED_CITIES = new Set<string>()
 const RUN_CB = Math.floor(Math.random() * 2 ** 32)
 const fresh = (url: string) => `${url}${url.includes('?') ? '&' : '?'}cb=${RUN_CB}`
 
