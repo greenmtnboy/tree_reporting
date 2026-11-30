@@ -90,6 +90,16 @@ dies loses at most the tile it was on:
     ``<out>/patch-base.parquet`` first, for rollback, and the counts go to
     ``<out>/patch.json``.
 
+Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
+    Ground the imagery no longer shows -- a construction site cleared since
+    the flight, a building that went up -- is masked: every staged file
+    ``assemble`` writes, patched or not, drops the rows inside a mask polygon
+    for its city (``properties.city``; omit it for every city), and the counts
+    go to ``<out>/mask.json``.  So a rerun or a new model never brings them
+    back.  ``mask --city CODE --out DIR`` applies the masks to the published
+    staged file as it is (``--staged`` for another), for a mask added after
+    the city was published; ``upload --out DIR --city CODE`` then stages it.
+
 ``overview``
     Writes ``<out>/overview.json`` for the reviewer's map: every planned
     tile's footprint and state, every detection (score, genus, and whether a
@@ -515,6 +525,81 @@ def patch_onto(base, new_rows: list[dict[str, Any]], covered: set[tuple[int, int
     return table, stats
 
 
+# The ground the imagery no longer shows: a construction site cleared since the
+# flight, a building that went up.  One GeoJSON file per mask, each feature a
+# polygon with ``city`` (the staged file it applies to; omit for every city),
+# ``reason`` and ``source``.  Every staged file assemble or mask writes drops the
+# rows inside, so a rerun, a patch or a new model never brings them back.
+MASKS_DIR = Path(__file__).resolve().parents[2] / "prediction_masks"
+
+
+def load_masks(city: str, directory: Path | str | None = MASKS_DIR) -> list[dict[str, Any]]:
+    """The mask features under *directory* for *city*'s staged file (the city,
+    or a town staged with it): ``{"id", "polygons", "bbox"}`` each."""
+    if directory is None or str(directory) == "none":
+        return []
+    family = staged_family(city)
+    masks = []
+    for path in sorted(Path(directory).glob("*.geojson")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        features = data["features"] if data.get("type") == "FeatureCollection" else [data]
+        for n, feature in enumerate(features):
+            props = feature.get("properties") or {}
+            if props.get("city") and str(props["city"]).upper() not in family:
+                continue
+            polygons = boundary_polygons(feature)
+            points = [p for polygon in polygons for ring in polygon for p in ring]
+            lons, lats = [p[0] for p in points], [p[1] for p in points]
+            masks.append({
+                "id": f"{path.stem}#{props.get('name') or n}", "polygons": polygons,
+                "bbox": (min(lats), max(lats), min(lons), max(lons)),
+            })
+    return masks
+
+
+def apply_masks(table, masks: list[dict[str, Any]]):
+    """*table* (staged) without the rows inside any mask; (table, {mask id: rows dropped})."""
+    import numpy as np
+    import pyarrow as pa
+
+    if not masks or len(table) == 0:
+        return table, {}
+    lat = table.column("latitude").to_numpy(zero_copy_only=False)
+    lon = table.column("longitude").to_numpy(zero_copy_only=False)
+    drop = np.zeros(len(table), dtype=bool)
+    dropped: dict[str, int] = {}
+    for mask in masks:
+        lat0, lat1, lon0, lon1 = mask["bbox"]
+        candidates = np.flatnonzero((lat >= lat0) & (lat <= lat1) & (lon >= lon0) & (lon <= lon1) & ~drop)
+        hits = [k for k in candidates if in_boundary(float(lat[k]), float(lon[k]), mask["polygons"])]
+        drop[hits] = True
+        dropped[mask["id"]] = len(hits)
+    return table.filter(pa.array(~drop)), dropped
+
+
+def write_masked(table, target: Path, masks: list[dict[str, Any]], out: Path) -> int:
+    """Write *table* minus the masked rows to *target*; the counts go to <out>/mask.json."""
+    import pyarrow.parquet as pq
+
+    table, dropped = apply_masks(table, masks)
+    pq.write_table(table, target)
+    (out / "mask.json").write_text(json.dumps({"dropped": dropped, "rows": len(table)}, indent=1) + "\n",
+                                   encoding="utf-8")
+    if masks:
+        print(f"masks: {sum(dropped.values())} rows dropped ("
+              + ", ".join(f"{k} {v}" for k, v in dropped.items()) + ")", file=sys.stderr)
+    return len(table)
+
+
+def fetch_base(source: str, base_path: Path) -> None:
+    """Copy a staged parquet (path or URL) to *base_path*."""
+    if source.startswith(("http://", "https://")):
+        # The bucket serves max-age=3600: a cache-buster, or the base can be an hour stale.
+        urllib.request.urlretrieve(f"{source}{'&' if '?' in source else '?'}cb={int(time.time())}", base_path)
+    elif Path(source).resolve() != base_path.resolve():
+        base_path.write_bytes(Path(source).read_bytes())
+
+
 # ---------------------------------------------------------------------------
 # Steps
 # ---------------------------------------------------------------------------
@@ -911,8 +996,9 @@ def assemble(args: argparse.Namespace) -> int:
     print(f"{city}: {len(bundles)} tiles, {len(rows)} detections >= {args.threshold}, "
           f"{len(rows) - len(kept)} seam duplicates dropped, {len(kept)} rows; leaf habit "
           + ", ".join(f"{k} {v}" for k, v in sorted(habits.items())), file=sys.stderr)
+    masks = load_masks(city, args.masks)
     if not args.patch_onto:
-        pq.write_table(staged_table(kept), target)
+        write_masked(staged_table(kept), target, masks, out)
         print(f"-> {target}", file=sys.stderr)
         return 0
 
@@ -924,21 +1010,39 @@ def assemble(args: argparse.Namespace) -> int:
         raise SystemExit(f"a tile record under {out / 'tiles'} is not named i_j; cannot tell which tile it covers")
     base_path = out / "patch-base.parquet"
     source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.patch_onto == "published" else args.patch_onto
-    if source.startswith(("http://", "https://")):
-        # The bucket serves max-age=3600: a cache-buster, or the base can be an hour stale.
-        urllib.request.urlretrieve(f"{source}{'&' if '?' in source else '?'}cb={int(time.time())}", base_path)
-    elif Path(source).resolve() != base_path.resolve():
-        base_path.write_bytes(Path(source).read_bytes())
+    fetch_base(source, base_path)
     table, stats = patch_onto(pq.read_table(base_path), kept, covered, int(manifest["epsg"]),
                               float(manifest["tileM"]), args.seam_radius_m)
-    pq.write_table(table, target)
+    rows = write_masked(table, target, masks, out)
     (out / "patch.json").write_text(json.dumps({
         "base": source, "run": manifest["run"], "threshold": args.threshold,
-        "tiles": len(covered), **stats,
+        "tiles": len(covered), **stats, "masked": stats["rows"] - rows, "rows": rows,
     }, indent=1) + "\n", encoding="utf-8")
     print(f"patched onto {source} ({stats['base']} rows): {stats['replaced']} replaced in "
           f"{len(covered)} tiles, {stats['edgeBaseDropped']} base and {stats['newDroppedAtEdge']} new "
-          f"dropped at the patch edge, {stats['new']} added -> {stats['rows']} rows -> {target} "
+          f"dropped at the patch edge, {stats['new']} added, {stats['rows'] - rows} masked -> {rows} rows "
+          f"-> {target} (base kept at {base_path})", file=sys.stderr)
+    return 0
+
+
+def mask(args: argparse.Namespace) -> int:
+    """Apply the masks to a staged file as it is, without predicting or assembling:
+    for a mask added after the city's file was published."""
+    import pyarrow.parquet as pq
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    city = args.city.upper()
+    masks = load_masks(city, args.masks)
+    if not masks:
+        raise SystemExit(f"no masks for {city} under {args.masks}")
+    source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.staged == "published" else args.staged
+    base_path = out / "mask-base.parquet"
+    fetch_base(source, base_path)
+    base = conform_staged(pq.read_table(base_path))
+    target = out / f"{city.lower()}_predicted_staging.parquet"
+    rows = write_masked(base, target, masks, out)
+    print(f"{city}: {len(base)} rows in {source}, {len(base) - rows} masked -> {rows} rows -> {target} "
           f"(base kept at {base_path})", file=sys.stderr)
     return 0
 
@@ -1179,6 +1283,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--patch-onto", default=None, metavar="BASE",
                    help="replace only BASE's rows inside this run's predicted tiles: a parquet path, a URL, "
                         "or 'published' for the city's current staged file")
+    p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR",
+                   help="drop rows inside the mask polygons under DIR ('none' for no masks; "
+                        "default: imagery_model/prediction_masks)")
+
+    p = sub.add_parser("mask", help="apply the masks to a staged file as it is (a mask added after publishing)")
+    p.add_argument("--out", required=True)
+    p.add_argument("--city", required=True)
+    p.add_argument("--staged", default="published", metavar="BASE",
+                   help="the staged parquet to mask: a path, a URL, or 'published' (default)")
+    p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
     p = sub.add_parser("overview", help="write overview.json for the reviewer's map")
     p.add_argument("--out", required=True)
@@ -1202,7 +1316,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     return {
-        "plan": plan, "predict": predict, "assemble": assemble, "overview": overview,
+        "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "overview": overview,
         "sync": sync, "run-bundle": run_bundle, "upload": upload,
     }[args.step](args)
 
