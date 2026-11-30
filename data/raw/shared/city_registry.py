@@ -1880,8 +1880,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # inventory plants at a 4.2 m median, second only to Tokyo, so the
     # asymmetry argues for not widening on an ambiguous reading.
     "TWTPE": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USACO": 10,
+    # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 4,061, 4.8% false;
+    # 8m adds 139 true for 186 false (8.7% false).
+    "USACO": 6,
     "USALX": 10,
     # Calibrated 2026-11-06 as part of Northern Virginia (USNVA) on its first build
     # (31,351 staged OSM nodes against 37,828 Arlington and Falls Church anchors).
@@ -1936,8 +1937,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 6->8 removes 52 duplicates for 23 hidden trees (2.26),
     # 8->10 removes 17 for 21 (0.81), so 8 m.
     "USBOU": 8,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USBRK": 10,
+    # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 199, 4.0% false;
+    # 8m adds 8 true for 6 false (6.6% false).
+    "USBRK": 6,
     # osm_dedup_validation (2026-11-23): 6 m flags 155, 7 false (4.5%), recall 64%;
     # 8 m adds 7 true for 2 false. OSM is sparse here (1,930 trees).
     "USBTR": 6,
@@ -1988,8 +1990,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USDVN": 4,
     # East Lansing: NOT YET CALIBRATED: default; measure after the first build.
     "USELN": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USESC": 10,
+    # Calibrated 2026-11-30 (osm_dedup_validation): 4m flags 211, 2.8% false;
+    # 6m adds 44 true for 11 false but reaches 6.4% false.
+    "USESC": 4,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run).
     # 4,054 staged OSM nodes against 89,207 anchors.  Mutual-NN 93.7% in
@@ -2010,8 +2013,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # (n=264): guarantee 5 m.
     "USFCH": 10,
     "USFFX": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USFMT": 10,
+    # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 37, 2.7% false;
+    # 8m adds 7 true for 2 false but reaches 6.5% false.
+    "USFMT": 6,
     # osm_dedup_validation (2026-11-22): 6 m flags 1,245, 0.9% false, 85.6% recall;
     # 8 m adds 62 for 28 more false.
     "USFSD": 6,
@@ -2062,8 +2066,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-23): 6 m flags 180, 9 false (5.0%), recall 62%;
     # 8 m adds 22 true for 8 false.
     "USMSO": 6,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USMTV": 10,
+    # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 376, 4.5% false;
+    # 8m adds 24 true for 12 false (7.0% false).
+    "USMTV": 6,
     "USNAH": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 12,738 staged OSM nodes against 29,366 anchors.  Mutual-NN 70.2% in
@@ -2093,7 +2098,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USNYC": 10,
     # osm_dedup_validation 2026-11-21: 6m 839/27 (3.2%), marginal 8.2; 8m 1.4.
     "USOAK": 6,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Calibrated 2026-11-30 (osm_dedup_validation): only 3 inventory/OSM pairs, 0 false through 20m;
+    # too few to calibrate, so the default 10m stays.
     "USONT": 10,
     # Calibrated 2026-11-24 (osm_dedup_validation): 8m flags 207, 2.9% false;
     # marginal 3.3 true per false at 8m, 0.4 at 10m.
@@ -2103,7 +2109,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-23 (osm_dedup_validation): 8m flags 336, 2.7% false;
     # marginal 5.2 true per false at 8m, 0.8 at 10m.
     "USOXR": 8,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Calibrated 2026-11-30 (osm_dedup_validation): 10m flags 3,334, 3.7% false;
+    # 14m adds 152 true for 79 false (1.92) and reaches 5.7% false.
     "USPAS": 10,
     "USPEA": 10,
     "USPGC": 10,
@@ -2226,8 +2233,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Tempe is the reference calibration: mutual-NN >=88% below 5 m (99.7%
     # under 2 m), collapsing to 25% in the 5-10 m band.
     "USTEM": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USVEN": 10,
+    # Calibrated 2026-11-30 (osm_dedup_validation): about 8% false at every size from 2m (a flat floor, not the cell);
+    # 8m adds 4 true for 1 false, 10m adds nothing, 14m adds 3 for 7.
+    "USVEN": 8,
     # 35.1% over n=558.
     "USWAS": 10,
     "USWAT": 10,

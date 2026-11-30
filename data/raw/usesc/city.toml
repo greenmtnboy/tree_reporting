@@ -13,9 +13,10 @@ bounds = [33.04, 33.2117, -117.16, -116.95]
 territory = [[33.0572, 33.2117, -117.1462, -116.9938]]
 municipal_sources = ["ESCONDIDO_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): 4m flags 211, 2.8% false;
+6m adds 44 true for 11 false but reaches 6.4% false.
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 4
 data_freshness = "probe"
 
 [labels]

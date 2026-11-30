@@ -13,9 +13,10 @@ bounds = [37.35, 37.47, -122.13, -122.03]
 territory = [[37.354, 37.4699, -122.1177, -122.0449]]
 municipal_sources = ["MOUNTAIN_VIEW_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 376, 4.5% false;
+8m adds 24 true for 12 false (7.0% false).
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]

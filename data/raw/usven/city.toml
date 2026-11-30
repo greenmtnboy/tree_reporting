@@ -13,9 +13,10 @@ bounds = [34.2, 34.3715, -119.37, -119.12]
 territory = [[34.2339, 34.3715, -119.3488, -119.1452]]
 municipal_sources = ["VENTURA_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): about 8% false at every size from 2m (a flat floor, not the cell);
+8m adds 4 true for 1 false, 10m adds nothing, 14m adds 3 for 7.
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 8
 data_freshness = "probe"
 
 [labels]

@@ -13,7 +13,8 @@ bounds = [34.1, 34.26, -118.21, -118.05]
 territory = [[34.1172, 34.2516, -118.1983, -118.0656]]
 municipal_sources = ["PASADENA_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): 10m flags 3,334, 3.7% false;
+14m adds 152 true for 79 false (1.92) and reaches 5.7% false.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"

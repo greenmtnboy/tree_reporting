@@ -13,7 +13,8 @@ bounds = [33.9753, 34.11, -117.7, -117.5]
 territory = [[33.9753, 34.0933, -117.683, -117.524]]
 municipal_sources = ["ONTARIO_CA_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): only 3 inventory/OSM pairs, 0 false through 20m;
+too few to calibrate, so the default 10m stays.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"

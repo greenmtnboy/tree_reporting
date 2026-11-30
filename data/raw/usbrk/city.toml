@@ -13,9 +13,10 @@ bounds = [37.83, 37.92, -122.368, -122.22]
 territory = [[37.8357, 37.9059, -122.3678, -122.2341]]
 municipal_sources = ["BERKELEY_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 199, 4.0% false;
+8m adds 8 true for 6 false (6.6% false).
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]

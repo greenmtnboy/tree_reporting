@@ -13,9 +13,10 @@ bounds = [37.44, 37.61, -122.1492, -121.86]
 territory = [[37.4541, 37.6067, -122.1492, -121.8701]]
 municipal_sources = ["FREMONT_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 37, 2.7% false;
+8m adds 7 true for 2 false but reaches 6.5% false.
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]
