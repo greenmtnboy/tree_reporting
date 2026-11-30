@@ -463,3 +463,67 @@ def test_the_job_runs_in_the_cores_tick_every_day():
     statements = (DATA / job["entrypoint"]).read_text(encoding="utf-8")
     assert re.search(r"^call `\./world/publish_blocks\.py`;", statements, re.M)
     assert (DATA / "world" / "publish_blocks.py").exists()
+
+
+# ---------------------------------------------------------------------------
+# A city republished while the run reads
+# ---------------------------------------------------------------------------
+
+
+class Gone(Exception):
+    """Stands in for DuckDB's HTTP 404 on a pinned generation the bucket no longer holds."""
+
+
+def test_a_projection_replaced_during_the_run_is_read_at_its_live_generation(con, tmp_path, monkeypatch):
+    live = write_projection(con, tmp_path / "usbtv.parquet", "USBTV", BURLINGTON, 80, spread=0.05)
+    load_source = pb.load_source
+
+    def flaky(con, code, source):
+        if source == "listed":
+            raise Gone()
+        load_source(con, code, source)
+
+    monkeypatch.setattr(pb, "load_source", flaky)
+    monkeypatch.setattr(pb, "gone", lambda exc: isinstance(exc, Gone))
+    asked = []
+    read = pb.load_rows(con, {"USBTV": "listed"}, repin=lambda code: asked.append(code) or live)
+    assert asked == ["USBTV"] and read == {"USBTV": 80}
+
+
+def test_a_read_that_fails_part_way_leaves_no_rows_behind(con, tmp_path, monkeypatch):
+    """The first attempt inserted its rows, then lost the file: the retry must not count them twice."""
+    source = write_projection(con, tmp_path / "usbos.parquet", "USBOS", BOSTON, 50)
+    load_source = pb.load_source
+    calls = []
+
+    def half_then_gone(con, code, src):
+        load_source(con, code, src)
+        calls.append(src)
+        if len(calls) == 1:
+            raise Gone()
+
+    monkeypatch.setattr(pb, "load_source", half_then_gone)
+    monkeypatch.setattr(pb, "gone", lambda exc: isinstance(exc, Gone))
+    read = pb.load_rows(con, {"USBOS": source}, repin=lambda code: source)
+    assert read == {"USBOS": 50}
+    assert con.execute("SELECT count(*) FROM staged").fetchone()[0] == 50
+
+
+def test_only_a_missing_generation_is_reread_and_not_forever(con, tmp_path, monkeypatch):
+    broken = write_projection(con, tmp_path / "broken.parquet", "USBOS", BOSTON, 5, drop=("species",))
+    asked = []
+    with pytest.raises(PublishError, match="lacks"):  # any other failure fails the run as before
+        pb.load_rows(con, {"USBOS": broken}, repin=lambda code: asked.append(code) or broken)
+    assert asked == []
+
+    monkeypatch.setattr(pb, "load_source", lambda con, code, source: (_ for _ in ()).throw(Gone()))
+    monkeypatch.setattr(pb, "gone", lambda exc: isinstance(exc, Gone))
+    with pytest.raises(Gone):
+        pb.load_rows(con, {"USBOS": "listed"}, repin=lambda code: asked.append(code) or "listed")
+    assert len(asked) == pb.REPIN_ATTEMPTS
+
+
+def test_a_404_is_gone_and_other_http_errors_are_not():
+    assert pb.gone(duckdb.HTTPException("HTTP GET error on 'x?generation=1' (HTTP 404 Not Found)"))
+    assert not pb.gone(duckdb.HTTPException("HTTP GET error on 'x' (HTTP 503 Service Unavailable)"))
+    assert not pb.gone(duckdb.IOException("No files found that match the pattern"))

@@ -19,7 +19,9 @@ city switch, and a city is a bookmark.
 
 What it reads: **every city's browser projection** (`{code}_tree_browser`,
 data/raw/city_derived.preql, one `derived-{code}` job each), each at the generation a listing returned
-at the start of the run. No portal, no rollup, no rebuild. The projections
+at the start of the run. The bucket keeps no old generations, so a city
+republished while this run reads 404s at the listed one; that city is read at
+its live generation instead, and the manifest records that one. No portal, no rollup, no rebuild. The projections
 already carry the display name, the growth form and the predictions, so a
 block is the same row shape cut along a different line.
 
@@ -287,10 +289,28 @@ def connect(workdir: Path):
     return con
 
 
-def load_rows(con, sources: dict[str, str]) -> dict[str, int]:
+# A pinned projection that 404s was replaced after the run listed it (the
+# bucket keeps no old generations): a city job published while this one read.
+# `repin` names the live generation instead, at most this many times a city.
+REPIN_ATTEMPTS = 3
+
+
+def gone(exc: Exception) -> bool:
+    """*exc* is a 404 on the object a read named."""
+    import duckdb
+
+    return isinstance(exc, duckdb.HTTPException) and (
+        getattr(exc, "status_code", None) == 404 or "404" in str(exc)
+    )
+
+
+def load_rows(con, sources: dict[str, str], repin=None) -> dict[str, int]:
     """Every source's positioned rows into `staged`, with their z20 tile.
-    Returns the rows read per city code."""
-    x, y = tile_sql("longitude", "latitude", INDEX_ZOOM)
+    Returns the rows read per city code.
+
+    *repin(code)* -> source, when given, is asked for a city's live source
+    when its pinned one is gone (see REPIN_ATTEMPTS); each city's rows load in
+    one transaction, so a read that fails part way leaves nothing behind."""
     con.execute(
         "CREATE OR REPLACE TABLE staged ("
         + ", ".join(f"{name} {kind}" for name, kind in COLUMNS)
@@ -301,27 +321,44 @@ def load_rows(con, sources: dict[str, str]) -> dict[str, int]:
     )
     read: dict[str, int] = {}
     for code, source in sources.items():
-        have = {row[0] for row in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{source}')").fetchall()}
-        missing = [name for name, _ in COLUMNS if name not in have and name not in OPTIONAL_COLUMNS]
-        if missing:
-            raise PublishError(f"{code}: projection lacks {missing}")
-        select = ", ".join(
-            f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in COLUMNS
+        for attempt in range(REPIN_ATTEMPTS + 1):
+            con.execute("BEGIN TRANSACTION")
+            try:
+                load_source(con, code, source)
+            except Exception as exc:
+                con.execute("ROLLBACK")
+                if repin is None or attempt == REPIN_ATTEMPTS or not gone(exc):
+                    raise
+                source = repin(code)
+                continue
+            con.execute("COMMIT")
+            break
+        read[code] = con.execute("SELECT count(*) FROM staged WHERE city = ?", [code]).fetchone()[0]
+    return read
+
+
+def load_source(con, code: str, source: str) -> None:
+    """One projection's rows into `staged` and its notable rows into `notable_staged`."""
+    x, y = tile_sql("longitude", "latitude", INDEX_ZOOM)
+    have = {row[0] for row in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{source}')").fetchall()}
+    missing = [name for name, _ in COLUMNS if name not in have and name not in OPTIONAL_COLUMNS]
+    if missing:
+        raise PublishError(f"{code}: projection lacks {missing}")
+    select = ", ".join(
+        f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in COLUMNS
+    )
+    con.execute(
+        f"INSERT INTO staged SELECT {select}, {x} AS xt, {y} AS yt FROM read_parquet('{source}') "
+        "WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL"
+    )
+    if "notable" in have:
+        notable = ", ".join(
+            f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in NOTABLE_COLUMNS
         )
         con.execute(
-            f"INSERT INTO staged SELECT {select}, {x} AS xt, {y} AS yt FROM read_parquet('{source}') "
-            "WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL"
+            f"INSERT INTO notable_staged SELECT {notable} FROM read_parquet('{source}') "
+            "WHERE notable AND latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL"
         )
-        read[code] = con.execute("SELECT count(*) FROM staged WHERE city = ?", [code]).fetchone()[0]
-        if "notable" in have:
-            notable = ", ".join(
-                f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in NOTABLE_COLUMNS
-            )
-            con.execute(
-                f"INSERT INTO notable_staged SELECT {notable} FROM read_parquet('{source}') "
-                "WHERE notable AND latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL"
-            )
-    return read
 
 
 def build_world(con) -> None:
@@ -565,7 +602,18 @@ def main(argv: list[str] | None = None) -> int:
         out = args.output_dir or workdir / "out"
         out.mkdir(parents=True, exist_ok=True)
         con = connect(workdir)
-        read = load_rows(con, sources)
+        repin = None
+        if not args.inputs_dir:
+            def repin(code: str) -> str:
+                # The city was republished after the listing: read (and record) the live generation.
+                url = projection_url(code)
+                generation = head_generation(url)
+                if generation is None:
+                    raise PublishError(f"{code}: {url} was deleted during the run")
+                log(f"{code}: generation {inputs[code]} was replaced during the run; reading {generation}")
+                inputs[code] = generation
+                return pinned(url, generation)
+        read = load_rows(con, sources, repin)
         build_world(con)
         blocks, vocab, notable = write_files(con, out)
         con.close()
