@@ -206,6 +206,14 @@ Currently has data from the following cities:
 - [St. Louis Park, Minnesota](https://greenmtnboy.github.io/tree_reporting/#/?city=USSLP)
 - [Coral Springs, Florida](https://greenmtnboy.github.io/tree_reporting/#/?city=USCRS)
 - [Portland, Maine](https://greenmtnboy.github.io/tree_reporting/#/?city=USPWM)
+- [Aurora, Colorado](https://greenmtnboy.github.io/tree_reporting/#/?city=USACO)
+- [Ontario, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USONT)
+- [Fremont, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USFMT)
+- [Pasadena, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USPAS)
+- [Escondido, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USESC)
+- [Ventura, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USVEN)
+- [Berkeley, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USBRK)
+- [Mountain View, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USMTV)
 
 **[Live page](https://greenmtnboy.github.io/tree_reporting/)**
 
@@ -439,6 +447,14 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Chapel Hill (NC), Aurora (IL), Oswego (IL), Louisville (CO), Chula Vista (CA) | Community submissions and OpenStreetMap (no municipal inventory published) | (contributed via the app) |
 | All cities (supplemental) | © OpenStreetMap contributors (ODbL) | https://www.openstreetmap.org/copyright |
 | All cities | Community submissions, reviewed and approved before publication | (contributed via the app) |
+| Aurora, CO | City of Aurora Parks, Recreation & Open Space - Trees (no licence stated; displayed with attribution only, not licensed for reuse) | https://data-auroraco.opendata.arcgis.com/datasets/57e72a34af8348bfb7b9a24d5fbcd698_0 |
+| Ontario, CA | City of Ontario Public Works - Street Trees (no licence stated; displayed with attribution only, not licensed for reuse) | https://gisportal.ontarioca.gov/portal/home/item.html?id=08c5be9f7efb4f9e9245e1b4f433b9b2 |
+| Fremont | City of Fremont eGIS - Tree Inventory (no licence stated; displayed with attribution only, not licensed for reuse) | https://egis.fremont.gov/accela/rest/services/CRM/TreeInventory/MapServer/1 |
+| Pasadena | City of Pasadena - Street ROW Trees (no licence stated; displayed with attribution only, not licensed for reuse) | https://pasgis.maps.arcgis.com/home/item.html?id=593b88391b614123890f54a1db8fbf55 |
+| Escondido | City of Escondido / West Coast Arborists - Tree Inventory (no licence stated; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=ac9caf3c7a9847b78100cc8860ddf51a |
+| Ventura | City of San Buenaventura - Street Trees (OpenData_AssetsOther_Trees) (no licence stated; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=ca347cdaaf64404188cfd88a3b053f61 |
+| Berkeley | City of Berkeley Parks, Recreation & Waterfront - City Trees Inventory (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.cityofberkeley.info/arcgis3/rest/services/Parks/Trees/MapServer/0 |
+| Mountain View | City of Mountain View GIS - Trees (provided as is; the City permits viewing, copying and distributing at the user's own risk) | https://www.arcgis.com/home/item.html?id=72667718eb9b427d95b6eb55e25c36a7 |
 
 Every tree row carries a `data_source` column identifying which of the above it came from.
 
@@ -628,6 +644,20 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Athens | Curated landmark list + Nominatim geocoding | https://nominatim.openstreetmap.org/ |
 | Milos | Curated landmark list + Nominatim geocoding | https://nominatim.openstreetmap.org/ |
 | Santorini | Curated landmark list + Nominatim geocoding | https://nominatim.openstreetmap.org/ |
+| Aurora, CO | City of Aurora - Historic Landmarks (no licence stated; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=5ba343affabf4091ab864e268777903e |
+| Aurora, CO | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Ontario, CA | National Park Service - National Register of Historic Places | https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer |
+| Fremont | City of Fremont Planning - Fremont Register Historic Resources (no licence stated; displayed with attribution only, not licensed for reuse) | https://egis.fremont.gov/arcgis/rest/services/Planning/Zoning_and_General_Plan/MapServer/24 |
+| Fremont | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Pasadena | City of Pasadena - Historic Properties: designated Historic Monuments and Landmarks (no licence stated; displayed with attribution only, not licensed for reuse) | https://pasgis.maps.arcgis.com/home/item.html?id=f3ba67df5d504f20a2279ad62aeee446 |
+| Pasadena | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Escondido | City of Escondido - Historic Surveys, Local Register (no licence stated; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=6d6527be17d9477e9cb13cf4390a4ea9 |
+| Escondido | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Ventura | City of Ventura - Historic Landmarks and Points of Interest (no licence stated; displayed with attribution only, not licensed for reuse) | https://map.cityofventura.net/java/historic/search.htm |
+| Ventura | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Berkeley | City of Berkeley Planning - Historic Resources (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.cityofberkeley.info/arcgis3/rest/services/Public/Portal_Planning/MapServer/2 |
+| Berkeley | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Mountain View | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
 
 ### Species enrichment
 

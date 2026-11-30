@@ -243,6 +243,8 @@ property <*>.sgsin_data_updated_through datetime; # when Singapore data is throu
 property <*>.sgsin_osm_data_updated_through datetime; # GCS publication time of Singapore's staged OSM parquet
 property <*>.twtpe_data_updated_through datetime; # when Taipei data is through
 property <*>.twtpe_osm_data_updated_through datetime; # GCS publication time of Taipei's staged OSM parquet
+property <*>.usaco_data_updated_through datetime; # when Aurora, CO data is through
+property <*>.usaco_osm_data_updated_through datetime; # GCS publication time of Aurora, CO's staged OSM parquet
 property <*>.usalx_osm_data_updated_through datetime; # GCS publication time of Alexandria's staged OSM parquet
 property <*>.usarc_data_updated_through datetime; # when Arlington County's DPR Trees layer is through
 property <*>.usarc_osm_data_updated_through datetime; # GCS publication time of Arlington County's staged OSM parquet
@@ -271,6 +273,8 @@ property <*>.usboi_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.usbos_osm_data_updated_through datetime;
 property <*>.usbou_data_updated_through datetime; # when Boulder data is through
 property <*>.usbou_osm_data_updated_through datetime; # GCS publication time of Boulder's staged OSM parquet
+property <*>.usbrk_data_updated_through datetime; # when Berkeley data is through
+property <*>.usbrk_osm_data_updated_through datetime; # GCS publication time of Berkeley's staged OSM parquet
 property <*>.usbtr_data_updated_through datetime; # when Baton Rouge data is through
 property <*>.usbtr_osm_data_updated_through datetime; # GCS publication time of Baton Rouge's staged OSM parquet
 property <*>.usbtv_data_updated_through datetime; # when Burlington VT data is through
@@ -303,6 +307,8 @@ property <*>.usdvn_data_updated_through datetime; # when Davenport data is throu
 property <*>.usdvn_osm_data_updated_through datetime; # GCS publication time of Davenport's staged OSM parquet
 property <*>.useln_data_updated_through datetime; # when East Lansing data is through
 property <*>.useln_osm_data_updated_through datetime; # GCS publication time of East Lansing's staged OSM parquet
+property <*>.usesc_data_updated_through datetime; # when Escondido data is through
+property <*>.usesc_osm_data_updated_through datetime; # GCS publication time of Escondido's staged OSM parquet
 property <*>.useug_data_updated_through datetime; # when Eugene data is through
 property <*>.useug_osm_data_updated_through datetime; # GCS publication time of Eugene's staged OSM parquet
 property <*>.useve_osm_data_updated_through datetime; # GCS publication time of Everett's staged OSM parquet
@@ -311,6 +317,8 @@ property <*>.usevn_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.usfch_data_updated_through datetime; # when Falls Church's Public_Trees layer is through
 property <*>.usfch_osm_data_updated_through datetime; # GCS publication time of Falls Church's staged OSM parquet
 property <*>.usffx_osm_data_updated_through datetime; # GCS publication time of Fairfax County's staged OSM parquet
+property <*>.usfmt_data_updated_through datetime; # when Fremont data is through
+property <*>.usfmt_osm_data_updated_through datetime; # GCS publication time of Fremont's staged OSM parquet
 property <*>.usfsd_data_updated_through datetime; # when Sioux Falls data is through
 property <*>.usfsd_osm_data_updated_through datetime; # GCS publication time of Sioux Falls's staged OSM parquet
 property <*>.usgeg_data_updated_through datetime; # when Spokane data is through
@@ -344,6 +352,8 @@ property <*>.usmsn_data_updated_through datetime; # when Madison data is through
 property <*>.usmsn_osm_data_updated_through datetime; # GCS publication time of Madison's staged OSM parquet
 property <*>.usmso_data_updated_through datetime; # when Missoula data is through
 property <*>.usmso_osm_data_updated_through datetime; # GCS publication time of Missoula's staged OSM parquet
+property <*>.usmtv_data_updated_through datetime; # when Mountain View data is through
+property <*>.usmtv_osm_data_updated_through datetime; # GCS publication time of Mountain View's staged OSM parquet
 property <*>.usnah_osm_data_updated_through datetime; # GCS publication time of Nahant's staged OSM parquet
 property <*>.usnap_data_updated_through datetime; # when Naples data is through
 property <*>.usnap_osm_data_updated_through datetime; # GCS publication time of Naples's staged OSM parquet
@@ -357,11 +367,15 @@ property <*>.usnyc_data_updated_through datetime; # when NYC data is through
 property <*>.usnyc_osm_data_updated_through datetime; # GCS publication time of New York City's staged OSM parquet
 property <*>.usoak_data_updated_through datetime; # when Oakland data is through
 property <*>.usoak_osm_data_updated_through datetime; # GCS publication time of Oakland's staged OSM parquet
+property <*>.usont_data_updated_through datetime; # when Ontario, CA data is through
+property <*>.usont_osm_data_updated_through datetime; # GCS publication time of Ontario, CA's staged OSM parquet
 property <*>.usopk_data_updated_through datetime; # when Orland Park data is through
 property <*>.usopk_osm_data_updated_through datetime; # GCS publication time of Orland Park's staged OSM parquet
 property <*>.usosw_osm_data_updated_through datetime; # GCS publication time of Oswego, IL's staged OSM parquet
 property <*>.usoxr_data_updated_through datetime; # when Oxnard data is through
 property <*>.usoxr_osm_data_updated_through datetime; # GCS publication time of Oxnard's staged OSM parquet
+property <*>.uspas_data_updated_through datetime; # when Pasadena data is through
+property <*>.uspas_osm_data_updated_through datetime; # GCS publication time of Pasadena's staged OSM parquet
 property <*>.uspea_osm_data_updated_through datetime; # GCS publication time of Peabody's staged OSM parquet
 property <*>.uspgc_osm_data_updated_through datetime; # GCS publication time of Prince George's County's staged OSM parquet
 property <*>.usphl_data_updated_through datetime; # when Philadelphia data is through
@@ -426,6 +440,8 @@ property <*>.ussyr_data_updated_through datetime; # when Syracuse data is throug
 property <*>.ussyr_osm_data_updated_through datetime; # GCS publication time of Syracuse's staged OSM parquet
 property <*>.ustem_data_updated_through datetime; # when Tempe data is through
 property <*>.ustem_osm_data_updated_through datetime; # mtime of Tempe's committed OSM staging parquet
+property <*>.usven_data_updated_through datetime; # when Ventura data is through
+property <*>.usven_osm_data_updated_through datetime; # GCS publication time of Ventura's staged OSM parquet
 # defined in the city model: the greatest of its two municipal probes
 # property <*>.uswas_data_updated_through datetime; # when Washington DC data is through
 property <*>.uswas_osm_data_updated_through datetime; # GCS publication time of Washington DC's staged OSM parquet
