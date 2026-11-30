@@ -1,0 +1,63 @@
+# Pasadena's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USPAS"
+name = "Pasadena"
+slug = "pasadena"
+center = [-118.1445, 34.1478]
+ecoregion = 422
+ecoregion_name = "California coastal sage and chaparral"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "nearctic"
+bounds = [34.1, 34.26, -118.21, -118.05]
+territory = [[34.1172, 34.2516, -118.1983, -118.0656]]
+municipal_sources = ["PASADENA_OPENDATA"]
+dedup_note = """
+Calibrated 2026-11-30 (osm_dedup_validation): 10m flags 3,334, 3.7% false;
+14m adds 152 true for 79 false (1.92) and reaches 5.7% false.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+PASADENA_OPENDATA = "Pasadena Open Data"
+
+[[tree_sources]]
+label = "City of Pasadena - Street ROW Trees (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://pasgis.maps.arcgis.com/home/item.html?id=593b88391b614123890f54a1db8fbf55"
+
+[[landmark_sources]]
+label = "City of Pasadena - Historic Properties: designated Historic Monuments and Landmarks (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://pasgis.maps.arcgis.com/home/item.html?id=f3ba67df5d504f20a2279ad62aeee446"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
+
+[jobs.city]
+schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USPAS`.
+"""
+
+[jobs.osm]
+schedule = "0 30 15 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 27 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free two-minute Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

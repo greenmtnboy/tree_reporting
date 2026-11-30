@@ -665,6 +665,11 @@ SENTINEL_ENRICHMENT: dict[str, dict[str, object]] = {
 # F. microcarpa, `Jacaranda acutifolia` for J. mimosifolia) is not a synonym
 # and is deliberately not here.
 SPECIES_SYNONYMS: dict[str, str] = {
+    # --- Batch 20: WCVP accepted names ---
+    "Tabebuia avellanedae": "Handroanthus impetiginosus",
+    "Quercus borealis": "Quercus rubra",
+    "Chorisia speciosa": "Ceiba speciosa",
+    "Eugenia paniculata": "Syzygium paniculatum",
     # --- Batch 19: WCVP accepted names ---
     "Populus x deltoides": "Populus deltoides",
     "Psidium littorale": "Psidium cattleyanum",
@@ -918,6 +923,23 @@ SPECIES_SYNONYMS: dict[str, str] = {
 # `Celtis`/`Cercis occidentalis`, `Pinus`/`Prunus nigra` and
 # `Malus`/`Taxus baccata`.  Add an entry only with that check behind it.
 SPECIES_MISSPELLINGS: dict[str, str] = {
+    # --- Batch 20 (Mountain View, Escondido, Fremont, Berkeley, Pasadena, Ventura, Ontario) ---
+    "Fraxinus augustifola": "Fraxinus angustifolia",
+    "Podpcarpis gracilior": "Afrocarpus gracilior",
+    "Fraxinus angustifola": "Fraxinus angustifolia",
+    "Lycianthus rantonnetii": "Lycianthes rantonnetii",
+    "Salix bablylonica": "Salix babylonica",
+    "Lycianthes rantonnei": "Lycianthes rantonnetii",
+    "Citrus reticula": "Citrus reticulata",
+    "Heptacodium miconioide": "Heptacodium miconioides",
+    "Koelreteria paniculata": "Koelreuteria paniculata",
+    "Crataegus phaenopyrus": "Crataegus phaenopyrum",
+    "Melaleuca armilaris": "Melaleuca armillaris",
+    "Tilia tomenosa": "Tilia tomentosa",
+    "Prunus blieriana": "Prunus x blireana",
+    "Liquidambar styracyflua": "Liquidambar styraciflua",
+    "Syzygium austale": "Syzygium australe",
+    "Rhapiolepis": "Rhaphiolepis",
     # --- Batch 19 (St. Louis Park, Loveland, Sarasota, Portland ME, San Mateo, Bozeman, Coral Springs) ---
     "Castenea dentata": "Castanea dentata",
     "Gleditsia triacantho": "Gleditsia triacanthos",
