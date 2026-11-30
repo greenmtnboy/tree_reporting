@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Urban Tree Reporting: an interactive map of municipal, community-submitted,
-OpenStreetMap and reviewed aerial-imagery trees for forty-odd cities, with
+OpenStreetMap and aerial-imagery trees (reviewed detections, and bulk
+predictions published unreviewed) for more than two hundred cities, with
 species enrichment, analytics dashboards and an agent chat over the same data.
 `README.md` is the public description; this file is the working guide.
 
@@ -10,11 +11,11 @@ species enrichment, analytics dashboards and an agent chat over the same data.
 | Path | What it is |
 |---|---|
 | `src/` | The web app: Vite, Vue 3, TypeScript. DuckDB-WASM reads published parquets in the browser; the dashboards and chat compile PreQL through a hosted Trilogy resolver. |
-| `data/` | The Trilogy models and ingest scripts that build those parquets, and `trilogy.toml`, the job table trilogy-cloud runs them from. `website/` publishes the arborary.world homepage feed and `world/` the map's geo blocks. `data/raw/` holds the core model, one directory per city, the shared ingest library and the tests; `osm_staging/`, `overture_staging/` and `landmark_staging/` the per-city staging jobs. |
+| `data/` | The Trilogy models and ingest scripts that build those parquets, and `trilogy.toml`, the job table trilogy-cloud runs them from. `website/` publishes the arborary.world feeds (homepage, species, contributors), `world/` the map's geo blocks and `context/` the heat and water sources. `data/raw/` holds the core model, one directory per city (its manifest `city.toml`, ingest, probes and models), `boundaries/` (the cities' real outlines), the shared ingest library and the tests; `osm_staging/`, `overture_staging/`, `canopy_staging/` and `landmark_staging/` the staging jobs. |
 | `reviewer/` | The local reviewer for community submissions and aerial-imagery detections; the only path that publishes a submission. |
-| `imagery_model/` | The tree-detection model over NAIP imagery and its export into the reviewer. |
+| `imagery_model/` | The tree-detection model over NAIP imagery: training, its export into the reviewer, and the bulk prediction runs (`urban_tree_ml.bulk_predict`) staged as a city's `PREDICTED_{code}` partition. |
 | `terraform/` | Infrastructure. |
-| `docs/` | Reference docs: `DATA_PIPELINE.md`, `SPECIES_ENRICHMENT.md`, `LANDMARKS.md`, `TESTING.md`, plus source surveys and calibration notes. |
+| `docs/` | Reference docs (listed under "Where to read next"), plus source surveys, calibration notes and dated handoffs (`*_HANDOFF.md`: history, not reference). |
 
 ## Tech stack and tooling
 
@@ -39,7 +40,6 @@ pnpm bench:chat      # the agent chat benchmark; spends the demo model budget, r
 pnpm bench:memory    # renderer memory and bytes for one city load against a preview; run before and after any loader change (docs/MOBILE_LOAD_BUDGET.md)
 pnpm bench:nearby    # every request between the Near Me tap and the first trees on a phone, under a shaped network (MAP_BENCH_NET=4g); run before and after any change to the worker's start or the phone's cell loads
 pnpm bench:tiles     # time to settle after each zoom and pan, and how long tiles trickle in; run before and after any tile-query change
-pnpm bench:nearby    # a phone's wait from the Near Me tap to trees on a shaped link, with the request waterfall; run before and after any change to the worker's start
 pnpm bench:dashboard # the summary dashboard's first open on a phone: bytes per file, renderer memory, time until its queries stop
 
 # data, from data/raw
@@ -51,11 +51,12 @@ cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql   # must 
 
 The reference for each is `docs/DATA_PIPELINE.md`.
 
-- **Each city is an independent pipeline** (`osm-{code}`, `city-{code}`, `landmarks-{code}` jobs); the daily core reads only published parquets and never a portal. A city model's imports decide its job's bundle, so the dry run above must show one asset.
+- **Each city is an independent pipeline** (`osm-{code}`, `city-{code}`, `derived-{code}` after it, `landmarks-{code}` and `refresh-landmarks-{code}` jobs, plus `overture-{code}` where opted in); the daily core reads only published parquets and never a portal. A city model's imports decide its job's bundle, so the dry run above must show one asset.
 - **A missing job is silent**: nothing errors when a city has no schedule. `data/raw/tests/test_cloud_jobs.py` is what catches it.
 - **The frontend's model bundle and the enrichment job's file set are different on purpose.** Putting a second tree source in the browser's scope changes join types and chart answers.
 - **Every tree row's `species` is a scientific name**, normalised centrally by `enforce_tree_schema`; common names come only from the enrichment table. Sentinels (`Unknown`, `Palm`, ...) are hardcoded, never enriched.
-- **One municipality is one city, and a town among neighbours is a polygon.** A city model unions the sources inside one municipality (Boston: the city, the Arboretum, Northeastern), never a metro's towns. A town that interlocks with its neighbours has its real boundary in `data/raw/boundaries/{code}.json`: that file makes its territory the polygon, carves it out of the rectangle city around it, clips both inventories to the line, and keeps the town's OSM extract inside it. No model carries a polygon, and no worker reads the files: `tools/publish_boundaries.py --publish` uploads them as one content-hashed parquet that `shared/boundary.py` names, and the cloud bundle excludes them. A row with no municipal attribution (community, satellite, predicted) belongs to the town it stands in, whatever city it names. Splitting a metro is in `EXTENDING.md`.
+- **One municipality is one city, and most US cities are their real boundary.** A city model unions the sources inside one municipality (Boston: the city, the Arboretum, Northeastern), never a metro's towns: Boston's metro is some thirty cities now, and ground inside none of them belongs to no city. A city with a file in `data/raw/boundaries/{code}.json` (over a hundred: every town that interlocks with its neighbours, and every US city whose rectangle took in its suburbs) has that polygon as its territory; its manifest's `territory` is only the envelope. The file is the whole registration: it carves the city out of any rectangle city around it, clips each inventory to the line (which is the border dedup), and keeps the city's OSM extract inside it. `tools/fetch_boundary.py` writes one from Census TIGER (a place, a New England town, or a county for a county government); neighbours must come from the same layer. No model carries a polygon, and no worker reads the files: `tools/publish_boundaries.py --publish` uploads them as one content-hashed parquet that `shared/boundary.py` names, and the cloud bundle excludes them, so an unpublished boundary is a city the cloud does not know. A row with no municipal attribution (community, satellite, predicted) belongs to the city it stands in, whatever city it names. A rectangle remains for cities outside the US, and for a model that still unions several inventories or whose inventory reaches well past its line; measure before clipping. See `EXTENDING.md` ("Register the code", "Splitting a metro into its towns") and `docs/DATA_PIPELINE.md` ("Territory versus bounds").
+- **Imagery partitions are opt-in by manifest, and a run covers ground, not a city.** `satellite = true` and `predicted = true` in `city.toml` are what give a city `SATELLITE_{code}` (detections a person accepted) and `PREDICTED_{code}` (a bulk run, unreviewed, absorbed by any other source's tree); a city not flagged declares neither. A town carved from a metro reads the metro's staged prediction file and LIDAR table (`predicted_staged_with`, `CANOPY_STAGED_WITH`) and keeps what falls in its own territory. Ground the imagery no longer shows is a mask in `imagery_model/prediction_masks/`, applied at assemble, never a hand edit of a staged file. See `EXTENDING.md` ("Imagery partitions").
 - **Do not hand-write a city addition.** `data/raw/tools/new_city.py` writes the city's manifest (`data/raw/{code}/city.toml`) and its stubs, and `test_city_wiring.py` names what is still missing; the judgement steps (field mapping, freshness probe, landmarks, dedup cell size) are in `EXTENDING.md`.
 - **A city's registry facts live in its manifest, never in a shared file.** `tools/sync_cities.py` generates every shared city registry from the manifests (`shared/city_registry.py`, the `sync_cities:` regions in the models, `trilogy.toml` and the frontend, both city configs); edit the manifest and rerun it. A merge conflict in a generated file is resolved by `sync_cities.py --resolve`, not by hand (`EXTENDING.md`, "The city manifest").
 - **Do not work around a planner bug in a query.** File a repro under `upstream_repro/` (gitignored) and let the test stay red; see `docs/TESTING.md`.
@@ -75,10 +76,13 @@ The reference for each is `docs/DATA_PIPELINE.md`.
 - `docs/SPECIES_ENRICHMENT.md`: the species key rule, synonyms and misspellings, sentinels, the enrichment job.
 - `docs/LANDMARKS.md`: landmark sources, schema, staging and building.
 - `docs/POSITION_CORRECTION.md`: moving trees out of buildings and roads with Overture; the pilot's numbers; what the language would need to own it.
-- `docs/TREE_HEIGHT.md`: `height_m` from LIDAR canopy surveys (Boston metro pilot); crowns are a grid lookup every tree row asks, never a source; match rates per source.
-- `docs/BORDER_DEDUP.md`: trees two neighbouring inventories both record (Boston's metro); the parked model block, the planner bugs it waits on, what the language would need.
+- `docs/TREE_HEIGHT.md`: `height_m` from LIDAR canopy surveys (Boston's metro and Washington, DC); crowns are a grid lookup every tree row asks, never a source; match rates per source.
+- `docs/BORDER_DEDUP.md`: trees two neighbouring inventories both record. Where the cities are polygons the clip settles it by position; the model block still runs for Melbourne, whose councils share a model. The planner bugs it waited on, what the language would need.
 - `docs/TESTING.md`: the dashboard query sweep, what the chat resolves against, the chat benchmark.
 - `docs/SEAMLESS_WORLD.md`: the geo blocks and their manifest, how the worker holds cells of them, scoped reads, the bookmark that follows the camera, what is still a city, what is not done.
 - `docs/MOBILE_LOAD_BUDGET.md`: why big cities crash phone tabs, the measured peaks, the row shape the worker keeps, the cell plan (now the world's blocks); `docs/TRILOGY_BUCKETED_OUTPUT_SPEC.md` is the upstream ask that would make the blocks a declaration.
+- `docs/MAP_CROWNS.md`: the desktop tree sprites and close-range crowns.
+- `docs/CONTEXT_DATA.md`: the per-city heat and water sources `data/context/` publishes.
+- `docs/STREET_VIEW.md`: the tree card's Street View embed and what it cannot do.
 - `data/raw/tools/README.md`: the workstation-only scripts.
-- `reviewer/README.md`, `imagery_model/README.md`: the two other applications.
+- `reviewer/README.md`, `imagery_model/README.md`: the two other applications; `imagery_model/prediction_masks/README.md` for masking a published run.
