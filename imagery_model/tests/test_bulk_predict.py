@@ -730,3 +730,87 @@ def test_a_fill_plan_covers_town_ground_and_skips_tiles_already_planned(tmp_path
     (tmp_path / "other-grid.json").write_text(json.dumps(dict(earlier, tileM=76.8)))
     with pytest.raises(SystemExit):
         bulk_predict.main([*base, "--out", str(tmp_path / "bad"), "--skip-plan", str(tmp_path / "other-grid.json")])
+
+
+def _square_mask(directory, lat, lon, half=0.0005, city="USBOS", name="site"):
+    """A GeoJSON mask: a square of side 2*half degrees around (lat, lon)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    ring = [[lon - half, lat - half], [lon + half, lat - half], [lon + half, lat + half],
+            [lon - half, lat + half], [lon - half, lat - half]]
+    (directory / f"{name}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [{
+        "type": "Feature", "properties": {"city": city, "name": name, "reason": "test", "source": "test"},
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+    }]}))
+    return directory
+
+
+def test_assemble_drops_detections_inside_a_mask(tmp_path):
+    """A construction site the imagery still shows as trees: its detections never stage."""
+    tiles = tmp_path / "tiles"
+    tiles.mkdir()
+    (tiles / "a.json").write_text(json.dumps(bundle(predictions=[
+        prediction("site", 42.33, -71.08, 0.5), prediction("street", 42.34, -71.08, 0.5),
+    ])))
+    masks = _square_mask(tmp_path / "masks", 42.33, -71.08)
+    out = tmp_path / "out"
+    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--from-bundles", str(tiles),
+                              "--masks", str(masks)]) == 0
+    rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
+    assert [(r["latitude"], r["longitude"]) for r in rows] == [(42.34, -71.08)]
+    assert json.loads((out / "mask.json").read_text())["dropped"] == {"site#site": 1}
+
+    # Another city's mask, or none, leaves the rows be.
+    _square_mask(tmp_path / "other", 42.33, -71.08, city="USWAS")
+    for directory in (str(tmp_path / "other"), "none"):
+        assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35",
+                                  "--from-bundles", str(tiles), "--masks", directory]) == 0
+        assert len(pq.read_table(out / "usbos_predicted_staging.parquet")) == 2
+
+
+def test_a_patch_masks_the_base_rows_it_keeps(tmp_path):
+    """The mask applies to the whole staged file: a base row outside the patch is masked too."""
+    out = tmp_path / "out"
+    (out / "tiles").mkdir(parents=True)
+    (out / "plan.json").write_text(json.dumps({"city": "USBOS", "run": "run-v19", "epsg": EPSG, "tileM": TILE_M}))
+    lat, lon = tile_lonlat(I0, J0)
+    record = {"status": "ok", "context": True, **bundle(predictions=[prediction("n", lat, lon, 0.5)], run="run-v19")}
+    (out / "tiles" / f"{I0}_{J0}.json").write_text(json.dumps(record))
+    far = tile_lonlat(I0 + 9, J0)
+    base = tmp_path / "base.parquet"
+    pq.write_table(base_table([base_row("pred-far", *far), base_row("pred-keep", *tile_lonlat(I0 + 20, J0))]), base)
+    masks = _square_mask(tmp_path / "masks", *far, half=0.0002)
+    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--patch-onto", str(base),
+                              "--masks", str(masks)]) == 0
+    rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
+    assert sorted(r["tree_id"] for r in rows if r["run_id"] == "old") == ["pred-keep"]
+    patch = json.loads((out / "patch.json").read_text())
+    assert patch["masked"] == 1 and patch["rows"] == len(rows) == 2
+
+
+def test_mask_step_masks_a_staged_file_as_it_is(tmp_path):
+    base = tmp_path / "staged.parquet"
+    pq.write_table(base_table([base_row("pred-site", 42.33, -71.08), base_row("pred-street", 42.34, -71.08)]), base)
+    masks = _square_mask(tmp_path / "masks", 42.33, -71.08)
+    out = tmp_path / "out"
+    assert bulk_predict.main(["mask", "--out", str(out), "--city", "USBOS", "--staged", str(base),
+                              "--masks", str(masks)]) == 0
+    rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
+    assert [r["tree_id"] for r in rows] == ["pred-street"]  # ids kept as they are
+    assert (out / "mask-base.parquet").exists()
+    with pytest.raises(SystemExit):  # nothing to mask is a mistake, not a no-op upload
+        bulk_predict.main(["mask", "--out", str(out), "--city", "USBOS", "--staged", str(base), "--masks", "none"])
+
+
+def test_repo_masks_are_polygons_with_a_reason_and_a_source():
+    paths = sorted(bulk_predict.MASKS_DIR.glob("*.geojson"))
+    assert paths, "prediction_masks/ is empty"
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for feature in data["features"]:
+            props = feature["properties"]
+            assert props.get("reason") and props.get("source"), path.name
+            assert bulk_predict.boundary_polygons(feature), path.name
+    masks = bulk_predict.load_masks("USWAS")
+    assert any(m["id"].startswith("uswas-rfk-campus-construction") for m in masks)
+    lat0, lat1, lon0, lon1 = next(m["bbox"] for m in masks if m["id"].startswith("uswas-rfk"))
+    assert lat0 < 38.8897 < lat1 and lon0 < -76.9719 < lon1  # the old stadium's centre
