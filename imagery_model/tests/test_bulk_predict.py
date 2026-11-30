@@ -811,6 +811,6 @@ def test_repo_masks_are_polygons_with_a_reason_and_a_source():
             assert props.get("reason") and props.get("source"), path.name
             assert bulk_predict.boundary_polygons(feature), path.name
     masks = bulk_predict.load_masks("USWAS")
-    assert any(m["id"].startswith("uswas-rfk-campus-construction") for m in masks)
+    assert any(m["id"].startswith("uswas-rfk-stadium-bowl") for m in masks)
     lat0, lat1, lon0, lon1 = next(m["bbox"] for m in masks if m["id"].startswith("uswas-rfk"))
     assert lat0 < 38.8897 < lat1 and lon0 < -76.9719 < lon1  # the old stadium's centre
