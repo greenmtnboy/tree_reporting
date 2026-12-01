@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   anyBare, BARE_BRANCH_COLOR, dayOfYear, FINE_SHADE_BUDGET, fineShadeMap, FoliageLookup, foliageCell, foliageDefaultsSql, foliagePhase,
-  foliageSpeciesSql, packedShadeSql, seasonCountsSql, fittedShadeMap, isBare, leafCode, localMonth, localMonths, seasonHashSql, seasonTable,
+  foliageSpeciesSql, latitudeRowSql, packedShadeSql, seasonColumnsSql, seasonCountsSql, fittedShadeMap, isBare, leafCode, localMonth, localMonths, seasonHashSql, seasonTable,
   speciesCodeSql, speciesShadeSql, TIMING_CODES, treePhase, type FoliagePhase,
 } from './foliageSeason'
 import { formatBloomMonths } from './dashboardFormat'
@@ -203,9 +203,9 @@ describe('leaf-shade colour scheme', () => {
   let conn: DuckDBConnection
   beforeAll(async () => {
     conn = await (await DuckDBInstance.create(':memory:')).connect()
-    await conn.run(`CREATE TABLE trees (tree_id VARCHAR, species VARCHAR, latitude DOUBLE);
-      INSERT INTO trees SELECT 'maple-' || i, 'Acer rubrum', 38.9 FROM range(40) t(i);
-      INSERT INTO trees VALUES
+    await conn.run(`CREATE TABLE trees_in (tree_id VARCHAR, species VARCHAR, latitude DOUBLE);
+      INSERT INTO trees_in SELECT 'maple-' || i, 'Acer rubrum', 38.9 FROM range(40) t(i);
+      INSERT INTO trees_in VALUES
         ('pine', 'Pinus strobus', 38.9),
         ('ginkgo', 'Ginkgo biloba', 38.9),
         ('mystery', 'Newtaxon alba', 38.9),
@@ -221,8 +221,9 @@ describe('leaf-shade colour scheme', () => {
         ('Quercus nulla', false, NULL, NULL, NULL, 'late', 'late'),
         ('Unknown', NULL, NULL, NULL, NULL, NULL, NULL);`)
     await conn.run(`CREATE OR REPLACE TABLE ${SPECIES_SHADE_TABLE} AS ${packedShadeSql(speciesShadeSql())}`)
-    await conn.run(`CREATE TABLE many AS SELECT 'm' || i AS tree_id, s AS species, 38.9 AS latitude
-      FROM range(400) t(i), (VALUES ('Acer rubrum'), ('Quercus nulla')) v(s)`)
+    await conn.run(`CREATE TABLE many AS SELECT *, ${seasonColumnsSql('tree_id', 'latitude')} FROM (
+      SELECT 'm' || i AS tree_id, s AS species, 38.9 AS latitude FROM range(400) t(i), (VALUES ('Acer rubrum'), ('Quercus nulla')) v(s))`)
+    await conn.run(`CREATE TABLE trees AS SELECT *, ${seasonColumnsSql('tree_id', 'latitude')} FROM trees_in`)
   })
   afterAll(() => conn.closeSync())
 
@@ -294,7 +295,7 @@ describe('leaf-shade colour scheme', () => {
 
   test('the SQL works out the same season as the table, every latitude row on every day', async () => {
     for (let day = 0; day < 365; day++) {
-      const c = seasonCountsSql(seasonTable(new Date(2026, 0, 1 + day)), 'lat', day % 2 ? (day % 181) - 90 : null)
+      const c = seasonCountsSql(seasonTable(new Date(2026, 0, 1 + day)), latitudeRowSql('lat'), day % 2 ? (day % 181) - 90 : null)
       const rows = (await conn.runAndReadAll(`SELECT lat, ${c.coloured} AS c, ${c.dropped} AS d, ${c.leafed} AS l
         FROM (SELECT CAST(range AS DOUBLE) - 90.5 AS lat FROM range(182))`)).getRowObjects()
       const table = seasonTable(new Date(2026, 0, 1 + day))

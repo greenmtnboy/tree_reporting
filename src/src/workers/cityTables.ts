@@ -35,7 +35,7 @@
  * rather than erroring (DuckDB 1.4.3, checked).
  */
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
-import { seasonCountsSql, seasonShadeSql, seasonTable, type SeasonCountsSql } from '../lib/foliageSeason'
+import { seasonColumnsSql, seasonCountsSql, seasonShadeSql, seasonTable, type SeasonCountsSql } from '../lib/foliageSeason'
 
 export const TREES_TABLE = 'trees_fast'
 export const TREES_VIEW = 'trees'
@@ -290,7 +290,8 @@ function worldRowsSql(files: string[] | null, where: string): string {
       (6378137.0 * ln(tan(pi() / 4.0 + radians(${clampedLat}) / 2.0))) AS y_3857,
       CAST(floor(((${lng} + 180.0) / 360.0) * ${n}) AS INTEGER) AS xtile_z${TILE_INDEX_ZOOM},
       CAST(floor((1.0 - ln(tan(radians(${clampedLat})) + 1.0 / cos(radians(${clampedLat}))) / pi()) / 2.0 * ${n}) AS INTEGER) AS ytile_z${TILE_INDEX_ZOOM},
-      CAST(t.file_row_number AS UINTEGER) AS rn
+      CAST(t.file_row_number AS UINTEGER) AS rn,
+      ${seasonColumnsSql('CAST(t.tree_id AS VARCHAR)', 'CAST(t.latitude AS DOUBLE)')}
     FROM source t`
 }
 
@@ -412,7 +413,7 @@ export function colorSql(
   if (baseScheme === 'shade') {
     joins.push(`LEFT JOIN ${SHADE_TABLES[shades]} __ss ON CAST(${alias}.species AS VARCHAR) = __ss.species`)
     // The day whose season picks each tree's phase (lib/foliageSeason), today's unless given; `near` the camera's latitude.
-    const counts = season && 'coloured' in season ? season : seasonCountsSql(seasonTable(season?.date ?? new Date()), `${alias}.latitude`, season?.near ?? null)
+    const counts = season && 'coloured' in season ? season : seasonCountsSql(seasonTable(season?.date ?? new Date()), `${alias}.season_row`, season?.near ?? null)
     base = `COALESCE(${seasonShadeSql(alias, '__ss', counts, aggregated)}, '${UNKNOWN_SHADE_COLOR}')`
   } else if (baseScheme === 'dbh') {
     base = dbhColorSql(`${alias}.diameter_at_breast_height`)

@@ -211,15 +211,14 @@ export type SeasonCountsSql = { coloured: string; dropped: string; leafed: strin
 const NEAR_DEGREES = 2
 
 /**
- * A day's season table at each row's latitude, as SQL: the degrees around
+ * A day's season table at each row's latitude row (`row`), as SQL: the degrees around
  * `near` (the camera's latitude, where nearly every row a read touches
  * stands) as constants, anything else read from the whole table. On
  * DuckDB-WASM a read from a constant list costs a list a row, 150 ms on a
  * Boston overview batch; the CASE over a few degrees costs nothing to speak
  * of, and the answer is the table's either way.
  */
-export function seasonCountsSql(table: SeasonTable, latitude: string, near: number | null = null): SeasonCountsSql {
-  const row = latitudeRowSql(latitude)
+export function seasonCountsSql(table: SeasonTable, row: string, near: number | null = null): SeasonCountsSql {
   const nearRows: number[] = []
   if (near !== null && Number.isFinite(near)) {
     const centre = latitudeRow(near)
@@ -230,14 +229,24 @@ export function seasonCountsSql(table: SeasonTable, latitude: string, near: numb
     for (let r = 0; r < LATITUDE_ROWS; r++) values.push(table[r * 3 + offset])
     const whole = `list_extract([${values.join(', ')}], 1 + ${row})`
     if (!nearRows.length) return whole
-    return `(CASE floor(${latitude}) ${nearRows.map((r) => `WHEN ${r - 90} THEN ${values[r]}`).join(' ')} ELSE ${whole} END)`
+    return `(CASE ${row} ${nearRows.map((r) => `WHEN ${r} THEN ${values[r]}`).join(' ')} ELSE ${whole} END)`
   }
   return { coloured: column(0), dropped: column(1), leafed: column(2) }
 }
 
-/** The eight bits of a tree's id hash its season reads: two nibbles, drop and leaf-out. */
+/**
+ * The two season columns each block table carries, worked out once as a
+ * block loads rather than in every colour read: eight bits of the tree id's
+ * hash (two nibbles, drop and leaf-out) and the latitude row.
+ */
+export function seasonColumnsSql(treeId: string, latitude: string): string {
+  return `CAST((hash(${treeId}) >> 8) & 255 AS UTINYINT) AS season_bits,
+      CAST(${latitudeRowSql(latitude)} AS UTINYINT) AS season_row`
+}
+
+/** A tree's season bits as a read hands them over. */
 export function seasonHashSql(alias: string): string {
-  return `CAST((hash(${alias}.tree_id) >> 8) & 255 AS UTINYINT)`
+  return `${alias}.season_bits`
 }
 
 /** A latitude's season table row, as `latitudeRow` reads it. */
@@ -268,7 +277,7 @@ FROM (${source}) __phases`
  * colour, and a mix of phases there would split it into three.
  */
 export function seasonPhaseSql(alias: string, ss: string, fs: SeasonCountsSql, aggregated = false): string {
-  const h = `CAST((hash(${alias}.tree_id) >> 8) & 255 AS INTEGER)`
+  const h = `CAST(${alias}.season_bits AS INTEGER)`
   const j = aggregated ? '8' : `(${h} & 15)`, k = aggregated ? '8' : `(${h} >> 4)`
   const drop = `(CASE ${ss}.drop_timing WHEN 1 THEN ${j} >> 1 WHEN 2 THEN 8 + (${j} >> 1) WHEN 3 THEN 12 + (${j} >> 2) ELSE ${j} END)`
   const leaf = `(CASE ${ss}.leaf_timing WHEN 1 THEN ${k} >> 1 WHEN 2 THEN 8 + (${k} >> 1) ELSE ${k} END)`

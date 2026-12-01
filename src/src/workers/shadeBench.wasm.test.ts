@@ -187,7 +187,7 @@ describe.skipIf(!DATA)('leaf-shade tile cost on the real Boston projection', () 
     }
     await worker.call('setSpeciesShadeSql', { sql: speciesShadeSql() })
     const join = "LEFT JOIN __species_shade __ss ON CAST(tf.species AS VARCHAR) = __ss.species"
-    const counts = seasonCountsSql(seasonTable(BENCH_DATE), 'tf.latitude', CENTER[1])
+    const counts = seasonCountsSql(seasonTable(BENCH_DATE), 'tf.season_row', CENTER[1])
     const expr = `COALESCE(${seasonShadeSql('tf', '__ss', counts)}, '#9e9e9e')`
     const aggExpr = `COALESCE(${seasonShadeSql('tf', '__ss', counts, true)}, '#9e9e9e')`
     for (const [name, sql] of [['z11 block', batchZ11], ['z13 block', batchZ13], ['z14 block', batchZ14], ['z16 batch', batchZ16]] as const) {
