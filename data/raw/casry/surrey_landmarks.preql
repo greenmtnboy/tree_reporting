@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Surrey's Heritage Register.
+#
+# The "Heritage Sites" layer publishes `editingInfo`; its `dataLastEditDate`
+# (2026-11-01 when the city was wired) moves with every edit to the register.
+# A layer that stops publishing it raises.
 root datasource surrey_landmarks_update_time (
     data_updated_through: casry_landmark_data_updated_through
 )
-file `./surrey_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CASRY', 'https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Heritage%20Sites/FeatureServer/0', timeout := 60);
 
 # The Surrey Heritage Register, read live off the City's open data layer --
 # an official register, so no geocoding and nothing to stage.  `property_type`

@@ -30,7 +30,7 @@ file `../community_update_time.py`;
 root datasource usden_osm_update_time (
     data_updated_through: usden_osm_data_updated_through
 )
-file `./denver_osm_probe.py`;
+file `../osm_probe.py`('USDEN');
 
 root partial datasource denver_raw_tree_info extends tree_partition (
     data_source: usden_source,

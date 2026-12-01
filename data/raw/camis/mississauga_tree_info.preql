@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource camis_osm_update_time (
     data_updated_through: camis_osm_data_updated_through
 )
-file `./mississauga_osm_probe.py`;
+file `../osm_probe.py`('CAMIS');
 
 root partial datasource mississauga_raw_tree_info extends tree_partition (
     data_source: camis_source,

@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Kitchener's heritage register.
+#
+# The "Heritage_Properties" layer publishes `editingInfo`; its
+# `dataLastEditDate` moves when the City republishes the register (the item
+# says daily).  A layer that stops publishing it raises.
 root datasource kitchener_landmarks_update_time (
     data_updated_through: cakit_landmark_data_updated_through
 )
-file `./kitchener_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAKIT', 'https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Heritage_Properties/FeatureServer/0', timeout := 60);
 
 # Kitchener's Municipal Heritage Register (Part IV and Part V designations and
 # listed non-designated properties), read live off the City's open-data

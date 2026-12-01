@@ -59,7 +59,7 @@ file `../community_update_time.py`;
 root datasource deber_osm_update_time (
     data_updated_through: deber_osm_data_updated_through
 )
-file `./berlin_osm_probe.py`;
+file `../osm_probe.py`('DEBER');
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass -- extraction is decoupled from refresh (see shared/osm.py and

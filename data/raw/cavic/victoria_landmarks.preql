@@ -1,9 +1,17 @@
 import ..landmark_common;
 
+# Freshness probe for Victoria's prominent heritage sites.
+#
+# The layer publishes no `editingInfo` and carries no date column -- its
+# `created_date` is a string, not an Esri date, so `field_max` cannot read it --
+# so this falls back to the Hub catalogue's `modified` stamp.  See
+# `hub_last_modified` for what that costs; the weekly landmark lane is the floor
+# that bounds it, and a register of 23 OCP-designated buildings changes on a
+# scale of years.
 root datasource victoria_landmarks_update_time (
     data_updated_through: cavic_landmark_data_updated_through
 )
-file `./victoria_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_hub`('CAVIC', 'opendata.victoria.ca', 'https://maps.victoria.ca/server/rest/services/OpenData/OpenData_PlanningAndDevelopment/MapServer/8');
 
 # Victoria's OCP-designated prominent heritage sites, read live off the same
 # ArcGIS portal as the trees.  Twenty-three rows: the city's 933-row Heritage

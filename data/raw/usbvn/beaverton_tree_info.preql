@@ -36,7 +36,7 @@ file `../community_update_time.py`;
 root datasource usbvn_osm_update_time (
     data_updated_through: usbvn_osm_data_updated_through
 )
-file `./beaverton_osm_probe.py`;
+file `../osm_probe.py`('USBVN');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns.

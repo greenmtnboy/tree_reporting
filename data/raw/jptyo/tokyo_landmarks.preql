@@ -1,9 +1,23 @@
 import ..landmark_common;
 
+# Freshness probe for Tokyo's designated cultural properties and historic sites.
+#
+# The later of the two registers' publication times, matching the union
+# `tokyo_landmarks.py` builds: either register can be revised on its own, and
+# taking one would freeze the city's landmark parquet whenever the other was
+# what moved.
+#
+# Neither resource carries a `last_modified` or a `created` stamp, so
+# `data_last_modified` falls back to the package's `metadata_modified` -- its
+# documented last resort, which moves for a description edit as well as for data.
+# That is the right trade here rather than a problem: the landmark lane runs
+# weekly, these registers change on a scale of years, and an occasional rebuild
+# of 287 rows costs nothing.  The alternative -- no watermark -- is what
+# `docs/LANDMARKS.md` says never to ship.
 root datasource tokyo_landmarks_update_time (
     data_updated_through: jptyo_landmark_data_updated_through
 )
-file `./tokyo_landmarks_probe.py`;
+file `../landmarks_probe.py#ckan`('JPTYO', 'catalog.data.metro.tokyo.lg.jp', '25c5e6f7-0f8d-44d8-ac37-127e008f7a69', '6fb22ee3-5138-4fee-b611-e041f2e47351');
 
 # STUB. Every city needs a landmarks model even if it yields zero rows -- a
 # missing file fails the landmark lane for every city, and the agent has no

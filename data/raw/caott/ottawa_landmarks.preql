@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Ottawa's heritage cultural spaces.
+#
+# The layer publishes no `editingInfo`, but carries `LAST_EDITED_DATE`.  Every
+# row currently holds the same stamp, which is what a bulk reload of the
+# inventory looks like; it is still a real watermark and moves the next time the
+# city reloads it.
 root datasource ottawa_landmarks_update_time (
     data_updated_through: caott_landmark_data_updated_through
 )
-file `./ottawa_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_field_max`('CAOTT', 'https://maps.ottawa.ca/arcgis/rest/services/OfficialPlan/MapServer/133', 'LAST_EDITED_DATE');
 
 # The heritage slice of Ottawa's cultural spaces inventory, read live off the
 # same ArcGIS Server as the trees -- see the ingest for why the city's Part IV

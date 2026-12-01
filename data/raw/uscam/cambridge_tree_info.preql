@@ -58,7 +58,7 @@ file `../predicted_update_time.py`;
 root datasource uscam_osm_update_time (
     data_updated_through: uscam_osm_data_updated_through
 )
-file `./cambridge_osm_probe.py`;
+file `../osm_probe.py`('USCAM');
 
 # GCS publication time of the staged LIDAR canopy-height lookup (see
 # ../../canopy_staging/); it moves when the `canopy-usbos` job publishes a

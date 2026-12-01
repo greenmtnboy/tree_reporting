@@ -11,7 +11,7 @@ root datasource sandiego_tree_info extends published_city_trees (
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussan_tree_info_v{data_version}.parquet`;
 
 root datasource ussan_derived_inputs extends city_derived_inputs ()
-file `./sandiego_derived_probe.py`;
+file `../derived_probe.py`('USSAN');
 
 datasource ussan_tree_predictions extends city_tree_predictions ()
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussan_tree_predictions_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ussan_tree_predictions_v{data_version}.parquet`;

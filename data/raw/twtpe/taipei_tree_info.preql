@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource twtpe_osm_update_time (
     data_updated_through: twtpe_osm_data_updated_through
 )
-file `./taipei_osm_probe.py`;
+file `../osm_probe.py`('TWTPE');
 
 root partial datasource taipei_raw_tree_info extends tree_partition (
     data_source: twtpe_source,

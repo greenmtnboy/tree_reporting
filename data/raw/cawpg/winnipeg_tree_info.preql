@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource cawpg_osm_update_time (
     data_updated_through: cawpg_osm_data_updated_through
 )
-file `./winnipeg_osm_probe.py`;
+file `../osm_probe.py`('CAWPG');
 
 root partial datasource winnipeg_raw_tree_info extends tree_partition (
     data_source: cawpg_source,

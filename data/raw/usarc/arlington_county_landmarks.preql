@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Arlington County's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USARC"]` (the whole box, not only the rows inside the county's
+# polygon), so the weekly landmark lane only rebuilds Arlington County's parquet when
+# the register changed.
 root datasource arlington_county_landmarks_update_time (
     data_updated_through: usarc_landmark_data_updated_through
 )
-file `./arlington_county_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USARC');
 
 # Arlington County's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the county's polygon), read live -- no Nominatim

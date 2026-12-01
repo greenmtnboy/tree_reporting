@@ -11,7 +11,7 @@ root datasource naperville_tree_info extends published_city_trees (
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnpv_tree_info_v{data_version}.parquet`;
 
 root datasource usnpv_derived_inputs extends city_derived_inputs ()
-file `./naperville_derived_probe.py`;
+file `../derived_probe.py`('USNPV');
 
 datasource usnpv_tree_predictions extends city_tree_predictions ()
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnpv_tree_predictions_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usnpv_tree_predictions_v{data_version}.parquet`;

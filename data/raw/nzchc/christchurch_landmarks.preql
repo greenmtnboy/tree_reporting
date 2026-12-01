@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Christchurch's landmarks (District Plan heritage items).
+#
+# The layer publishes no `editingInfo`, so MAX(`LastEditDate`) over it, one
+# statistics query (2026-03-24 when the city was wired).  A plan change that
+# adds, edits or removes a scheduled item edits its row and moves the stamp.
 root datasource christchurch_landmarks_update_time (
     data_updated_through: nzchc_landmark_data_updated_through
 )
-file `./christchurch_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_field_max`('NZCHC', 'https://gis.ccc.govt.nz/server/rest/services/OpenData/DistrictPlanB/FeatureServer/31', 'LastEditDate');
 
 # The Christchurch District Plan's scheduled heritage items (Schedule of
 # Significant Historic Heritage), read live from the council's ArcGIS layer on

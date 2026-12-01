@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Somerville, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USSOM"]` (the whole box, not only Somerville's rows, so a
+# listing whose `City` is corrected into Somerville moves it too), so the weekly
+# landmark lane only rebuilds Somerville's parquet when the register changed.
 root datasource somerville_landmarks_update_time (
     data_updated_through: ussom_landmark_data_updated_through
 )
-file `./somerville_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USSOM');
 
 # Somerville's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

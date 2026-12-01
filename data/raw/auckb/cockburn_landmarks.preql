@@ -1,9 +1,13 @@
 import ..landmark_common;
 
+# Freshness probe for Cockburn's heritage inventory.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the landmark lane only
+# rebuilds Cockburn's parquet when the City has edited its heritage layer.
 root datasource cockburn_landmarks_update_time (
     data_updated_through: auckb_landmark_data_updated_through
 )
-file `./cockburn_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('AUCKB', 'https://services-ap1.arcgis.com/pvAgeoXPDsVDgOQ0/arcgis/rest/services/Heritage_Map_Public_WFL1/FeatureServer/2');
 
 # The City of Cockburn's Local Heritage Survey (its heritage inventory, with
 # the statutory Heritage List and State Register flags), read live from the

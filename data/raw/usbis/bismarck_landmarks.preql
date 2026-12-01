@@ -1,9 +1,17 @@
 import ..landmark_common;
 
+# Freshness probe for Bismarck, ND's landmarks.
+#
+# The newest NPS National Register `EDIT_DATE` over the rows inside
+# `CITY_BOUNDS["USBIS"]` (the whole box, not only the Bismarck rows, so a
+# listing whose `City` is corrected into Bismarck moves it too), so the weekly
+# landmark lane only rebuilds Bismarck's parquet when a listing has changed.
+# No stamp in the box raises (a schema question); an outage degrades through
+# `emit_freshness`.
 root datasource bismarck_landmarks_update_time (
     data_updated_through: usbis_landmark_data_updated_through
 )
-file `./bismarck_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USBIS');
 
 # The National Park Service's National Register listings in Bismarck, read
 # live -- no Nominatim geocoding, no committed CSV and no staging object.

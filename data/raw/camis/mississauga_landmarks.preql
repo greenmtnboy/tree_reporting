@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Mississauga's city landmark register.
+#
+# The layer's own `editingInfo.dataLastEditDate`.  This one moves often -- the
+# POI register is edited most days -- so the weekly landmark lane will rebuild
+# Mississauga's parquet most weeks, which is correct: it is the register that
+# actually changes.
 root datasource mississauga_landmarks_update_time (
     data_updated_through: camis_landmark_data_updated_through
 )
-file `./mississauga_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAMIS', 'https://services6.arcgis.com/hM5ymMLbxIyWTjn2/arcgis/rest/services/CITY_POI/FeatureServer/0');
 
 # Mississauga's city landmark register (`CITY_POI`), filtered to the types
 # that name a place -- see the ingest for why the heritage parcel layer, which

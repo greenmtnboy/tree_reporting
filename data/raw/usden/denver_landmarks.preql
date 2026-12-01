@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Denver's historic landmark register.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the weekly landmark lane
+# only rebuilds Denver's parquet when the Landmark Preservation Commission has
+# actually edited the register.
 root datasource denver_landmarks_update_time (
     data_updated_through: usden_landmark_data_updated_through
 )
-file `./denver_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('USDEN', 'https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_HIST_LANDMARKSTRUCTURE_P/FeatureServer/69');
 
 # Denver's landmark register is a live ArcGIS layer on the same portal as its
 # trees, so this reads it directly: no Nominatim geocoding, no committed CSV

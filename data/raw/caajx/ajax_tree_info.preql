@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource caajx_osm_update_time (
     data_updated_through: caajx_osm_data_updated_through
 )
-file `./ajax_osm_probe.py`;
+file `../osm_probe.py`('CAAJX');
 
 root partial datasource ajax_raw_tree_info extends tree_partition (
     data_source: caajx_source,

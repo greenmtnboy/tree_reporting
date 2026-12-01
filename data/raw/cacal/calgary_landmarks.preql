@@ -1,9 +1,13 @@
 import ..landmark_common;
 
+# Freshness probe for Calgary's historic resources register.
+#
+# The dataset's own `rowsUpdatedAt`, so the weekly landmark lane only rebuilds
+# Calgary's parquet when the register (870 rows) has actually been republished.
 root datasource calgary_landmarks_update_time (
     data_updated_through: cacal_landmark_data_updated_through
 )
-file `./calgary_landmarks_probe.py`;
+file `../landmarks_probe.py#socrata`('CACAL', 'data.calgary.ca', '99yf-6c5u');
 
 # Calgary Heritage Authority's 870-resource Inventory of Evaluated Historic
 # Resources, on the same Socrata portal as the trees.

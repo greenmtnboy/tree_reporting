@@ -38,7 +38,9 @@ Everything later in this guide that names a registry (`CITY_TERRITORY`,
 **Then the four things it does not do**, each needing a measurement or a look at the portal:
 
 1. **Fill in `{slug}_tree_info.py` and `{slug}_update_time.py`** (steps 4 and 5).
-2. **Find a landmark source** and write `{slug}_landmarks.py` plus its probe (Landmarks below).
+2. **Find a landmark source** and write `{slug}_landmarks.py` plus its probe: a call to
+   `../landmarks_probe.py` where the register is on a platform it reads, a
+   `{slug}_landmarks_probe.py` of its own only where none fits (Landmarks below).
 3. **Bootstrap the OSM staging object**: `uv run {code}/{slug}_osm_extract.py`.
    The extract raises on an empty answer, because an over-budget Overpass
    answers 200 with no elements. A town nobody has mapped trees in really is
@@ -55,7 +57,7 @@ Everything later in this guide that names a registry (`CITY_TERRITORY`,
 Then the checks:
 
 ```bash
-cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.541" --with "duckdb<2" --with requests python -m pytest tests -q
+cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb<2" --with requests python -m pytest tests -q
 cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql
 cd data && trilogy refresh --dry-run osm_staging/{code}_osm_staging.preql
 ```
@@ -495,7 +497,7 @@ A US city can always fall back to the National Register of Historic Places:
 `shared/nrhp.py` reads the NPS layers within `CITY_BOUNDS` and keeps the
 listings whose `City` is the city. A city with no register of its own is three
 lines, `emit(national_register_table("{CODE}", "{City}", "{prefix}"))`, and
-its probe is `national_register_modified_at` (Belmont's pair is the model); a
+its probe is `file \`../landmarks_probe.py#nrhp\`('{CODE}')` (Belmont's pair is the model); a
 city with a register of its own adds `national_register(...)` beside it
 (Columbus).
 
@@ -624,7 +626,7 @@ Refresh before you deploy either way.
 ## After adding a city
 
 ```bash
-cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.541" --with "duckdb<2" --with requests python -m pytest tests -q
+cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb<2" --with requests python -m pytest tests -q
 cd data/raw && uv run tools/sync_app_models.py --check                          # tree_info.preql reads the new city
 cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql        # one asset
 cd data && trilogy refresh --dry-run osm_staging/{code}_osm_staging.preql     # one asset
@@ -669,7 +671,8 @@ runs after the city job on the same cron):
 cd data && trilogy refresh raw/{code}/{slug}_tree_derived.preql
 ```
 
-`tools/sync_city_derived.py` writes that file, its probe, the job and its
+`tools/sync_city_derived.py` writes that file (its probe is the shared
+`raw/derived_probe.py`, called with the city's code), the job and its
 [dependencies] entry; `new_city.py` runs it.
 
 A new column does not make a parquet stale. Force each city with

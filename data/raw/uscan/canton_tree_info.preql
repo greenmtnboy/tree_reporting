@@ -45,7 +45,7 @@ file `../predicted_update_time.py`;
 root datasource uscan_osm_update_time (
     data_updated_through: uscan_osm_data_updated_through
 )
-file `./canton_osm_probe.py`;
+file `../osm_probe.py`('USCAN');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds

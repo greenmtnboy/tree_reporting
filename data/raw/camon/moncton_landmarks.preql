@@ -1,9 +1,13 @@
 import ..landmark_common;
 
+# Freshness probe for Moncton's cultural asset inventory.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the weekly landmark lane
+# only rebuilds Moncton's parquet when the inventory has actually been edited.
 root datasource moncton_landmarks_update_time (
     data_updated_through: camon_landmark_data_updated_through
 )
-file `./moncton_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAMON', 'https://services1.arcgis.com/E26PuSoie2Y7bbyI/arcgis/rest/services/Cultural_Assets/FeatureServer/0');
 
 # Moncton's cultural asset inventory, filtered to the categories that name a
 # place -- see the ingest for why the designated-heritage parcel layer, which

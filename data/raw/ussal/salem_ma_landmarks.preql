@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Salem, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USSAL"]` (the whole box, not only Salem's rows, so a
+# listing whose `City` is corrected into Salem moves it too), so the weekly
+# landmark lane only rebuilds Salem's parquet when the register changed.
 root datasource salem_ma_landmarks_update_time (
     data_updated_through: ussal_landmark_data_updated_through
 )
-file `./salem_ma_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USSAL');
 
 # Salem's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

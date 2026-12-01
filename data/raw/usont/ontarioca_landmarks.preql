@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Ontario, California's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USONT"]` (the whole box, not only Ontario's rows, so a listing
+# whose `City` is corrected into Ontario moves it too), so the weekly landmark
+# lane only rebuilds Ontario's parquet when the register changed.
 root datasource ontarioca_landmarks_update_time (
     data_updated_through: usont_landmark_data_updated_through
 )
-file `./ontarioca_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USONT');
 
 # Ontario, CA's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource jptyo_osm_update_time (
     data_updated_through: jptyo_osm_data_updated_through
 )
-file `./tokyo_osm_probe.py`;
+file `../osm_probe.py`('JPTYO');
 
 root partial datasource tokyo_raw_tree_info extends tree_partition (
     data_source: jptyo_source,

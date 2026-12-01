@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Whitby's landmarks.
+#
+# Both layers (`WhitbyParks`, `WhitbyTownFacilities`) are hosted ArcGIS Online
+# feature layers with editing tracked, so the watermark is the later of their
+# `editingInfo.dataLastEditDate` stamps.  An outage degrades; a layer that stops
+# publishing `editingInfo` raises.
 root datasource whitby_landmarks_update_time (
     data_updated_through: cawhi_landmark_data_updated_through
 )
-file `./whitby_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAWHI', 'https://services5.arcgis.com/ATdLnvuMRJk8AGkQ/arcgis/rest/services/WhitbyParks/FeatureServer/0', 'https://services5.arcgis.com/ATdLnvuMRJk8AGkQ/arcgis/rest/services/WhitbyTownFacilities/FeatureServer/0', timeout := 60);
 
 # Whitby publishes no heritage register as data (see the ingest), so this is
 # the Town's own parks layer, filtered to parks, and its Town facilities, read

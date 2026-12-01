@@ -32,7 +32,7 @@ file `../community_update_time.py`;
 root datasource usbtv_osm_update_time (
     data_updated_through: usbtv_osm_data_updated_through
 )
-file `./burlington_osm_probe.py`;
+file `../osm_probe.py`('USBTV');
 
 # GCS publication time of the staged Overture position lookup (see
 # burlington_overture_extract.py and ../../overture_staging/); it moves when a

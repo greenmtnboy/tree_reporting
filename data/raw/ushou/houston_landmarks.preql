@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Houston's historic landmark register.
+#
+# The hosted view's own `editingInfo.dataLastEditDate` (2025-06-04 when the city
+# was wired), so the weekly landmark lane only rebuilds Houston's parquet when
+# the Planning & Development Department has edited the register.
 root datasource houston_landmarks_update_time (
     data_updated_through: ushou_landmark_data_updated_through
 )
-file `./houston_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('USHOU', 'https://services.arcgis.com/NummVBqZSIJKUeVR/arcgis/rest/services/COH_Historic_Sites_and_Landmarks_view/FeatureServer/6');
 
 # The Planning & Development Department's register of City of Houston
 # Landmarks and Protected Landmarks is a live hosted layer on the City's

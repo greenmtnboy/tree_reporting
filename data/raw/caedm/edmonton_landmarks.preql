@@ -1,9 +1,13 @@
 import ..landmark_common;
 
+# Freshness probe for Edmonton's historic resources register.
+#
+# The dataset's own `rowsUpdatedAt`, so the weekly landmark lane only rebuilds
+# Edmonton's parquet when the register (1104 rows) has actually been republished.
 root datasource edmonton_landmarks_update_time (
     data_updated_through: caedm_landmark_data_updated_through
 )
-file `./edmonton_landmarks_probe.py`;
+file `../landmarks_probe.py#socrata`('CAEDM', 'data.edmonton.ca', 'jgsn-dhai');
 
 # Edmonton's 1,104-row Register and Inventory of Historic Resources, on the
 # same Socrata portal as the trees.

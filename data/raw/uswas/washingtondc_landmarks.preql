@@ -1,9 +1,10 @@
 import ..landmark_common;
 
+
 root datasource washingtondc_landmarks_update_time (
     data_updated_through: uswas_landmark_data_updated_through
 )
-file `./washingtondc_landmarks_probe.py`;
+file `../landmarks_probe.py#staging`('USWAS', 'washingtondc_landmarks.csv');
 
 root partial datasource raw_washingtondc_landmark_info extends landmark_partition (
 )

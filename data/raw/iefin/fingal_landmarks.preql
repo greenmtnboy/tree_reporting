@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Fingal's Record of Protected Structures.
+#
+# The layer's own `editingInfo.dataLastEditDate` (2023-09-19 when the city was
+# wired).  The register is amended by the development plan and its variations,
+# each republished into this layer, which is what moves the stamp.  The layer
+# has no per-row edit date.
 root datasource fingal_landmarks_update_time (
     data_updated_through: iefin_landmark_data_updated_through
 )
-file `./fingal_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('IEFIN', 'https://services5.arcgis.com/CI1e5PKQXvJgmJK8/arcgis/rest/services/FCC_Development_Plan_2023_2029_RPS_Record_of_Protected_Structures/FeatureServer/0');
 
 # Fingal County Council's Record of Protected Structures (Development Plan
 # 2023-2029), read live from the council's ArcGIS organisation (the same one

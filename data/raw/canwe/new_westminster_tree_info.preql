@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource canwe_osm_update_time (
     data_updated_through: canwe_osm_data_updated_through
 )
-file `./new_westminster_osm_probe.py`;
+file `../osm_probe.py`('CANWE');
 
 root partial datasource new_westminster_raw_tree_info extends tree_partition (
     data_source: canwe_source,

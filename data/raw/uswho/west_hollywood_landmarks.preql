@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for West Hollywood, California's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USWHO"]` (the whole box, not only West Hollywood's rows, so a
+# listing whose `City` is corrected into West Hollywood moves it too), so the weekly
+# landmark lane only rebuilds West Hollywood's parquet when the register changed.
 root datasource west_hollywood_landmarks_update_time (
     data_updated_through: uswho_landmark_data_updated_through
 )
-file `./west_hollywood_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USWHO');
 
 # West Hollywood's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

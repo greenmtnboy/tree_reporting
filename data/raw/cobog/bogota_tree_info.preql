@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource cobog_osm_update_time (
     data_updated_through: cobog_osm_data_updated_through
 )
-file `./bogota_osm_probe.py`;
+file `../osm_probe.py`('COBOG');
 
 root partial datasource bogota_raw_tree_info extends tree_partition (
     data_source: cobog_source,

@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Winchester, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USWNC"]` (the whole box, not only Winchester's rows, so a
+# listing whose `City` is corrected into Winchester moves it too), so the weekly
+# landmark lane only rebuilds Winchester's parquet when the register changed.
 root datasource winchester_landmarks_update_time (
     data_updated_through: uswnc_landmark_data_updated_through
 )
-file `./winchester_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USWNC');
 
 # Winchester's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

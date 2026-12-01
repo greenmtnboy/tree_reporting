@@ -4169,7 +4169,17 @@ def emit_freshness(
     *,
     label: str = "",
 ) -> None:
-    """Emit the one-row freshness table Trilogy probes, tolerating a dead portal.
+    """Write `freshness_table` to stdout, for a probe that is not a `trilogy.io` source."""
+    emit(freshness_table(city_code, fetch, label=label))
+
+
+def freshness_table(
+    city_code: str | None,
+    fetch: "Callable[[], datetime]",
+    *,
+    label: str = "",
+) -> pa.Table:
+    """The one-row freshness table Trilogy probes, tolerating a dead portal.
 
     *city_code* is the five-letter code the probe reports for, emitted as the
     `city` column; pass None for a probe with no city (the ecoregion layer) and
@@ -4219,7 +4229,7 @@ def emit_freshness(
     columns["data_updated_through"] = pa.array(
         [updated_at], type=pa.timestamp("us", tz="UTC")
     )
-    emit(pa.table(columns))
+    return pa.table(columns)
 
 
 # ---------------------------------------------------------------------------

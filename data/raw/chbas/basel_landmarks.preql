@@ -1,9 +1,18 @@
 import ..landmark_common;
 
+# Freshness probe for Basel's garden inventory.
+#
+# `ms:IG_InventarGartenanlagen` carries no date column, and neither the WFS
+# nor its ISO metadata record publishes a revision stamp for the layer, so
+# there is nothing on the source to watch.  The watermark is a constant, bumped
+# by hand: the day the layer was last reviewed -- the contract Copenhagen's
+# monuments have.  The inventory is a slow register (50 gardens, revised in
+# years, not days); bump the date argument below after checking it and the weekly
+# landmark lane republishes.
 root datasource basel_landmarks_update_time (
     data_updated_through: chbas_landmark_data_updated_through
 )
-file `./basel_landmarks_probe.py`;
+file `../landmarks_probe.py#reviewed`('CHBAS', '2026-11-16');
 
 # Basel's inventory of gardens worthy of protection (Inventar der
 # schützenswerten Gartenanlagen) is a layer on the canton's WFS, the same

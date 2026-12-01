@@ -1,9 +1,20 @@
 import ..landmark_common;
 
+# Freshness probe for CAQUE's RPCQ heritage landmarks.
+#
+# The register arrives as two resources (classified and cited -- see
+# `quebec_landmarks.py`), and this takes the **later** of their publication
+# times: either one moving means the city's landmark set may have changed, and
+# taking only one would freeze the lane on a republish of the other.
+#
+# Both reads go through `shared.platforms.ckan.data_last_modified`, which raises rather
+# than degrading when a portal has no usable stamp; a genuine outage is caught
+# inside it and degrades to the epoch, so the weekly landmark lane sits this city
+# out rather than failing every city.
 root datasource quebec_landmarks_update_time (
     data_updated_through: caque_landmark_data_updated_through
 )
-file `./quebec_landmarks_probe.py`;
+file `../landmarks_probe.py#ckan`('CAQUE', 'www.donneesquebec.ca/recherche', 'c6c20af9-504f-4848-9ff2-32c463c9b04c', 'ba6bed2e-2b87-47fa-be28-681be1b4b649');
 
 # Quebec City's 100 entries in the Repertoire du patrimoine culturel du Quebec,
 # the province's official register of designated heritage property -- the

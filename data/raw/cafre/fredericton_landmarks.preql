@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Fredericton's heritage preservation areas.
+#
+# The "Heritage View OD" layer publishes `editingInfo`; its `dataLastEditDate`
+# (2026-11-18 when the city was wired) moves with every edit to the areas.  A
+# layer that stops publishing it raises.
 root datasource fredericton_landmarks_update_time (
     data_updated_through: cafre_landmark_data_updated_through
 )
-file `./fredericton_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAFRE', 'https://services2.arcgis.com/iLWAxhpxafhOza2U/arcgis/rest/services/Heritage_View_OD/FeatureServer/69', timeout := 60);
 
 # Fredericton's heritage preservation areas (St. Anne's Point, Queen Square,
 # St. Mary's), read live off the City's own ArcGIS layer -- an official

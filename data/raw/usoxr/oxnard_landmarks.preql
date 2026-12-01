@@ -1,9 +1,21 @@
 import ..landmark_common;
 
+# Freshness probe for Oxnard, CA's landmarks.
+#
+# The newest NPS National Register `EDIT_DATE` over the rows inside
+# `CITY_BOUNDS["USOXR"]` (the whole box, not only the Oxnard rows, so a listing
+# whose `City` is corrected into Oxnard moves it too).
+#
+# The City's landmark layer (`HistoricData/MapServer/0`) has no stamp to read:
+# a MapServer layer with no `editingInfo`, no date column and no ArcGIS Online
+# item of its own.  Its 26 County-numbered designations change perhaps once a
+# decade (the newest is 2015), so an edit there is picked up the next time the
+# National Register box moves or the lane is forced.  No stamp in the box
+# raises (a schema question); an outage degrades through `emit_freshness`.
 root datasource oxnard_landmarks_update_time (
     data_updated_through: usoxr_landmark_data_updated_through
 )
-file `./oxnard_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USOXR');
 
 # Oxnard's designated historic landmarks and points of interest (the City's
 # HistoricData layer, numbered in Ventura County's landmark list, on the same

@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource caque_osm_update_time (
     data_updated_through: caque_osm_data_updated_through
 )
-file `./quebec_osm_probe.py`;
+file `../osm_probe.py`('CAQUE');
 
 root partial datasource quebec_raw_tree_info extends tree_partition (
     data_source: caque_source,

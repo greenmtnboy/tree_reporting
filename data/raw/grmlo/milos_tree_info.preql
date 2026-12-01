@@ -37,7 +37,7 @@ file `../community_update_time.py`;
 root datasource grmlo_osm_update_time (
     data_updated_through: grmlo_osm_data_updated_through
 )
-file `./milos_osm_probe.py`;
+file `../osm_probe.py`('GRMLO');
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass -- extraction is decoupled from refresh (see shared/osm.py and

@@ -1,9 +1,13 @@
 import ..landmark_common;
 
+# Freshness probe for Halifax's heritage property register.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the weekly landmark lane
+# only rebuilds Halifax's parquet when HRM has actually edited the register.
 root datasource halifax_landmarks_update_time (
     data_updated_through: cahfx_landmark_data_updated_through
 )
-file `./halifax_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAHFX', 'https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/Heritage_Properties/FeatureServer/0');
 
 # Halifax's municipal heritage register, read live off the same ArcGIS
 # portal as the trees -- the runbook's first-preference landmark source, so

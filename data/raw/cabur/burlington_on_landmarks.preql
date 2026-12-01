@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Burlington, Ontario's heritage register.
+#
+# The layer publishes no `editingInfo` but carries `LAST_EDITED_DATE`.  Every
+# row currently holds the same stamp, which is what a bulk reload of the
+# register looks like; it is still a real watermark and moves the next time the
+# city reloads.
 root datasource burlington_on_landmarks_update_time (
     data_updated_through: cabur_landmark_data_updated_through
 )
-file `./burlington_on_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_field_max`('CABUR', 'https://mapping.burlington.ca/arcgisweb/rest/services/COB/HeritageProperties/MapServer/0', 'LAST_EDITED_DATE');
 
 # Burlington's municipal heritage register, read live off the same ArcGIS
 # Server as the trees -- the runbook's first-preference landmark source.

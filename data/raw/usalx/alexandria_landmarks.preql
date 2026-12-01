@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Alexandria's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USALX"]` (the whole box, not only the rows inside the county's
+# polygon), so the weekly landmark lane only rebuilds Alexandria's parquet when
+# the register changed.
 root datasource alexandria_landmarks_update_time (
     data_updated_through: usalx_landmark_data_updated_through
 )
-file `./alexandria_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USALX');
 
 # Alexandria's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the county's polygon), read live -- no Nominatim

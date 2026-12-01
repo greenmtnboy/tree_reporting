@@ -65,7 +65,7 @@ file `./northeastern_update_time.py`;
 root datasource usbos_osm_update_time (
     data_updated_through: usbos_osm_data_updated_through
 )
-file `./boston_osm_probe.py`;
+file `../osm_probe.py`('USBOS');
 
 # GCS publication time of the staged LIDAR canopy-height lookup (see
 # ../../canopy_staging/); it moves when the `canopy-usbos` job publishes a

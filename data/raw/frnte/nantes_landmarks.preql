@@ -1,9 +1,21 @@
 import ..landmark_common;
 
+# Freshness probe for Nantes's protected monuments.
+#
+# The register is a file in the Ministry of Culture's POP bucket (the national
+# Monuments Historiques export, see `nantes_landmarks.py`), so the watermark is
+# its `Last-Modified`: one HEAD against a 100 MB CSV.  The file is national, so
+# the watermark moves when any department's designations change, not only
+# Nantes's; the rebuild that follows is one download.
+#
+# A missing `Last-Modified` raises rather than degrading: the bucket always sends
+# one, so its absence means this URL is not the object we think it is.  A
+# transport failure raises `UpstreamUnavailable`, which `emit_freshness` turns
+# into the epoch so Nantes sits the tick out.
 root datasource nantes_landmarks_update_time (
     data_updated_through: frnte_landmark_data_updated_through
 )
-file `./nantes_landmarks_probe.py`;
+file `../landmarks_probe.py#http_last_modified`('FRNTE', 'https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv', timeout := 60);
 
 # Nantes's protected monuments -- buildings classés or inscrits under the
 # Monuments Historiques -- read from the Ministry of Culture's national Mérimée

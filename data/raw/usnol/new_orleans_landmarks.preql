@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for New Orleans, LA's HDLC landmark register.
+#
+# The MapServer layer publishes no `editingInfo`, but every row carries an
+# `EditDate`, so the watermark is MAX(EditDate) and the weekly landmark lane only
+# rebuilds New Orleans's parquet when the register has actually been edited.  It
+# read 2026-11-06 when the city was wired.
 root datasource new_orleans_landmarks_update_time (
     data_updated_through: usnol_landmark_data_updated_through
 )
-file `./new_orleans_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_field_max`('USNOL', 'https://maps.nola.gov/server/rest/services/Administrative/Historic_Preservation/MapServer/0', 'EditDate', timeout := 60);
 
 # The Historic District Landmarks Commission's register (citywide and CBD) is a
 # live ArcGIS layer on the city's own GIS, so this reads it directly: no

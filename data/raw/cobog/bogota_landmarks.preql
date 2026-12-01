@@ -1,9 +1,22 @@
 import ..landmark_common;
 
+# Freshness probe for Bogotá's monuments and heritage buildings.
+#
+# Neither layer publishes `editingInfo` or an edit-date column, so the watermark
+# is the catalogue's: the later of the two datasets' publication stamps on
+# `datosabiertos.bogota.gov.co`, read through `shared.platforms.ckan.data_last_modified`
+# against each dataset's "Esri REST" resource.  Those resources carry no
+# `last_modified` of their own, so the helper falls back to the package's
+# `metadata_modified` -- which moves for a description edit as well as for
+# data.  That is the right trade for a weekly lane over ~1,500 rows, and the
+# alternative is no watermark at all.
+#
+# The later of the two, because the script unions both and either can move on
+# its own.
 root datasource bogota_landmarks_update_time (
     data_updated_through: cobog_landmark_data_updated_through
 )
-file `./bogota_landmarks_probe.py`;
+file `../landmarks_probe.py#ckan`('COBOG', 'datosabiertos.bogota.gov.co', 'ede720ba-d6ee-42de-b8a1-0dca65f7cec6', '30295b54-05f7-4136-a8a2-98ee3a947f0f');
 
 # Bogotá's monuments and named heritage buildings are two live ArcGIS layers on
 # the district cadastre's server, read directly: no geocoding, no committed CSV

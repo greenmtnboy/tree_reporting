@@ -1,9 +1,16 @@
 import ..landmark_common;
 
+# Freshness probe for Red Deer's historical-site register.
+#
+# `LUB_HistoricalSite_approved` publishes no `editingInfo`; its rows carry the
+# City's own `LastModDate` (2023-06-14 when the city was wired), so the
+# watermark is `MAX(LastModDate)`.  Stored in Canada Central Standard Time and
+# returned as if UTC, so it reads six hours ahead; only its movement matters.
+# A missing column raises.
 root datasource red_deer_landmarks_update_time (
     data_updated_through: cared_landmark_data_updated_through
 )
-file `./red_deer_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_field_max`('CARED', 'https://arcgis.reddeer.ca/arcgis/rest/services/CoRD_View_Layers/LUB_HistoricalSite_approved/FeatureServer/0', 'LastModDate', timeout := 60);
 
 # Red Deer's historical sites as the Zoning Bylaw maps them (Historical
 # Preservation and Historically Significant buildings, sites, structures and

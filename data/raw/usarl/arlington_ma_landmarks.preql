@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Arlington, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USARL"]` (the whole box, not only Arlington's rows, so a
+# listing whose `City` is corrected into Arlington moves it too), so the weekly
+# landmark lane only rebuilds Arlington's parquet when the register changed.
 root datasource arlington_ma_landmarks_update_time (
     data_updated_through: usarl_landmark_data_updated_through
 )
-file `./arlington_ma_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USARL');
 
 # Arlington's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

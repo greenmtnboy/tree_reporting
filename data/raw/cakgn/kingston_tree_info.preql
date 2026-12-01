@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource cakgn_osm_update_time (
     data_updated_through: cakgn_osm_data_updated_through
 )
-file `./kingston_osm_probe.py`;
+file `../osm_probe.py`('CAKGN');
 
 root partial datasource kingston_raw_tree_info extends tree_partition (
     data_source: cakgn_source,

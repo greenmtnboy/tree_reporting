@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Hamilton's heritage register.
+#
+# The "Heritage Properties" layer publishes `editingInfo`; its
+# `dataLastEditDate` (2026-11-14 when the city was wired) moves with every
+# edit to the register.  A layer that stops publishing it raises.
 root datasource hamilton_landmarks_update_time (
     data_updated_through: caham_landmark_data_updated_through
 )
-file `./hamilton_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAHAM', 'https://services.arcgis.com/rYz782eMbySr2srL/arcgis/rest/services/Heritage_Properties/FeatureServer/0', timeout := 60);
 
 # Hamilton's Municipal Heritage Register (Designated and Registered
 # Non-Designated properties), read live off the City's Open Hamilton layer --

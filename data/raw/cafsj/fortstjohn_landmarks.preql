@@ -1,9 +1,16 @@
 import ..landmark_common;
 
+# Freshness probe for Fort St. John's landmarks.
+#
+# Both layers (`Recreation Areas`, `Points of Interest`) are hosted ArcGIS
+# Online feature layers with editing tracked, so the watermark is the later of
+# their `editingInfo.dataLastEditDate` stamps (2025-12-22 and 2026-04-09 when
+# the city was wired).  An outage degrades; a layer that stops publishing
+# `editingInfo` raises.
 root datasource fortstjohn_landmarks_update_time (
     data_updated_through: cafsj_landmark_data_updated_through
 )
-file `./fortstjohn_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('CAFSJ', 'https://services.arcgis.com/uFSCv839a7S1MRb7/arcgis/rest/services/Recreation_Areas/FeatureServer/0', 'https://services.arcgis.com/uFSCv839a7S1MRb7/arcgis/rest/services/Points_of_Interest/FeatureServer/0', timeout := 60);
 
 # Fort St. John has no heritage register to read (see the ingest), so this is
 # the City's own parks layer and its points of interest filtered to named

@@ -1,9 +1,16 @@
 import ..landmark_common;
 
+# Freshness probe for Kelowna's heritage registry.
+#
+# The layer publishes no `editingInfo` and carries no date column -- its schema
+# is `KID`, `BLDG_NAME` and the geometry -- so this falls back to the Hub
+# catalogue's `modified` stamp.  See `hub_last_modified` for what that costs;
+# the weekly landmark lane bounds it, and a heritage register moves on a scale
+# of years.
 root datasource kelowna_landmarks_update_time (
     data_updated_through: cakel_landmark_data_updated_through
 )
-file `./kelowna_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_hub`('CAKEL', 'opendata.kelowna.ca', 'https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Planning_and_other/MapServer/9');
 
 # Kelowna's heritage registry, read live off the same ArcGIS portal as the
 # trees -- an official designation registry.

@@ -1,9 +1,19 @@
 import ..landmark_common;
 
+# Freshness probe for Vienna's landmarks.
+#
+# Neither layer (`HISTGARTENOGD`, `SEHENSWUERDIGOGD`) carries a date column,
+# the WFS publishes no layer-level stamp, and the data.gv.at catalogue records
+# for both read 2025-11-20 -- the date the catalogue was migrated, not an edit.
+# So the watermark is a constant, bumped by hand: the day the layers were last
+# reviewed.  That is Copenhagen's contract for its monuments, and it is honest
+# about what would trigger a rebuild -- a person looking at the layers again.
+# Bump the date argument below after checking them, and the weekly landmark lane
+# republishes.
 root datasource vienna_landmarks_update_time (
     data_updated_through: atvie_landmark_data_updated_through
 )
-file `./vienna_landmarks_probe.py`;
+file `../landmarks_probe.py#reviewed`('ATVIE', '2026-11-16');
 
 # Vienna's historic gardens and its sights are two layers on the same
 # municipal WFS as its trees, read directly: no geocoding, no committed CSV and

@@ -1,9 +1,23 @@
 import ..landmark_common;
 
+# Freshness probe for Copenhagen's public monuments.
+#
+# The `monumenter` layer carries no date column and the WFS publishes no
+# layer-level stamp, so there is nothing on the source to watch.  The watermark
+# is a constant, bumped by hand: the day the layer was last reviewed.  That is
+# the same contract the Burlington-pattern CSV cities have, where the watermark
+# is the committed file, and it is honest about what would trigger a rebuild --
+# a person looking at the layer again -- rather than pretending the register
+# reports a change it does not.
+#
+# A live probe was tried and rejected: `resultType=hits` gives a row count,
+# which is not a time and would rebuild the city on a deletion as readily as an
+# addition while missing a rename entirely.  Bump the date argument below after checking
+# the layer, and the weekly landmark lane republishes.
 root datasource copenhagen_landmarks_update_time (
     data_updated_through: dkcph_landmark_data_updated_through
 )
-file `./copenhagen_landmarks_probe.py`;
+file `../landmarks_probe.py#reviewed`('DKCPH', '2026-09-11');
 
 # Copenhagen's public monuments are a layer on the same municipal WFS as its
 # trees, read directly: no geocoding, no committed CSV and no staging object.

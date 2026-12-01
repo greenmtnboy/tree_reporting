@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Ajax's heritage inventory.
+#
+# The layer publishes no `editingInfo` but carries `MODIFIED_DATE`, so the
+# weekly landmark lane only rebuilds Ajax's parquet when the inventory has
+# actually been edited.
 root datasource ajax_landmarks_update_time (
     data_updated_through: caajx_landmark_data_updated_through
 )
-file `./ajax_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_field_max`('CAAJX', 'https://ajaxmaps.ajax.ca/gisernie/rest/services/Public/Ajax_Open_Data/MapServer/2', 'MODIFIED_DATE');
 
 # Ajax's heritage inventory, read live off the same ArcGIS Server as the
 # trees -- the runbook's first-preference landmark source.  Demolished

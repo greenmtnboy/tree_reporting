@@ -35,7 +35,7 @@ file `../satellite_update_time.py`;
 root datasource usnyc_osm_update_time (
     data_updated_through: usnyc_osm_data_updated_through
 )
-file `./nyc_osm_probe.py`;
+file `../osm_probe.py`('USNYC');
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass -- extraction is decoupled from refresh (see shared/osm.py and

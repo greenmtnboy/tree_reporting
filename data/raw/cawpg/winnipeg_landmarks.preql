@@ -1,9 +1,13 @@
 import ..landmark_common;
 
+# Freshness probe for Winnipeg's historic resources register.
+#
+# The dataset's own `rowsUpdatedAt`, so the weekly landmark lane only rebuilds
+# Winnipeg's parquet when the register (728 rows) has actually been republished.
 root datasource winnipeg_landmarks_update_time (
     data_updated_through: cawpg_landmark_data_updated_through
 )
-file `./winnipeg_landmarks_probe.py`;
+file `../landmarks_probe.py#socrata`('CAWPG', 'data.winnipeg.ca', 'ptpx-kgiu');
 
 # Winnipeg's 728-row list of Historical Resources, on the same Socrata portal
 # as the trees.

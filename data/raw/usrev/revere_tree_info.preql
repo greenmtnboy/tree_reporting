@@ -45,7 +45,7 @@ file `../predicted_update_time.py`;
 root datasource usrev_osm_update_time (
     data_updated_through: usrev_osm_data_updated_through
 )
-file `./revere_osm_probe.py`;
+file `../osm_probe.py`('USREV');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds

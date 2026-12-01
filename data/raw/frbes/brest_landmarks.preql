@@ -1,9 +1,21 @@
 import ..landmark_common;
 
+# Freshness probe for Brest's protected monuments.
+#
+# The register is a file in the Ministry of Culture's POP bucket (the national
+# Monuments Historiques export, see `brest_landmarks.py`), so the watermark is
+# its `Last-Modified`: one HEAD against a 100 MB CSV.  The file is national, so
+# the watermark moves when any department's designations change, not only
+# Brest's; the rebuild that follows is one download.
+#
+# A missing `Last-Modified` raises rather than degrading: the bucket always sends
+# one, so its absence means this URL is not the object we think it is.  A
+# transport failure raises `UpstreamUnavailable`, which `emit_freshness` turns
+# into the epoch so Brest sits the tick out.
 root datasource brest_landmarks_update_time (
     data_updated_through: frbes_landmark_data_updated_through
 )
-file `./brest_landmarks_probe.py`;
+file `../landmarks_probe.py#http_last_modified`('FRBES', 'https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv', timeout := 60);
 
 # Brest's protected monuments -- buildings classés or inscrits under the
 # Monuments Historiques -- read from the Ministry of Culture's national Mérimée
