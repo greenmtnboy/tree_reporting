@@ -97,13 +97,13 @@ const DETAIL_TILE_ZOOM = 15
 const PUBLISHED_TREE_FILTER_TABLE = 'published_tree_filter_ids'
 
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
-import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, SHADE_PHASES, dayOfYear } from '../lib/foliageSeason'
+import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, SHADE_PHASES, ShadeLookup, dayOfYear, seasonTable, shadeLookupSql } from '../lib/foliageSeason'
 import { SpeciesSizeLookup, speciesSizeSql } from '../lib/speciesSize'
 import type { InitStage } from '../lib/loadProgress'
 import { encodePointTiles, type PointProperty } from './pointTiles'
 import { SparseBlock, type Box } from './sparseBlocks'
 import {
-  CHUNK_ZOOM, bucketByChunk, chunkLeafOff, flaggedRows, gridOrderChunks, pointChunkColorsSql, pointChunksSql, pointPalette,
+  CHUNK_ZOOM, bucketByChunk, chunkLeafOff, flaggedRows, gridOrderChunks, pointChunkColorsSql, pointChunksSql, pointPalette, shadeColors, type SeasonRows,
   type PointChunkBatch, type PointChunkColors, type PointChunkDirectory, type PointKeys,
 } from './cityPoints'
 
@@ -111,6 +111,8 @@ import {
 let foliageDefaults: { cell: number; genus: string; deciduous: boolean }[] = []
 /** Each tree's leaf code (lib/foliageSeason leafCode) by its species code: rebuilt with each world, whose species ENUM it is keyed on. */
 let foliage = FoliageLookup.none()
+/** The fine leaf shades by species code, for the desktop's dots (lib/foliageSeason ShadeLookup): rebuilt with the world and the shade table. */
+let shadeLookup = ShadeLookup.none()
 /** Each species' typical mature size, for a tree with none of its own (lib/speciesSize). */
 let speciesSize = SpeciesSizeLookup.none()
 
@@ -948,6 +950,7 @@ async function loadWorld(early?: EarlyFiles): Promise<void> {
     }
   })
   foliage = await buildFoliageLookup()
+  shadeLookup = await buildShadeLookup()
   speciesSize = await buildSpeciesSizeLookup()
   windowGeneration += 1
   world = {
@@ -978,6 +981,23 @@ async function loadWorld(early?: EarlyFiles): Promise<void> {
  * enrichment table once here rather than in every crown and chunk read. With no enrichment
  * table (it failed to load) every tree keeps its leaves.
  */
+/** The shade lookup over the world's species ENUM; empty while the leaf-shade scheme is off. */
+async function buildShadeLookup(): Promise<ShadeLookup> {
+  if (!conn || !speciesShadeActive) return ShadeLookup.none()
+  try {
+    const table = await conn.query(shadeLookupSql(SHADE_TABLES.fine, CITY_ENUM_TYPES.species))
+    const col = (name: string) => table.getChild(name)!
+    const [code, shades, g, a, b, drop, leaf] = ['code', 'shades', 'g', 'a', 'b', 'drop_timing', 'leaf_timing'].map(col)
+    return new ShadeLookup(Array.from({ length: table.numRows }, (_, i) => ({
+      code: Number(code.get(i)), shades: Array.from((shades.get(i) ?? []) as Iterable<string>, String),
+      g: Number(g.get(i)), a: Number(a.get(i)), b: Number(b.get(i)), drop_timing: Number(drop.get(i) ?? 0), leaf_timing: Number(leaf.get(i) ?? 0),
+    })))
+  } catch (e) {
+    console.warn('[Perf] duckdb-worker:shade-lookup:failed', e)
+    return ShadeLookup.none()
+  }
+}
+
 async function buildFoliageLookup(): Promise<FoliageLookup> {
   try {
     const table = await conn!.query(foliageSpeciesSql(CITY_ENUM_TYPES.species))
@@ -1660,6 +1680,7 @@ FROM __species_shade_exact e JOIN (
   }
   speciesShadeActive = normalized !== null
   speciesShadeSignature = signature
+  if (world) shadeLookup = await buildShadeLookup()
   if (colorOverrideActive) {
     await setDistinctColors(await overrideColors())
   } else {
@@ -2568,10 +2589,30 @@ function columnArray<T extends Float32Array | Uint8Array | Uint16Array | Uint32A
   return new Ctor((column ? column.toArray() : []) as ArrayLike<number>)
 }
 
-/** The rows source and colour a point read over `tables` uses. */
+/**
+ * Whether a point read leaves the colour to the worker (`shadeColors`): the
+ * leaf shades with no chat override, which is a lookup a tree in JavaScript
+ * rather than a colour expression and a palette join over a block.
+ */
+function pointShadesInWorker(): boolean {
+  return baseScheme() === 'shade' && !colorOverrideActive
+}
+
+/**
+ * The rows source and colour a point read over `tables` uses. `sqlPalette`
+ * is the palette the read itself indexes: the fallback alone when the worker
+ * colours the rows.
+ */
 function pointSource(tables: string[]) {
-  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades: 'fine', season: foliageSeason() })
-  return { src: tileRowSource(effectiveBaseQuery(tileQuerySql), color, scopeSql(tables)), color, palette: pointPalette(pointDistinctColors) }
+  const palette = pointPalette(pointDistinctColors)
+  const inWorker = pointShadesInWorker()
+  const color = inWorker ? { join: '', expr: 'NULL' } : colorSql('tf', colorOverrideActive, baseScheme(), { shades: 'fine', season: foliageSeason() })
+  return { src: tileRowSource(effectiveBaseQuery(tileQuerySql), color, scopeSql(tables)), color, palette, inWorker, sqlPalette: inWorker ? palette.slice(0, 1) : palette }
+}
+
+/** The worker's colours for a point read's rows (`pointShadesInWorker`). */
+function workerShadeColors(rows: SeasonRows, palette: readonly string[]): Uint8Array {
+  return shadeColors(shadeLookup, rows, seasonTable(foliageDate), palette, UNKNOWN_SHADE_COLOR)
 }
 
 /** The cells that hold the rows of some chunks: the chunks themselves on a desktop, their sixteenths on a phone. */
@@ -2616,8 +2657,8 @@ async function getPointChunks(rowsKey: string, keys: number[]): Promise<PointChu
   const t0 = nowMs()
   return withCells(cellsOfChunks(keys), async (tables) => {
     if (pointRowsKey() !== rowsKey || pointColorKey() !== colorKey) return null
-    const { src, color, palette } = pointSource(tables)
-    const table = await conn!.query(pointChunksSql(src, keys, color.expr, palette, true))
+    const { src, color, palette, inWorker, sqlPalette } = pointSource(tables)
+    const table = await conn!.query(pointChunksSql(src, keys, color.expr, sqlPalette, true))
     if (pointRowsKey() !== rowsKey || pointColorKey() !== colorKey) return null
     const { offsets, columns } = bucketByChunk(columnArray(table, 'chunk', Uint32Array), keys, {
       x: columnArray(table, 'x', Float32Array),
@@ -2629,8 +2670,11 @@ async function getPointChunks(rowsKey: string, keys: number[]): Promise<PointChu
       notable: columnArray(table, 'notable', Uint8Array),
       species: columnArray(table, 'species_code', Int32Array),
       seasonHash: columnArray(table, 'season_hash', Uint8Array),
+      shadeBits: columnArray(table, 'shade_bits', Uint8Array),
+      seasonRow: columnArray(table, 'season_row', Uint8Array),
     })
-    const { notable: flags, species, seasonHash, ...drawn } = columns
+    const { notable: flags, species, seasonHash, shadeBits, seasonRow, ...drawn } = columns
+    if (inWorker) drawn.color = workerShadeColors({ species, seasonHash, shadeBits, seasonRow }, palette)
     // A dot with no crown of its own is as wide as its species' typical crown (lib/speciesSize).
     speciesSize.fillCrownBytes(drawn.crown, species)
     const leafOff = chunkLeafOff(foliage, keys, offsets, drawn.x, drawn.y, species, seasonHash)
@@ -2650,13 +2694,22 @@ async function getPointChunkColors(rowsKey: string, keys: number[]): Promise<Poi
   const t0 = nowMs()
   return withCells(cellsOfChunks(keys), async (tables) => {
     if (pointRowsKey() !== rowsKey || pointColorKey() !== colorKey) return null
-    const { src, color, palette } = pointSource(tables)
-    const table = await conn!.query(pointChunkColorsSql(src, keys, color.expr, palette))
+    const { src, color, palette, inWorker, sqlPalette } = pointSource(tables)
+    const table = await conn!.query(pointChunkColorsSql(src, keys, color.expr, sqlPalette, inWorker))
     if (pointRowsKey() !== rowsKey || pointColorKey() !== colorKey) return null
-    const { offsets, columns } = bucketByChunk(columnArray(table, 'chunk', Uint32Array), keys, {
+    const read = {
       color: columnArray(table, 'color', Uint8Array),
       rowid: columnArray(table, 'rowid', Uint32Array),
-    })
+    }
+    if (inWorker) {
+      read.color = workerShadeColors({
+        species: columnArray(table, 'species_code', Int32Array),
+        seasonHash: columnArray(table, 'season_hash', Uint8Array),
+        shadeBits: columnArray(table, 'shade_bits', Uint8Array),
+        seasonRow: columnArray(table, 'season_row', Uint8Array),
+      }, palette)
+    }
+    const { offsets, columns } = bucketByChunk(columnArray(table, 'chunk', Uint32Array), keys, read)
     console.info('[Perf] duckdb-worker:point-chunk-colors', { chunks: keys.length, rows: table.numRows, ms: Math.round(nowMs() - t0) })
     return { rowsKey, colorKey, palette, keys, offsets, ...columns }
   })

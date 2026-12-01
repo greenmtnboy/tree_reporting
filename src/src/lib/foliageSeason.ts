@@ -235,12 +235,14 @@ export function seasonCountsSql(table: SeasonTable, row: string, near: number | 
 }
 
 /**
- * The two season columns each block table carries, worked out once as a
- * block loads rather than in every colour read: eight bits of the tree id's
- * hash (two nibbles, drop and leaf-out) and the latitude row.
+ * The season columns each block table carries, worked out once as a block
+ * loads rather than in every colour read: eight bits of the tree id's hash
+ * for its ranks (two nibbles, drop and leaf-out), eight more that pick among
+ * a species' shades, and the latitude row.
  */
 export function seasonColumnsSql(treeId: string, latitude: string): string {
   return `CAST((hash(${treeId}) >> 8) & 255 AS UTINYINT) AS season_bits,
+      CAST(hash(${treeId}) & 255 AS UTINYINT) AS shade_bits,
       CAST(${latitudeRowSql(latitude)} AS UTINYINT) AS season_row`
 }
 
@@ -292,11 +294,68 @@ export function seasonPhaseSql(alias: string, ss: string, fs: SeasonCountsSql, a
 export function seasonShadeSql(alias: string, ss: string, fs: SeasonCountsSql, aggregated = false): string {
   const pick = (length: string) => aggregated
     ? `NULLIF(${length}, 0) * 0`
-    : `CAST(hash(${alias}.tree_id) % NULLIF(${length}, 0) AS INTEGER)`
+    : `CAST(${alias}.shade_bits AS INTEGER) % NULLIF(${length}, 0)`
   return `list_extract(${ss}.shades, 1 + CASE ${seasonPhaseSql(alias, ss, fs, aggregated)}
     WHEN 2 THEN ${ss}.g + ${ss}.a + ${pick(`${ss}.b`)}
     WHEN 1 THEN ${ss}.g + ${pick(`${ss}.a`)}
     ELSE ${pick(`${ss}.g`)} END)`
+}
+
+/** One species' row of the packed fine shade table, keyed by its code in the world's species ENUM. */
+export type ShadeRow = { code: number; shades: readonly string[]; g: number; a: number; b: number; drop_timing: number; leaf_timing: number }
+
+/**
+ * The packed fine shade table as the worker colours the desktop's dots from
+ * it, without a colour read: a dot's shade is its species' part of the list
+ * for its phase, picked by its `shade_bits`, exactly as `seasonShadeSql`
+ * picks it for the crowns and the tiles. Built once a world and shade table.
+ */
+export class ShadeLookup {
+  /** By species code: where its shades start in `shades`, -1 for none. */
+  private readonly start: Int32Array
+  /** By species code: its growing, autumn and bare lengths, then its drop and leaf-out timing. */
+  private readonly parts: Uint8Array
+  readonly shades: string[] = []
+
+  constructor(rows: Iterable<ShadeRow>) {
+    const list = [...rows].filter((r) => r.code >= 0)
+    const size = list.reduce((max, r) => Math.max(max, r.code + 1), 0)
+    this.start = new Int32Array(size).fill(-1)
+    this.parts = new Uint8Array(size * 5)
+    for (const r of list) {
+      this.start[r.code] = this.shades.length
+      this.shades.push(...r.shades)
+      this.parts.set([r.g, r.a, r.b, r.drop_timing, r.leaf_timing], r.code * 5)
+    }
+  }
+
+  static none(): ShadeLookup {
+    return new ShadeLookup([])
+  }
+
+  /** Each of `shades`' palette index in `palette`, `missing` for one it does not list. */
+  paletteIndices(palette: readonly string[], missing: number): Uint8Array {
+    const at = new Map(palette.map((color, i) => [color, i]))
+    return Uint8Array.from(this.shades, (shade) => at.get(shade) ?? missing)
+  }
+
+  /** A tree's palette index on `table`'s day; `unknown` where its species has no shade for its phase. */
+  colorIndex(code: number, row: number, seasonBits: number, shadeBits: number, table: SeasonTable, indices: Uint8Array, unknown: number): number {
+    const start = code >= 0 && code < this.start.length ? this.start[code] : -1
+    if (start < 0) return unknown
+    const p = code * 5, parts = this.parts
+    const phase = rankPhase(table, row, dropRank(seasonBits & 15, parts[p + 3]), leafOutRank(seasonBits >> 4, parts[p + 4]))
+    const part = phase === 'growing' ? 0 : phase === 'autumn' ? 1 : 2
+    const offset = part === 0 ? 0 : part === 1 ? parts[p] : parts[p] + parts[p + 1]
+    const length = parts[p + part]
+    return length ? indices[start + offset + (shadeBits % length)] : unknown
+  }
+}
+
+/** The fine shade table's rows by species code, as `ShadeLookup` takes them; `enumType` the world's species type. */
+export function shadeLookupSql(table: string, enumType: string): string {
+  return `SELECT CAST(enum_code(TRY_CAST(species AS ${enumType})) AS INTEGER) AS code, shades, g, a, b, drop_timing, leaf_timing
+  FROM ${table} WHERE TRY_CAST(species AS ${enumType}) IS NOT NULL`
 }
 
 /** A month of the Northern Hemisphere calendar the enrichment stores (bloom_months) as it falls at `latitude`. */

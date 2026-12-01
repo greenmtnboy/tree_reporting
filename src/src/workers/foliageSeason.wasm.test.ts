@@ -4,7 +4,8 @@ import { FIXTURE_DIR, fixtureParquetUrls, writeCityProjection, writeWorld } from
 import { createNodeDuckDB } from './wasm/nodeDuckDB'
 import { startWorker, type WorkerHarness } from './wasm/workerHarness'
 import { isBare, seasonTable, speciesShadeSql } from '../lib/foliageSeason'
-import type { PointChunkBatch, PointKeys } from './cityPoints'
+import { chunkKeySql, type PointChunkBatch, type PointChunkColors, type PointKeys } from './cityPoints'
+import { colorSql } from './cityTables'
 import { blockAt, blockKey } from './worldBlocks'
 
 vi.mock('@duckdb/duckdb-wasm', () => import('./wasm/nodeDuckDB'))
@@ -72,6 +73,31 @@ describe('the leaf-shade season on DuckDB-WASM', () => {
     }
     expect(batch.color.length).toBeGreaterThan(10_000)
     for (const n of Object.values(phases)) expect(n).toBeGreaterThan(500)
+  })
+
+  it("the worker's colours for the dots are the colour read's, tree by tree", async () => {
+    const date = new Date(2026, 9, 25)
+    await worker.call('setFoliageDate', { time: date.getTime() })
+    const { rowsKey } = await worker.call<PointKeys>('getPointKeys')
+    const b = blockAt(CENTER[0], CENTER[1]), key = blockKey(b.x, b.y)
+    const batch = await worker.call<PointChunkBatch>('getPointChunks', { rowsKey, keys: [key] })
+    const color = colorSql('tf', false, 'shade', { shades: 'fine', season: { date, near: CENTER[1] } })
+    const read = await worker.call<{ rows: { rn: number; c: string }[] }>('query', {
+      sql: `SELECT tf.rn, ${color.expr} AS c FROM trees_fast tf ${color.join} WHERE ${chunkKeySql()} = ${key}`,
+    })
+    const sql = new Map(read.rows.map((r) => [Number(r.rn), String(r.c)]))
+    expect(sql.size).toBe(batch.rowid.length)
+    for (let i = 0; i < batch.rowid.length; i++) expect(batch.palette[batch.color[i]], `row ${batch.rowid[i]}`).toBe(sql.get(batch.rowid[i]))
+    // A refresh after a date change colours the same way.
+    await worker.call('setFoliageDate', { time: new Date(2026, 10, 20).getTime() })
+    const keys = await worker.call<PointKeys>('getPointKeys')
+    const refreshed = await worker.call<PointChunkColors>('getPointChunkColors', { rowsKey: keys.rowsKey, keys: [key] })
+    const later = colorSql('tf', false, 'shade', { shades: 'fine', season: { date: new Date(2026, 10, 20) } })
+    const laterRead = await worker.call<{ rows: { rn: number; c: string }[] }>('query', {
+      sql: `SELECT tf.rn, ${later.expr} AS c FROM trees_fast tf ${later.join} WHERE ${chunkKeySql()} = ${key}`,
+    })
+    const laterSql = new Map(laterRead.rows.map((r) => [Number(r.rn), String(r.c)]))
+    for (let i = 0; i < refreshed.rowid.length; i++) expect(refreshed.palette[refreshed.color[i]]).toBe(laterSql.get(refreshed.rowid[i]))
   })
 
   it('a later day bares more trees, and midwinter all of them', async () => {
