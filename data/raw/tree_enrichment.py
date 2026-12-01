@@ -61,7 +61,7 @@ from enrichment._tree_enrichment_helpers import (
     parse_scientific_name,
     split_scientific_parts,
 )
-from enrichment._foliage_colors import with_hero_foliage, with_marker_foliage
+from enrichment._foliage_colors import with_hero_foliage, with_hero_season, with_marker_foliage
 from enrichment._tree_enrichment_llm import (
     DEFAULT_INSTRUCTOR_MODEL,
     DEFAULT_VERTEX_LOCATION,
@@ -637,7 +637,7 @@ def load_existing_table(source: str) -> pa.Table | None:
     return with_sentinel_rows(
         purge_unreachable_keys(
             with_species_aliases(
-                with_wcvp_family(with_marker_foliage(with_hero_foliage(with_normalized_common_names(purge_non_taxa(table)))))
+                with_wcvp_family(with_marker_foliage(with_hero_season(with_hero_foliage(with_normalized_common_names(purge_non_taxa(table))))))
             ),
             published=published_species_keys(),
         )
@@ -783,6 +783,8 @@ SCHEMA = pa.schema([
     ("foliage_colors",        pa.list_(pa.string())),
     ("fall_foliage_colors",   pa.list_(pa.string())),
     ("trunk_color",           pa.string()),
+    ("leaf_drop_timing",      pa.string()),
+    ("leaf_out_timing",       pa.string()),
     ("is_complete",           pa.bool_()),
     ("enriched_at",           pa.timestamp("us", tz="UTC")),
 ])
@@ -1039,6 +1041,8 @@ if __name__ == "__main__":
             "foliage_colors":       normalize_hex_colors(enrichment.foliage_colors),
             "fall_foliage_colors":  normalize_hex_colors(enrichment.fall_foliage_colors),
             "trunk_color":          normalize_hex_color(enrichment.trunk_color),
+            "leaf_drop_timing":     enrichment.leaf_drop_timing,
+            "leaf_out_timing":      enrichment.leaf_out_timing,
             "is_complete":          is_complete,
             "enriched_at":          datetime.now(tz=timezone.utc),
         })

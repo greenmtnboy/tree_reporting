@@ -109,6 +109,51 @@ def with_marker_foliage(table: pa.Table) -> pa.Table:
     return table.set_column(index, "foliage_colors", pa.array(toned, type=table.schema.field("foliage_colors").type))
 
 
+# When the most planted deciduous trees turn and leaf out against their
+# neighbours (`leaf_drop_timing`, `leaf_out_timing`): a floor like the shades.
+HERO_SEASON: dict[str, tuple[str, str]] = {
+    "Acer platanoides": ("late", "mid"),
+    "Acer rubrum": ("mid", "early"),
+    "Acer saccharum": ("mid", "mid"),
+    "Betula papyrifera": ("early", "early"),
+    "Cercis canadensis": ("mid", "mid"),
+    "Cornus florida": ("early", "mid"),
+    "Fagus sylvatica": ("marcescent", "late"),
+    "Ginkgo biloba": ("late", "mid"),
+    "Gleditsia triacanthos": ("early", "late"),
+    "Lagerstroemia indica": ("mid", "late"),
+    "Liquidambar styraciflua": ("late", "mid"),
+    "Metasequoia glyptostroboides": ("late", "mid"),
+    "Nyssa sylvatica": ("early", "late"),
+    "Platanus x hispanica": ("late", "mid"),
+    "Populus tremuloides": ("mid", "early"),
+    "Prunus serrulata": ("early", "early"),
+    "Pyrus calleryana": ("late", "early"),
+    "Quercus palustris": ("marcescent", "late"),
+    "Quercus phellos": ("late", "late"),
+    "Quercus rubra": ("late", "late"),
+    "Tilia cordata": ("mid", "mid"),
+    "Ulmus americana": ("mid", "mid"),
+    "Zelkova serrata": ("mid", "mid"),
+}
+SEASON_COLUMNS = ("leaf_drop_timing", "leaf_out_timing")
+
+
+def with_hero_season(table: pa.Table) -> pa.Table:
+    """Fill the timing columns from HERO_SEASON where a row has none, as `with_hero_foliage` does the shades."""
+    if any(name not in table.schema.names for name in SEASON_COLUMNS):
+        return table
+    heroes = [HERO_SEASON.get(species) for species in table.column("species").to_pylist()]
+    if not any(heroes):
+        return table
+    for i, name in enumerate(SEASON_COLUMNS):
+        index = table.schema.get_field_index(name)
+        current = table.column(name).to_pylist()
+        filled = [value if value is not None else (hero[i] if hero else None) for value, hero in zip(current, heroes)]
+        table = table.set_column(index, name, pa.array(filled, type=table.schema.field(name).type))
+    return table
+
+
 def with_hero_foliage(table: pa.Table) -> pa.Table:
     """Fill the three shade columns from HERO_FOLIAGE where a row has none.
 

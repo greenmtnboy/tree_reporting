@@ -6,7 +6,7 @@ import {
 } from './cityPoints'
 import { CELL_ZOOM } from './cityWindow'
 import { WEB_MERCATOR_MAX, WEB_MERCATOR_WORLD } from './cityTables'
-import { FoliageLookup, foliageCell, leafOffMonths } from '../lib/foliageSeason'
+import { FoliageLookup, foliageCell, leafCode } from '../lib/foliageSeason'
 import { lngLatFrom3857 } from '../lib/treeDots'
 
 const toX = (lng: number) => (lng * WEB_MERCATOR_MAX) / 180
@@ -54,12 +54,12 @@ describe('chunkLeafOff', () => {
   /** Metres off a chunk's origin for a point in it. */
   const offset = (key: number, lng: number, lat: number) => { const [ox, oy] = chunkOrigin(key); return [toX(lng) - ox, toY(lat) - oy] }
 
-  it('gives every tree of a chunk inside one degree cell its centre answer', () => {
+  it('gives every tree of a chunk inside one degree cell its centre answer, at its own rank', () => {
     const key = chunkOf(-71.06, 42.36)
     const lookup = new FoliageLookup(species, [{ cell: foliageCell(42.36, -71.06), genus: 'Quercus', deciduous: true }])
     const points = [[-71.06, 42.36], [-71.061, 42.361], [-71.059, 42.359], [-71.06, 42.36]].map(([lng, lat]) => offset(key, lng, lat))
-    const out = chunkLeafOff(lookup, [key], Uint32Array.of(0, 4), Float32Array.from(points, p => p[0]), Float32Array.from(points, p => p[1]), Int32Array.of(0, 1, 2, -1))
-    expect(Array.from(out)).toEqual([leafOffMonths(42.36), leafOffMonths(42.36), 0, 0])
+    const out = chunkLeafOff(lookup, [key], Uint32Array.of(0, 4), Float32Array.from(points, p => p[0]), Float32Array.from(points, p => p[1]), Int32Array.of(0, 1, 2, -1), Uint8Array.of(1, 2, 3, 4))
+    expect(Array.from(out)).toEqual([leafCode(42.36, 1), leafCode(42.36, 2), 0, 0])
   })
 
   it('works out each tree in a chunk across a degree line', () => {
@@ -75,8 +75,8 @@ describe('chunkLeafOff', () => {
       { cell: foliageCell(41.99, -71.5), genus: 'Quercus', deciduous: false },
     ])
     const points = [offset(key, -71.5, 42.001), offset(key, -71.5, 41.999)]
-    const out = chunkLeafOff(lookup, [key], Uint32Array.of(0, 2), Float32Array.from(points, p => p[0]), Float32Array.from(points, p => p[1]), Int32Array.of(0, 0))
-    expect(Array.from(out)).toEqual([leafOffMonths(42.001), 0])
+    const out = chunkLeafOff(lookup, [key], Uint32Array.of(0, 2), Float32Array.from(points, p => p[0]), Float32Array.from(points, p => p[1]), Int32Array.of(0, 0), Uint8Array.of(9, 9))
+    expect(Array.from(out)).toEqual([leafCode(42.001, 9), 0])
   })
 })
 

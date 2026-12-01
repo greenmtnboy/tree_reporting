@@ -24,6 +24,7 @@ type WorkerMethodMap = {
   setColorOverrideSql: { params: { sql: string | null }; result: void }
   setTreeRule: { params: { rule: { sql: string; color: boolean } | null }; result: void }
   setSpeciesShadeSql: { params: { sql: string | null }; result: void }
+  setFoliageDate: { params: { time: number }; result: void }
   setDbhColors: { params: { enabled: boolean }; result: void }
   setCityContext: { params: { city: string; window?: WindowPolicy | null }; result: void }
   setViewportZoom: { params: { zoom: number }; result: void }
@@ -209,6 +210,12 @@ async function setSpeciesShadeSql(sql: string | null): Promise<void> {
   await rpc('setSpeciesShadeSql', { sql })
 }
 
+/** The day the leaf shades are painted for (lib/foliageSeason seasonTable). */
+async function setFoliageDate(date: Date): Promise<void> {
+  await ensureInit()
+  await rpc('setFoliageDate', { time: date.getTime() })
+}
+
 /** Colour by trunk diameter: a rule over the row, so it holds for trees paged in later. */
 async function setDbhColors(enabled: boolean): Promise<void> {
   await ensureInit()
@@ -371,6 +378,7 @@ export function useDuckDB() {
     setColorOverrideSql,
     setTreeRule,
     setSpeciesShadeSql,
+    setFoliageDate,
     setDbhColors,
     getWorldDirectory,
     setCityContext,

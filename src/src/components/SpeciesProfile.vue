@@ -58,8 +58,10 @@ const props = withDefaults(
     /** e.g. "37,413 trees in Boston · 2nd most common". */
     countLine?: string | null
     compact?: boolean
+    /** Where the profile is read, for the bloom months' hemisphere; null for no one place. */
+    latitude?: number | null
   }>(),
-  { countLine: null, compact: false },
+  { countLine: null, compact: false, latitude: null },
 )
 
 const scientific = computed(() => rowText(props.row.species))
@@ -104,7 +106,7 @@ const facts = computed(() => {
     ['Canopy spread', formatRange(r.canopy_spread_min_ft, r.canopy_spread_max_ft, 'ft')],
     ['Growth', formatEnum(r.growth_rate)],
     ['Lifespan', lifespan(r.lifespan_min_years, r.lifespan_max_years)],
-    ['Blooms', formatBloomMonths(r.bloom_months)],
+    ['Blooms', formatBloomMonths(r.bloom_months, props.latitude)],
     ['Hardiness', zoneRange(r.usda_zone_min, r.usda_zone_max)],
     ['Water needs', formatEnum(r.water_needs)],
     ['Drought tolerance', formatEnum(r.drought_tolerance)],

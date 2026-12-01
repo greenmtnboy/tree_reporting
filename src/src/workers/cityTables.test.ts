@@ -7,6 +7,7 @@ import {
   SHADE_TABLES,
   type ShadeTier,
   SPECIES_SHADE_TABLE,
+  FOLIAGE_SEASON_TABLE,
   UNKNOWN_SHADE_COLOR,
   CITY_ENUM_TYPES,
   COLOR_OVERRIDE_TABLE,
@@ -40,6 +41,7 @@ import {
   worldTablesSql,
 } from './cityTables'
 import { CELL_ZOOM, cellAt, cellKey, cellsBounds } from './cityWindow'
+import { foliageSeasonRowsSql, seasonTable } from '../lib/foliageSeason'
 import { BLOCK_ZOOM, blockAt, blockKey } from './worldBlocks'
 import { CATEGORY_COLORS } from '../treeFormColors'
 
@@ -214,8 +216,13 @@ describe('world tables', () => {
     await conn.run(`DROP TABLE ${COLOR_OVERRIDE_TABLE}`)
   })
 
+  /** One species' shade table row, the same list in every phase, so the season does not matter here. */
+  const shadeRowSql = (list: string) => `SELECT 'Washingtonia robusta' AS species, ${list} AS growing, ${list} AS autumn, ${list} AS bare, 0 AS drop_timing, 0 AS leaf_timing`
+  const seasonTableSql = `CREATE OR REPLACE TEMP TABLE ${FOLIAGE_SEASON_TABLE} AS ${foliageSeasonRowsSql(seasonTable(new Date(2026, 9, 20)))}`
+
   test('the leaf-shade scheme picks a shade by tree id per point and the first shade per overview cell', async () => {
-    await conn.run(`CREATE TEMP TABLE ${SPECIES_SHADE_TABLE} AS SELECT 'Washingtonia robusta' AS species, ['#e8c547', '#c0392b'] AS shades`)
+    await conn.run(seasonTableSql)
+    await conn.run(`CREATE TEMP TABLE ${SPECIES_SHADE_TABLE} AS ${shadeRowSql("['#e8c547', '#c0392b']")}`)
     const sf = `${windowCellTable(key(SF))} tf`
     const points = colorSql('tf', false, 'shade')
     expect(points.join).toContain(SPECIES_SHADE_TABLE)
@@ -232,7 +239,7 @@ describe('world tables', () => {
   test('each palette of leaf shades comes from its own table', async () => {
     const painted: Record<ShadeTier, string> = { overview: '#5a8a3c', fine: '#4e8b39' }
     for (const [tier, table] of Object.entries(SHADE_TABLES) as [ShadeTier, string][]) {
-      await conn.run(`CREATE TEMP TABLE ${table} AS SELECT 'Washingtonia robusta' AS species, ['${painted[tier]}'] AS shades`)
+      await conn.run(`CREATE TEMP TABLE ${table} AS ${shadeRowSql(`['${painted[tier]}']`)}`)
     }
     const sf = `${windowCellTable(key(SF))} tf`
     const read = async (shades?: ShadeTier) => {

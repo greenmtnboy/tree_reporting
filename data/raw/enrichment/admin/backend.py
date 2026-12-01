@@ -103,6 +103,8 @@ ENUMS: dict[str, list[str]] = {
         "broadleaf", "conifer", "palm", "columnar", "ornamental",
         "spreading", "weeping", "multi_trunk", "shrub", "default",
     ],
+    "leaf_drop_timing": ["early", "mid", "late", "marcescent"],
+    "leaf_out_timing": ["early", "mid", "late"],
     "photo_license": sorted(_te._INAT_ACCEPTABLE_LICENSES),
     "trunk_photo_license": sorted(_te._INAT_ACCEPTABLE_LICENSES),
 }
@@ -142,6 +144,7 @@ GROUPS: list[tuple[str, list[str]]] = [
     ("Full tree photo", ["trunk_photo_url", "trunk_photo_license", "trunk_photo_attribution"]),
     ("Leaf photo", ["photo_url", "photo_license", "photo_attribution"]),
     ("Shades", list(FOLIAGE_COLUMNS)),
+    ("Season", ["leaf_drop_timing", "leaf_out_timing"]),
 ]
 
 

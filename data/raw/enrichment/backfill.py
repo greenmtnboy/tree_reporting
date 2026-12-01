@@ -167,6 +167,7 @@ PROVIDER_FIELDS: dict[str, frozenset[str]] = {
         "bloom_months", "wildlife_value", "fire_risk", "tree_form",
         "usda_zone_min", "usda_zone_max", "native_ecoregions",
         "foliage_colors", "fall_foliage_colors", "trunk_color",
+        "leaf_drop_timing", "leaf_out_timing",
     }),
 }
 
@@ -336,6 +337,8 @@ def run_llm_provider(species: str, client, print_llm_context: bool = False) -> d
         "foliage_colors":      normalize_hex_colors(enrichment.foliage_colors),
         "fall_foliage_colors": normalize_hex_colors(enrichment.fall_foliage_colors),
         "trunk_color":         normalize_hex_color(enrichment.trunk_color),
+        "leaf_drop_timing":    enrichment.leaf_drop_timing,
+        "leaf_out_timing":     enrichment.leaf_out_timing,
     }
 
 

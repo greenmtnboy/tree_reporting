@@ -93,15 +93,24 @@ growing-season leaf, most common shade first; usually one green, a second for a
 purple-leaved or blue-green species), `fall_foliage_colors` (the autumn leaf,
 empty for an evergreen) and `trunk_color` (the mature bark). The map's
 **Leaf shade (seasonal)** colour mode (`?colorBy=foliage`,
-`src/src/lib/foliageSeason.ts`) paints each tree with the shade for the season,
-decided from the calendar and the city's latitude (`SEASON_BANDS`): winters
-lengthen poleward, from January alone just outside the tropics to November
-to April past 55 degrees, with the south six months out; in winter a
-deciduous tree is shown by its bark, or a bare-branch grey when none is
-recorded; inside the tropics it is always the growing season. The map's bare
-crowns use the same calendar, and for a tree recorded only to its genus the
-habit published for its genus where it stands (`DATA_PIPELINE.md`, *Leaf
-habit where a tree stands*).
+`src/src/lib/foliageSeason.ts`) paints each tree with the shade for its own
+phase. Each latitude has three windows (`SEASON_WINDOWS`): autumn colour, leaf
+drop and leaf-out, later toward the tropics and earlier poleward, with the
+south six months out; inside the tropics it is always the growing season. A
+tree takes its turn in each window at its rank, from four bits of its id hash
+and its species' `leaf_drop_timing` (`early`, `mid`, `late`, `marcescent`)
+and `leaf_out_timing` (`early`, `mid`, `late`), so a street turns over weeks
+and the willow oaks still hold their leaves after the ginkgos have dropped.
+An unknown timing reads as `mid`. A bare deciduous tree is shown by its bark,
+or a bare-branch grey when none is recorded. The map's bare crowns use the
+same ranks, and for a tree recorded only to its genus the habit published for
+its genus where it stands (`DATA_PIPELINE.md`, *Leaf habit where a tree
+stands*). `HERO_SEASON` in `_foliage_colors.py` is the hand-set floor for the
+most planted species, as `HERO_FOLIAGE` is for the shades.
+
+`bloom_months` is the Northern Hemisphere calendar: the prompt shifts a
+southern source's months by six, and the app shows a southern city's months
+six months on (`localMonth`).
 A list with two shades is spread across the species' trees by tree id. A
 species with no shade keeps its tree-form colour, which is most of the map
 until coverage grows. Coverage is sparse on purpose; the fields are not part

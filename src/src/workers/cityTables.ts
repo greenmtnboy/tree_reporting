@@ -35,6 +35,7 @@
  * rather than erroring (DuckDB 1.4.3, checked).
  */
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
+import { latitudeRowSql, seasonShadesSql } from '../lib/foliageSeason'
 
 export const TREES_TABLE = 'trees_fast'
 export const TREES_VIEW = 'trees'
@@ -57,6 +58,8 @@ export const SHADE_TABLES: Record<ShadeTier, string> = {
   overview: SPECIES_SHADE_TABLE,
   fine: SPECIES_SHADE_FINE_TABLE,
 }
+/** The day's season by latitude row (lib/foliageSeason seasonTable), which picks each tree's shade list. */
+export const FOLIAGE_SEASON_TABLE = '__foliage_season'
 /** The leaf-shade scheme's colour for a tree whose species has no recorded shade. */
 export const UNKNOWN_SHADE_COLOR = '#9e9e9e'
 export const TILE_INDEX_ZOOM = 20
@@ -407,8 +410,10 @@ export function colorSql(alias: string, overrideActive: boolean, scheme: BaseCol
   let base = defaultColorSql(`${alias}.tree_form`)
   if (baseScheme === 'shade') {
     joins.push(`LEFT JOIN ${SHADE_TABLES[shades]} __ss ON CAST(${alias}.species AS VARCHAR) = __ss.species`)
-    const pick = aggregated ? '1' : `1 + CAST(hash(${alias}.tree_id) % len(__ss.shades) AS INTEGER)`
-    base = `COALESCE(list_extract(__ss.shades, ${pick}), '${UNKNOWN_SHADE_COLOR}')`
+    joins.push(`LEFT JOIN ${FOLIAGE_SEASON_TABLE} __fs ON __fs.lat_row = ${latitudeRowSql(`${alias}.latitude`)}`)
+    const list = seasonShadesSql(alias, '__ss', '__fs')
+    const pick = aggregated ? '1' : `1 + CAST(hash(${alias}.tree_id) % len(${list}) AS INTEGER)`
+    base = `COALESCE(list_extract(${list}, ${pick}), '${UNKNOWN_SHADE_COLOR}')`
   } else if (baseScheme === 'dbh') {
     base = dbhColorSql(`${alias}.diameter_at_breast_height`)
   }

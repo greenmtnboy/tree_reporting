@@ -1,4 +1,4 @@
-import { speciesCodeSql } from '../lib/foliageSeason'
+import { seasonHashSql, speciesCodeSql } from '../lib/foliageSeason'
 import { polygonPredicate } from '../lib/viewFootprint'
 import { CROWN_DISTANCE_MAX, MAX_CROWNS, MAX_TREE_SPRITES, MAX_CROWN_WIDTH, MAX_TREE_HEIGHT, MERCATOR_WORLD_METERS, mercatorPoint, metersPerMercatorUnit, type TreeRenderView } from '../lib/treeCrowns'
 
@@ -24,8 +24,9 @@ export type CrownColor = { join: string; expr: string }
 export type CrownSource = {
   from: string; trees?: string | null
   /**
-   * Read each tree's code in the world's species ENUM (`species_code`), from which the worker
-   * works out its leaf-off months (lib/foliageSeason FoliageLookup). Absent, every code is -1.
+   * Read each tree's code in the world's species ENUM (`species_code`) and its season hash
+   * (`season_hash`), from which the worker works out its leaf code (lib/foliageSeason
+   * FoliageLookup). Absent, every code is -1.
    */
   speciesCode?: boolean
 }
@@ -82,6 +83,7 @@ WITH ${baseQuery === null ? '' : `${source.trees ? `trees AS (${source.trees}), 
     CAST(tf.tree_form AS VARCHAR) AS category, tf.dbh,
     COALESCE(tf.notable, false) AS notable,
     ${source.speciesCode ? speciesCodeSql('tf') : '-1'} AS species_code,
+    ${source.speciesCode ? seasonHashSql('tf') : '0'} AS season_hash,
     ((tf.x_3857 - ${x}) * ${cosLat}) ** 2 +
     ((tf.y_3857 - ${y}) * ${cosLat}) ** 2 + ${camera.altitude ** 2} AS distance_squared
   FROM ${source.from} tf
@@ -89,7 +91,7 @@ WITH ${baseQuery === null ? '' : `${source.trees ? `trees AS (${source.trees}), 
   WHERE ${extent}${baseQuery === null ? '' : `
     AND EXISTS (SELECT 1 FROM base WHERE base.tree_id = tf.tree_id)`}
 )
-SELECT id, lng, lat, width, measured, color, category, dbh, height, notable, species_code FROM nearby
+SELECT id, lng, lat, width, measured, color, category, dbh, height, notable, species_code, season_hash FROM nearby
 ${camera.bounds ? '' : `WHERE (width IS NOT NULL OR species_code >= 0) AND distance_squared < ${CROWN_DISTANCE_MAX ** 2}`}
 ORDER BY distance_squared, id LIMIT ${camera.bounds ? spriteLimit(camera) : MAX_CROWNS}`
 }
