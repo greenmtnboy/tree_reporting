@@ -97,7 +97,7 @@ const DETAIL_TILE_ZOOM = 15
 const PUBLISHED_TREE_FILTER_TABLE = 'published_tree_filter_ids'
 
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
-import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, packedShadeSql, SHADE_PHASES, dayOfYear } from '../lib/foliageSeason'
+import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, SHADE_PHASES, dayOfYear } from '../lib/foliageSeason'
 import { SpeciesSizeLookup, speciesSizeSql } from '../lib/speciesSize'
 import type { InitStage } from '../lib/loadProgress'
 import { encodePointTiles, type PointProperty } from './pointTiles'
@@ -1630,7 +1630,7 @@ ${normalized}
 ) __shades`)
     // Every phase's shade, one row each, with its place in its list.
     await conn.query(`CREATE OR REPLACE TEMP TABLE __species_shade_long AS
-${SHADE_PHASES.map((phase) => `SELECT species, '${phase}' AS phase, unnest(${phase}) AS shade, generate_subscripts(${phase}, 1) AS i FROM __species_shade_exact`).join('\nUNION ALL\n')}`)
+${SHADE_PHASES.map((phase, k) => `SELECT species, ${k} AS phase, unnest(${phase}) AS shade, generate_subscripts(${phase}, 1) AS i FROM __species_shade_exact`).join('\nUNION ALL\n')}`)
     const exact = (await conn.query(`SELECT DISTINCT shade FROM __species_shade_long WHERE shade IS NOT NULL`))
       .toArray().map((r: Record<string, unknown>) => String(r.shade))
     const tiers: Record<ShadeTier, Map<string, string>> = {
@@ -1644,13 +1644,15 @@ ${SHADE_PHASES.map((phase) => `SELECT species, '${phase}' AS phase, unnest(${pha
     await conn.query(`CREATE OR REPLACE TEMP TABLE __shade_snap (shade VARCHAR, overview VARCHAR, fine VARCHAR)`)
     if (pairs.length) await conn.query(`INSERT INTO __shade_snap VALUES ${pairs.join(', ')}`)
     for (const [tier, table] of Object.entries(SHADE_TABLES)) {
-      await conn.query(`CREATE TEMP TABLE ${table} AS ${packedShadeSql(`
-SELECT e.species, ${SHADE_PHASES.map((phase) => `p.${phase}`).join(', ')}, e.drop_timing, e.leaf_timing
+      // Packed as packedShadeSql packs them: one list in phase order, and each phase's length.
+      await conn.query(`CREATE TEMP TABLE ${table} AS
+SELECT e.species, p.shades, p.g, p.a, p.b, e.drop_timing, e.leaf_timing
 FROM __species_shade_exact e JOIN (
-  SELECT species, ${SHADE_PHASES.map((phase) => `list(${tier} ORDER BY i) FILTER (WHERE phase = '${phase}') AS ${phase}`).join(', ')}
+  SELECT species, list(${tier} ORDER BY phase, i) AS shades,
+    ${['g', 'a', 'b'].map((name, k) => `CAST(count(*) FILTER (WHERE phase = ${k}) AS INTEGER) AS ${name}`).join(', ')}
   FROM __species_shade_long JOIN __shade_snap USING (shade)
   GROUP BY species
-) p USING (species)`)}`)
+) p USING (species)`)
     }
     await conn.query('DROP TABLE __species_shade_exact')
     await conn.query('DROP TABLE __species_shade_long')
