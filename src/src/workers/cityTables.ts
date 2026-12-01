@@ -35,7 +35,7 @@
  * rather than erroring (DuckDB 1.4.3, checked).
  */
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
-import { latitudeRowSql, seasonShadesSql } from '../lib/foliageSeason'
+import { seasonCountsSql, seasonShadeSql, seasonTable, type SeasonCountsSql } from '../lib/foliageSeason'
 
 export const TREES_TABLE = 'trees_fast'
 export const TREES_VIEW = 'trees'
@@ -58,8 +58,6 @@ export const SHADE_TABLES: Record<ShadeTier, string> = {
   overview: SPECIES_SHADE_TABLE,
   fine: SPECIES_SHADE_FINE_TABLE,
 }
-/** The day's season by latitude row (lib/foliageSeason seasonTable), which picks each tree's shade list. */
-export const FOLIAGE_SEASON_TABLE = '__foliage_season'
 /** The leaf-shade scheme's colour for a tree whose species has no recorded shade. */
 export const UNKNOWN_SHADE_COLOR = '#9e9e9e'
 export const TILE_INDEX_ZOOM = 20
@@ -403,17 +401,19 @@ export type BaseColorScheme = 'form' | 'shade' | 'dbh'
  * that draw any colour from one layer (the tree tiles, the desktop's dots,
  * the crowns).
  */
-export function colorSql(alias: string, overrideActive: boolean, scheme: BaseColorScheme | boolean = 'form', { aggregated = false, shades = 'overview' as ShadeTier } = {}): { join: string; expr: string } {
+export function colorSql(
+  alias: string, overrideActive: boolean, scheme: BaseColorScheme | boolean = 'form',
+  { aggregated = false, shades = 'overview' as ShadeTier, season = null as { date: Date; near?: number | null } | SeasonCountsSql | null } = {},
+): { join: string; expr: string } {
   const joins: string[] = []
   // The scheme was a `shadeActive` flag before the trunk scheme became one.
   const baseScheme: BaseColorScheme = scheme === true ? 'shade' : scheme === false ? 'form' : scheme
   let base = defaultColorSql(`${alias}.tree_form`)
   if (baseScheme === 'shade') {
     joins.push(`LEFT JOIN ${SHADE_TABLES[shades]} __ss ON CAST(${alias}.species AS VARCHAR) = __ss.species`)
-    joins.push(`LEFT JOIN ${FOLIAGE_SEASON_TABLE} __fs ON __fs.lat_row = ${latitudeRowSql(`${alias}.latitude`)}`)
-    const list = seasonShadesSql(alias, '__ss', '__fs')
-    const pick = aggregated ? '1' : `1 + CAST(hash(${alias}.tree_id) % len(${list}) AS INTEGER)`
-    base = `COALESCE(list_extract(${list}, ${pick}), '${UNKNOWN_SHADE_COLOR}')`
+    // The day whose season picks each tree's phase (lib/foliageSeason), today's unless given; `near` the camera's latitude.
+    const counts = season && 'coloured' in season ? season : seasonCountsSql(seasonTable(season?.date ?? new Date()), `${alias}.latitude`, season?.near ?? null)
+    base = `COALESCE(${seasonShadeSql(alias, '__ss', counts, aggregated)}, '${UNKNOWN_SHADE_COLOR}')`
   } else if (baseScheme === 'dbh') {
     base = dbhColorSql(`${alias}.diameter_at_breast_height`)
   }

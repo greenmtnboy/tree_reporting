@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { executedSql } from './wasm/nodeDuckDB'
 import { FIXTURE_DIR, fixtureParquetUrls, writeWorld } from './wasm/fixtures'
 import { startWorker, type WorkerHarness } from './wasm/workerHarness'
-import { seasonShadesSql, speciesShadeSql } from '../lib/foliageSeason'
+import { seasonCountsSql, seasonShadeSql, seasonTable, speciesShadeSql } from '../lib/foliageSeason'
 
 vi.mock('@duckdb/duckdb-wasm', () => import('./wasm/nodeDuckDB'))
 vi.mock('../duckdbAssetUrls', () => ({ DUCKDB_ASSET_URLS: { mvp: { mainModule: '', mainWorker: '' }, eh: { mainModule: '', mainWorker: '' } } }))
@@ -22,6 +22,8 @@ const DATA = process.env.SHADE_BENCH_DATA
 const CITY = 'USBOS'
 const CENTER: [number, number] = [-71.0589, 42.3601]
 const OUT = process.env.SHADE_BENCH_OUT
+/** A day in Boston's autumn: some trees green, some turned, some bare. */
+const BENCH_DATE = new Date(2026, 9, 20)
 
 type TileResult = { tileBuffer: ArrayBuffer; transient: boolean }
 type QueryResult = { columns: string[]; rows: Record<string, unknown>[] }
@@ -153,10 +155,10 @@ describe.skipIf(!DATA)('leaf-shade tile cost on the real Boston projection', () 
     await walk('tree form (cold)')
 
     const t0 = now()
-    await worker.call('setFoliageDate', { time: new Date(2026, 9, 20).getTime() })
+    await worker.call('setFoliageDate', { time: BENCH_DATE.getTime() })
     await worker.call('setSpeciesShadeSql', { sql: speciesShadeSql() })
     log(`\nsetSpeciesShadeSql (20 October): ${Math.round(now() - t0)} ms; heatmap colours: ${colorsMsg()?.distinctColors?.length}`)
-    const shadeRows = await worker.call<QueryResult>('query', { sql: 'SELECT count(*) AS n, sum(len(autumn)) AS shades FROM __species_shade' })
+    const shadeRows = await worker.call<QueryResult>('query', { sql: 'SELECT count(*) AS n, CAST(sum(len(shades)) AS INTEGER) AS shades FROM __species_shade' })
     log(`__species_shade rows: ${shadeRows.rows[0].n}, shades: ${shadeRows.rows[0].shades}`)
     const foliageSql = await walk('leaf shade (autumn)')
 
@@ -171,20 +173,29 @@ describe.skipIf(!DATA)('leaf-shade tile cost on the real Boston projection', () 
     const batchZ16 = foliageSql.find((s) => /SELECT \* FROM pts\b/.test(s) && /\(tf\.xtile_z20 >> 4\)/.test(s))
     const time = async (name: string, sql: string | undefined) => {
       if (!sql) { log(`${name}: (sql not captured)`); return }
-      const t = now()
-      const r = await worker.call<QueryResult>('query', { sql })
+      // The median of five: one run moves by a hundred milliseconds or more.
+      const runs: number[] = []
+      let r: QueryResult | undefined
+      for (let i = 0; i < 5; i++) {
+        const t = now()
+        r = await worker.call<QueryResult>('query', { sql })
+        runs.push(now() - t)
+      }
+      runs.sort((a, b) => a - b)
       // One row per feature: the worker encodes the tiles from these (pointTiles.ts).
-      log(`${name}: ${Math.round(now() - t)} ms${r.rows.length ? `, ${r.rows.length} features` : ''}`)
+      log(`${name}: ${Math.round(runs[2])} ms (${runs.map(Math.round).join('/')})${r!.rows.length ? `, ${r!.rows.length} features` : ''}`)
     }
     await worker.call('setSpeciesShadeSql', { sql: speciesShadeSql() })
     const join = "LEFT JOIN __species_shade __ss ON CAST(tf.species AS VARCHAR) = __ss.species"
-    const list = seasonShadesSql('tf', '__ss', '__fs')
-    const expr = `COALESCE(list_extract(${list}, 1 + CAST(hash(tf.tree_id) % len(${list}) AS INTEGER)), '#9e9e9e')`
+    const counts = seasonCountsSql(seasonTable(BENCH_DATE), 'tf.latitude', CENTER[1])
+    const expr = `COALESCE(${seasonShadeSql('tf', '__ss', counts)}, '#9e9e9e')`
+    const aggExpr = `COALESCE(${seasonShadeSql('tf', '__ss', counts, true)}, '#9e9e9e')`
     for (const [name, sql] of [['z11 block', batchZ11], ['z13 block', batchZ13], ['z14 block', batchZ14], ['z16 batch', batchZ16]] as const) {
       if (!sql) continue
       await time(`${name} as shipped`, sql)
-      await time(`${name} one phase for every tree`, sql.replace(expr, "COALESCE(list_extract(__ss.autumn, 1 + CAST(hash(tf.tree_id) % len(__ss.autumn) AS INTEGER)), '#9e9e9e')"))
-      await time(`${name} one shade per species (no hash)`, sql.replace(expr, "COALESCE(list_extract(__ss.autumn, 1), '#9e9e9e')"))
+      const one = "COALESCE(list_extract(__ss.shades, 1 + CAST(hash(tf.tree_id) % NULLIF(__ss.g, 0) AS INTEGER)), '#9e9e9e')"
+      await time(`${name} one phase for every tree`, sql.replace(expr, one).replace(aggExpr, "COALESCE(list_extract(__ss.shades, 1), '#9e9e9e')"))
+      await time(`${name} one shade per species (no hash)`, sql.replace(expr, "COALESCE(list_extract(__ss.shades, 1), '#9e9e9e')"))
     }
     // ENUM-keyed shade table: join on the enum, no per-row cast.
     await worker.call('query', { sql: `CREATE OR REPLACE TEMP TABLE __species_shade_enum AS SELECT TRY_CAST(species AS tree_species_t) AS species, * EXCLUDE (species) FROM __species_shade WHERE TRY_CAST(species AS tree_species_t) IS NOT NULL` })

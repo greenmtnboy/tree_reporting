@@ -118,8 +118,8 @@ export function dayOfYear(date: Date): number {
 /**
  * The season on one day, by latitude row: `colour`, `drop` and `leafOut`
  * counts (seasonCounts) at `row * 3`. The south reads the northern day six
- * months on. Every renderer asks this one table, the worker as SQL
- * (`foliageSeasonRowsSql`), so a tree is bare on a phone's tile exactly when
+ * months on. Every renderer asks this one table, the colour SQL through
+ * `seasonCountsSql`, so a tree is bare on a phone's tile exactly when
  * the desktop draws it bare.
  */
 export type SeasonTable = Uint8Array
@@ -204,11 +204,35 @@ export function treePhase(date: Date, latitude: number, hash: number, dropTiming
   return rankPhase(seasonTable(date), latitudeRow(latitude), dropRank(hash & 15, dropTiming), leafOutRank(hash >> 4, leafTiming))
 }
 
-/** The rows of a day's table, for the worker's season table: (lat_row, coloured, dropped, leafed). */
-export function foliageSeasonRowsSql(table: SeasonTable): string {
-  const rows: string[] = []
-  for (let row = 0; row < LATITUDE_ROWS; row++) rows.push(`(${row}, ${table[row * 3]}, ${table[row * 3 + 1]}, ${table[row * 3 + 2]})`)
-  return `SELECT * FROM (VALUES ${rows.join(', ')}) t(lat_row, coloured, dropped, leafed)`
+/** A day's counts at a latitude, as SQL expressions. */
+export type SeasonCountsSql = { coloured: string; dropped: string; leafed: string }
+
+/** Whole degrees either side of `near` whose counts the colour SQL spells out. */
+const NEAR_DEGREES = 2
+
+/**
+ * A day's season table at each row's latitude, as SQL: the degrees around
+ * `near` (the camera's latitude, where nearly every row a read touches
+ * stands) as constants, anything else read from the whole table. On
+ * DuckDB-WASM a read from a constant list costs a list a row, 150 ms on a
+ * Boston overview batch; the CASE over a few degrees costs nothing to speak
+ * of, and the answer is the table's either way.
+ */
+export function seasonCountsSql(table: SeasonTable, latitude: string, near: number | null = null): SeasonCountsSql {
+  const row = latitudeRowSql(latitude)
+  const nearRows: number[] = []
+  if (near !== null && Number.isFinite(near)) {
+    const centre = latitudeRow(near)
+    for (let r = Math.max(0, centre - NEAR_DEGREES); r <= Math.min(LATITUDE_ROWS - 1, centre + NEAR_DEGREES); r++) nearRows.push(r)
+  }
+  const column = (offset: number) => {
+    const values: number[] = []
+    for (let r = 0; r < LATITUDE_ROWS; r++) values.push(table[r * 3 + offset])
+    const whole = `list_extract([${values.join(', ')}], 1 + ${row})`
+    if (!nearRows.length) return whole
+    return `(CASE floor(${latitude}) ${nearRows.map((r) => `WHEN ${r - 90} THEN ${values[r]}`).join(' ')} ELSE ${whole} END)`
+  }
+  return { coloured: column(0), dropped: column(1), leafed: column(2) }
 }
 
 /** The eight bits of a tree's id hash its season reads: two nibbles, drop and leaf-out. */
@@ -222,17 +246,48 @@ export function latitudeRowSql(latitude: string): string {
 }
 
 /**
- * A tree's shade list for its own phase: `ss` the species shade table's row,
- * `fs` the season table's row for the tree's latitude. The ranks are
- * `dropRank` and `leafOutRank` over the bits `seasonHashSql` hands the
- * desktop, so the two agree tree by tree.
+ * The species shade table as the colour SQL reads it, from the three phase
+ * lists `source` returns (speciesShadeSql, or the worker's snapped tiers):
+ * one list, growing then autumn then bare, and each part's length, so a
+ * tree's shade is one integer offset into it rather than a list picked per row.
  */
-export function seasonShadesSql(alias: string, ss: string, fs: string): string {
+export function packedShadeSql(source: string): string {
+  const parts = SHADE_PHASES.map((phase) => `COALESCE(${phase}, [])`)
+  return `SELECT species, ${parts.join(' || ')} AS shades,
+  CAST(len(${parts[0]}) AS INTEGER) AS g, CAST(len(${parts[1]}) AS INTEGER) AS a, CAST(len(${parts[2]}) AS INTEGER) AS b,
+  drop_timing, leaf_timing
+FROM (${source}) __phases`
+}
+
+/**
+ * A tree's phase, 0 growing, 1 autumn, 2 bare: `ss` the packed shade
+ * table's row, `fs` the day's counts at the tree's latitude. The
+ * ranks are `dropRank` and `leafOutRank` over the bits `seasonHashSql` hands
+ * the desktop, so the two agree tree by tree. `aggregated` reads every tree
+ * at its species' middle rank: an overview cell draws a species in one
+ * colour, and a mix of phases there would split it into three.
+ */
+export function seasonPhaseSql(alias: string, ss: string, fs: SeasonCountsSql, aggregated = false): string {
   const h = `CAST((hash(${alias}.tree_id) >> 8) & 255 AS INTEGER)`
-  const j = `(${h} & 15)`, k = `(${h} >> 4)`
+  const j = aggregated ? '8' : `(${h} & 15)`, k = aggregated ? '8' : `(${h} >> 4)`
   const drop = `(CASE ${ss}.drop_timing WHEN 1 THEN ${j} >> 1 WHEN 2 THEN 8 + (${j} >> 1) WHEN 3 THEN 12 + (${j} >> 2) ELSE ${j} END)`
   const leaf = `(CASE ${ss}.leaf_timing WHEN 1 THEN ${k} >> 1 WHEN 2 THEN 8 + (${k} >> 1) ELSE ${k} END)`
-  return `(CASE WHEN ${drop} < ${fs}.dropped AND ${leaf} >= ${fs}.leafed THEN ${ss}.bare WHEN ${drop} < ${fs}.coloured THEN ${ss}.autumn ELSE ${ss}.growing END)`
+  return `(CASE WHEN ${drop} < ${fs.dropped} AND ${leaf} >= ${fs.leafed} THEN 2 WHEN ${drop} < ${fs.coloured} THEN 1 ELSE 0 END)`
+}
+
+/**
+ * A tree's shade for its phase, NULL where the species has none for it: a
+ * shade of that phase's part of the packed list, spread by tree id, or its
+ * first in an overview cell.
+ */
+export function seasonShadeSql(alias: string, ss: string, fs: SeasonCountsSql, aggregated = false): string {
+  const pick = (length: string) => aggregated
+    ? `NULLIF(${length}, 0) * 0`
+    : `CAST(hash(${alias}.tree_id) % NULLIF(${length}, 0) AS INTEGER)`
+  return `list_extract(${ss}.shades, 1 + CASE ${seasonPhaseSql(alias, ss, fs, aggregated)}
+    WHEN 2 THEN ${ss}.g + ${ss}.a + ${pick(`${ss}.b`)}
+    WHEN 1 THEN ${ss}.g + ${pick(`${ss}.a`)}
+    ELSE ${pick(`${ss}.g`)} END)`
 }
 
 /** A month of the Northern Hemisphere calendar the enrichment stores (bloom_months) as it falls at `latitude`. */

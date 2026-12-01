@@ -7,7 +7,6 @@ import {
   SHADE_TABLES,
   type ShadeTier,
   SPECIES_SHADE_TABLE,
-  FOLIAGE_SEASON_TABLE,
   UNKNOWN_SHADE_COLOR,
   CITY_ENUM_TYPES,
   COLOR_OVERRIDE_TABLE,
@@ -41,7 +40,7 @@ import {
   worldTablesSql,
 } from './cityTables'
 import { CELL_ZOOM, cellAt, cellKey, cellsBounds } from './cityWindow'
-import { foliageSeasonRowsSql, seasonTable } from '../lib/foliageSeason'
+import { packedShadeSql } from '../lib/foliageSeason'
 import { BLOCK_ZOOM, blockAt, blockKey } from './worldBlocks'
 import { CATEGORY_COLORS } from '../treeFormColors'
 
@@ -217,11 +216,9 @@ describe('world tables', () => {
   })
 
   /** One species' shade table row, the same list in every phase, so the season does not matter here. */
-  const shadeRowSql = (list: string) => `SELECT 'Washingtonia robusta' AS species, ${list} AS growing, ${list} AS autumn, ${list} AS bare, 0 AS drop_timing, 0 AS leaf_timing`
-  const seasonTableSql = `CREATE OR REPLACE TEMP TABLE ${FOLIAGE_SEASON_TABLE} AS ${foliageSeasonRowsSql(seasonTable(new Date(2026, 9, 20)))}`
+  const shadeRowSql = (list: string) => packedShadeSql(`SELECT 'Washingtonia robusta' AS species, ${list} AS growing, ${list} AS autumn, ${list} AS bare, 0 AS drop_timing, 0 AS leaf_timing`)
 
   test('the leaf-shade scheme picks a shade by tree id per point and the first shade per overview cell', async () => {
-    await conn.run(seasonTableSql)
     await conn.run(`CREATE TEMP TABLE ${SPECIES_SHADE_TABLE} AS ${shadeRowSql("['#e8c547', '#c0392b']")}`)
     const sf = `${windowCellTable(key(SF))} tf`
     const points = colorSql('tf', false, 'shade')

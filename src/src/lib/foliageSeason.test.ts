@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   anyBare, BARE_BRANCH_COLOR, dayOfYear, FINE_SHADE_BUDGET, fineShadeMap, FoliageLookup, foliageCell, foliageDefaultsSql, foliagePhase,
-  foliageSeasonRowsSql, foliageSpeciesSql, fittedShadeMap, isBare, leafCode, localMonth, localMonths, seasonHashSql, seasonTable,
+  foliageSpeciesSql, packedShadeSql, seasonCountsSql, fittedShadeMap, isBare, leafCode, localMonth, localMonths, seasonHashSql, seasonTable,
   speciesCodeSql, speciesShadeSql, TIMING_CODES, treePhase, type FoliagePhase,
 } from './foliageSeason'
 import { formatBloomMonths } from './dashboardFormat'
-import { colorSql, FOLIAGE_SEASON_TABLE, SPECIES_SHADE_TABLE, UNKNOWN_SHADE_COLOR } from '../workers/cityTables'
+import { colorSql, SPECIES_SHADE_TABLE, UNKNOWN_SHADE_COLOR } from '../workers/cityTables'
 
 describe('foliage phase', () => {
   const BOSTON = 42.36, MELBOURNE = -37.81, TAIPEI = 25.03, SINGAPORE = 1.35
@@ -220,15 +220,16 @@ describe('leaf-shade colour scheme', () => {
         -- deciduous with no shades at all: bare branches in winter, nothing otherwise
         ('Quercus nulla', false, NULL, NULL, NULL, 'late', 'late'),
         ('Unknown', NULL, NULL, NULL, NULL, NULL, NULL);`)
-    await conn.run(`CREATE OR REPLACE TABLE ${SPECIES_SHADE_TABLE} AS ${speciesShadeSql()}`)
+    await conn.run(`CREATE OR REPLACE TABLE ${SPECIES_SHADE_TABLE} AS ${packedShadeSql(speciesShadeSql())}`)
+    await conn.run(`CREATE TABLE many AS SELECT 'm' || i AS tree_id, s AS species, 38.9 AS latitude
+      FROM range(400) t(i), (VALUES ('Acer rubrum'), ('Quercus nulla')) v(s)`)
   })
   afterAll(() => conn.closeSync())
 
   /** Every tree in one phase: a season table with the same counts on every row. */
   const colors = async (phase: FoliagePhase) => {
     const [coloured, dropped] = { growing: [0, 0], autumn: [16, 0], bare: [16, 16] }[phase]
-    await conn.run(`CREATE OR REPLACE TABLE ${FOLIAGE_SEASON_TABLE} AS SELECT CAST(range AS INTEGER) AS lat_row, ${coloured} AS coloured, ${dropped} AS dropped, 0 AS leafed FROM range(181)`)
-    const color = colorSql('t', false, true)
+    const color = colorSql('t', false, true, { season: { coloured: `${coloured}`, dropped: `${dropped}`, leafed: '0' } })
     const rows = (await conn.runAndReadAll(`SELECT t.tree_id, ${color.expr} AS c FROM trees t ${color.join}`)).getRowObjects()
     expect(rows).toHaveLength(45)
     return Object.fromEntries(rows.map(row => [String(row.tree_id), row.c as string]))
@@ -265,10 +266,7 @@ describe('leaf-shade colour scheme', () => {
 
   test("on a day's season table each tree's shade is its own phase, as the desktop works it out", async () => {
     const date = new Date(2026, 10, 1)
-    await conn.run(`CREATE OR REPLACE TABLE ${FOLIAGE_SEASON_TABLE} AS ${foliageSeasonRowsSql(seasonTable(date))}`)
-    await conn.run(`CREATE OR REPLACE TABLE many AS SELECT 'm' || i AS tree_id, s AS species, 38.9 AS latitude
-      FROM range(400) t(i), (VALUES ('Acer rubrum'), ('Quercus nulla')) v(s)`)
-    const color = colorSql('t', false, true)
+    const color = colorSql('t', false, true, { season: { date, near: 38.9 } })
     const rows = (await conn.runAndReadAll(`SELECT t.species, ${color.expr} AS c, ${seasonHashSql('t')} AS h FROM many t ${color.join}`)).getRowObjects()
     const seen = new Set<FoliagePhase>()
     for (const r of rows) {
@@ -282,6 +280,30 @@ describe('leaf-shade colour scheme', () => {
     }
     expect(seen).toEqual(new Set(['growing', 'autumn', 'bare']))
   })
+
+  test('an overview cell draws each species in one colour, at its timing, whatever the mix of its trees', async () => {
+    const date = new Date(2026, 10, 1)
+    const color = colorSql('t', false, true, { aggregated: true, season: { date } })
+    const rows = (await conn.runAndReadAll(`SELECT t.species, list(DISTINCT ${color.expr}) AS c FROM many t ${color.join} GROUP BY 1 ORDER BY 1`)).getRowObjects()
+    const late = TIMING_CODES.late
+    expect(rows.map(r => [r.species, (r.c as { items: unknown[] }).items ?? r.c])).toEqual([
+      ['Acer rubrum', [{ growing: '#3e7a3a', autumn: '#c62828', bare: '#7d7367' }[treePhase(date, 38.9, 0x88)]]],
+      ['Quercus nulla', [{ growing: UNKNOWN_SHADE_COLOR, autumn: UNKNOWN_SHADE_COLOR, bare: BARE_BRANCH_COLOR }[treePhase(date, 38.9, 0x88, late, late)]]],
+    ])
+  })
+
+  test('the SQL works out the same season as the table, every latitude row on every day', async () => {
+    for (let day = 0; day < 365; day++) {
+      const c = seasonCountsSql(seasonTable(new Date(2026, 0, 1 + day)), 'lat', day % 2 ? (day % 181) - 90 : null)
+      const rows = (await conn.runAndReadAll(`SELECT lat, ${c.coloured} AS c, ${c.dropped} AS d, ${c.leafed} AS l
+        FROM (SELECT CAST(range AS DOUBLE) - 90.5 AS lat FROM range(182))`)).getRowObjects()
+      const table = seasonTable(new Date(2026, 0, 1 + day))
+      for (const r of rows) {
+        const at = Math.min(180, Math.max(0, Math.floor(Number(r.lat)) + 90)) * 3
+        expect([Number(r.c), Number(r.d), Number(r.l)], `latitude ${r.lat}, day ${day}`).toEqual([table[at], table[at + 1], table[at + 2]])
+      }
+    }
+  }, 60_000)
 
   test('a tree keeps the same shade from one query to the next', async () => {
     const first = await colors('autumn')

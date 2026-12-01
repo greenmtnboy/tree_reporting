@@ -41,7 +41,6 @@ import {
   COLOR_OVERRIDE_TABLE,
   DBH_COLORS,
   SHADE_TABLES,
-  FOLIAGE_SEASON_TABLE,
   type ShadeTier,
   NOTABLE_TOKEN_PATTERN,
   TREES_AT_TOKEN,
@@ -98,7 +97,7 @@ const DETAIL_TILE_ZOOM = 15
 const PUBLISHED_TREE_FILTER_TABLE = 'published_tree_filter_ids'
 
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
-import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSeasonRowsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, SHADE_PHASES, dayOfYear, seasonTable } from '../lib/foliageSeason'
+import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, packedShadeSql, SHADE_PHASES, dayOfYear } from '../lib/foliageSeason'
 import { SpeciesSizeLookup, speciesSizeSql } from '../lib/speciesSize'
 import type { InitStage } from '../lib/loadProgress'
 import { encodePointTiles, type PointProperty } from './pointTiles'
@@ -222,8 +221,14 @@ let treeRuleQueue: Promise<unknown> = Promise.resolve()
 /** True while the species shade tables exist (SHADE_TABLES): the leaf-shade scheme is the base colour. */
 let speciesShadeActive = false
 let speciesShadeSignature = 'none'
-/** The day of the year FOLIAGE_SEASON_TABLE holds; -1 before it exists. */
-let foliageDay = -1
+/** The day the leaf shades are painted for (setFoliageDate), and its day of the year. */
+let foliageDate = new Date()
+let foliageDay = dayOfYear(foliageDate)
+
+/** The season a colour read paints: the map's day, spelled out around the camera's latitude (lib/foliageSeason seasonCountsSql). */
+function foliageSeason() {
+  return { date: foliageDate, near: activeViewportCenter?.lat ?? null }
+}
 /** True while the base colour is the trunk diameter's band (`dbhColorSql`). */
 let dbhColorsActive = false
 /**
@@ -1508,8 +1513,6 @@ async function doInit() {
   } finally {
     if (speciesBytes) await db.dropFile(speciesFile).catch(() => {})
   }
-  // Today's season, until the map names a date (setFoliageDate): the colour SQL joins it.
-  await writeFoliageSeason(new Date())
   // The published genus shares by cell (lib/foliageSeason): a generic tree's leaf habit where it
   // stands. Until the file is published, or if it fails, a species keeps the enrichment's answer.
   const foliageBytes = await early.foliage
@@ -1573,7 +1576,7 @@ function postColorMapUpdate() {
 async function baseDistinctColors(tier: ShadeTier = 'overview'): Promise<string[]> {
   if (dbhColorsActive) return Object.values(DBH_COLORS)
   if (!conn || !speciesShadeActive) return Object.values(DEFAULT_CATEGORY_COLORS)
-  const result = await conn.query(SHADE_PHASES.map((phase) => `SELECT unnest(${phase}) AS display_color FROM ${SHADE_TABLES[tier]}`).join('\nUNION\n'))
+  const result = await conn.query(`SELECT DISTINCT unnest(shades) AS display_color FROM ${SHADE_TABLES[tier]}`)
   return [...new Set([...result.toArray().map((r: Record<string, unknown>) => String(r.display_color)), UNKNOWN_SHADE_COLOR])]
 }
 
@@ -1641,13 +1644,13 @@ ${SHADE_PHASES.map((phase) => `SELECT species, '${phase}' AS phase, unnest(${pha
     await conn.query(`CREATE OR REPLACE TEMP TABLE __shade_snap (shade VARCHAR, overview VARCHAR, fine VARCHAR)`)
     if (pairs.length) await conn.query(`INSERT INTO __shade_snap VALUES ${pairs.join(', ')}`)
     for (const [tier, table] of Object.entries(SHADE_TABLES)) {
-      await conn.query(`CREATE TEMP TABLE ${table} AS
+      await conn.query(`CREATE TEMP TABLE ${table} AS ${packedShadeSql(`
 SELECT e.species, ${SHADE_PHASES.map((phase) => `p.${phase}`).join(', ')}, e.drop_timing, e.leaf_timing
 FROM __species_shade_exact e JOIN (
   SELECT species, ${SHADE_PHASES.map((phase) => `list(${tier} ORDER BY i) FILTER (WHERE phase = '${phase}') AS ${phase}`).join(', ')}
   FROM __species_shade_long JOIN __shade_snap USING (shade)
   GROUP BY species
-) p USING (species)`)
+) p USING (species)`)}`)
     }
     await conn.query('DROP TABLE __species_shade_exact')
     await conn.query('DROP TABLE __species_shade_long')
@@ -1667,23 +1670,16 @@ FROM __species_shade_exact e JOIN (
 }
 
 /**
- * The day the leaf-shade colours are painted for: its season table by
- * latitude (lib/foliageSeason seasonTable), which the colour SQL joins to
- * pick each tree's phase. A day with the same table is no change.
+ * The day the leaf-shade colours are painted for: the colour SQL works each
+ * tree's phase out from it (lib/foliageSeason seasonCountsSql).
  */
 async function setFoliageDate(time: number) {
-  await ensureInit()
-  if (!conn || !await writeFoliageSeason(new Date(time))) return
-  if (speciesShadeActive) invalidateTileCaches('foliage-date')
-}
-
-/** Write `date`'s season table; false when it already holds that day. */
-async function writeFoliageSeason(date: Date): Promise<boolean> {
+  const date = new Date(time)
   const day = dayOfYear(date)
-  if (day === foliageDay) return false
-  await conn!.query(`CREATE OR REPLACE TEMP TABLE ${FOLIAGE_SEASON_TABLE} AS ${foliageSeasonRowsSql(seasonTable(date))}`)
+  if (day === foliageDay) return
   foliageDay = day
-  return true
+  foliageDate = date
+  if (speciesShadeActive) invalidateTileCaches('foliage-date')
 }
 
 async function ensureInit(): Promise<void> {
@@ -1722,10 +1718,10 @@ async function ensureNeighborhoodBatchTiles(z: number, x: number, y: number, bas
   }
 
   const shades = tileShadeTier(z)
-  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades })
+  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades, season: foliageSeason() })
   const src = tileRowSource(baseQuery, color)
   // Overview cells group by colour only (see aggCacheSql in cityTables.ts).
-  const aggColor = colorSql('tf', colorOverrideActive, baseScheme(), { aggregated: true, shades })
+  const aggColor = colorSql('tf', colorOverrideActive, baseScheme(), { aggregated: true, shades, season: foliageSeason() })
   const aggSrc = tileRowSource(baseQuery, aggColor)
   const aggDbh = aggregatedDbhSql(z)
   const tileCount = Math.pow(2, z)
@@ -1869,9 +1865,9 @@ async function generatePointTileMvt(z: number, x: number, y: number): Promise<Ui
   const { simplifyGridMeters } = adaptiveLodForTile(z, x, y)
   const bounds = tileBounds3857(z, x, y)
   const shades = tileShadeTier(z)
-  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades })
+  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades, season: foliageSeason() })
   const src = tileRowSource(baseQuery, color)
-  const aggColor = colorSql('tf', colorOverrideActive, baseScheme(), { aggregated: true, shades })
+  const aggColor = colorSql('tf', colorOverrideActive, baseScheme(), { aggregated: true, shades, season: foliageSeason() })
   const aggSrc = tileRowSource(baseQuery, aggColor)
   const aggDbh = aggregatedDbhSql(z)
 
@@ -2498,7 +2494,7 @@ async function getMapTrees(camera: TreeRenderView): Promise<TreeCrownColumns> {
   const filter = isDefaultBaseQuery(baseQuery) ? null : baseQuery
   // A crown is painted per vertex, so it takes the fine shades on either
   // renderer, as do the desktop's dots and a phone's tree tiles (tileShadeTier).
-  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades: 'fine' })
+  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades: 'fine', season: foliageSeason() })
   // The cells under the view: the ones near the camera are loaded for the
   // read, the rest are read if they happen to be held. A view too wide to
   // list (a pitched horizon) reads the whole view of what is held.
@@ -2572,7 +2568,7 @@ function columnArray<T extends Float32Array | Uint8Array | Uint16Array | Uint32A
 
 /** The rows source and colour a point read over `tables` uses. */
 function pointSource(tables: string[]) {
-  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades: 'fine' })
+  const color = colorSql('tf', colorOverrideActive, baseScheme(), { shades: 'fine', season: foliageSeason() })
   return { src: tileRowSource(effectiveBaseQuery(tileQuerySql), color, scopeSql(tables)), color, palette: pointPalette(pointDistinctColors) }
 }
 

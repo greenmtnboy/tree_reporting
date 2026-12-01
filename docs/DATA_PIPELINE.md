@@ -558,7 +558,7 @@ the world's species ENUM, and the crown and dot reads return that code
 (`enum_code`) and four bits of the tree's id hash instead of joining a
 species table. Each tree's leaf code (its latitude row and its drop and
 leaf-out ranks) comes from the lookup, and is read against the day's season
-table (`seasonTable`), which the colour SQL also joins. Until the file is published, a species keeps the
+table (`seasonTable`), which the colour SQL also reads (`seasonCountsSql`). Until the file is published, a species keeps the
 enrichment's own answer.
 
 ## The world's geo blocks (`world_tree_blocks.preql`, `world/publish_blocks.py`)
