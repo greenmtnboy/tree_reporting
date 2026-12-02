@@ -22,6 +22,9 @@ import ECOREGION_INFO_MODEL from '../../data/raw/ecoregion_info.preql?raw'
 // Each city's own ecoregion, the dimension's second role; see
 // data/raw/city_ecoregion.preql.
 import CITY_ECOREGION_MODEL from '../../data/raw/city_ecoregion.preql?raw'
+// Each city's country, the summary page's country scope; see
+// data/raw/city_country.preql.
+import CITY_COUNTRY_MODEL from '../../data/raw/city_country.preql?raw'
 // The published cross-city landmark union, which the map chat imports as
 // `landmark`; see data/raw/landmark_info.preql.
 import LANDMARK_INFO_MODEL from '../../data/raw/landmark_info.preql?raw'
@@ -48,6 +51,7 @@ export const ALL_MODEL_SOURCES = [
   { alias: 'ecoregion_common', contents: ECOREGION_COMMON_MODEL },
   { alias: 'ecoregion_info', contents: ECOREGION_INFO_MODEL },
   { alias: 'city_ecoregion', contents: CITY_ECOREGION_MODEL },
+  { alias: 'city_country', contents: CITY_COUNTRY_MODEL },
   { alias: 'landmark_info', contents: LANDMARK_INFO_MODEL },
   { alias: 'tree_rollup_source', contents: TREE_ROLLUP_SOURCE_MODEL },
   { alias: 'tree_summary_grains', contents: TREE_SUMMARY_GRAINS_MODEL },

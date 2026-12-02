@@ -621,7 +621,7 @@ export function readSummaryRouteCity(value: unknown): CityCode | null {
 
 /**
  * The page's scope as filters: one city, or every city of a country (`country`
- * is the city code's ISO prefix, data/raw/core.preql), which the (city, ...)
+ * bound per city in data/raw/city_country.preql), which the (city, ...)
  * summaries answer by re-summing their country's rows.
  */
 export function getSummaryBaseFilters(city: CityCode | null, country: string | null = null): string[] {
