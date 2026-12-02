@@ -619,7 +619,15 @@ export function readSummaryRouteCity(value: unknown): CityCode | null {
   return city in CITY_CONFIG ? (city as CityCode) : null
 }
 
-export function getSummaryBaseFilters(city: CityCode | null): string[] {
+/**
+ * The page's scope as filters: one city, or every city of a country (`country`
+ * is the city code's ISO prefix, data/raw/core.preql), which the (city, ...)
+ * summaries answer by re-summing their country's rows.
+ */
+export function getSummaryBaseFilters(city: CityCode | null, country: string | null = null): string[] {
+  if (country && /^[A-Z]{2}$/.test(country)) {
+    return [`country = '${country}'`]
+  }
   if (!city) {
     return []
   }

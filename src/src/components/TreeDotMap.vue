@@ -345,11 +345,11 @@ function render() {
   }
   ctx.setLineDash([])
 
-  // Squares of whole cells: one ~110 m cell wherever that is at least 1.8 px
+  // Squares of whole cells: one ~110 m cell wherever that is at least 1.2 px
   // tall on screen (any city on a hero card), more only when the card is too
   // small to show one. A cell is narrower on screen than it is tall away from
   // the equator, so a square may take more of them across than down.
-  const MIN_PX = 1.8
+  const MIN_PX = 1.2
   const cellPxY = cellDegrees * pxPerDegree
   const cellPxX = cellPxY * cosLat
   const cellsDown = Math.max(1, Math.ceil(MIN_PX / cellPxY))
@@ -374,27 +374,26 @@ function render() {
     return bins
   }
   // One path per colour: a fill per dot is the slow way to draw ten thousand.
-  // `reach` is the dot's radius as a share of its square, applied to each axis:
-  // whole cells rarely make an exact square, and a round dot in an oblong one
-  // leaves stripes of paper between columns.
+  // `reach` is the dot's radius as a share of its square. Dots stay round
+  // (one radius, from the square's mean side) whatever the cells' shape on
+  // screen, so the map's proportions are the ground's and never the lattice's.
+  const side = Math.sqrt(squareW * squareH)
   const paint = (keys: number[], color: string, reach: number) => {
-    const rx = Math.max(0.6, squareW * reach)
-    const ry = Math.max(0.6, squareH * reach)
-    const radius = Math.max(rx, ry)
+    const radius = Math.max(0.5, side * reach)
     ctx.fillStyle = color
     ctx.beginPath()
     for (const key of keys) {
       const x = centreX(key)
       const y = centreY(key)
       if (x < -radius || y < -radius || x > W + radius || y > H + radius) continue
-      ctx.moveTo(x + rx, y)
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+      ctx.moveTo(x + radius, y)
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
     }
     ctx.fill()
   }
 
   if (ghostCells && ghostCells.n > 0) {
-    paint([...gather(ghostCells).keys()], GHOST[theme] ?? GHOST.light, 0.42)
+    paint([...gather(ghostCells).keys()], GHOST[theme] ?? GHOST.light, 0.38)
   }
 
   const bins = gather(cells)
@@ -403,7 +402,7 @@ function render() {
   const steps = edges.length + 1
   // Smallest dots leave paper between them; the largest overlap their
   // neighbours, so the densest ground closes up into a solid mass.
-  const reachOf = (step: number) => (steps === 1 ? 0.42 : 0.26 + (0.32 * step) / (steps - 1))
+  const reachOf = (step: number) => (steps === 1 ? 0.38 : 0.22 + (0.3 * step) / (steps - 1))
   const colorOf = (step: number) => rampColor(theme, steps === 1 ? 0.6 : step / (steps - 1))
   const byStep: number[][] = Array.from({ length: steps }, () => [])
   for (const [key, count] of bins) {
@@ -532,6 +531,11 @@ onBeforeUnmount(() => {
 }
 
 .tree-dot-map__canvas {
+  /* Out of flow: a canvas in flow sizes itself from its bitmap's width and
+     height, so between a resize and the next render the card's new width
+     stretched the old bitmap and the map drew out of proportion. */
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

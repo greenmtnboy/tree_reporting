@@ -104,7 +104,7 @@
         />
       </template>
       <div v-else class="chat-demo-note">
-        Try without an API key. Limited to a small number of messages per IP.
+        Try for free.
       </div>
       <button class="chat-btn-primary" @click="saveSetup" :disabled="!canSaveSetup">
         Start Chatting

@@ -227,6 +227,8 @@ import { filterSummaryDimensionClick, useSummaryFilters, type SummaryFilterField
 import { useMapLifecycle } from '../composables/useMapLifecycle'
 import { formatArea, formatCompact, formatCount, formatShare, isGenusOnly } from '../lib/dashboardFormat'
 import cityConfig from '../cityConfig.json'
+import { COUNTRY_CITIES, countryName, readRouteCountry, type CountryCode } from '../lib/countries'
+import { useMapScope } from '../composables/useMapScope'
 
 const route = useRoute()
 const router = useRouter()
@@ -234,6 +236,7 @@ const { selectedCity, displayCity } = useMapData()
 const { activateCity } = useMapLifecycle()
 const { flyTo } = useFlyTo()
 const { initialize, connectionId, queryExecutionService, setDashboardContext } = useSummaryDashboardExecution()
+const { activeCountry, setActiveCountry } = useMapScope()
 
 const embeddedDashboardGroup = useEmbeddedDashboardGroup({
   dashboardId: `summary-${connectionId}`,
@@ -249,6 +252,8 @@ const embeddedDashboardGroup = useEmbeddedDashboardGroup({
 })
 
 const cityFilter = ref<CityCode | null>(null)
+/** A whole country instead of one city; the two are never both set. */
+const countryFilter = ref<CountryCode | null>(null)
 const cityLatitude = computed(() => cityFilter.value ? (cityConfig as Record<string, { center: number[] }>)[cityFilter.value]?.center[1] ?? null : null)
 const emptyChartIds = reactive(new Set<string>())
 const coverage = reactive<Record<string, number | null>>({})
@@ -273,6 +278,9 @@ const sharedChartProps = computed(() => ({
 const { crossFilters, activeSummaryFilters, selectionsByField, applyValuesForField, clearFields } = useSummaryFilters()
 
 const cityName = computed(() => {
+  if (countryFilter.value) {
+    return countryName(countryFilter.value)
+  }
   if (!cityFilter.value) {
     return 'All Cities'
   }
@@ -280,11 +288,18 @@ const cityName = computed(() => {
   return cfg?.name ?? cityFilter.value
 })
 
-const summaryTitle = computed(() => (cityFilter.value ? `${cityName.value} City Summary` : 'All Cities Summary'))
+const summaryTitle = computed(() => {
+  if (countryFilter.value) return `${cityName.value} Country Summary`
+  return cityFilter.value ? `${cityName.value} City Summary` : 'All Cities Summary'
+})
 
-const baseFilters = computed(() => getSummaryBaseFilters(cityFilter.value))
+const baseFilters = computed(() => getSummaryBaseFilters(cityFilter.value, countryFilter.value))
 
 const cityContextPills = computed(() => {
+  if (countryFilter.value) {
+    const cities = COUNTRY_CITIES[countryFilter.value]?.length ?? 0
+    return [{ label: 'Cities', value: String(cities) }]
+  }
   if (!cityFilter.value) {
     return []
   }
@@ -419,7 +434,7 @@ const selectedCountLine = computed(() => {
   if (!row) return null
   const count = rowNumber(row.tree_count) ?? 0
   const share = identifiedTrees.value ? count / identifiedTrees.value : null
-  const where = cityFilter.value ? `in ${cityName.value}` : 'across all cities'
+  const where = cityFilter.value || countryFilter.value ? `in ${cityName.value}` : 'across all cities'
   return `${formatCount(count)} trees ${where}${share != null ? ` · ${formatShare(share)} of identified trees` : ''}`
 })
 
@@ -595,6 +610,9 @@ const activeFilters = computed(() => {
   if (cityFilter.value) {
     filters.push({ key: 'city', label: `City: ${cityName.value}` })
   }
+  if (countryFilter.value) {
+    filters.push({ key: 'country', label: `Country: ${cityName.value}` })
+  }
   for (const filter of activeSummaryFilters.value) {
     filters.push({ key: filter.key, label: filter.display })
   }
@@ -606,11 +624,16 @@ function clearFilter(key: string) {
     cityFilter.value = null
     return
   }
+  if (key === 'country') {
+    countryFilter.value = null
+    return
+  }
   crossFilters.clearSource(key)
 }
 
 function clearAllFilters() {
   cityFilter.value = null
+  countryFilter.value = null
   crossFilters.clearAll()
 }
 
@@ -620,8 +643,17 @@ async function openMapAt(location: { lat: number; lng: number }) {
   flyTo({ lat: location.lat, lng: location.lng, zoom: 16.5 })
 }
 
-const initialRouteCity = readSummaryRouteCity(route.query.city)
-if (initialRouteCity) {
+// A country, from the URL or from a map zoomed out to one, is the scope over any city.
+const initialCountry = readRouteCountry(route.query.country) ?? activeCountry.value
+if (initialCountry) {
+  countryFilter.value = initialCountry
+  setActiveCountry(initialCountry)
+}
+
+const initialRouteCity = initialCountry ? null : readSummaryRouteCity(route.query.city)
+if (initialCountry) {
+  // The page is about the country; the map's bookmark city stays as it is.
+} else if (initialRouteCity) {
   cityFilter.value = initialRouteCity
   if (initialRouteCity !== selectedCity.value) {
     activateCity(initialRouteCity)
@@ -640,9 +672,23 @@ onMounted(() => {
 })
 
 watch(
+  () => route.query.country,
+  (routeCountry) => {
+    if (route.name !== 'summary') return
+    const nextCountry = readRouteCountry(routeCountry)
+    if (nextCountry === countryFilter.value) return
+    countryFilter.value = nextCountry
+    if (nextCountry) cityFilter.value = null
+    else cityFilter.value = readSummaryRouteCity(route.query.city)
+  },
+)
+
+watch(
   () => route.query.city,
   (routeCity) => {
     if (route.name !== 'summary') return
+    // A country in the URL outranks the city every link carries beside it.
+    if (readRouteCountry(route.query.country)) return
     const nextCity = readSummaryRouteCity(routeCity)
     cityFilter.value = nextCity
     if (nextCity && nextCity !== selectedCity.value) {
@@ -660,21 +706,28 @@ watch(
 )
 
 watch(
-  cityFilter,
-  (city) => {
+  [cityFilter, countryFilter],
+  ([city, country]) => {
     emptyChartIds.clear()
     for (const key of Object.keys(coverage)) delete coverage[key]
     crossFilters.clearAll()
+    if (route.name !== 'summary') return
+    // The selector and the sidebar follow the page's scope.
+    setActiveCountry(country)
+    const routeCountry = readRouteCountry(route.query.country)
     const routeCity = readSummaryRouteCity(route.query.city)
-    if (route.name === 'summary' && routeCity !== city) {
-      const nextQuery = { ...route.query }
-      if (city) {
-        nextQuery.city = city
-      } else {
-        delete nextQuery.city
-      }
-      void router.replace({ query: nextQuery })
+    const nextQuery = { ...route.query }
+    if (country) {
+      if (routeCountry === country) return
+      nextQuery.country = country
+    } else {
+      // The city stays in the URL under a country, for the links back to the map.
+      if (routeCountry === null && routeCity === city) return
+      delete nextQuery.country
+      if (city) nextQuery.city = city
+      else delete nextQuery.city
     }
+    void router.replace({ query: nextQuery })
   },
   { immediate: true },
 )

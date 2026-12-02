@@ -136,6 +136,7 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MapExperience from './MapExperience.vue'
 import CitySelector from './CitySelector.vue'
+import { useMapScope } from '../composables/useMapScope'
 // The map is the entry; everything else arrives when first shown, so the
 // phone's first load carries neither the chat's LLM client nor the
 // dashboards' chart and editor code. See docs/MOBILE_LOAD_BUDGET.md.
@@ -148,7 +149,6 @@ const SubmitView = defineAsyncComponent(() => import('../views/SubmitView.vue'))
 const ContributionsView = defineAsyncComponent(() => import('../views/ContributionsView.vue'))
 import { useLandmarkData } from '../composables/useLandmarkData'
 import { useFlyTo } from '../composables/useFlyTo'
-import { useMapData } from '../composables/useMapData'
 import { firebaseAvailable } from '../lib/firebase'
 import type { Landmark } from '../types'
 
@@ -163,7 +163,7 @@ type MobileAction = {
 
 const route = useRoute()
 const router = useRouter()
-const { displayCity } = useMapData()
+const { activeCountry, scopeQuery } = useMapScope()
 const { landmarks, loading: landmarkLoading } = useLandmarkData()
 const { flyTo } = useFlyTo()
 
@@ -196,7 +196,7 @@ const isFullScreen = computed(
 )
 
 const routeTitle = computed(() => {
-  if (isSummaryScreen.value) return 'City Summary'
+  if (isSummaryScreen.value) return activeCountry.value ? 'Country Summary' : 'City Summary'
   if (isSpeciesScreen.value) return 'Species Explorer'
   return 'Project Info'
 })
@@ -204,7 +204,7 @@ const routeTitle = computed(() => {
 const navItems = computed<Array<{ screen: MobileScreen; label: string; copy: string }>>(() => {
   const items: Array<{ screen: MobileScreen; label: string; copy: string }> = [
     { screen: 'map', label: 'Map', copy: 'Explore trees and landmarks' },
-    { screen: 'summary', label: 'Analytics', copy: 'Inspect city summary charts' },
+    { screen: 'summary', label: 'Analytics', copy: activeCountry.value ? 'Inspect country summary charts' : 'Inspect city summary charts' },
     { screen: 'species', label: 'Species', copy: 'Browse taxa, traits, and filters' },
     { screen: 'info', label: 'Info', copy: 'Read sources and project notes' },
   ]
@@ -277,6 +277,12 @@ function openOverlay(overlay: Exclude<MobileOverlay, null>) {
   activeOverlay.value = activeOverlay.value === overlay ? null : overlay
 }
 
+function withoutCountry(query: typeof route.query) {
+  const rest = { ...query }
+  delete rest.country
+  return rest
+}
+
 function goToScreen(screen: MobileScreen) {
   navMenuOpen.value = false
   if (currentScreen.value === screen) {
@@ -284,8 +290,9 @@ function goToScreen(screen: MobileScreen) {
   }
   void router.push({
     name: screen,
-    // displayCity so a screen change mid city-switch follows the destination city.
-    query: { ...route.query, city: displayCity.value },
+    // scopeQuery carries displayCity, so a screen change mid city-switch follows
+    // the destination city, and the country when one is the scope.
+    query: { ...withoutCountry(route.query), ...scopeQuery.value },
   })
 }
 

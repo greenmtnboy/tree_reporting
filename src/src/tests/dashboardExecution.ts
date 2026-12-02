@@ -274,6 +274,7 @@ export function expectedTrees(state: QueryState): FixtureTree[] {
   const context = cityContext(state.city)
   return FIXTURE_TREES.filter((tree) => {
     if (state.city && tree.city !== state.city) return false
+    if (state.country && tree.city.slice(0, 2) !== state.country) return false
     if (state.genus && genusOf(tree.species) !== state.genus) return false
     // A species carrying an apostrophe is filtered with LIKE clauses rather than
     // equality (see getSpeciesSqlFilter); the fixtures hold no such species, so
