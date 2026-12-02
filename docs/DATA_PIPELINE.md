@@ -459,6 +459,12 @@ two at a time (the city model reads the staged OSM parquet by column), force
 each city with San Francisco first (it heads the rollup's file list), then
 run `urban-tree-full`. DuckDB's multi-file scan takes its schema from the
 first file and raises on a later file that lacks a column.
+Do all of this before merging the model change: a merge deploys, and every
+city refresh then asks its old parquet for the new column. A cloud job
+reports a brand-new asset as up to date, so force its first build. On a
+failed job, the top of stderr can be pytrilogy's harmless "Could not remove
+staged object" warning; the real error is the `Unexpected error in` line
+below it.
 
 ### Publish guards
 

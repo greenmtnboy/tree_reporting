@@ -208,6 +208,10 @@ DASHBOARD_QUERY_CROSS_FILTERS=all|pairs pnpm test:queries    # every cross-filte
   latency; only a real compile does.
 - Do not run the sweep in a tight loop; leave a few minutes between sweeps.
 
+The resolver-backed suites read `TRILOGY_RESOLVER_URL` (not a `VITE_`
+variable) and hit production when it is unset. To try a pytrilogy build,
+run a local resolver on its installed wheel, not a source checkout.
+
 ## What the chat resolves against
 
 | Screen | Call site | `imports` |
