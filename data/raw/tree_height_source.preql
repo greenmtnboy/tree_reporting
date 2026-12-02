@@ -9,8 +9,8 @@
 # Why not the rollup: `full_tree_publish.preql` reads all the city parquets
 # as one multi-file scan, which binds its schema from the first file, so a
 # column only some cities carry cannot be selected there without adding it
-# to every city first (the crown-width outage;
-# docs/CROWN_WIDTH_ROLLOUT_FAILURES_HANDOFF.md). This file lists only the
+# to every city first (the crown-width outage; docs/DATA_PIPELINE.md,
+# "Rebuilding"). This file lists only the
 # cities that have the column. Adding a height city is one more entry in the
 # file list; test_tree_height.py checks the list against the importers.
 #
