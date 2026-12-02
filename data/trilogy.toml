@@ -214,7 +214,7 @@ secret_env = ["GOOGLE_HMAC_KEY", "GOOGLE_HMAC_SECRET"]
 # exceeded`.  These are the files no job executes: the workstation tools --
 # the scaffolder, the audit, the fits, the calibrator, the enrichment form
 # and its backfill, each now in a directory of its own -- and the manual
-# counterparts of scheduled extracts (`*_osm_extract.py`; the job runs
+# counterparts of scheduled extracts (`osm_extract.py`; the job runs
 # osm_staging/osm_rows.py) plus the one-off geocoders and Overpass stagers
 # behind committed CSVs and staging objects.  Nothing here is named in a
 # `file` clause or imported by a runtime script; `tests/test_cloud_jobs.py::
@@ -234,7 +234,7 @@ exclude = [
     "raw/enrichment/backfill.py",
     # The manual counterparts of scheduled extracts, and the one-off geocoders
     # and Overpass stagers behind committed CSVs and staging objects.
-    "raw/*/*_osm_extract.py",
+    "raw/osm_extract.py",
     "raw/*/*_overture_extract.py",
     "raw/*/*_landmarks_geocode.py",
     "raw/*/*_landmarks_extract.py",

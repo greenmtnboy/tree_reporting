@@ -32,7 +32,7 @@ root datasource grmlo_community_update_time (
 )
 file `../community_update_time.py`;
 
-# GCS publication time of the staged OSM parquet (see milos_osm_extract.py);
+# GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource grmlo_osm_update_time (
     data_updated_through: grmlo_osm_data_updated_through

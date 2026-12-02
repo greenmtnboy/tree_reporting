@@ -40,7 +40,7 @@ file `../predicted_update_time.py`;
 
 
 
-# GCS publication time of the staged OSM parquet (see sf_osm_extract.py);
+# GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource ussfo_osm_update_time (
     data_updated_through: ussfo_osm_data_updated_through

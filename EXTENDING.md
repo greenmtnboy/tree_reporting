@@ -41,7 +41,7 @@ Everything later in this guide that names a registry (`CITY_TERRITORY`,
 2. **Find a landmark source** and write `{slug}_landmarks.py` plus its probe: a call to
    `../landmarks_probe.py` where the register is on a platform it reads, a
    `{slug}_landmarks_probe.py` of its own only where none fits (Landmarks below).
-3. **Bootstrap the OSM staging object**: `uv run {code}/{slug}_osm_extract.py`.
+3. **Bootstrap the OSM staging object**: `uv run osm_extract.py {CODE}`.
    The extract raises on an empty answer, because an over-budget Overpass
    answers 200 with no elements. A town nobody has mapped trees in really is
    empty: confirm it with a control box (a mapped neighbour) in the same

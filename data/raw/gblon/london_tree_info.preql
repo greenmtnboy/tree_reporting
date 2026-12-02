@@ -26,7 +26,7 @@ file `../community_update_time.py`;
 
 
 
-# GCS publication time of the staged OSM parquet (see london_osm_extract.py);
+# GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource gblon_osm_update_time (
     data_updated_through: gblon_osm_data_updated_through

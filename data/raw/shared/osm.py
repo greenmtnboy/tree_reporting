@@ -24,7 +24,7 @@ Two callers, one body:
   datasource script (`osm_staging/osm_rows.py`) and name their city in a
   `where` clause, so DuckDB writes the GCS object with the job's own HMAC
   credentials.
-* `extract_city` is the manual counterpart, `raw/{code}/{city}_osm_extract.py`,
+* `extract_city` is the manual counterpart, `raw/osm_extract.py {CODE}`,
   which fetches and uploads from a workstation with application-default
   credentials.  It stays because a brand-new city needs its staging object
   before its tree model can build, and its cloud job does not exist until the
@@ -319,10 +319,11 @@ def extract_city(
 ) -> pa.Table:
     """Fetch, normalise and publish one city's OSM trees.
 
-    The whole body of a `{city}_osm_extract.py`.  Publishing to GCS is the last
-    step and the meaningful one: it is what marks the city's Parquet stale.
+    The whole body of `raw/osm_extract.py`, run once per code it is given.
+    Publishing to GCS is the last step and the meaningful one: it is what
+    marks the city's Parquet stale.
     """
-    name = city_name or f"{city_code} OSM"
+    name = city_name or osm_city_label(city_code)
     if city_code not in OSM_DATA_SOURCES:
         raise ValueError(
             f"{city_code} is not in OSM_DATA_SOURCES; add it there and to that "
