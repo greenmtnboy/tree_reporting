@@ -23,7 +23,7 @@ root datasource ustem_community_update_time (
 )
 file `../community_update_time.py`;
 
-# GCS publication time of the staged OSM parquet (see tempe_osm_extract.py); it
+# GCS publication time of the staged OSM parquet (see ../osm_extract.py); it
 # only moves when an extraction is re-run and uploaded.  Not a local
 # mtime: the staging parquets used to be committed, and git does not
 # preserve mtime, so every fresh clone looked like new data.
@@ -52,7 +52,7 @@ where city = 'USTEM';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass — extraction is decoupled from refresh (Overpass is flaky and its
-# global timestamp advances continuously; see tempe_osm_extract.py).  OSM
+# global timestamp advances continuously; see ../osm_extract.py).  OSM
 # overlaps the municipal inventory by construction; overlapping rows are resolved by the
 # shared cluster merge (../tree_dedup.preql).
 root partial datasource ustem_osm_tree_info extends tree_partition (

@@ -350,40 +350,6 @@ if __name__ == "__main__":
     emit_freshness("{code}", fetch_modified_at)
 '''
 
-OSM_EXTRACT = '''#!/usr/bin/env -S uv run
-# /// script
-# requires-python = ">=3.13"
-# dependencies = ["google-cloud-storage", "pyarrow", "pytrilogy", "requests"]
-# ///
-
-"""Extract {name}'s OpenStreetMap trees into the staged parquet in GCS.
-
-Everything lives in `shared.osm.extract_city`; this file exists so each city
-has a discoverable entry point and so a city that needs to diverge (a tighter
-bbox, an extra tag) has somewhere to do it.
-
-    cd data/raw && uv run {lc}/{slug}_osm_extract.py
-
-The scheduled `osm-{lc}` [[cloud.job]] is the normal path; this is the manual
-counterpart, for bootstrapping the city before its job is deployed.  Both share
-`fetch_osm_trees` / `build_table`, so they cannot drift on content -- only on
-who writes the GCS object.
-"""
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.osm import extract_city  # noqa: E402
-
-CITY_CODE = "{code}"
-CITY_NAME = "{name} OSM"
-
-
-if __name__ == "__main__":
-    extract_city(CITY_CODE, CITY_NAME)
-'''
-
 OSM_STAGING_MODEL = '''# Scheduled OSM extraction for {name}, run by the `osm-{lc}` [[cloud.job]] in
 # ../trilogy.toml. Everything shared with the other cities -- the canonical tree
 # concepts, the Overpass freshness probe, and why extraction is a separate job
@@ -453,7 +419,6 @@ def build(args) -> Edits:
     e.write_file(city / f"{slug}_tree_info.preql", TREE_MODEL.format(**fields), what="tree model")
     e.write_file(city / f"{slug}_tree_info.py", TREE_INGEST.format(**fields), what="tree ingest (stub)")
     e.write_file(city / f"{slug}_update_time.py", UPDATE_TIME.format(**fields), what="freshness probe (stub)")
-    e.write_file(city / f"{slug}_osm_extract.py", OSM_EXTRACT.format(**fields), what="OSM extract shim")
     e.write_file(city / f"{slug}_landmarks.preql", LANDMARK_MODEL.format(**fields), what="landmark model (stub)")
     e.write_file(
         DATA / "osm_staging" / f"{lc}_osm_staging.preql",
@@ -616,7 +581,7 @@ def main() -> None:
       Socrata ones).
   2. Find a landmark source and write {args.slug}_landmarks.py + its probe.
   3. Bootstrap the OSM staging object:
-       cd data/raw && uv run {args.code.lower()}/{args.slug}_osm_extract.py
+       cd data/raw && uv run osm_extract.py {args.code}
   4. CALIBRATE the dedup cell size -- do not ship the placeholder:
        uv run tools/osm_dedup_validation.py --city {args.code}
      then set dedup_cell_metres (and dedup_note) in raw/{args.code.lower()}/city.toml.

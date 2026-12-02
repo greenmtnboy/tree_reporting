@@ -28,7 +28,7 @@ a missing or unknown city is a hard failure, and the extract does not run.
     cd data && trilogy refresh osm_staging/ussfo_osm_staging.preql
 
 The extraction itself lives in raw/shared/osm.py, shared with the manual
-`raw/{code}/{city}_osm_extract.py` path, so the two cannot drift on content.
+`raw/osm_extract.py` path, so the two cannot drift on content.
 """
 
 import sys

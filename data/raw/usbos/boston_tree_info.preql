@@ -58,7 +58,7 @@ root datasource northeastern_update_time (
 )
 file `./northeastern_update_time.py`;
 
-# GCS publication time of the staged OSM parquet (see boston_osm_extract.py); it
+# GCS publication time of the staged OSM parquet (see ../osm_extract.py); it
 # only moves when an extraction is re-run and uploaded.  Not a local
 # mtime: the staging parquets used to be committed, and git does not
 # preserve mtime, so every fresh clone looked like new data.
@@ -184,7 +184,7 @@ file `../predicted_tree_info.py`
 where city = 'USBOS';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
-# Overpass — extraction is decoupled from refresh (see boston_osm_extract.py
+# Overpass — extraction is decoupled from refresh (see ../osm_extract.py
 # and EXTENDING.md).  Overlapping rows are resolved by the
 # shared cluster merge (../tree_dedup.preql).  `diameter_at_breast_height` maps
 # to `raw_dbh` like every other Boston source so OSM rows go through the same
