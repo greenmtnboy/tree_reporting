@@ -15,6 +15,7 @@ adds files and edits none by hand:
                                   (shared/ingest.py and shared/osm.py re-export them)
   core.preql                      the city enum
   city_ecoregion.preql            each city's home ecoregion
+  city_country.preql              each city's country (its code's ISO prefix)
   tree_common.preql               {lc}_data_updated_through, {lc}_osm_data_updated_through,
                                   {lc}_predicted_data_updated_through
   satellite_tree_info.preql       {lc}_satellite_data_updated_through
@@ -183,6 +184,23 @@ def city_ecoregion(text: str, cities: list[City]) -> str:
                      [f"    ('{c.code}', {c['ecoregion']})" for c in cities])
 
 
+def city_country(text: str, cities: list[City]) -> str:
+    rows = [f"    ('{c.code}', '{c.code[:2]}')" for c in cities]
+    lines = [
+        "root datasource city_country (",
+        "    city,",
+        "    country,",
+        ")",
+        "grain (city)",
+        "query '''",
+        "select * from (values",
+        ",\n".join(rows),
+        ") as t(city, country)",
+        "''';",
+    ]
+    return put(text, "city countries", "#", "\n".join(lines) + "\n")
+
+
 def tree_common(text: str, cities: list[City]) -> str:
     out = []
     for c in cities:
@@ -321,6 +339,7 @@ def dashboard_context(text: str, cities: list[City]) -> str:
 REGIONS = {
     RAW / "core.preql": core,
     RAW / "city_ecoregion.preql": city_ecoregion,
+    RAW / "city_country.preql": city_country,
     RAW / "tree_common.preql": tree_common,
     RAW / "community_tree_info.preql": community,
     RAW / "satellite_tree_info.preql": satellite,

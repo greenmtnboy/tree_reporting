@@ -1,14 +1,21 @@
 <template>
   <select
     class="city-select"
-    :value="displayCity"
-    aria-label="Select city"
+    :value="selectedValue"
+    aria-label="Select city or country"
     data-testid="city-select"
     @change="handleChange"
   >
-    <option v-for="{ code, label } in sortedCities" :key="code" :value="code">
-      {{ label }}
-    </option>
+    <optgroup label="Countries">
+      <option v-for="{ code, label } in sortedCountries" :key="code" :value="`${COUNTRY_PREFIX}${code}`">
+        {{ label }}
+      </option>
+    </optgroup>
+    <optgroup label="Cities">
+      <option v-for="{ code, label } in sortedCities" :key="code" :value="code">
+        {{ label }}
+      </option>
+    </optgroup>
   </select>
 </template>
 
@@ -18,11 +25,27 @@ import { useRouter, useRoute } from 'vue-router'
 import { useMapData, CITY_CONFIG, type CityCode } from '../composables/useMapData'
 import { useMapLifecycle } from '../composables/useMapLifecycle'
 import { cityOptionLabels } from './cityOptionLabels'
+import { useMapScope } from '../composables/useMapScope'
+import { useFlyTo } from '../composables/useFlyTo'
+import { COUNTRY_CITIES, countryName } from '../lib/countries'
+
+/** Country options' values, which no city code starts with. */
+const COUNTRY_PREFIX = 'country:'
 
 const router = useRouter()
 const route = useRoute()
 const { displayCity, markInitialUserCityDetectionDone } = useMapData()
 const { activateCity } = useMapLifecycle()
+const { activeCountry, chooseCountry, setActiveCountry } = useMapScope()
+const { flyTo } = useFlyTo()
+
+const selectedValue = computed(() => (activeCountry.value ? `${COUNTRY_PREFIX}${activeCountry.value}` : displayCity.value))
+
+const sortedCountries = computed(() =>
+  Object.entries(COUNTRY_CITIES)
+    .map(([code, cities]) => ({ code, label: `${countryName(code)} (${cities.length} ${cities.length === 1 ? 'city' : 'cities'})` }))
+    .sort((a, b) => a.label.localeCompare(b.label)),
+)
 
 const sortedCities = computed(() => {
   const labels = cityOptionLabels(CITY_CONFIG)
@@ -33,7 +56,7 @@ const sortedCities = computed(() => {
 
 function handleChange(e: Event) {
   const select = e.target as HTMLSelectElement
-  const city = select.value as CityCode
+  const value = select.value
   // A manual pick settles the initial-city question — IP/geolocation detection
   // still in flight must not override it.
   markInitialUserCityDetectionDone()
@@ -42,10 +65,26 @@ function handleChange(e: Event) {
   select.blur()
   const canvas = document.querySelector<HTMLElement>('.tree-map .maplibregl-canvas')
   canvas?.focus({ preventScroll: true })
+  if (value.startsWith(COUNTRY_PREFIX)) {
+    // A country: the scope now, and the map flies out to it (now, or when next shown).
+    const country = value.slice(COUNTRY_PREFIX.length)
+    chooseCountry(country)
+    if (route.name !== 'map') void router.replace({ query: { ...route.query, country } })
+    return
+  }
+  const city = value as CityCode
+  const leavingCountry = activeCountry.value !== null
+  setActiveCountry(null)
   if (route.name !== 'map') {
     activateCity(city)
+  } else if (leavingCountry && city === displayCity.value) {
+    // Already the bookmark, so the route will not move the camera: fly back in to it.
+    const [lng, lat] = CITY_CONFIG[city].center
+    flyTo({ lng, lat, zoom: 13 })
   }
-  void router.replace({ query: { ...route.query, city, ...(route.name === 'map' ? { mode: 'explore' } : {}) } })
+  const query = { ...route.query }
+  delete query.country
+  void router.replace({ query: { ...query, city, ...(route.name === 'map' ? { mode: 'explore' } : {}) } })
 }
 </script>
 

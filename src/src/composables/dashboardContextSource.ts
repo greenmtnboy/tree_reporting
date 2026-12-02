@@ -1451,6 +1451,9 @@ export function buildDashboardContextSource(city: CityCode | null): DashboardCon
     // a species' native ecoregions into. `city_ecoregion` imports it again as
     // `home`, the city's own ecoregion.
     //
+    // `city_country` binds each city's `country`, which the summary page's
+    // country scope filters on; the (city, ...) summaries re-sum under it.
+    //
     // `native_locality_bucket` tests the active city's ecoregion, biome and
     // realm (the `active_city_*` constants) against the species' native range
     // as lists (`species_native_range` in tree_rollup_source), not against one
@@ -1462,6 +1465,7 @@ import tree_info;
 import tree_rollup_source;
 import ecoregion_info;
 import city_ecoregion;
+import city_country;
 import std.display;
 
 constant active_city <- '${escapedCity}';

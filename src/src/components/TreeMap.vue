@@ -384,6 +384,8 @@ import { basemapStyleUrl, bindMapTheme } from '../composables/mapTheme'
 import { ref, shallowRef, onMounted, onUnmounted, onActivated, onDeactivated, watch, computed, nextTick } from 'vue'
 import maplibregl from 'maplibre-gl'
 import { useFlyTo } from '../composables/useFlyTo'
+import { useMapScope } from '../composables/useMapScope'
+import { COUNTRY_ZOOM, countryAt, countryView } from '../lib/countries'
 import { useMapData, CITY_CONFIG, closestCityTo, haversineKm, mapQueryFor, type CityCode } from '../composables/useMapData'
 import { getCityBiome, getCityEcoregionId } from '../composables/dashboardContextSource'
 import { useRoute, useRouter } from 'vue-router'
@@ -592,6 +594,7 @@ function markWindowLoadStarted() {
 
 const { landmarks } = useLandmarkData()
 const { target: flyToTarget, flyTo } = useFlyTo()
+const { setActiveCountry, pendingCountryView } = useMapScope()
 const route = useRoute()
 const router = useRouter()
 
@@ -2148,6 +2151,52 @@ async function followBookmark() {
   }
 }
 
+/**
+ * Zoomed out past COUNTRY_ZOOM the camera is looking at a country: the one
+ * whose nearest city is under the centre becomes the active scope, and the
+ * selector, the summary link and the summary page name it instead of the
+ * bookmark city. Not on a phone's simplified map, whose floor keeps it near a city.
+ */
+let countryFlight: string | null = null
+function followCountry() {
+  const map = mapRef.value
+  if (!map || !mapActive || disposed) return
+  // The flight to a picked country lands in that country, whichever city is
+  // nearest the middle of its box.
+  if (countryFlight && map.getZoom() < COUNTRY_ZOOM) {
+    setActiveCountry(countryFlight)
+    countryFlight = null
+    return
+  }
+  countryFlight = null
+  if (map.getZoom() >= COUNTRY_ZOOM) {
+    setActiveCountry(null)
+    return
+  }
+  const { lat, lng } = map.getCenter()
+  setActiveCountry(countryAt(lat, lng))
+}
+
+/** Fly out to a country picked in the selector, flat and north up, once the map is on screen. */
+function flyToPendingCountry(): boolean {
+  const map = mapRef.value
+  const country = pendingCountryView.value
+  if (!map || !country || !mapActive || disposed) return false
+  pendingCountryView.value = null
+  const view = countryView(country)
+  if (!view) return false
+  if (pendingSwoopFlyTimeout != null) {
+    window.clearTimeout(pendingSwoopFlyTimeout)
+    pendingSwoopFlyTimeout = null
+  }
+  map.stop()
+  countryFlight = country
+  map.flyTo({ center: [view.lng, view.lat], zoom: view.zoom, pitch: 0, bearing: 0, duration: 2400, essential: true })
+  return true
+}
+
+watch(pendingCountryView, () => { flyToPendingCountry() })
+
 // A move that ended while the map was not ready (mid-intro, mid-load) gets its bookmark once it is.
 watch([lifecyclePhase, introActive], () => { void followBookmark() })
 
@@ -2600,7 +2649,7 @@ onMounted(async () => {
       }
     })
 
-    map.on('moveend', () => { logIconLayerSnapshot('moveend'); void followBookmark(); void followWindowFloor() })
+    map.on('moveend', () => { logIconLayerSnapshot('moveend'); followCountry(); void followBookmark(); void followWindowFloor() })
 
     map.on('idle', () => {
       if (hasUrlFilters.value && treesResident()) {
@@ -2697,6 +2746,9 @@ onActivated(() => {
   const map = mapRef.value
   if (!map) return
   map.resize()
+  // The summary tab may have picked a country: fly out to it. Otherwise the
+  // camera decides the scope again here.
+  if (!flyToPendingCountry()) followCountry()
   const city = readRouteCity(route.query.city) ?? (lifecycleRequestedCity.value ?? selectedCity.value) as CityCode
   // Before the first city has rendered, initializeRequestedCity's loop is still
   // running and follows lifecycleRequestedCity itself.

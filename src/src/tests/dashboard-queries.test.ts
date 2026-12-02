@@ -31,6 +31,7 @@ import {
   cityQueryCases,
   crossFilterFieldCombos,
   speciesSelectionCases,
+  summaryQueryCases,
   type CrossFilterMode,
   type DashboardQueryCase,
 } from './dashboardQueryCatalog'
@@ -393,6 +394,8 @@ const BASE_CITIES: Array<CityCode | null> = process.env.DASHBOARD_QUERY_ALL_CITI
       ]),
     ]
 
+const COUNTRY_SCOPES = ['US', 'GB']
+
 // Which cross-filter states to exercise. The default is the one dimension that
 // reaches enrichment through the unnest+merge axis; `all` sweeps every
 // dimension and `pairs` every two-dimension combination, which is where the
@@ -444,6 +447,18 @@ function buildGroups(): QueryGroup[] {
       label: `compiles and runs every summary and species query for ${city ?? 'all cities'}`,
       city,
       cases: cityQueryCases(city),
+    })
+  }
+
+  // The summary page's country scope: the all-cities plan under a derived
+  // `country` filter, which must still re-sum the (city, ...) summaries. The
+  // fixtures are all US, so GB proves the filter filters.
+  for (const country of COUNTRY_SCOPES) {
+    groups.push({
+      key: `country:${country}`,
+      label: `compiles and runs every summary query for the ${country} country scope`,
+      city: null,
+      cases: summaryQueryCases(null, country).map((queryCase) => ({ ...queryCase, id: `${queryCase.id} [${country}]` })),
     })
   }
 

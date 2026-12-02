@@ -35,6 +35,8 @@ import { splittingValueFor, type FixtureCityContext } from './dashboardFixtures'
  */
 export type QueryState = {
   city: CityCode | null
+  /** A whole country's cities (the summary page's country scope); null otherwise. */
+  country?: string | null
   genus: string | null
   species: string | null
   crossFilters: Array<{ field: string; value: string }>
@@ -85,11 +87,15 @@ function baseState(city: CityCode | null, overrides: Partial<QueryState> = {}): 
   return { city, genus: null, species: null, crossFilters: [], ...overrides }
 }
 
-/** Every query the summary page issues for `city` (null = the all-cities view). */
-export function summaryQueryCases(city: CityCode | null): DashboardQueryCase[] {
+/**
+ * Every query the summary page issues for `city` (null = the all-cities view),
+ * or for a whole `country`, which the page shows as the all-cities view under a
+ * `country = 'XX'` filter.
+ */
+export function summaryQueryCases(city: CityCode | null, country: string | null = null): DashboardQueryCase[] {
   const imports = asImports(SUMMARY_DASHBOARD_IMPORTS)
-  const filters = getSummaryBaseFilters(city)
-  const state = baseState(city)
+  const filters = getSummaryBaseFilters(city, country)
+  const state = baseState(city, { country })
 
   const cases: DashboardQueryCase[] = [
     { id: 'summary:tree-dot-map', surface: 'summary', query: treeDotMapQuery(city), imports, filters, state },

@@ -26,9 +26,16 @@ import { useRoute, useRouter } from 'vue-router'
 import FieldBackdrop from './components/FieldBackdrop.vue'
 import AppSidebar from './components/AppSidebar.vue'
 import MobileLayout from './components/MobileLayout.vue'
+import ChatPanelPlaceholder from './components/ChatPanelPlaceholder.vue'
 // The chat brings the LLM client and markdown renderer with it; load it
 // beside the map rather than before it. See docs/MOBILE_LOAD_BUDGET.md.
-const ChatPanel = defineAsyncComponent(() => import('./components/ChatPanel.vue'))
+// Its column is held from first paint (ChatPanelPlaceholder), so the page does
+// not shift left when it arrives.
+const ChatPanel = defineAsyncComponent({
+  loader: () => import('./components/ChatPanel.vue'),
+  loadingComponent: ChatPanelPlaceholder,
+  delay: 0,
+})
 import TopBar from './components/TopBar.vue'
 import WelcomeModal from './components/WelcomeModal.vue'
 import { useIsMobile } from './composables/useIsMobile'

@@ -35,7 +35,7 @@
           </svg>
         </span>
         <span class="nav-copy">
-          <strong>City Summary</strong>
+          <strong>{{ activeCountry ? 'Country Summary' : 'City Summary' }}</strong>
         </span>
       </router-link>
       <router-link :to="speciesRoute" class="nav-link">
@@ -58,7 +58,7 @@
     </nav>
     <div v-if="showLandmarksSection" class="sidebar-landmarks">
       <div class="landmarks-header">
-        <span>Landmarks</span>
+        <span>{{ activeCountry ? `Cities in ${scopeLabel}` : 'Landmarks' }}</span>
       </div>
       <div class="landmarks-search-wrap">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -69,7 +69,7 @@
           v-model="search"
           type="text"
           class="landmarks-search"
-          placeholder="Search landmarks..."
+          :placeholder="activeCountry ? 'Search cities...' : 'Search landmarks...'"
         />
       </div>
       <div class="landmarks-list">
@@ -81,8 +81,8 @@
         >
           <span class="landmark-name">{{ lm.name }}</span>
         </button>
-        <div v-if="!landmarkLoading && filtered.length === 0" class="landmarks-empty">
-          No landmarks found
+        <div v-if="(activeCountry || !landmarkLoading) && filtered.length === 0" class="landmarks-empty">
+          {{ activeCountry ? 'No cities found' : 'No landmarks found' }}
         </div>
       </div>
     </div>
@@ -112,14 +112,16 @@ import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useLandmarkData } from '../composables/useLandmarkData'
 import { useFlyTo } from '../composables/useFlyTo'
-import { useMapData } from '../composables/useMapData'
+import { CITY_CONFIG } from '../composables/useMapData'
+import { useMapScope } from '../composables/useMapScope'
+import { COUNTRY_CITIES } from '../lib/countries'
 import { useAuth } from '../composables/useAuth'
 import { firebaseAvailable } from '../lib/firebase'
 import type { Landmark } from '../types'
 
 const { landmarks, loading: landmarkLoading } = useLandmarkData()
 const { flyTo } = useFlyTo()
-const { displayCity } = useMapData()
+const { activeCountry, scopeLabel, scopeQuery, setActiveCountry } = useMapScope()
 const { user, authReady, isAnonymous, isGoogleLinked } = useAuth()
 const route = useRoute()
 
@@ -138,21 +140,41 @@ const profileSubLabel = computed(() => {
   return null
 })
 
-// displayCity, not selectedCity: mid-swoop the committed city still lags behind
+// scopeQuery carries displayCity, not selectedCity: mid-swoop the committed city still lags behind
 // the city we're flying to, and these links must carry the destination city.
-const routeQuery = computed(() => ({ city: displayCity.value, mode: route.query.mode }))
+// The country rides along when the map is zoomed out to one.
+const routeQuery = computed(() => ({ ...scopeQuery.value, mode: route.query.mode }))
 const mapRoute = computed(() => ({ path: '/', query: routeQuery.value }))
 const summaryRoute = computed(() => ({ path: '/summary', query: routeQuery.value }))
 const speciesRoute = computed(() => ({ path: '/species', query: routeQuery.value }))
 const infoRoute = computed(() => ({ path: '/info', query: routeQuery.value }))
 
+/**
+ * Zoomed out to a country, the places worth flying to are its cities, not the
+ * bookmark city's landmarks; a city reads as a landmark whose id is its code.
+ */
+const countryCities = computed<Landmark[]>(() => {
+  const country = activeCountry.value
+  if (!country) return []
+  return (COUNTRY_CITIES[country] ?? [])
+    .map((code) => ({ id: code, name: CITY_CONFIG[code].name, lng: CITY_CONFIG[code].center[0], lat: CITY_CONFIG[code].center[1] }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+})
+
 const filtered = computed(() => {
+  const items = activeCountry.value ? countryCities.value : landmarks.value
   const q = search.value.toLowerCase().trim()
-  if (!q) return landmarks.value
-  return landmarks.value.filter((l) => l.name.toLowerCase().includes(q))
+  if (!q) return items
+  return items.filter((l) => l.name.toLowerCase().includes(q))
 })
 
 function handleClick(lm: Landmark) {
+  if (activeCountry.value) {
+    // A city: back to city scope, and the camera's arrival makes it the bookmark.
+    setActiveCountry(null)
+    flyTo({ lng: lm.lng, lat: lm.lat, zoom: 13, label: lm.name })
+    return
+  }
   flyTo({ lng: lm.lng, lat: lm.lat, zoom: 16, label: lm.name })
 }
 </script>
