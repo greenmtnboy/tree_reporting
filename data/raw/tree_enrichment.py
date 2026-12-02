@@ -61,7 +61,8 @@ from enrichment._tree_enrichment_helpers import (
     parse_scientific_name,
     split_scientific_parts,
 )
-from enrichment._foliage_colors import with_hero_foliage, with_marker_foliage
+from enrichment._foliage_colors import with_hero_foliage, with_hero_season, with_marker_foliage
+from enrichment._shade_palette import PACKED_FIELDS, assert_packed_shades, with_packed_shades
 from enrichment._tree_enrichment_llm import (
     DEFAULT_INSTRUCTOR_MODEL,
     DEFAULT_VERTEX_LOCATION,
@@ -634,14 +635,15 @@ def load_existing_table(source: str) -> pa.Table | None:
     # the alias step is what decides which old spellings are still joined to,
     # and one of its branches re-keys a row rather than dropping it. Ordered
     # the other way it would delete enrichment the table already has.
-    return with_sentinel_rows(
+    # with_packed_shades last: its palettes span every shade the table holds.
+    return with_packed_shades(with_sentinel_rows(
         purge_unreachable_keys(
             with_species_aliases(
-                with_wcvp_family(with_marker_foliage(with_hero_foliage(with_normalized_common_names(purge_non_taxa(table)))))
+                with_wcvp_family(with_marker_foliage(with_hero_season(with_hero_foliage(with_normalized_common_names(purge_non_taxa(table))))))
             ),
             published=published_species_keys(),
         )
-    )
+    ))
 
 
 def merge_with_existing(existing: pa.Table | None, new_rows: list[dict]) -> pa.Table:
@@ -726,6 +728,7 @@ def upload_to_gcs(local_path: str, gcs_uri: str) -> None:
     """Upload *local_path* to *gcs_uri* using the google-cloud-storage Python library."""
     from google.cloud import storage as gcs
 
+    assert_packed_shades(pq.read_table(local_path))
     print(f"[info] uploading {local_path} → {gcs_uri}", file=sys.stderr)
     # Parse gs://bucket/path
     if not gcs_uri.startswith("gs://"):
@@ -783,6 +786,10 @@ SCHEMA = pa.schema([
     ("foliage_colors",        pa.list_(pa.string())),
     ("fall_foliage_colors",   pa.list_(pa.string())),
     ("trunk_color",           pa.string()),
+    ("leaf_drop_timing",      pa.string()),
+    ("leaf_out_timing",       pa.string()),
+    # Packed from the shades above by every writer (enrichment/_shade_palette.py).
+    *PACKED_FIELDS,
     ("is_complete",           pa.bool_()),
     ("enriched_at",           pa.timestamp("us", tz="UTC")),
 ])
@@ -1039,20 +1046,22 @@ if __name__ == "__main__":
             "foliage_colors":       normalize_hex_colors(enrichment.foliage_colors),
             "fall_foliage_colors":  normalize_hex_colors(enrichment.fall_foliage_colors),
             "trunk_color":          normalize_hex_color(enrichment.trunk_color),
+            "leaf_drop_timing":     enrichment.leaf_drop_timing,
+            "leaf_out_timing":      enrichment.leaf_out_timing,
             "is_complete":          is_complete,
             "enriched_at":          datetime.now(tz=timezone.utc),
         })
 
         # Periodic checkpoint flush
         if local_mode and len(new_rows) % args.flush_every == 0:
-            checkpoint = merge_with_existing(existing_table, new_rows)
+            checkpoint = with_packed_shades(merge_with_existing(existing_table, new_rows))
             pq.write_table(checkpoint, args.output)
             print(
                 f"  [checkpoint] {len(new_rows)} new rows written to {args.output}",
                 file=sys.stderr,
             )
     
-    merged = merge_with_existing(existing_table, new_rows)
+    merged = with_packed_shades(merge_with_existing(existing_table, new_rows))
 
     if existing_table is not None and len(existing_table) > 0 and new_rows:
         new_species_set = {row["species"] for row in new_rows}

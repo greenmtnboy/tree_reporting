@@ -11,7 +11,7 @@ import {
 } from '../lib/treeDots'
 import { DEFAULT_CROWN_WIDTH, MAX_CROWN_WIDTH, REACH_FADE, TREE_RIM_DARKEN } from '../lib/treeCrowns'
 import { NOTABLE_GLOW_ALPHA, NOTABLE_GLOW_PX, NOTABLE_GLOW_RGB } from '../lib/notableGlow'
-import { leafOffBit } from '../lib/foliageSeason'
+import { dayOfYear, isBare, seasonTable, type SeasonTable } from '../lib/foliageSeason'
 import { mapDate } from '../lib/mapDate'
 
 /** A bare dot: the alpha of its wash. */
@@ -282,10 +282,10 @@ interface Chunk {
   rowid: Uint32Array
   /** This chunk's notable rows, as indices here: their attribute's `.w` is set and they glow. */
   notable: Uint32Array
-  /** The months each tree is bare (lib/foliageSeason; bit 0 January). */
+  /** Each tree's leaf code (lib/foliageSeason leafCode). */
   leafOff: Uint16Array
-  /** The month bit the attributes were uploaded for: the bare flag is baked into `.w`, so a new month re-uploads them. */
-  month: number
+  /** The day of the year the attributes were uploaded for: the bare flag is baked into `.w`, so a new day re-uploads them. */
+  day: number
   /** A row's index here by its rowid; -1 for a row the current filter leaves out. */
   indexByRowid: Int32Array
   palette: string[]
@@ -757,7 +757,7 @@ export class TreeDotsLayer implements CustomLayerInterface {
         rowid: batch.rowid.subarray(from, to),
         notable: notableIn(batch.notable, from, to),
         leafOff: batch.leafOff.subarray(from, to),
-        month: 0,
+        day: -1,
         indexByRowid: new Int32Array(),
         palette: batch.palette, colorKey: batch.colorKey, grid: batch.grids[s],
         uploadPoints: true, uploadColors: true,
@@ -774,7 +774,7 @@ export class TreeDotsLayer implements CustomLayerInterface {
 
   // --- Drawing ---
 
-  private upload(gl: GL2, chunk: Chunk, month: number) {
+  private upload(gl: GL2, chunk: Chunk, day: number, season: SeasonTable) {
     if (!chunk.gpu) {
       chunk.gpu = this.createGpu(gl)
       chunk.uploadPoints = chunk.uploadColors = true
@@ -787,13 +787,13 @@ export class TreeDotsLayer implements CustomLayerInterface {
       gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW)
       chunk.uploadPoints = false
     }
-    if (chunk.month !== month) chunk.uploadColors = true
+    if (chunk.day !== day) chunk.uploadColors = true
     if (chunk.uploadColors) {
       const attr = new Uint8Array(chunk.count * 4)
       for (let i = 0; i < chunk.count; i++) { attr[i * 4] = chunk.color[i]; attr[i * 4 + 1] = chunk.dbh[i]; attr[i * 4 + 2] = chunk.crown[i] }
       for (const i of chunk.notable) attr[i * 4 + 3] = 1
-      for (let i = 0; i < chunk.count; i++) if (chunk.leafOff[i] & month) attr[i * 4 + 3] += 2
-      chunk.month = month
+      for (let i = 0; i < chunk.count; i++) if (isBare(chunk.leafOff[i], season)) attr[i * 4 + 3] += 2
+      chunk.day = day
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu.attr)
       gl.bufferData(gl.ARRAY_BUFFER, attr, gl.STATIC_DRAW)
       chunk.uploadColors = false
@@ -846,8 +846,8 @@ export class TreeDotsLayer implements CustomLayerInterface {
     const g = gl as GL2
     this.freeDropped(g)
     if (!this.map || !this.circleProgram) return
-    const month = leafOffBit(mapDate())
-    for (const chunk of this.chunks.values()) this.upload(g, chunk, month)
+    const date = mapDate(), day = dayOfYear(date), season = seasonTable(date)
+    for (const chunk of this.chunks.values()) this.upload(g, chunk, day, season)
   }
 
   render(gl: WebGLRenderingContext | WebGL2RenderingContext, matrix: Parameters<CustomLayerInterface['render']>[1]) {

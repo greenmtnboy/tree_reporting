@@ -105,7 +105,7 @@
         </div>
 
         <div class="dash-card dash-span-l summary-species-card summary-profile-card">
-          <SpeciesProfile v-if="selectedRow" :row="selectedRow" :count-line="selectedCountLine" compact>
+          <SpeciesProfile v-if="selectedRow" :row="selectedRow" :count-line="selectedCountLine" :latitude="cityLatitude" compact>
             <template #actions>
               <router-link class="dash-link-btn" :to="speciesExplorerRoute">Open in the species explorer</router-link>
               <button class="dash-link-btn" @click="filterToSelectedSpecies">
@@ -249,6 +249,7 @@ const embeddedDashboardGroup = useEmbeddedDashboardGroup({
 })
 
 const cityFilter = ref<CityCode | null>(null)
+const cityLatitude = computed(() => cityFilter.value ? (cityConfig as Record<string, { center: number[] }>)[cityFilter.value]?.center[1] ?? null : null)
 const emptyChartIds = reactive(new Set<string>())
 const coverage = reactive<Record<string, number | null>>({})
 const dashboardContextParameters = computed(() => buildDashboardContextParameters(cityFilter.value))

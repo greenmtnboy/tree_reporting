@@ -105,7 +105,7 @@ export interface TreeCrownColumns {
   height: Float64Array
   /** 1 on a notable tree (a proper name or a blurb); absent reads as none. */
   notable?: Uint8Array
-  /** The months the tree is bare (lib/foliageSeason leafOffSql; bit 0 January); absent reads as never. */
+  /** Each tree's leaf code (lib/foliageSeason leafCode); absent reads as never bare. */
   leafOff?: Uint16Array
 }
 

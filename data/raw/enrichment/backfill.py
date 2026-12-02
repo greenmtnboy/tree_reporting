@@ -121,6 +121,7 @@ ROLLUP_PARQUET = (
 # Local filename derived from the GCS URI, e.g. "tree_enrichment_v2.parquet"
 _DEFAULT_OUTPUT = os.path.basename(ENRICHMENT_GCS_URI)
 from enrichment._foliage_colors import fetch_leaf_colors
+from enrichment._shade_palette import with_packed_shades
 from enrichment._tree_enrichment_helpers import (
     convert_length_range_to_feet,
     map_tree_form,
@@ -167,6 +168,7 @@ PROVIDER_FIELDS: dict[str, frozenset[str]] = {
         "bloom_months", "wildlife_value", "fire_risk", "tree_form",
         "usda_zone_min", "usda_zone_max", "native_ecoregions",
         "foliage_colors", "fall_foliage_colors", "trunk_color",
+        "leaf_drop_timing", "leaf_out_timing",
     }),
 }
 
@@ -336,6 +338,8 @@ def run_llm_provider(species: str, client, print_llm_context: bool = False) -> d
         "foliage_colors":      normalize_hex_colors(enrichment.foliage_colors),
         "fall_foliage_colors": normalize_hex_colors(enrichment.fall_foliage_colors),
         "trunk_color":         normalize_hex_color(enrichment.trunk_color),
+        "leaf_drop_timing":    enrichment.leaf_drop_timing,
+        "leaf_out_timing":     enrichment.leaf_out_timing,
     }
 
 
@@ -774,7 +778,7 @@ def _write_table(rows: list[dict], path: str) -> None:
             r["enriched_at"] = datetime.datetime.now(tz=datetime.timezone.utc)
         cleaned.append(r)
 
-    table = pa.Table.from_pylist(cleaned, schema=SCHEMA)
+    table = with_packed_shades(pa.Table.from_pylist(cleaned, schema=SCHEMA))
     pq.write_table(table, path)
 
 

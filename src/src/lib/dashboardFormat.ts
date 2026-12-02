@@ -1,5 +1,7 @@
 /** Number and name formatting shared by the dashboard pages' own cards. */
 
+import { localMonth } from './foliageSeason'
+
 const integer = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
 export function formatCount(value: number | null | undefined): string {
@@ -78,12 +80,13 @@ export function isGenusOnly(species: string): boolean {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export function formatBloomMonths(value: unknown): string | null {
+/** Bloom months as they fall at `latitude`: the stored ones are the northern calendar's (lib/foliageSeason localMonth). */
+export function formatBloomMonths(value: unknown, latitude: number | null = null): string | null {
   const list = Array.isArray(value) ? value : value && typeof (value as { toArray?: unknown }).toArray === 'function'
     ? (value as { toArray: () => unknown[] }).toArray()
     : null
   if (!list || !list.length) return null
-  const months = [...new Set(list.map(Number).filter((m) => Number.isInteger(m) && m >= 1 && m <= 12))].sort((a, b) => a - b)
+  const months = [...new Set(list.map(Number).filter((m) => Number.isInteger(m) && m >= 1 && m <= 12).map((m) => localMonth(m, latitude)))].sort((a, b) => a - b)
   if (!months.length) return null
   if (months.length === 12) return 'Year-round'
   const contiguous = months.every((m, i) => i === 0 || m === months[i - 1] + 1)

@@ -21,10 +21,13 @@ from shared.ingest import SPECIES_SENTINELS, sanitize_species  # noqa: E402
 from enrichment._foliage_colors import (  # noqa: E402
     FOLIAGE_COLUMNS,
     HERO_FOLIAGE,
+    HERO_SEASON,
+    SEASON_COLUMNS,
     dominant_colors,
     is_leaf_pixel,
     leaf_colors_from_pixels,
     with_hero_foliage,
+    with_hero_season,
 )
 from enrichment._tree_enrichment_helpers import normalize_hex_color, normalize_hex_colors  # noqa: E402
 
@@ -100,6 +103,26 @@ def test_hero_fills_only_what_is_empty():
 def test_hero_leaves_a_table_with_no_hero_untouched():
     table = _table({"species": "Newtaxon alba", "foliage_colors": None, "fall_foliage_colors": None, "trunk_color": None})
     assert with_hero_foliage(table) is table
+
+
+def test_hero_season_keys_and_values_are_what_the_table_holds():
+    for species, (drop, leaf_out) in HERO_SEASON.items():
+        assert sanitize_species(species) == species, species
+        assert drop in {"early", "mid", "late", "marcescent"} and leaf_out in {"early", "mid", "late"}, species
+        assert not HERO_FOLIAGE.get(species) or HERO_FOLIAGE[species].get("fall_foliage_colors"), f"{species}: a hero evergreen has no timing"
+
+
+def test_hero_season_fills_only_what_is_empty():
+    schema = pa.schema([("species", pa.string()), *((name, pa.string()) for name in SEASON_COLUMNS)])
+    table = with_hero_season(pa.Table.from_pylist([
+        {"species": "Quercus palustris", "leaf_drop_timing": None, "leaf_out_timing": "mid"},
+        {"species": "Newtaxon alba", "leaf_drop_timing": None, "leaf_out_timing": None},
+    ], schema=schema))
+    rows = {row["species"]: row for row in table.to_pylist()}
+    assert rows["Quercus palustris"] == {"species": "Quercus palustris", "leaf_drop_timing": "marcescent", "leaf_out_timing": "mid"}
+    assert rows["Newtaxon alba"]["leaf_drop_timing"] is None
+    without = _table({"species": "Quercus palustris", "foliage_colors": None, "fall_foliage_colors": None, "trunk_color": None})
+    assert with_hero_season(without) is without
 
 
 # ── from a leaf photo ──────────────────────────────────────────────────────────

@@ -13,7 +13,7 @@
 import { tileIndexSql, WEB_MERCATOR_MAX, WEB_MERCATOR_WORLD } from './cityTables'
 import { CROWN_BYTE_PER_M, DRAW_CHUNK_MAX_CELLS, DRAW_CHUNK_MIN_M, buildPickGrid, lngLatFrom3857, type PickGrid } from '../lib/treeDots'
 import { MAX_CROWN_WIDTH } from '../lib/treeCrowns'
-import { speciesCodeSql, type FoliageLookup } from '../lib/foliageSeason'
+import { seasonHashSql, speciesCodeSql, type FoliageLookup, type SeasonTable, type ShadeLookup } from '../lib/foliageSeason'
 
 /** A chunk's draw grid without its order: the points are already stored in it. */
 export type ChunkGrid = Pick<PickGrid, 'cell' | 'cols' | 'rows' | 'start'>
@@ -101,7 +101,7 @@ export interface PointChunkBatch {
    * than a byte per tree on the page.
    */
   notable: Uint32Array
-  /** The months the tree is bare (lib/foliageSeason FoliageLookup; bit 0 January): the dots draw it bare in them. */
+  /** Each tree's leaf code (lib/foliageSeason leafCode; 0 never bare): the dots draw it bare when `isBare` says so. */
   leafOff: Uint16Array
   /**
    * Each chunk's 512 m draw grid. A chunk's rows are stored in its grid's
@@ -186,12 +186,12 @@ export function crownByteSql(alias = 'tf'): string {
 }
 
 /**
- * Each row's leaf-off months (lib/foliageSeason), its rows grouped by chunk as `bucketByChunk`
+ * Each row's leaf code (lib/foliageSeason), its rows grouped by chunk as `bucketByChunk`
  * leaves them. The lookup reads latitude and longitude by whole degree, so a chunk inside one
  * 1-degree cell (nearly all: a chunk is ~10 km) gives every tree its centre's answer; only a
  * chunk across a degree line works each tree's position out, from metres off its origin.
  */
-export function chunkLeafOff(lookup: FoliageLookup, keys: readonly number[], offsets: Uint32Array, x: Float32Array, y: Float32Array, species: Int32Array): Uint16Array {
+export function chunkLeafOff(lookup: FoliageLookup, keys: readonly number[], offsets: Uint32Array, x: Float32Array, y: Float32Array, species: Int32Array, hash: Uint8Array): Uint16Array {
   const out = new Uint16Array(species.length)
   for (let s = 0; s < keys.length; s++) {
     const [originX, originY] = chunkOrigin(keys[s])
@@ -201,10 +201,28 @@ export function chunkLeafOff(lookup: FoliageLookup, keys: readonly number[], off
     const lng = (west + east) / 2, lat = (south + north) / 2
     for (let i = offsets[s]; i < offsets[s + 1]; i++) {
       if (!lookup.mayDrop(species[i])) continue
-      if (whole) { out[i] = lookup.leafOff(species[i], lat, lng); continue }
+      if (whole) { out[i] = lookup.leafCode(species[i], lat, lng, hash[i]); continue }
       const [treeLng, treeLat] = lngLatFrom3857(originX + x[i], originY + y[i])
-      out[i] = lookup.leafOff(species[i], treeLat, treeLng)
+      out[i] = lookup.leafCode(species[i], treeLat, treeLng, hash[i])
     }
+  }
+  return out
+}
+
+/** The rows a point read hands over for the worker to colour itself (`shadeColors`). */
+export type SeasonRows = { species: Int32Array; seasonHash: Uint8Array; shadeBits: Uint8Array; seasonRow: Uint8Array }
+
+/**
+ * Each row's palette index from the leaf-shade lookup on `table`'s day:
+ * the colour read the desktop's dots would otherwise ask DuckDB for, one
+ * tree at a time over a block (lib/foliageSeason ShadeLookup).
+ */
+export function shadeColors(lookup: ShadeLookup, rows: SeasonRows, table: SeasonTable, palette: readonly string[], unknownColor: string): Uint8Array {
+  const unknown = Math.max(0, palette.indexOf(unknownColor))
+  const indices = lookup.paletteIndices(palette, 0)
+  const out = new Uint8Array(rows.species.length)
+  for (let i = 0; i < out.length; i++) {
+    out[i] = lookup.colorIndex(rows.species[i], rows.seasonRow[i], rows.seasonHash[i], rows.shadeBits[i], table, indices, unknown)
   }
   return out
 }
@@ -225,16 +243,20 @@ SELECT
   ${crownByteSql()} AS crown,
   CAST(COALESCE(tf.notable, false) AS UTINYINT) AS notable,
   ${speciesCode ? speciesCodeSql('tf') : '-1'} AS species_code,
+  ${speciesCode ? seasonHashSql('tf') : '0'} AS season_hash,
+  ${speciesCode ? 'tf.shade_bits' : '0'} AS shade_bits,
+  ${speciesCode ? 'tf.season_row' : '0'} AS season_row,
   ${color.expr} AS color
 FROM ${src.from}${color.join}
 WHERE ${src.where}${chunkFilterSql(keys)}`
 }
 
 /** The same chunks' colours alone. */
-export function pointChunkColorsSql(src: PointRowSource, keys: readonly number[], colorExpr: string, palette: readonly string[]): string {
+export function pointChunkColorsSql(src: PointRowSource, keys: readonly number[], colorExpr: string, palette: readonly string[], season = false): string {
   const color = paletteIndexSql(colorExpr, palette)
+  const columns = season ? `, ${speciesCodeSql('tf')} AS species_code, ${seasonHashSql('tf')} AS season_hash, tf.shade_bits, tf.season_row` : ''
   return `${src.prelude} __unused AS (SELECT 1)
-SELECT ${chunkKeySql()} AS chunk, tf.rn AS rowid, ${color.expr} AS color
+SELECT ${chunkKeySql()} AS chunk, tf.rn AS rowid, ${color.expr} AS color${columns}
 FROM ${src.from}${color.join}
 WHERE ${src.where}${chunkFilterSql(keys)}`
 }

@@ -561,9 +561,10 @@ name and refreshes on the fits' weekly watermark.
 The browser does not join it per tree. The worker builds a lookup once per
 world (`FoliageLookup`, `src/src/lib/foliageSeason.ts`) keyed by the code of
 the world's species ENUM, and the crown and dot reads return that code
-(`enum_code`) instead of joining a species table. Each tree's leaf-off
-months come from the lookup and a latitude-by-month table baked at module
-load (`SEASON_BANDS`). Until the file is published, a species keeps the
+(`enum_code`) and four bits of the tree's id hash instead of joining a
+species table. Each tree's leaf code (its latitude row and its drop and
+leaf-out ranks) comes from the lookup, and is read against the day's season
+table (`seasonTable`), which the colour SQL also reads (`seasonCountsSql`). Until the file is published, a species keeps the
 enrichment's own answer.
 
 ## The world's geo blocks (`world_tree_blocks.preql`, `world/publish_blocks.py`)

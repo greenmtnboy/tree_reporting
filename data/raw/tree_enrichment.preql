@@ -71,7 +71,7 @@ property species.coastal_tolerance bool;
 property species.salt_tolerance bool;
 property species.pollution_tolerance string; # low | moderate | high
 
-property species.bloom_months list<int>; # 1-12
+property species.bloom_months list<int>; # 1-12, Northern Hemisphere calendar: a tree south of the equator blooms six months out (src/src/lib/foliageSeason.ts localMonths)
 property species.wildlife_value enum<string>['low', 'moderate', 'high'];
 property species.fire_risk enum<string>['low', 'moderate', 'high'];
 
@@ -95,6 +95,15 @@ property species.trunk_photo_attribution string; # attribution text for the full
 property species.foliage_colors list<string>; # growing-season leaf shade(s), most common first; usually one green, a second for a purple-leaved or blue-green species
 property species.fall_foliage_colors list<string>; # autumn leaf shade(s) before drop; empty for an evergreen
 property species.trunk_color string; # mature bark shade
+# When a deciduous species turns and drops, and leafs out, against the other trees where it stands; the map
+# spreads each tree's change across the local window by this and its tree id (src/src/lib/foliageSeason.ts).
+property species.leaf_drop_timing enum<string>['early', 'mid', 'late', 'marcescent']; # marcescent: dead leaves held into winter
+property species.leaf_out_timing enum<string>['early', 'mid', 'late'];
+# The shades above as the map draws them, packed at publish time (enrichment/_shade_palette.py): the growing,
+# autumn and bare lists in that order, snapped to the fine and the overview palettes, and each list's length.
+property species.leaf_shades list<string>;
+property species.leaf_shades_overview list<string>;
+property species.leaf_shade_counts list<int>;
 
 auto tree_eco_region<- unnest(native_ecoregions);
 
@@ -143,6 +152,11 @@ root datasource raw_tree_enrichment (
     ?foliage_colors,
     ?fall_foliage_colors,
     ?trunk_color,
+    ?leaf_drop_timing,
+    ?leaf_out_timing,
+    ?leaf_shades,
+    ?leaf_shades_overview,
+    ?leaf_shade_counts,
     enriched_at,
 )
 grain (species)
@@ -190,6 +204,11 @@ datasource tree_enrichment (
     ?foliage_colors,
     ?fall_foliage_colors,
     ?trunk_color,
+    ?leaf_drop_timing,
+    ?leaf_out_timing,
+    ?leaf_shades,
+    ?leaf_shades_overview,
+    ?leaf_shade_counts,
     enriched_at,
 )
 grain (species)

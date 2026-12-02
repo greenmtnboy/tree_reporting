@@ -95,7 +95,9 @@ class TreeEnrichment(BaseModel):
     bloom_months: list[int] = Field(
         default_factory=list,
         description=(
-            "Blooming months as integers 1-12. Convert season text into months. "
+            "Blooming months as integers 1-12 in the Northern Hemisphere calendar. Convert season text into "
+            "months. For a species whose sources give Southern Hemisphere timing (most Australian, New Zealand, "
+            "South African and South American natives), shift each month by six (October becomes April). "
             "Return [] if bloom timing is unknown."
         ),
     )
@@ -128,6 +130,23 @@ class TreeEnrichment(BaseModel):
         description=(
             "Mature bark colour as one CSS hex string '#rrggbb': grey-brown for most trees, white for a paper "
             "birch, cinnamon for a madrone, mottled cream-olive for a plane. None if unknown."
+        ),
+    )
+    leaf_drop_timing: Optional[Literal["early", "mid", "late", "marcescent"]] = Field(
+        None,
+        description=(
+            "For a deciduous tree, when it colours and drops its leaves compared with other street trees in the same "
+            "city: early (black walnut, horse chestnut, honey locust, dogwood), mid (most maples, ash, linden), late "
+            "(willow oak, Callery pear, bald cypress, London plane), marcescent (holds dead brown leaves into winter: "
+            "pin oak, beech, young oaks). None for an evergreen or when unknown."
+        ),
+    )
+    leaf_out_timing: Optional[Literal["early", "mid", "late"]] = Field(
+        None,
+        description=(
+            "For a deciduous tree, when it leafs out in spring compared with other street trees in the same city: "
+            "early (willows, Callery pear, horse chestnut, birches), mid (most maples, lindens, elms), late (oaks, "
+            "ash, black locust, honey locust, catalpa). None for an evergreen or when unknown."
         ),
     )
     tree_form: Literal["broadleaf", "conifer", "palm", "columnar", "ornamental", "spreading", "weeping", "multi_trunk", "shrub", "default"] = Field(

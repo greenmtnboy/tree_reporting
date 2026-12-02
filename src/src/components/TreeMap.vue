@@ -262,7 +262,7 @@
             <span class="tc-label">Sun exposure</span><span class="tc-value">{{ formatSunExposure(selectedTree.sun_exposure) }}</span>
           </template>
           <template v-if="selectedTree.bloom_months?.length">
-            <span class="tc-label">Bloom period</span><span class="tc-value">{{ formatBloomMonths(selectedTree.bloom_months) }}</span>
+            <span class="tc-label">Bloom period</span><span class="tc-value">{{ formatBloomMonths(selectedBloomMonths) }}</span>
           </template>
           <template v-if="selectedTree.wildlife_value != null">
             <span class="tc-label">Wildlife value</span><span class="tc-value">{{ formatTitleCase(selectedTree.wildlife_value) }}</span>
@@ -428,7 +428,7 @@ import { CROWN_ZOOM_START, validTreeHeight } from '../lib/treeCrowns'
 import { resolveTreeScale } from '../lib/treeScale'
 import TreeScaleFigure from './TreeScaleFigure.vue'
 import { applyMapUrlFilters, DBH_LEGEND, hasMapUrlFilters, MAP_FILTER_FIELDS, readMapColorBy, readMapUrlFilters } from '../lib/mapUrlFilters'
-import { FOLIAGE_LEGEND_NOTE, FOLIAGE_PHASE_LABEL, foliagePhase, speciesShadeSql } from '../lib/foliageSeason'
+import { dayOfYear, FOLIAGE_LEGEND_NOTE, FOLIAGE_PHASE_LABEL, foliagePhase, localMonths, speciesShadeSql } from '../lib/foliageSeason'
 import { MAP_DATE_PARAM, mapDateChoice, parseMapDate } from '../lib/mapDate'
 import { notableToken, TREES_AT_TOKEN, UNKNOWN_SHADE_COLOR } from '../workers/cityTables'
 import { blockKey, bookmarkAt, directoryIndex, type WorldDirectory } from '../workers/worldBlocks'
@@ -547,6 +547,7 @@ const {
   setColorOverrideSql,
   setTreeRule,
   setSpeciesShadeSql,
+  setFoliageDate,
   setDbhColors,
   getWorldDirectory,
   setCityContext,
@@ -646,9 +647,12 @@ function chooseMapDate(value: string | null) {
   void router.replace({ query })
 }
 
-// The season the leaf-shade mode paints, from the map's date and the city's
-// hemisphere (cityConfig centres are [lng, lat]).
-const foliagePhaseNow = computed(() => foliagePhase(parseMapDate(mapDateParam.value) ?? new Date(), CITY_CONFIG[mapDisplayCity.value].center[1]))
+// The day the leaf-shade mode paints; each tree's phase is its own (lib/foliageSeason), the legend
+// names the one most of the city's trees are in (cityConfig centres are [lng, lat]).
+const foliageDate = computed(() => parseMapDate(mapDateParam.value) ?? new Date())
+const cityLatitude = computed(() => CITY_CONFIG[mapDisplayCity.value].center[1])
+const foliageDay = computed(() => dayOfYear(foliageDate.value))
+const foliagePhaseNow = computed(() => foliagePhase(foliageDate.value, cityLatitude.value))
 // The trunk scheme is a rule over the row, so it colours trees paged in later; a chat override wins outright.
 // The chat's colours, from a published list or a standing rule.
 const customColors = computed(() => !!colorOverrideSql.value || !!publishedTreeRule.value?.color)
@@ -656,11 +660,11 @@ const customColors = computed(() => !!colorOverrideSql.value || !!publishedTreeR
 const chatScope = computed(() => publishedTreeRule.value ? 'rule' : publishedTreeIdFilterSql.value ? 'answer' : null)
 const dbhColors = computed(() => !customColors.value && mapColorBy.value === 'dbh')
 // The leaf-shade scheme is a per-species table under any override, not a per-tree one.
-const speciesShadeQuery = computed(() => mapColorBy.value === 'foliage' ? speciesShadeSql(foliagePhaseNow.value) : null)
+const speciesShadeQuery = computed(() => mapColorBy.value === 'foliage' ? speciesShadeSql() : null)
 
 /** Everything the worker is configured with: what a change in must redraw the trees. */
 function mapConfigSignature(): string {
-  return JSON.stringify([effectiveMapQuery.value, publishedTreeIdFilterSql.value, colorOverrideSql.value, publishedTreeRule.value, dbhColors.value, speciesShadeQuery.value])
+  return JSON.stringify([effectiveMapQuery.value, publishedTreeIdFilterSql.value, colorOverrideSql.value, publishedTreeRule.value, dbhColors.value, speciesShadeQuery.value, foliageDay.value])
 }
 let configuredSignature: string | null = null
 
@@ -679,6 +683,8 @@ function configureMapQuery(): Promise<boolean> {
     const rule = publishedTreeRule.value
     const dbh = dbhColors.value
     configuredSignature = mapConfigSignature()
+    await setFoliageDate(foliageDate.value)
+    if (!current()) return false
     await setSpeciesShadeSql(speciesShadeQuery.value)
     if (!current()) return false
     await setDbhColors(dbh)
@@ -1683,6 +1689,12 @@ function formatBloomMonths(months: number[] | null) {
   return normalized.map((value) => MONTH_LABELS[value - 1]).join(', ')
 }
 
+/** The species' bloom months as they fall here: the enrichment's are the northern calendar's. */
+const selectedBloomMonths = computed(() => {
+  const months = selectedTree.value?.bloom_months
+  return months ? localMonths(Array.from(months), cityLatitude.value) : null
+})
+
 /** The species' recorded shades as swatches: leaf, autumn leaf, bark. */
 const speciesShades = computed(() => {
   const tree = selectedTree.value
@@ -2330,7 +2342,7 @@ watch(flyToTarget, (t) => {
 // --- Watchers ---
 
 // Reload tiles when query, filter, or revision changes
-watch([effectiveMapQuery, publishedTreeIdFilterSql, mapQueryRevision, dbhColors, colorOverrideSql, publishedTreeRule, speciesShadeQuery], async () => {
+watch([effectiveMapQuery, publishedTreeIdFilterSql, mapQueryRevision, dbhColors, colorOverrideSql, publishedTreeRule, speciesShadeQuery, foliageDay], async () => {
   if (!mapRef.value) return
   // The bookmark moved and nothing the map draws did (the trees follow the
   // camera): no refetch, no message, and the trees on screen stay as they are.

@@ -66,7 +66,7 @@
       <!-- One species: its field-guide entry. A genus: its species, ranked. -->
       <div v-if="speciesFilter" class="dash-grid">
         <div class="dash-card dash-span-hero">
-          <SpeciesProfile v-if="profileRow" :row="profileRow" :count-line="profileCountLine">
+          <SpeciesProfile v-if="profileRow" :row="profileRow" :count-line="profileCountLine" :latitude="cityLatitude">
             <template #actions>
               <button class="dash-link-btn" @click="speciesFilter = null">Back to all {{ genusFilter }} species</button>
             </template>
@@ -112,7 +112,7 @@
             />
           </div>
           <div class="dash-card dash-span-l species-list-card species-profile-card">
-            <SpeciesProfile v-if="profileRow" :row="profileRow" :count-line="profileCountLine" compact>
+            <SpeciesProfile v-if="profileRow" :row="profileRow" :count-line="profileCountLine" :latitude="cityLatitude" compact>
               <template #actions>
                 <button class="dash-link-btn" @click="speciesFilter = highlighted">Focus the page on this species</button>
               </template>
@@ -305,6 +305,7 @@ const embeddedDashboardGroup = useEmbeddedDashboardGroup({
 })
 
 const cityFilter = ref<CityCode | null>(null)
+const cityLatitude = computed(() => cityFilter.value ? (cityConfig as Record<string, { center: number[] }>)[cityFilter.value]?.center[1] ?? null : null)
 const genusFilter = ref<string | null>(null)
 const speciesFilter = ref<string | null>(null)
 const genusOptions = ref<FilterOption[]>([])

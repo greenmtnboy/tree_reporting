@@ -64,6 +64,8 @@ const _today = new Date().toLocaleDateString('en-US', {
 })
 
 const _monthNumber = new Date().getMonth() + 1
+// bloom_months is the northern calendar: south of the equator this month is the one six months on.
+const _southernMonthNumber = ((_monthNumber + 5) % 12) + 1
 
 const _cityNames = Object.values(CITY_CONFIG).map((c) => c.name).join(', ')
 
@@ -87,7 +89,7 @@ const ENRICHMENT_CONCEPTS = `- genus (string) / family (string)
 - drought_tolerance (string) - low | moderate | high
 - water_needs (string) - low | moderate | high
 - sun_exposure (list of full_sun | partial_shade | shade)
-- bloom_months (list of month numbers 1-12 in which the species flowers). Test membership with N in bloom_months: trees in bloom this month are WHERE ${_monthNumber} in bloom_months. There is no season concept.
+- bloom_months (list of month numbers 1-12 in which the species flowers, in the Northern Hemisphere calendar). Test membership with N in bloom_months: trees in bloom this month are WHERE ${_monthNumber} in bloom_months in a city north of the equator, and WHERE ${_southernMonthNumber} in bloom_months in one south of it (latitude < 0), where every bloom month falls six months later. When you report a southern city's bloom months, shift each by six. There is no season concept.
 - wildlife_value (string) - low | moderate | high
 - fire_risk (string) - low | moderate | high
 - tree_form (string) - broadleaf | conifer | palm | columnar | ornamental | spreading | weeping | multi_trunk | shrub | default

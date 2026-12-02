@@ -14,7 +14,7 @@ import { initialSpriteBudget, isSoftwareRenderer, nextSpriteBudget, settleStepDo
 import { crownFormIndex, CROWN_UNPACK_GLSL, LEAFLESS_OFFSET } from '../lib/crownShapes'
 import { crownShapeAtlas, loadCrownShapeAtlas, crownCellGLSL, crownTexelsPerUnit, CROWN_COARSE_RANGE, CROWN_FINE_RANGE, FOLIAGE_SHADE } from './treeCrownShapeAtlas'
 import { mapDate } from '../lib/mapDate'
-import { foliagePhase } from '../lib/foliageSeason'
+import { anyBare } from '../lib/foliageSeason'
 import { NOTABLE_GLOW_ALPHA, NOTABLE_GLOW_RGB, NOTABLE_HALO_SCALE, NOTABLE_OUTLINE_RGB, NOTABLE_OUTLINE_WIDTH } from '../lib/notableGlow'
 
 type GL = WebGLRenderingContext | WebGL2RenderingContext
@@ -483,13 +483,13 @@ export class TreeCrownLayer implements CustomLayerInterface {
   }
 
   /**
-   * Start the leafless atlases now when it is winter where the camera is, so they bake while the
+   * Start the leafless atlases now when any tree can be bare where the camera is, so they bake while the
    * trees are still loading: a bare tree is never drawn until its atlas is up (see render), and a
    * first batch that waited on a bake would show its bare trees a beat after the rest.
    */
   private prepareWinter() {
     if (this.bareRequested || !this.map) return
-    if (foliagePhase(mapDate(), this.map.getCenter().lat) === 'bare') this.loadLeafless()
+    if (anyBare(mapDate(), this.map.getCenter().lat)) this.loadLeafless()
   }
 
   private restore = () => {
