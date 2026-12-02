@@ -43,6 +43,10 @@ gs://trilogy_public_models/duckdb/trees/world/v1/
   compress. The worker turns them back into degrees in its scan
   (`worldRowsSql` in `cityTables.ts`), and reads a `format: 1` manifest's
   doubles too, until none is published.
+- **A crown width is written to the centimetre** (`BLOCK_ROUNDED`). An
+  imagery model's estimate is a float32 widened to a double, and its low
+  bits were 3% of San Francisco's block; no inventory records a crown finer
+  than a centimetre.
 - **A tree two inventories both publish** (an OpenStreetMap node inside two
   cities' territories) is written once, to the first city by code. The
   projections carry 15,459 such rows today; drawn from city files they were

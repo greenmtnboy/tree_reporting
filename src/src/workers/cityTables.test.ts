@@ -129,7 +129,7 @@ describe('world tables', () => {
     expect(columns.predicted_crown_width_m).toBe('FLOAT')
     expect(columns.rn).toBe('UINTEGER')
     expect(Object.keys(columns).filter((c) => /tile_z/.test(c)).sort()).toEqual([`xtile_z${TILE_INDEX_ZOOM}`, `ytile_z${TILE_INDEX_ZOOM}`])
-    // The measurements the card and the chat print stay exact.
+    // The measurements the card and the chat print stay decimal (the blocks round a crown to the centimetre).
     expect(columns.diameter_at_breast_height).toBe('DOUBLE')
     expect(columns.crown_width_m).toBe('DOUBLE')
     expect(columns.latitude).toBe('DOUBLE')

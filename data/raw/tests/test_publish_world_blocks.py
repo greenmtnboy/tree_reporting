@@ -147,6 +147,26 @@ def test_a_blocks_position_is_the_projections_to_a_ten_millionth_of_a_degree(con
     assert worst[0] <= 0.5 / pb.COORDINATE_SCALE and worst[1] <= 0.5 / pb.COORDINATE_SCALE
 
 
+def test_a_blocks_crown_width_is_the_projections_to_the_centimetre(con, tmp_path):
+    path = write_projection(con, tmp_path / "usbos.parquet", "USBOS", BOSTON, 50)
+    widened = tmp_path / "widened.parquet"
+    # An imagery estimate as the projections carry it: a float32's value widened to a double.
+    con.execute(
+        f"COPY (SELECT * REPLACE (CAST(CAST(3.0 + hash(tree_id) % 1000 / 7.0 AS FLOAT) AS DOUBLE) AS crown_width_m) "
+        f"FROM read_parquet('{path}')) TO '{widened.as_posix()}' (FORMAT parquet)"
+    )
+    manifest, out = build(con, tmp_path, {"USBOS": widened.as_posix()})
+    files = ", ".join(f"'{(out / pb.block_name(b[0], b[2])).as_posix()}'" for b in manifest["blocks"])
+    rows = con.execute(f"""
+        SELECT b.crown_width_m, p.crown_width_m
+        FROM read_parquet([{files}]) b JOIN read_parquet('{widened.as_posix()}') p USING (tree_id)
+    """).fetchall()
+    assert len(rows) == 50
+    assert any(projected != round(projected, 2) for _, projected in rows)
+    for written, projected in rows:
+        assert written == round(projected, 2)
+
+
 def test_a_blocks_position_is_delta_encoded(con, world):
     """Parquet v2: the scaled position as delta-packed integers, the
     encoding that makes it a few bits a tree in Morton order."""

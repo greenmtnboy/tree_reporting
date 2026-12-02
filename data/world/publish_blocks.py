@@ -155,6 +155,11 @@ OPTIONAL_COLUMNS = {"cultivar", "crown_width_m", "height_m", "predicted_height_m
 #: delta-encoded integer of rows in Morton order is a few bits a tree. The
 #: build keeps the projection's degrees (COLUMNS) and converts as it writes.
 COORDINATE_SCALE = 10_000_000
+#: Measurements a block rounds as it writes them, to this many decimals of a
+#: metre. An imagery model's crown estimate is a float32 widened to a double:
+#: its low bits are not a measurement, and a centimetre is finer than any
+#: inventory records a crown. 3% of San Francisco's block.
+BLOCK_ROUNDED = {"crown_width_m": 2}
 #: The columns of a block file as written: COLUMNS with the position scaled.
 BLOCK_COLUMNS = tuple(
     (f"{name}_e7", "INTEGER") if name in ("latitude", "longitude") else (name, kind) for name, kind in COLUMNS
@@ -405,10 +410,14 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     `cities`), the vocabulary's name and the notable files' names by city
     code (only cities with a notable tree)."""
     (out / "blocks").mkdir(parents=True, exist_ok=True)
-    names = ", ".join(
-        f"CAST(round({name} * {COORDINATE_SCALE}) AS INTEGER) AS {name}_e7" if name in ("latitude", "longitude") else name
-        for name, _ in COLUMNS
-    )
+    def written(name: str) -> str:
+        if name in ("latitude", "longitude"):
+            return f"CAST(round({name} * {COORDINATE_SCALE}) AS INTEGER) AS {name}_e7"
+        if name in BLOCK_ROUNDED:
+            return f"round({name}, {BLOCK_ROUNDED[name]}) AS {name}"
+        return name
+
+    names = ", ".join(written(name) for name, _ in COLUMNS)
     options = f"FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {ROW_GROUP_SIZE}"
     block_options = f"{options}, PARQUET_VERSION {BLOCK_PARQUET_VERSION}"
 
