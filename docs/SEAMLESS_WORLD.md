@@ -32,6 +32,17 @@ gs://trilogy_public_models/duckdb/trees/world/v1/
   published it, in the projection's columns less its watermark and the
   notable text (`tree_name`, `significance`, `significance_source`). Rows are in
   Morton order of their z20 tile, so a phone's z14 cell is one run of rows.
+- **A block's position is two integers**, `latitude_e7` and `longitude_e7`:
+  whole ten-millionths of a degree (about a centimetre), written with
+  Parquet v2's encodings (manifest `format: 2`). The projection's doubles
+  were a third of a block, their low bits noise below any survey's
+  precision; delta-packed over rows in Morton order they are a few bits a
+  tree. Measured on 2026-12-02 over the 43 blocks around San Francisco
+  (1.04M trees): 27.6 MB as doubles, 18.8 MB as integers (−32%); the rest of
+  a block is mostly `tree_id`, whose 20- and 36-character hashes do not
+  compress. The worker turns them back into degrees in its scan
+  (`worldRowsSql` in `cityTables.ts`), and reads a `format: 1` manifest's
+  doubles too, until none is published.
 - **A tree two inventories both publish** (an OpenStreetMap node inside two
   cities' territories) is written once, to the first city by code. The
   projections carry 15,459 such rows today; drawn from city files they were

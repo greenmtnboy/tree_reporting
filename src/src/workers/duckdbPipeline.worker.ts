@@ -50,6 +50,7 @@ import {
   WEB_MERCATOR_MAX,
   WEB_MERCATOR_WORLD,
   blockCellSql,
+  setBlockPositions,
   colorSql,
   dropWorldTablesSql,
   notableRelationSql,
@@ -941,6 +942,8 @@ async function loadWorld(early?: EarlyFiles): Promise<void> {
   if (!conn || !db) return
   const t0 = nowMs()
   const manifest = parseWorldManifest(await (early?.manifest ?? fetchWorldManifest()))
+  // Before any block is read: the scan's position columns follow the manifest.
+  setBlockPositions(manifest.format >= 2 ? 'e7' : 'degrees')
   const vocab = await (early?.vocab ?? fetchWorldFile(manifest.vocab))
   const vocabKb = Math.round(vocab.byteLength / 1024)
   const timings: Array<[string, number]> = []

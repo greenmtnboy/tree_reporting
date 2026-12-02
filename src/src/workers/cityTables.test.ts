@@ -14,6 +14,8 @@ import {
   PUBLISHED_TREES_VIEW,
   VOCAB_KINDS,
   WORLD_BLOCK_COLUMNS,
+  COORDINATE_SCALE,
+  setBlockPositions,
   treeKeySql,
   TILE_INDEX_ZOOM,
   TREES_TABLE,
@@ -84,8 +86,10 @@ describe('world tables', () => {
     vocab = file('vocab.parquet')
     const block = (values: string) => `
       SELECT * REPLACE (
-        CAST(diameter_at_breast_height AS DOUBLE) AS diameter_at_breast_height, CAST(latitude AS DOUBLE) AS latitude,
-        CAST(longitude AS DOUBLE) AS longitude, CAST(crown_width_m AS DOUBLE) AS crown_width_m,
+        CAST(diameter_at_breast_height AS DOUBLE) AS diameter_at_breast_height,
+        -- Written as the pipeline writes it: whole ten-millionths of a degree.
+        CAST(round(latitude_e7 * ${COORDINATE_SCALE}) AS INTEGER) AS latitude_e7,
+        CAST(round(longitude_e7 * ${COORDINATE_SCALE}) AS INTEGER) AS longitude_e7, CAST(crown_width_m AS DOUBLE) AS crown_width_m,
         CAST(predicted_crown_width_m AS FLOAT) AS predicted_crown_width_m,
         CAST(height_m AS FLOAT) AS height_m, CAST(predicted_height_m AS FLOAT) AS predicted_height_m
       ) FROM (VALUES ${values}) v(${WORLD_BLOCK_COLUMNS.join(', ')})`
@@ -141,6 +145,32 @@ describe('world tables', () => {
     expect(sf.map((r) => [r.tree_id, r.rn])).toEqual([['sf-1', 0], ['sf-2', 1], ['sf-3', 2], ['sf-4', 3], ['sf-5', 4]])
     const bos = await rows(`SELECT tree_id FROM ${windowCellTable(key(BOS))} WHERE rn = 1`)
     expect(bos.map((r) => r.tree_id)).toEqual(['bos-2'])
+  })
+
+  test('a format-1 block, its position stored as doubles, reads to the same rows and degrees', async () => {
+    await conn.run(`COPY (SELECT * EXCLUDE (latitude_e7, longitude_e7),
+        latitude_e7 / ${COORDINATE_SCALE}.0 AS latitude, longitude_e7 / ${COORDINATE_SCALE}.0 AS longitude
+      FROM read_parquet('${file('sf.parquet')}')) TO '${file('sf_v1.parquet')}' (FORMAT PARQUET)`)
+    const at = cellAt(SF[0], SF[1])
+    const cell = cellKey(at.x, at.y)
+    const read = async (name: string, table: string) => {
+      const staging = windowStagingSql(table, [file(name)], [cell], cellsBounds([cell]), CELL_ZOOM)
+      await conn.run(staging.create)
+      const out = await rows(`SELECT tree_id, latitude, longitude, rn FROM ${table} ORDER BY rn`)
+      await conn.run(`DROP TABLE ${table}`)
+      return out
+    }
+    const scaled = await read('sf.parquet', 'staging_e7')
+    setBlockPositions('degrees')
+    try {
+      const doubles = await read('sf_v1.parquet', 'staging_degrees')
+      expect(scaled.length).toBeGreaterThan(0)
+      expect(doubles).toEqual(scaled)
+      // The degrees are the ones written, to the unit they were stored in.
+      expect(Number(scaled[0].latitude)).toBeCloseTo(37.76, 7)
+    } finally {
+      setBlockPositions('e7')
+    }
   })
 
   test('the trees view presents the published schema as VARCHAR over every block held and drops unplaced rows', async () => {

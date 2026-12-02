@@ -9,8 +9,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createNodeDuckDB } from './nodeDuckDB'
-import { WORLD_BLOCK_COLUMNS, VOCAB_KINDS } from '../cityTables'
-import { BLOCK_ZOOM } from '../worldBlocks'
+import { COORDINATE_SCALE, WORLD_BLOCK_COLUMNS, VOCAB_KINDS } from '../cityTables'
+import { BLOCK_ZOOM, WORLD_MANIFEST_FORMAT } from '../worldBlocks'
 
 export const FIXTURE_DIR = mkdtempSync(join(tmpdir(), 'tree-worker-wasm-')).replace(/\\/g, '/')
 
@@ -139,8 +139,12 @@ export async function writeWorld(cities: string[], build = '0'): Promise<{ block
   const n = 2 ** 20
   const lat = 'LEAST(GREATEST(latitude, -85.05112878), 85.05112878)'
   const sources = cities.map((city) => `'${fixtureParquetUrls.cityBrowserParquetUrl(city)}'`).join(', ')
+  // As publish_blocks.py writes them: the position in whole ten-millionths of a degree.
+  const columns = WORLD_BLOCK_COLUMNS.map((column) => column.endsWith('_e7')
+    ? `CAST(round(${column.replace(/_e7$/, '')} * ${COORDINATE_SCALE}) AS INTEGER) AS ${column}`
+    : column)
   conn.query(`CREATE TABLE world AS
-    SELECT ${WORLD_BLOCK_COLUMNS.join(', ')},
+    SELECT ${columns.join(', ')},
       CAST(floor(((longitude + 180.0) / 360.0) * ${n}) AS INTEGER) AS xt,
       CAST(floor((1.0 - ln(tan(radians(${lat})) + 1.0 / cos(radians(${lat}))) / pi()) / 2.0 * ${n}) AS INTEGER) AS yt
     FROM read_parquet([${sources}], union_by_name = true)
@@ -158,7 +162,7 @@ export async function writeWorld(cities: string[], build = '0'): Promise<{ block
   }
   for (const key of perBlock.keys()) {
     conn.query(`COPY (SELECT ${WORLD_BLOCK_COLUMNS.join(', ')} FROM world WHERE ${block} = ${key} ORDER BY (yt >> 6), (xt >> 6), tree_id)
-      TO '${WORLD_DIR}/blocks/${key}-${hash(key)}.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096)`)
+      TO '${WORLD_DIR}/blocks/${key}-${hash(key)}.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096, PARQUET_VERSION V2)`)
   }
   const vocab = `vocab-${hash(0)}.parquet`
   conn.query(`COPY (${Object.values(VOCAB_KINDS).map((column) =>
@@ -172,7 +176,7 @@ export async function writeWorld(cities: string[], build = '0'): Promise<{ block
   const trees = [...perBlock.values()].reduce((sum, b) => sum + b.rows, 0)
   conn.close()
   writeFileSync(`${WORLD_DIR}/manifest.json`, JSON.stringify({
-    format: 1,
+    format: WORLD_MANIFEST_FORMAT,
     generated_at: `2026-11-09T06:00:0${build}+00:00`,
     block_zoom: BLOCK_ZOOM,
     columns: WORLD_BLOCK_COLUMNS,

@@ -96,8 +96,59 @@ export const VOCAB_KINDS: Record<Exclude<keyof typeof CITY_ENUM_TYPES, 'form'>, 
 export const WORLD_BLOCK_COLUMNS = [
   'tree_id', 'city', 'data_source', 'species', 'cultivar', 'display_name', 'tree_form', 'notable', 'plant_date',
   'diameter_at_breast_height', 'crown_width_m', 'predicted_crown_width_m', 'height_m', 'predicted_height_m',
-  'latitude', 'longitude', 'submission_photo_url',
+  'latitude_e7', 'longitude_e7', 'submission_photo_url',
 ] as const
+
+/**
+ * A block's position, in whole units of this many per degree (`latitude_e7`,
+ * `longitude_e7`; COORDINATE_SCALE in data/world/publish_blocks.py). Every
+ * read below turns them back into degrees, so nothing past the scan sees them.
+ */
+export const COORDINATE_SCALE = 10_000_000
+
+/**
+ * How the blocks of the manifest in hand store a position: `e7` from format 2,
+ * `degrees` (doubles named `latitude`, `longitude`) from format 1. Set by the
+ * worker as it loads a manifest, so a map deployed ahead of the first format-2
+ * build still reads the live one; the format-1 path goes once no published
+ * manifest is format 1.
+ */
+export type BlockPositions = 'e7' | 'degrees'
+let blockPositions: BlockPositions = 'e7'
+
+export function setBlockPositions(positions: BlockPositions): void {
+  blockPositions = positions
+}
+
+/** The block columns a scan names, for the manifest in hand. */
+function blockScanColumns(): string[] {
+  if (blockPositions === 'e7') return [...WORLD_BLOCK_COLUMNS]
+  return WORLD_BLOCK_COLUMNS.map((column) => column.replace(/_e7$/, ''))
+}
+
+/** A position column as the blocks store it. */
+function blockStoredColumn(axis: 'latitude' | 'longitude'): string {
+  return blockPositions === 'e7' ? `${axis}_e7` : axis
+}
+
+/** A position column of the scan, in degrees. */
+function blockPositionSql(axis: 'latitude' | 'longitude'): string {
+  return blockPositions === 'e7' ? `(${axis}_e7 / ${COORDINATE_SCALE}.0)` : axis
+}
+
+/**
+ * A box as the scan's own filter, on the stored columns so the parquet reader
+ * prunes row groups by their statistics. Widened to whole units outward: a
+ * tree on the box's edge is never dropped.
+ */
+function blockBoxSql(box: { west: number; east: number; south: number; north: number }): string {
+  if (blockPositions === 'degrees') {
+    return `AND latitude BETWEEN ${box.south} AND ${box.north} AND longitude BETWEEN ${box.west} AND ${box.east}`
+  }
+  const lo = (value: number) => Math.floor(value * COORDINATE_SCALE)
+  const hi = (value: number) => Math.ceil(value * COORDINATE_SCALE)
+  return `AND latitude_e7 BETWEEN ${lo(box.south)} AND ${hi(box.north)} AND longitude_e7 BETWEEN ${lo(box.west)} AND ${hi(box.east)}`
+}
 
 const sqlString = (value: string) => `'${value.replace(/'/g, "''")}'`
 
@@ -205,7 +256,7 @@ export function windowStagingSql(
   box: { west: number; east: number; south: number; north: number },
   cellZoom: number,
 ): { create: string; counts: string } {
-  const where = `AND latitude BETWEEN ${box.south} AND ${box.north} AND longitude BETWEEN ${box.west} AND ${box.east}`
+  const where = blockBoxSql(box)
   return {
     create: `CREATE TABLE ${staging} AS
     SELECT * FROM (${worldRowsSql(files, where)}) chunk
@@ -251,11 +302,15 @@ function worldRowsSql(files: string[] | null, where: string): string {
   const clampedLat = 'LEAST(GREATEST(CAST(t.latitude AS DOUBLE), -85.05112878), 85.05112878)'
   const lng = 'CAST(t.longitude AS DOUBLE)'
   const n = 2 ** TILE_INDEX_ZOOM
+  // The scan's columns with the position in degrees, under the names the
+  // rest of the read uses whichever way the blocks store it.
+  const others = WORLD_BLOCK_COLUMNS.filter((column) => !column.endsWith('_e7'))
+  const scanned = blockScanColumns().filter((column) => !/^(latitude|longitude)(_e7)?$/.test(column))
   const source = files === null
-    ? `SELECT ${WORLD_BLOCK_COLUMNS.map((column) => `NULL AS ${column}`).join(', ')}, CAST(0 AS BIGINT) AS file_row_number`
-    : `SELECT ${WORLD_BLOCK_COLUMNS.join(', ')}, file_row_number
+    ? `SELECT ${[...others, 'latitude', 'longitude'].map((column) => `NULL AS ${column}`).join(', ')}, CAST(0 AS BIGINT) AS file_row_number`
+    : `SELECT ${scanned.join(', ')}, ${blockPositionSql('latitude')} AS latitude, ${blockPositionSql('longitude')} AS longitude, file_row_number
       FROM read_parquet([${files.map(sqlString).join(', ')}], file_row_number = true)
-      WHERE latitude IS NOT NULL AND longitude IS NOT NULL ${where}`
+      WHERE ${blockStoredColumn('latitude')} IS NOT NULL AND ${blockStoredColumn('longitude')} IS NOT NULL ${where}`
   return `
     WITH source AS (
       ${source}

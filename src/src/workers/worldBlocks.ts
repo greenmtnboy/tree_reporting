@@ -17,7 +17,13 @@
 /** The zoom of a block; the manifest states its own and the loader refuses another. */
 export const BLOCK_ZOOM = 12
 const BLOCKS_PER_AXIS = 2 ** BLOCK_ZOOM
-export const WORLD_MANIFEST_FORMAT = 1
+/**
+ * The format the pipeline writes (FORMAT in data/world/publish_blocks.py):
+ * 2 stores a block's position as whole ten-millionths of a degree. The map
+ * also reads format 1, the doubles, until no published manifest is one.
+ */
+export const WORLD_MANIFEST_FORMAT = 2
+const READABLE_FORMATS = new Set([1, WORLD_MANIFEST_FORMAT])
 
 export type WorldCity = {
   code: string
@@ -40,6 +46,8 @@ export type WorldBlock = {
 export type WorldManifest = {
   /** Identifies the build: the generation time and the vocabulary. */
   id: string
+  /** How its blocks store a position (cityTables.ts `setBlockPositions`). */
+  format: number
   generatedAt: string
   trees: number
   /** The vocabulary file's name under the world's base URL. */
@@ -109,13 +117,14 @@ export function parseWorldManifest(json: unknown): WorldManifest {
     cities?: { code: string; name: string; center: [number, number]; trees: number; blocks: number; notable?: string | null }[]
     blocks?: [number, number, string, number[]][]
   }
-  if (!m || m.format !== WORLD_MANIFEST_FORMAT) throw new Error(`World manifest format ${m?.format} is not ${WORLD_MANIFEST_FORMAT}`)
+  if (!m || !READABLE_FORMATS.has(m.format as number)) throw new Error(`World manifest format ${m?.format} is not one this map reads (${[...READABLE_FORMATS].join(', ')})`)
   if (m.block_zoom !== BLOCK_ZOOM) throw new Error(`World blocks are z${m.block_zoom}; this map reads z${BLOCK_ZOOM}`)
   if (!m.vocab || !Array.isArray(m.blocks) || !Array.isArray(m.cities)) throw new Error('World manifest is incomplete')
   const blocks = new Map<number, WorldBlock>()
   for (const [key, rows, hash, cities] of m.blocks) blocks.set(key, { key, rows, hash, cities })
   return {
     id: `${m.generated_at}|${m.vocab}`,
+    format: m.format as number,
     generatedAt: String(m.generated_at),
     trees: Number(m.trees),
     vocab: m.vocab,

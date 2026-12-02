@@ -275,7 +275,9 @@ describe('parquet schema', () => {
       const columns = (await conn.runAndReadAll(`SELECT column_name FROM (DESCRIBE SELECT * FROM read_parquet('${url}'))`))
         .getRowObjects().map((r) => String(r.column_name))
       // The blocks may carry more than the worker reads: a column is published before the map reads it (#224).
-      expect(columns).toEqual(expect.arrayContaining([...WORLD_BLOCK_COLUMNS]))
+      // A format-1 manifest's blocks store the position as doubles under the plain names.
+      const expected = manifest.format >= 2 ? [...WORLD_BLOCK_COLUMNS] : WORLD_BLOCK_COLUMNS.map((c) => c.replace(/_e7$/, ''))
+      expect(columns).toEqual(expect.arrayContaining(expected))
       const rows = (await conn.runAndReadAll(`SELECT count(*) AS n, count(DISTINCT tree_id) AS ids FROM read_parquet('${url}')`)).getRowObjects()[0]
       expect([Number(rows.n), Number(rows.ids)]).toEqual([block!.rows, block!.rows])
       const kinds = (await conn.runAndReadAll(`SELECT DISTINCT kind FROM read_parquet('${worldFileUrl(manifest.vocab)}') ORDER BY 1`))

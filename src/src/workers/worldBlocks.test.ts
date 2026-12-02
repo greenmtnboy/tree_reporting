@@ -55,7 +55,10 @@ describe('world blocks', () => {
     const block = manifest.blocks.get(keyAt(BOSTON))!
     expect(blockFile(block)).toBe(`blocks/${keyAt(BOSTON)}-aaaaaaaaaaaaaaaa.parquet`)
     expect(manifest.id).toContain('vocab-0123456789abcdef.parquet')
-    expect(() => parseWorldManifest({ ...manifestJson(), format: 2 })).toThrow(/format/)
+    // Format 2 stores positions scaled; format 1, the doubles, is still read.
+    expect(parseWorldManifest({ ...manifestJson(), format: 2 }).format).toBe(2)
+    expect(parseWorldManifest({ ...manifestJson(), format: 1 }).format).toBe(1)
+    expect(() => parseWorldManifest({ ...manifestJson(), format: 3 })).toThrow(/format/)
     expect(() => parseWorldManifest({ ...manifestJson(), block_zoom: 11 })).toThrow(/z11/)
     expect(() => parseWorldManifest(null)).toThrow()
   })

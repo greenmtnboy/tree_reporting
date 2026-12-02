@@ -84,7 +84,11 @@ from publish_homepage import (  # noqa: E402
     now_iso, pinned,
 )
 
-FORMAT = 1
+#: 2: a block's position is `latitude_e7` / `longitude_e7`, whole
+#: ten-millionths of a degree (about a centimetre), not the projection's
+#: doubles, and its pages use Parquet v2's encodings. Format 1 wrote the
+#: doubles; the worker reads either (src/src/workers/cityTables.ts).
+FORMAT = 2
 PREFIX = "duckdb/trees/world/v1"
 MANIFEST = f"{PREFIX}/manifest.json"
 #: The block grid: Web Mercator tiles at this zoom. The frontend's point
@@ -115,7 +119,8 @@ DEFAULT_MEMORY_LIMIT = "2500MB"
 MANIFEST_CACHE_CONTROL = "public,max-age=300"
 IMMUTABLE_CACHE_CONTROL = "public,max-age=31536000,immutable"
 
-#: The columns of a block, in order: the projection's, less its watermark and
+#: The columns of a block row as the build holds it (BLOCK_COLUMNS is the file,
+#: its position scaled), in order: the projection's, less its watermark and
 #: the notable text. A tree's own name and blurb are null on nearly every row,
 #: so they live in the city's notable file (NOTABLE_COLUMNS), read when a
 #: notable tree's card opens, never in a block every resident row carries.
@@ -145,6 +150,18 @@ COLUMNS = (
 )
 #: Columns a projection built before they existed may lack; read as null.
 OPTIONAL_COLUMNS = {"cultivar", "crown_width_m", "height_m", "predicted_height_m", "submission_photo_url", "notable"}
+#: A block's position: whole units of this many per degree. A double's low
+#: bits were a third of a block and below any survey's precision; a
+#: delta-encoded integer of rows in Morton order is a few bits a tree. The
+#: build keeps the projection's degrees (COLUMNS) and converts as it writes.
+COORDINATE_SCALE = 10_000_000
+#: The columns of a block file as written: COLUMNS with the position scaled.
+BLOCK_COLUMNS = tuple(
+    (f"{name}_e7", "INTEGER") if name in ("latitude", "longitude") else (name, kind) for name, kind in COLUMNS
+)
+#: Parquet's v2 writer: delta-packed integers, byte-stream-split floats and
+#: delta-length strings, where v1 wrote them plain. Blocks only.
+BLOCK_PARQUET_VERSION = "V2"
 #: The string columns the worker stores as ENUMs (CITY_ENUM_TYPES in
 #: src/src/workers/cityTables.ts), as `kind` in the vocabulary file.
 VOCAB_COLUMNS = ("city", "data_source", "species", "cultivar", "display_name")
@@ -388,8 +405,12 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     `cities`), the vocabulary's name and the notable files' names by city
     code (only cities with a notable tree)."""
     (out / "blocks").mkdir(parents=True, exist_ok=True)
-    names = ", ".join(name for name, _ in COLUMNS)
+    names = ", ".join(
+        f"CAST(round({name} * {COORDINATE_SCALE}) AS INTEGER) AS {name}_e7" if name in ("latitude", "longitude") else name
+        for name, _ in COLUMNS
+    )
     options = f"FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {ROW_GROUP_SIZE}"
+    block_options = f"{options}, PARQUET_VERSION {BLOCK_PARQUET_VERSION}"
 
     by_block: dict[int, dict] = {}
     for key, city, rows in con.execute(
@@ -403,7 +424,7 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     for key, entry in by_block.items():
         con.execute(
             f"COPY (SELECT {names} FROM world WHERE block = {key} ORDER BY morton, tree_id) "
-            f"TO '{scratch.as_posix()}' ({options})"
+            f"TO '{scratch.as_posix()}' ({block_options})"
         )
         entry["hash"] = hashlib.sha256(scratch.read_bytes()).hexdigest()[:16]
         scratch.replace(out / block_name(key, entry["hash"]))
@@ -457,7 +478,7 @@ def build_manifest(cities: list[dict], blocks: list[dict], vocab: str, notable: 
         "format": FORMAT,
         "generated_at": generated_at,
         "block_zoom": BLOCK_ZOOM,
-        "columns": [name for name, _ in COLUMNS],
+        "columns": [name for name, _ in BLOCK_COLUMNS],
         "vocab": vocab,
         "trees": sum(block["rows"] for block in blocks),
         "cities": [

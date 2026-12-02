@@ -20,7 +20,7 @@ export type RowGroupSpan = {
   start: number
   end: number
   rows: number
-  /** Minimum and maximum of each DOUBLE or FLOAT column that carries statistics. */
+  /** Minimum and maximum of each numeric column (DOUBLE, FLOAT, INT32, INT64) that carries statistics. */
   ranges: Map<string, { min: number; max: number }>
 }
 
@@ -111,7 +111,7 @@ class Reader {
 }
 
 const utf8 = new TextDecoder()
-const PARQUET_FLOAT = 4, PARQUET_DOUBLE = 5
+const PARQUET_INT32 = 1, PARQUET_INT64 = 2, PARQUET_FLOAT = 4, PARQUET_DOUBLE = 5
 
 /** How many bytes the footer and its trailer take, read from the file's last eight bytes. */
 export function footerLength(tail: Uint8Array): number {
@@ -151,9 +151,14 @@ export function parquetRowGroups(tail: Uint8Array): RowGroupSpan[] {
       const stats = column.get(12) as ThriftStruct | undefined
       const max = stats?.get(5), min = stats?.get(6)
       if (!Array.isArray(path) || !(max instanceof Uint8Array) || !(min instanceof Uint8Array)) continue
-      const number = (bytes: Uint8Array) => type === PARQUET_DOUBLE && bytes.length === 8
-        ? new DataView(bytes.buffer, bytes.byteOffset, 8).getFloat64(0, true)
-        : type === PARQUET_FLOAT && bytes.length === 4 ? new DataView(bytes.buffer, bytes.byteOffset, 4).getFloat32(0, true) : NaN
+      const number = (bytes: Uint8Array) => {
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
+        if (type === PARQUET_DOUBLE && bytes.length === 8) return view.getFloat64(0, true)
+        if (type === PARQUET_FLOAT && bytes.length === 4) return view.getFloat32(0, true)
+        if (type === PARQUET_INT32 && bytes.length === 4) return view.getInt32(0, true)
+        if (type === PARQUET_INT64 && bytes.length === 8) return Number(view.getBigInt64(0, true))
+        return NaN
+      }
       const range = { min: number(min), max: number(max) }
       if (Number.isFinite(range.min) && Number.isFinite(range.max)) ranges.set(path.map((part) => utf8.decode(part as Uint8Array)).join('.'), range)
     }
@@ -171,8 +176,23 @@ export function parquetRowGroups(tail: Uint8Array): RowGroupSpan[] {
 export function rowGroupsInBox(groups: RowGroupSpan[], box: { west: number; east: number; south: number; north: number }): number[] {
   const hits: number[] = []
   for (const [index, group] of groups.entries()) {
-    const lat = group.ranges.get('latitude'), lng = group.ranges.get('longitude')
+    const lat = degreesRange(group, 'latitude'), lng = degreesRange(group, 'longitude')
     if (!lat || !lng || (lat.max >= box.south && lat.min <= box.north && lng.max >= box.west && lng.min <= box.east)) hits.push(index)
   }
   return hits
 }
+
+/**
+ * A row group's range of a position in degrees: the doubles of a format-1
+ * block, or the whole ten-millionths of a format-2 one (`latitude_e7`; see
+ * COORDINATE_SCALE in cityTables.ts), widened by a unit so the scaled box the
+ * engine prunes on never keeps a group this leaves out.
+ */
+function degreesRange(group: RowGroupSpan, axis: 'latitude' | 'longitude'): { min: number; max: number } | undefined {
+  const degrees = group.ranges.get(axis)
+  if (degrees) return degrees
+  const scaled = group.ranges.get(`${axis}_e7`)
+  return scaled && { min: (scaled.min - 1) / E7, max: (scaled.max + 1) / E7 }
+}
+
+const E7 = 10_000_000

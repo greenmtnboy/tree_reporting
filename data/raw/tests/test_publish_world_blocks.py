@@ -125,17 +125,47 @@ def test_every_tree_lands_in_the_block_of_its_own_position(con, world):
     assert manifest["trees"] == 5800 == sum(b[1] for b in manifest["blocks"])
     for key, rows, digest, _cities in manifest["blocks"]:
         path = out / pb.block_name(key, digest)
-        positions = con.execute(f"SELECT longitude, latitude FROM read_parquet('{path.as_posix()}')").fetchall()
+        positions = con.execute(
+            f"SELECT longitude_e7 / {pb.COORDINATE_SCALE}, latitude_e7 / {pb.COORDINATE_SCALE} "
+            f"FROM read_parquet('{path.as_posix()}')"
+        ).fetchall()
         assert len(positions) == rows
         assert {block_key(lon, lat) for lon, lat in positions} == {key}
+
+
+def test_a_blocks_position_is_the_projections_to_a_ten_millionth_of_a_degree(con, world):
+    manifest, out, sources = world
+    files = ", ".join(f"'{(out / pb.block_name(key, digest)).as_posix()}'" for key, _r, digest, _c in manifest["blocks"])
+    worst = con.execute(f"""
+        SELECT max(abs(b.latitude_e7 / {pb.COORDINATE_SCALE} - p.latitude)),
+               max(abs(b.longitude_e7 / {pb.COORDINATE_SCALE} - p.longitude)),
+               count(*)
+        FROM read_parquet([{files}]) b
+        JOIN read_parquet([{", ".join(f"'{path}'" for path in sources.values())}]) p USING (tree_id)
+    """).fetchone()
+    assert worst[2] == manifest["trees"]
+    assert worst[0] <= 0.5 / pb.COORDINATE_SCALE and worst[1] <= 0.5 / pb.COORDINATE_SCALE
+
+
+def test_a_blocks_position_is_delta_encoded(con, world):
+    """Parquet v2: the scaled position as delta-packed integers, the
+    encoding that makes it a few bits a tree in Morton order."""
+    manifest, out, _ = world
+    key, _rows, digest, _ = manifest["blocks"][0]
+    encodings = dict(con.execute(
+        "SELECT path_in_schema, encodings FROM parquet_metadata(?) WHERE path_in_schema IN ('latitude_e7', 'longitude_e7')",
+        [(out / pb.block_name(key, digest)).as_posix()],
+    ).fetchall())
+    assert set(encodings) == {"latitude_e7", "longitude_e7"}
+    assert all("DELTA_BINARY_PACKED" in value for value in encodings.values()), encodings
 
 
 def test_a_block_is_the_projection_columns_without_the_watermark(con, world):
     manifest, out, _ = world
     key, _rows, digest, _ = manifest["blocks"][0]
     described = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{(out / pb.block_name(key, digest)).as_posix()}')").fetchall()
-    assert [(name, kind) for name, kind, *_ in described] == list(pb.COLUMNS)
-    assert manifest["columns"] == [name for name, _ in pb.COLUMNS]
+    assert [(name, kind) for name, kind, *_ in described] == list(pb.BLOCK_COLUMNS)
+    assert manifest["columns"] == [name for name, _ in pb.BLOCK_COLUMNS]
     assert "prediction_inputs_published_through" not in manifest["columns"]
     # The text stays out of the blocks and the vocabulary: it is the notable
     # file's, and a block row carries only the bit.
@@ -163,7 +193,9 @@ def test_rows_are_in_cell_order_so_a_phone_cell_is_one_run(con, world):
     path = (out / pb.block_name(key, digest)).as_posix()
     x, y = pb.tile_sql("longitude", "latitude", 14)
     cells = [row[0] for row in con.execute(
-        f"SELECT {x} * 16384 + {y} FROM read_parquet('{path}', file_row_number = true) ORDER BY file_row_number"
+        f"SELECT {x} * 16384 + {y} FROM (SELECT latitude_e7 / {pb.COORDINATE_SCALE} AS latitude, "
+        f"longitude_e7 / {pb.COORDINATE_SCALE} AS longitude, file_row_number "
+        f"FROM read_parquet('{path}', file_row_number = true)) ORDER BY file_row_number"
     ).fetchall()]
     runs = 1 + sum(1 for a, b in zip(cells, cells[1:]) if a != b)
     assert runs == len(set(cells)), "a z14 cell's rows are split across the file"
@@ -426,7 +458,7 @@ def test_the_blocks_carry_every_column_the_worker_reads():
     lose one only once no released map reads it."""
     source = frontend("workers/cityTables.ts")
     listed = re.search(r"export const WORLD_BLOCK_COLUMNS = \[(.*?)\] as const", source, re.S).group(1)
-    published = {name for name, _ in pb.COLUMNS}
+    published = {name for name, _ in pb.BLOCK_COLUMNS}
     assert set(re.findall(r"'([a-z_]+)'", listed)) <= published
     kinds = re.search(r"export const VOCAB_KINDS[^=]*= \{(.*?)\n\}", source, re.S).group(1)
     assert set(re.findall(r": '([a-z_]+)'", kinds)) <= set(pb.VOCAB_COLUMNS)
