@@ -4,9 +4,10 @@
 # summary answers it by re-summing that country's cities. It is a bound
 # dimension, a table of city to country, not `auto country <- substring(city,
 # 1, 2)`: a filter on that derivation made the planner nest a filtered
-# concept's aggregate inside the grouping CTE (upstream_repro/
-# country_filter_nested_agg), the same family as the derived ecoregion in
-# city_ecoregion.preql's history. src/src/lib/countries.ts follows the same
+# concept's aggregate inside the grouping CTE (pytrilogy#1179;
+# upstream_repro/country_filter_nested_agg), the same family as the derived
+# ecoregion in city_ecoregion.preql's history. Once that is fixed the
+# derivation would do. src/src/lib/countries.ts follows the same
 # prefix rule. `tools/sync_cities.py` writes the rows from the manifests.
 import core;
 
