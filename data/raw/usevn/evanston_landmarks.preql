@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Evanston, Illinois's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USEVN"]` (the whole box, not only the Evanston rows, so a
+# listing whose `City` is corrected into Evanston moves it too), so the weekly
+# landmark lane only rebuilds Evanston's parquet when the register changed.
 root datasource evanston_landmarks_update_time (
     data_updated_through: usevn_landmark_data_updated_through
 )
-file `./evanston_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USEVN');
 
 # Evanston's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

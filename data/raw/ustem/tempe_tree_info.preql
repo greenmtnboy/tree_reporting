@@ -30,7 +30,7 @@ file `../community_update_time.py`;
 root datasource ustem_osm_update_time (
     data_updated_through: ustem_osm_data_updated_through
 )
-file `./tempe_osm_probe.py`;
+file `../osm_probe.py`('USTEM');
 
 root partial datasource tempe_raw_tree_info extends tree_partition (
     data_source: ustem_source,

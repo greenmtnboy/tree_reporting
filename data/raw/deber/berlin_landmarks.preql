@@ -1,9 +1,18 @@
 import ..landmark_common;
 
+# Freshness probe for Berlin's staged Overpass landmarks.
+#
+# Emits the GCS publication time of deber_landmarks_staging.parquet, which only
+# changes when berlin_landmarks_extract.py is re-run and its output uploaded.
+# Overpass is never contacted during a refresh.
+#
+# The watermark is the object's Last-Modified rather than a local file mtime:
+# the staging parquets used to be committed, and git does not preserve mtime, so
+# every fresh clone stamped the checkout time.  A missing object emits the epoch.
 root datasource berlin_landmarks_update_time (
     data_updated_through: deber_landmark_data_updated_through
 )
-file `./berlin_landmarks_probe.py`;
+file `../landmarks_probe.py#staging`('DEBER', 'deber_landmarks_staging.parquet');
 
 # Read from the staged Parquet in GCS, not Overpass: extraction is
 # decoupled from refresh (see the *_landmarks_extract.py sibling and

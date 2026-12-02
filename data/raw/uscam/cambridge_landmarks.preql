@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Cambridge, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USCAM"]` (the whole box, not only Cambridge's rows, so a
+# listing whose `City` is corrected into Cambridge moves it too), so the weekly
+# landmark lane only rebuilds Cambridge's parquet when the register changed.
 root datasource cambridge_landmarks_update_time (
     data_updated_through: uscam_landmark_data_updated_through
 )
-file `./cambridge_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USCAM');
 
 # Cambridge's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

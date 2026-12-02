@@ -49,7 +49,9 @@ import subprocess
 import sys
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from fnmatch import fnmatch
 from pathlib import Path
 from statistics import median
 
@@ -67,15 +69,39 @@ HISTORY = HERE / "portal_cadence.json"
 # outage and halve every measured interval.
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
-# kind -> (glob under a city directory, the [[cloud.job]] key prefix that polls
-# it).  The municipal portals are the point of the exercise; the other two are
-# here because the same question applies to them and the answer is cheap once
-# the runner exists.
+# kind -> (the probe script's file-name pattern, the [[cloud.job]] key prefix
+# that polls it).  The municipal portals are the point of the exercise; the
+# other two are here because the same question applies to them and the answer
+# is cheap once the runner exists.
 KINDS = {
     "portal": ("*_update_time.py", "city-"),
-    "osm": ("*_osm_probe.py", "osm-"),
-    "landmarks": ("*_landmarks_probe.py", "landmarks-"),
+    "osm": ("*osm_probe.py", "osm-"),
+    "landmarks": ("*landmarks_probe.py", "landmarks-"),
 }
+
+# A `file` clause and its static arguments: `file `../osm_probe.py`('USBEL');`.
+FILE_CALL = re.compile(r"file `([^`]+\.py)`(?:\(([^)]*)\))?\s*;")
+ARG = re.compile(r"(?:(\w+)\s*:=\s*)?'((?:[^'\\]|\\.)*)'")
+
+
+@dataclass(frozen=True)
+class Probe:
+    code: str
+    kind: str
+    script: Path
+    args: tuple[str, ...] = ()
+
+    @property
+    def name(self) -> str:
+        return f"{self.script.name}({', '.join(self.args)})" if self.args else self.script.name
+
+    @property
+    def key(self) -> str:
+        # Keyed by probe rather than by city: Boston polls four inventories,
+        # and averaging them would describe none of them.
+        if self.args:
+            return f"{self.kind}:{self.name}"
+        return f"{self.kind}:{self.script.parent.name}/{self.script.name}"
 
 
 def city_dirs() -> list[Path]:
@@ -85,25 +111,42 @@ def city_dirs() -> list[Path]:
     )
 
 
-def probes(kinds: list[str]) -> list[tuple[str, str, Path]]:
-    """(city code, kind, script) for every probe of the requested kinds."""
-    found = []
+def static_args(spelled: str | None) -> tuple[str, ...]:
+    """The argv a call's literals become (`'X', mode := 'y'` is `X --mode y`)."""
+    out: list[str] = []
+    for name, value in ARG.findall(spelled or ""):
+        out.extend([f"--{name}", value] if name else [value])
+    return tuple(out)
+
+
+def probes(kinds: list[str]) -> list[Probe]:
+    """Every probe of the requested kinds a city's models call.
+
+    A probe is either a script in the city's own directory or a shared one
+    called with arguments (`../osm_probe.py`('USBEL')); a shared script called
+    without them (the community probe) is no one city's.
+    """
+    found: set[Probe] = set()
     for city in city_dirs():
-        for kind in kinds:
-            pattern, _prefix = KINDS[kind]
-            for script in sorted(city.glob(pattern)):
-                found.append((city.name.upper(), kind, script))
-    return found
+        for model in city.glob("*.preql"):
+            for path, spelled in FILE_CALL.findall(model.read_text(encoding="utf-8")):
+                script = (city / path).resolve()
+                if not spelled and script.parent != city.resolve():
+                    continue
+                for kind in kinds:
+                    if fnmatch(script.name, KINDS[kind][0]):
+                        found.add(Probe(city.name.upper(), kind, script, static_args(spelled)))
+    return sorted(found, key=lambda p: (p.code, p.kind, p.name))
 
 
-def run_probe(script: Path) -> tuple[datetime | None, str]:
+def run_probe(probe: Probe) -> tuple[datetime | None, str]:
     """Run one probe the way Trilogy does and read its Arrow IPC watermark."""
     try:
         result = subprocess.run(
-            ["uv", "run", str(script)],
+            ["uv", "run", str(probe.script), *probe.args],
             capture_output=True,
             timeout=180,
-            cwd=script.parent,
+            cwd=probe.script.parent,
         )
     except subprocess.TimeoutExpired:
         return None, "timed out"
@@ -302,7 +345,7 @@ def main() -> int:
 
     kinds = list(KINDS) if args.kind == "all" else [args.kind]
     wanted = {code.upper() for code in args.city} if args.city else None
-    targets = [p for p in probes(kinds) if wanted is None or p[0] in wanted]
+    targets = [p for p in probes(kinds) if wanted is None or p.code in wanted]
     if not targets:
         print("no probes matched", file=sys.stderr)
         return 1
@@ -312,13 +355,11 @@ def main() -> int:
     now = datetime.now(timezone.utc)
 
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
-        results = list(pool.map(lambda target: run_probe(target[2]), targets))
+        results = list(pool.map(run_probe, targets))
 
     rows = []
-    for (code, kind, script), (watermark, note) in zip(targets, results):
-        # Keyed by script rather than by city: Boston polls four inventories,
-        # and averaging them would describe none of them.
-        key = f"{kind}:{script.parent.name}/{script.name}"
+    for probe, (watermark, note) in zip(targets, results):
+        code, kind, key = probe.code, probe.kind, probe.key
         seen = history.get(key, [])
         if args.record and watermark is not None:
             stamp = watermark.isoformat()
@@ -331,7 +372,7 @@ def main() -> int:
             {
                 "city": code,
                 "kind": kind,
-                "probe": script.name,
+                "probe": probe.name,
                 "watermark": watermark.isoformat() if watermark else None,
                 "age": human(now - watermark) if watermark else None,
                 "publications_seen": len(seen),

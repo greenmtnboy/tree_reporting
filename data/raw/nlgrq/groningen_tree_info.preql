@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource nlgrq_osm_update_time (
     data_updated_through: nlgrq_osm_data_updated_through
 )
-file `./groningen_osm_probe.py`;
+file `../osm_probe.py`('NLGRQ');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds

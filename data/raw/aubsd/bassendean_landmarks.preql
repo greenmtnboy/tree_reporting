@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Bassendean's heritage list.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the weekly landmark lane
+# only rebuilds Bassendean's parquet when the Town has actually edited its
+# heritage list.
 root datasource bassendean_landmarks_update_time (
     data_updated_through: aubsd_landmark_data_updated_through
 )
-file `./bassendean_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('AUBSD', 'https://services-ap1.arcgis.com/551UnqKK1GZeDKxQ/arcgis/rest/services/Public_TOB_102_Council_Adopted_Heritage_26_Jul_2022_view/FeatureServer/0');
 
 # The Town of Bassendean Heritage List (adopted by Council 26 July 2022), read
 # live from the Town's ArcGIS layer on the same organisation as the trees. An

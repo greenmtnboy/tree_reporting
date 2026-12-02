@@ -31,7 +31,7 @@ file `../community_update_time.py`;
 root datasource nlams_osm_update_time (
     data_updated_through: nlams_osm_data_updated_through
 )
-file `./amsterdam_osm_probe.py`;
+file `../osm_probe.py`('NLAMS');
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass -- extraction is decoupled from refresh (see shared/osm.py and

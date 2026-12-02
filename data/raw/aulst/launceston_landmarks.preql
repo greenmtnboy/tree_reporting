@@ -1,9 +1,17 @@
 import ..landmark_common;
 
+# Freshness probe for Launceston's Tasmanian Heritage Register places.
+#
+# The register layer (`HT/HT_Public/MapServer/0` on theLIST) is a MapServer
+# layer: no `editingInfo`, no date column, and the data.gov.au records for the
+# register carry only a catalogue-harvest date.  So the watermark is a
+# constant, bumped by hand: the day the layer was last reviewed (Vienna's and
+# Copenhagen's contract).  Bump the date argument below after checking the register,
+# and the weekly landmark lane republishes.
 root datasource launceston_landmarks_update_time (
     data_updated_through: aulst_landmark_data_updated_through
 )
-file `./launceston_landmarks_probe.py`;
+file `../landmarks_probe.py#reviewed`('AULST', '2026-11-21');
 
 # Launceston's places on the Tasmanian Heritage Register, read live from
 # Heritage Tasmania's layer on theLIST and cut to the city by the layer's own

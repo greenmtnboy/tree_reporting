@@ -49,7 +49,10 @@ env:
   # raw/tree_position.preql, the shared merge's prune); see requirements.txt.
   # 0.3.541 gzips a bundle whose JSON is over the sync budget (pytrilogy
   # #1114); data/raw/tests/test_cloud_jobs.py measures the bundle that way.
-  TRILOGY_CLI: 'pytrilogy>=0.3.541'
+  # 0.3.554 parses a `file` address called with arguments
+  # (`file \`../osm_probe.py\`('USBEL')`) and sends them to a script that
+  # declares contract 2 (pytrilogy #1172, #1164); the shared probes need both.
+  TRILOGY_CLI: 'pytrilogy>=0.3.554'
   # pytrilogy publishes real platform wheels only for cp311-cp313; the cp314
   # "wheel" is wasm32, so an unpinned interpreter can silently fall back to a
   # slow, fragile source build. Pin to one that has wheels.

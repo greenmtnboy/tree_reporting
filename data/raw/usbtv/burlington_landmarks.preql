@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Burlington VT landmarks.
+#
+# Emits the mtime of burlington_landmarks.csv as the freshness timestamp.
+# If the CSV does not exist, emits Unix epoch so Trilogy treats the
+# parquet as stale and rebuilds it (producing an empty dataset).
 root datasource burlington_landmarks_update_time (
     data_updated_through: usbtv_landmark_data_updated_through
 )
-file `./burlington_landmarks_probe.py`;
+file `../landmarks_probe.py#staging`('USBTV', 'burlington_landmarks.csv');
 
 root partial datasource raw_burlington_landmark_info extends landmark_partition (
 )

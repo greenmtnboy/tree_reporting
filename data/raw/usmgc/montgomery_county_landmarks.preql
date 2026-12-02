@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Montgomery County's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USMGC"]` (the whole box, not only the rows inside the county's
+# polygon), so the weekly landmark lane only rebuilds Montgomery County's parquet when
+# the register changed.
 root datasource montgomery_county_landmarks_update_time (
     data_updated_through: usmgc_landmark_data_updated_through
 )
-file `./montgomery_county_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USMGC');
 
 # Montgomery County's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the county's polygon), read live -- no Nominatim

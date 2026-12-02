@@ -596,7 +596,7 @@ def test_the_landmark_union_is_published_after_its_inputs():
 BUNDLE_INCLUDE = ("*.preql", "*.py", "*.sql", "*.toml", "*.json", "*.csv")
 BUNDLE_DEFAULT_EXCLUDE = ("*/__pycache__/*", "*/.venv/*", "*/tests/*")
 # Mirrors the CLI's own refusal in trilogy/scripts/cloud.py::check_bundle_size
-# (pytrilogy 0.3.541+, the floor .github/workflows/cloud-sync.yml installs):
+# (pytrilogy 0.3.541+; .github/workflows/cloud-sync.yml installs 0.3.554+):
 # the bundle is sent as JSON when that fits `PUBSUB_MAX_BYTES * SAFETY_MARGIN`
 # = 10 MiB * 0.80, and otherwise gzipped, when the *compressed* bytes must fit
 # that same budget and the JSON must stay under the platform's 24 MiB

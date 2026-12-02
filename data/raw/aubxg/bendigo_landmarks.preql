@@ -1,9 +1,18 @@
 import ..landmark_common;
 
+# Freshness probe for Greater Bendigo's Victorian Heritage Register places.
+#
+# The register layer's newest `ufi_created` -- the time Vicmap stamps on a
+# parcel feature when it is added or re-captured -- read as one row sorted
+# descending (`wfs_max_property`), Ballarat's probe.  The layer is statewide
+# and carries no council column, so this watermark moves when Heritage
+# Victoria edits any place in Victoria; that costs a rebuild of a small
+# parquet on the weekly landmark lane, which is cheaper than reading the city
+# boundary here.
 root datasource bendigo_landmarks_update_time (
     data_updated_through: aubxg_landmark_data_updated_through
 )
-file `./bendigo_landmarks_probe.py`;
+file `../landmarks_probe.py#wfs_max_property`('AUBXG', 'https://opendata.maps.vic.gov.au/geoserver/wfs', 'open-data-platform:heritage_register', 'ufi_created', timeout := 180);
 
 # Greater Bendigo's places on the Victorian Heritage Register, read live from
 # Vicmap's open-data WFS and cut to the City of Greater Bendigo with the LGA's

@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Stoughton, WI's historic landmark register.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the weekly landmark lane
+# only rebuilds Stoughton's parquet when the Stoughton Landmarks Commission has
+# actually edited the register.
 root datasource stoughton_landmarks_update_time (
     data_updated_through: ussto_landmark_data_updated_through
 )
-file `./stoughton_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('USSTO', 'https://services7.arcgis.com/iZIPdzAfqdnP9vrA/arcgis/rest/services/Historical_Landmarks_WFL1/FeatureServer/0');
 
 # The Stoughton Landmarks Commission's register is a live ArcGIS layer on the
 # same organisation as the trees, so this reads it directly: no Nominatim

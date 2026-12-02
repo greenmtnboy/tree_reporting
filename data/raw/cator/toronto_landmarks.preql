@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Toronto's Places of Interest and Attractions.
+#
+# The resource's own publication time, through `shared.platforms.ckan.data_last_modified`,
+# so the weekly landmark lane only rebuilds Toronto's parquet when the 178-place
+# list has actually been republished.
 root datasource toronto_landmarks_update_time (
     data_updated_through: cator_landmark_data_updated_through
 )
-file `./toronto_landmarks_probe.py`;
+file `../landmarks_probe.py#ckan`('CATOR', 'ckan0.cf.opendata.inter.prod-toronto.ca', 'f131dbb9-37b6-4e3e-9323-ff7f1c97395d');
 
 # Toronto's 178 Places of Interest and Attractions, on the same CKAN portal as
 # the trees.  Read directly -- no Nominatim geocoding, no committed CSV and no

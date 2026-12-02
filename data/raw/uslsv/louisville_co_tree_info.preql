@@ -31,7 +31,7 @@ file `../community_update_time.py`;
 root datasource uslsv_osm_update_time (
     data_updated_through: uslsv_osm_data_updated_through
 )
-file `./louisville_co_osm_probe.py`;
+file `../osm_probe.py`('USLSV');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns.

@@ -79,7 +79,7 @@ def flagged(tmp_path_factory) -> dict[str, dict]:
     stamp = "TIMESTAMPTZ '2026-11-01 00:00:00+00'"
     sql = re.sub(r"read_parquet\('[^']*ussfo_tree_browser_v[^']*'\)",
                  f"(SELECT {stamp} AS prediction_inputs_published_through)", sql)
-    sql = re.sub(r"uv_run\('[^']*_derived_probe\.py'[^)]*\)", f"(SELECT {stamp} AS data_updated_through)", sql)
+    sql = re.sub(r"uv_run\('[^']*derived_probe\.py'[^)]*\)", f"(SELECT {stamp} AS data_updated_through)", sql)
     model = (RAW_DIR / "city_derived.preql").read_text(encoding="utf-8")
     for name, value in re.findall(r"^const (review_\w+) <- ([-\d.]+);", model, re.M):
         sql = re.sub(rf":{name}\b", value, sql)

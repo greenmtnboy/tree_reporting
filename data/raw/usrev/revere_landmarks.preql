@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Revere, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USREV"]` (the whole box, not only Revere's rows, so a
+# listing whose `City` is corrected into Revere moves it too), so the weekly
+# landmark lane only rebuilds Revere's parquet when the register changed.
 root datasource revere_landmarks_update_time (
     data_updated_through: usrev_landmark_data_updated_through
 )
-file `./revere_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USREV');
 
 # Revere's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

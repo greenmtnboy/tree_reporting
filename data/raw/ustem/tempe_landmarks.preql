@@ -1,9 +1,10 @@
 import ..landmark_common;
 
+
 root datasource tempe_landmarks_update_time (
     data_updated_through: ustem_landmark_data_updated_through
 )
-file `./tempe_landmarks_probe.py`;
+file `../landmarks_probe.py#staging`('USTEM', 'tempe_landmarks.csv');
 
 root partial datasource raw_tempe_landmark_info extends landmark_partition (
 )

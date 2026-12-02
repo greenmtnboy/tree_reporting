@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Perth's heritage list.
+#
+# The layer's own `editingInfo.dataLastEditDate`, so the weekly landmark lane
+# only rebuilds Perth's parquet when the city has actually edited its heritage
+# list.
 root datasource perth_landmarks_update_time (
     data_updated_through: auper_landmark_data_updated_through
 )
-file `./perth_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('AUPER', 'https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/City_of_Perth_Heritage_List_CPS2/FeatureServer/1');
 
 # The City of Perth Heritage List (City Planning Scheme No. 2), read live from
 # the city's ArcGIS layer on the same organisation as the trees. An official

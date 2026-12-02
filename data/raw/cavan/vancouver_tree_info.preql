@@ -31,7 +31,7 @@ file `../community_update_time.py`;
 root datasource cavan_osm_update_time (
     data_updated_through: cavan_osm_data_updated_through
 )
-file `./vancouver_osm_probe.py`;
+file `../osm_probe.py`('CAVAN');
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass -- extraction is decoupled from refresh (see shared/osm.py and

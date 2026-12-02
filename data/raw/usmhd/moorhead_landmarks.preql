@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Moorhead, Minnesota's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USMHD"]` (the whole box, Fargo's rows too, so a listing whose
+# `City` is corrected into Moorhead moves it), so the weekly landmark lane only
+# rebuilds Moorhead's parquet when the register has changed there.
 root datasource moorhead_landmarks_update_time (
     data_updated_through: usmhd_landmark_data_updated_through
 )
-file `./moorhead_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USMHD');
 
 # Moorhead's National Register of Historic Places listings (the National Park
 # Service's register, cut to the City's box and its `City = Moorhead` rows;

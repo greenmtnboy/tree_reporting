@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource ussmo_osm_update_time (
     data_updated_through: ussmo_osm_data_updated_through
 )
-file `./santa_monica_osm_probe.py`;
+file `../osm_probe.py`('USSMO');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds

@@ -42,7 +42,7 @@ file `../community_update_time.py`;
 root datasource caedm_osm_update_time (
     data_updated_through: caedm_osm_data_updated_through
 )
-file `./edmonton_osm_probe.py`;
+file `../osm_probe.py`('CAEDM');
 
 root partial datasource edmonton_raw_tree_info extends tree_partition (
     data_source: caedm_source,

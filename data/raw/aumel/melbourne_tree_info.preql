@@ -76,7 +76,7 @@ file `../community_update_time.py`;
 root datasource aumel_osm_update_time (
     data_updated_through: aumel_osm_data_updated_through
 )
-file `./melbourne_osm_probe.py`;
+file `../osm_probe.py`('AUMEL');
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass -- extraction is decoupled from refresh (see shared/osm.py and

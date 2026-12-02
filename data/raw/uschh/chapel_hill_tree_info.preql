@@ -31,7 +31,7 @@ file `../community_update_time.py`;
 root datasource uschh_osm_update_time (
     data_updated_through: uschh_osm_data_updated_through
 )
-file `./chapel_hill_osm_probe.py`;
+file `../osm_probe.py`('USCHH');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns.

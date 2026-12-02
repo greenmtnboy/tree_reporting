@@ -1,9 +1,10 @@
 import ..landmark_common;
 
+
 root datasource athens_landmarks_update_time (
     data_updated_through: grath_landmark_data_updated_through
 )
-file `./athens_landmarks_probe.py`;
+file `../landmarks_probe.py#staging`('GRATH', 'grath_landmarks_staging.parquet');
 
 # Curated + Nominatim-geocoded (see athens_landmarks_geocode.py): Greece's
 # national monuments registry has no machine-readable export, and the city

@@ -11,8 +11,8 @@ Object publication time rather than a column inside the objects, for the reason
 data watermark still republishes the object, and this notices. Every HEAD
 carries a cache-buster (the bucket serves `Cache-Control: max-age=3600`).
 
-Each city's probe is a two-line script beside its model,
-`raw/{code}/{slug}_derived_probe.py`, calling `main(code)`; a missing object or
+Every city's probe is the one script `raw/derived_probe.py`, called with the
+city's code (``file `../derived_probe.py`('USBEL')``); a missing object or
 a transport failure degrades to the epoch through `UpstreamUnavailable`, and the
 city sits the tick out.
 """
@@ -23,9 +23,10 @@ import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
+import pyarrow as pa
 import requests
 
-from shared.ingest import UpstreamUnavailable, emit_freshness
+from shared.ingest import UpstreamUnavailable, freshness_table
 
 DATA_VERSION = "2"
 TREES_BASE_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees"
@@ -61,5 +62,5 @@ def newest_input_publication(city_code: str) -> datetime:
     return max(published_at(label, url) for label, url in city_inputs(city_code).items())
 
 
-def main(city_code: str) -> None:
-    emit_freshness(city_code, lambda: newest_input_publication(city_code), label=f"{city_code} derived inputs")
+def derived_freshness(city_code: str) -> pa.Table:
+    return freshness_table(city_code, lambda: newest_input_publication(city_code), label=f"{city_code} derived inputs")

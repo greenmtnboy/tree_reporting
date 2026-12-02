@@ -159,7 +159,7 @@ file `../community_update_time.py`;
 root datasource {lc}_osm_update_time (
     data_updated_through: {lc}_osm_data_updated_through
 )
-file `./{slug}_osm_probe.py`;
+file `../osm_probe.py`('{code}');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds
@@ -384,38 +384,6 @@ if __name__ == "__main__":
     extract_city(CITY_CODE, CITY_NAME)
 '''
 
-OSM_PROBE = '''#!/usr/bin/env -S uv run
-# /// script
-# requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
-# ///
-"""Freshness probe for {name}'s OSM staging parquet.
-
-Emits the GCS publication time of {lc}_osm_staging.parquet, which only moves
-when an extraction is republished -- that is the moment the city's Parquet
-becomes stale.  Never Overpass's own `osm_base` timestamp: it advances every
-minute and would rebuild the city on every tick.  A missing object emits the
-epoch (sits out the run) rather than raising.
-"""
-
-from datetime import datetime
-from pathlib import Path
-
-import sys
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit_freshness, staging_modified_at
-
-STAGING_NAME = "{lc}_osm_staging.parquet"
-
-
-def modified_at() -> datetime:
-    return staging_modified_at(STAGING_NAME)
-
-
-if __name__ == "__main__":
-    emit_freshness("{code}", modified_at, label="{code} OSM staging")
-'''
-
 OSM_STAGING_MODEL = '''# Scheduled OSM extraction for {name}, run by the `osm-{lc}` [[cloud.job]] in
 # ../trilogy.toml. Everything shared with the other cities -- the canonical tree
 # concepts, the Overpass freshness probe, and why extraction is a separate job
@@ -486,7 +454,6 @@ def build(args) -> Edits:
     e.write_file(city / f"{slug}_tree_info.py", TREE_INGEST.format(**fields), what="tree ingest (stub)")
     e.write_file(city / f"{slug}_update_time.py", UPDATE_TIME.format(**fields), what="freshness probe (stub)")
     e.write_file(city / f"{slug}_osm_extract.py", OSM_EXTRACT.format(**fields), what="OSM extract shim")
-    e.write_file(city / f"{slug}_osm_probe.py", OSM_PROBE.format(**fields), what="OSM freshness probe")
     e.write_file(city / f"{slug}_landmarks.preql", LANDMARK_MODEL.format(**fields), what="landmark model (stub)")
     e.write_file(
         DATA / "osm_staging" / f"{lc}_osm_staging.preql",
@@ -660,7 +627,7 @@ def main() -> None:
 
 Then check the wiring:
 
-  cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.541" --with "duckdb<2" --with requests python -m pytest tests -q
+  cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb<2" --with requests python -m pytest tests -q
   cd data && trilogy refresh --dry-run raw/{args.code.lower()}/{args.slug}_tree_info.preql
   cd data && trilogy refresh --dry-run osm_staging/{args.code.lower()}_osm_staging.preql
 

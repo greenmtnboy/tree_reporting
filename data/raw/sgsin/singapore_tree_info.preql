@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource sgsin_osm_update_time (
     data_updated_through: sgsin_osm_data_updated_through
 )
-file `./singapore_osm_probe.py`;
+file `../osm_probe.py`('SGSIN');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds

@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Austin's historic landmark register.
+#
+# `rowsUpdatedAt` of the "Historical Landmarks" dataset (`8k49-bptr`) on
+# data.austintexas.gov, so the weekly landmark lane only rebuilds Austin's
+# parquet when the Planning Department's feed has actually changed the rows.
 root datasource austin_landmarks_update_time (
     data_updated_through: usaus_landmark_data_updated_through
 )
-file `./austin_landmarks_probe.py`;
+file `../landmarks_probe.py#socrata`('USAUS', 'data.austintexas.gov', '8k49-bptr');
 
 # The city's register of designated historic landmarks is a live Socrata
 # dataset on the same portal as the trees, so this reads it directly: no

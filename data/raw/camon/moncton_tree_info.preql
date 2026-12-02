@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource camon_osm_update_time (
     data_updated_through: camon_osm_data_updated_through
 )
-file `./moncton_osm_probe.py`;
+file `../osm_probe.py`('CAMON');
 
 root partial datasource moncton_raw_tree_info extends tree_partition (
     data_source: camon_source,

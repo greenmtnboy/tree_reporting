@@ -1,9 +1,11 @@
 import ..landmark_common;
 
+# Freshness probe for Milan's parks (DS3018): the resource's publication time,
+# through `shared.platforms.ckan.data_last_modified`.
 root datasource milan_landmarks_update_time (
     data_updated_through: itmil_landmark_data_updated_through
 )
-file `./milan_landmarks_probe.py`;
+file `../landmarks_probe.py#ckan`('ITMIL', 'dati.comune.milano.it', '66f1237d-e456-4432-9cdc-4f1384a15069');
 
 # Milan's parks and gardens, a named-point layer on the same portal as the
 # monumental-tree register (milan_landmarks.py).

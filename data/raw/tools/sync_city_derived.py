@@ -1,4 +1,4 @@
-"""Write every city's derived job: its model, its probe, its job and its ordering.
+"""Write every city's derived job: its model, its job and its ordering.
 
 Run after adding a city, or after changing what a city's derived file says
 (from data/raw):
@@ -10,10 +10,11 @@ Each city in MUNICIPAL_DATA_SOURCES gets (city_derived.preql says why):
   raw/{code}/{slug}_tree_derived.preql   its predictions, browser projection,
                                          vocabulary and review flags, extending city_derived.preql's
                                          templates over its own published parquet
-  raw/{code}/{slug}_derived_probe.py     its watermark (shared/city_derived.py)
   a `derived-{code}` [[cloud.job]]       on its city job's cron and memory
 
-and raw/tree_predictions_source.preql lists every city's predictions file, for
+Every model's watermark is the one script raw/derived_probe.py, called with
+the city's code (shared/city_derived.py says what it measures). And
+raw/tree_predictions_source.preql lists every city's predictions file, for
 the consumers that read all of them (the crown rollup).
 
 The jobs sit between the `# >>> sync_city_derived: jobs` markers in
@@ -70,7 +71,7 @@ def has_heights(code: str) -> bool:
 
 
 def model(code: str) -> str:
-    lc, slug = code.lower(), city_model(code).name.removesuffix("_tree_info.preql")
+    lc = code.lower()
     return f"""# {code}'s predictions and browser projection, from its own published parquet.
 # Written by tools/sync_city_derived.py: edit that, not this. city_derived.preql
 # says what each part is.
@@ -83,7 +84,7 @@ root datasource {city_output(code)} extends published_city_trees (
 file f`https://storage.googleapis.com/{BUCKET}/{lc}_tree_info_v{{data_version}}.parquet`;
 
 root datasource {lc}_derived_inputs extends city_derived_inputs ()
-file `./{slug}_derived_probe.py`;
+file `../derived_probe.py`('{code}');
 
 datasource {lc}_tree_predictions extends city_tree_predictions ()
 {target(lc, "tree_predictions")}
@@ -149,25 +150,6 @@ file [
 """
 
 
-def probe(code: str) -> str:
-    return f'''#!/usr/bin/env -S uv run
-# /// script
-# requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
-# ///
-"""{code}'s derived-tables watermark. Written by tools/sync_city_derived.py; see shared/city_derived.py."""
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.city_derived import main  # noqa: E402
-
-if __name__ == "__main__":
-    main("{code}")
-'''
-
-
 def city_job(code: str, toml_text: str) -> dict:
     parsed = tomllib.loads(toml_text)
     return next(j for j in parsed["cloud"]["job"] if j["key"] == f"city-{code.lower()}")
@@ -203,7 +185,6 @@ def planned() -> dict[Path, str]:
         path = city_model(code)
         slug = path.name.removesuffix("_tree_info.preql")
         files[path.with_name(f"{slug}_tree_derived.preql")] = model(code)
-        files[path.with_name(f"{slug}_derived_probe.py")] = probe(code)
     files[PREDICTIONS_SOURCE] = predictions_source()
     toml_text = TOML.read_text(encoding="utf-8")
     files[TOML] = replace_block(toml_text, JOBS_MARKERS, jobs_block(toml_text))

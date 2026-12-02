@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource fihel_osm_update_time (
     data_updated_through: fihel_osm_data_updated_through
 )
-file `./helsinki_osm_probe.py`;
+file `../osm_probe.py`('FIHEL');
 
 root partial datasource helsinki_raw_tree_info extends tree_partition (
     data_source: fihel_source,

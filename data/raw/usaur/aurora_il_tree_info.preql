@@ -31,7 +31,7 @@ file `../community_update_time.py`;
 root datasource usaur_osm_update_time (
     data_updated_through: usaur_osm_data_updated_through
 )
-file `./aurora_il_osm_probe.py`;
+file `../osm_probe.py`('USAUR');
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns.

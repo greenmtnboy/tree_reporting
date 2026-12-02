@@ -6,7 +6,8 @@ NOT a uv inline script — a regular importable module, like `shared.ingest`.
 **Not a refresh-time ingest.** This is the extraction pass the refresh pipeline
 reads *from*.  It queries Overpass for `natural=tree` nodes in a city's
 bounding box, normalises them to the canonical tree schema, and publishes
-`{code}_osm_staging.parquet` to GCS; `{city}_osm_probe.py` reports that
+`{code}_osm_staging.parquet` to GCS; `raw/osm_probe.py`, called with the city's
+code from its tree model, reports that
 object's publication time as the freshness watermark, so re-running an extract
 is what makes the city's Parquet stale.
 

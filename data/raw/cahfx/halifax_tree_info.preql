@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource cahfx_osm_update_time (
     data_updated_through: cahfx_osm_data_updated_through
 )
-file `./halifax_osm_probe.py`;
+file `../osm_probe.py`('CAHFX');
 
 root partial datasource halifax_raw_tree_info extends tree_partition (
     data_source: cahfx_source,

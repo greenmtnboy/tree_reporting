@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource cator_osm_update_time (
     data_updated_through: cator_osm_data_updated_through
 )
-file `./toronto_osm_probe.py`;
+file `../osm_probe.py`('CATOR');
 
 root partial datasource toronto_raw_tree_info extends tree_partition (
     data_source: cator_source,

@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource caott_osm_update_time (
     data_updated_through: caott_osm_data_updated_through
 )
-file `./ottawa_osm_probe.py`;
+file `../osm_probe.py`('CAOTT');
 
 root partial datasource ottawa_raw_tree_info extends tree_partition (
     data_source: caott_source,

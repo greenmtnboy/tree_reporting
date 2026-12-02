@@ -100,8 +100,8 @@ Rules:
   only when one of those moves (its watermark, `shared/city_derived.py`, is
   their newest Last-Modified). It reads the city's parquet through a root
   named like the city job's output, so it runs after its city job in the
-  same tick. `tools/sync_city_derived.py` writes every city's model, probe
-  and job; `test_city_derived.py` fails while it would write anything.
+  same tick. `tools/sync_city_derived.py` writes every city's model and
+  job, and every model calls the one probe, `raw/derived_probe.py('{CODE}')`; `test_city_derived.py` fails while it would write anything.
 - **Enrichment is ordered by a declared edge.** The job refreshes
   `raw/tree_enrichment.preql`, which the browser also bundles and which must
   stay species-only: a second tree source in the browser's scope changes join

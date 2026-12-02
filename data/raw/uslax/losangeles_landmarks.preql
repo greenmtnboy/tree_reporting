@@ -1,9 +1,10 @@
 import ..landmark_common;
 
+# Freshness probe for LA's Historic-Cultural Monuments layer.
 root datasource losangeles_landmarks_update_time (
     data_updated_through: uslax_landmark_data_updated_through
 )
-file `./losangeles_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('USLAX', 'https://services5.arcgis.com/7nsPwEMP38bSkCjy/ArcGIS/rest/services/Historic_Cultural_Monuments/FeatureServer/4');
 
 root partial datasource raw_losangeles_landmark_info extends landmark_partition (
 )

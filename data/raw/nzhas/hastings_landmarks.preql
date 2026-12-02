@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Hastings's landmarks (District Plan heritage items).
+#
+# `HeritageFeatures_DistrictPlan/FeatureServer/0` is a hosted layer with
+# `editingInfo`; its `dataLastEditDate` (UTC) moves when the council edits
+# the heritage story map's items (2026-03-17 when wired).  A layer that stops
+# publishing `editingInfo` raises; an outage degrades through `emit_freshness`.
 root datasource hastings_landmarks_update_time (
     data_updated_through: nzhas_landmark_data_updated_through
 )
-file `./hastings_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('NZHAS', 'https://services1.arcgis.com/8L3DQUzjrkgEmDpQ/arcgis/rest/services/HeritageFeatures_DistrictPlan/FeatureServer/0');
 
 # The Hastings District Plan's scheduled heritage items, read live from the
 # council's ArcGIS Online layer behind its heritage story map (the same org as

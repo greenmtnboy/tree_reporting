@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Peabody, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USPEA"]` (the whole box, not only Peabody's rows, so a
+# listing whose `City` is corrected into Peabody moves it too), so the weekly
+# landmark lane only rebuilds Peabody's parquet when the register changed.
 root datasource peabody_landmarks_update_time (
     data_updated_through: uspea_landmark_data_updated_through
 )
-file `./peabody_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USPEA');
 
 # Peabody's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

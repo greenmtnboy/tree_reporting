@@ -43,12 +43,31 @@ the loop entirely.
 
 ```
 raw/{code}/{slug}_landmarks.py          fetch + transform, Arrow IPC to stdout (or a CSV read directly)
-raw/{code}/{slug}_landmarks_probe.py    freshness: the portal stamp, the staged object's time, or a hand-bumped constant
+raw/landmarks_probe.py#{platform}       freshness, shared: the portal stamp, the staged object's time, or a hand-bumped date
+raw/{code}/{slug}_landmarks_probe.py    freshness, bespoke: only where no platform source fits
 raw/{code}/{slug}_landmarks.preql       the model, versioned GCS URL, imports ..landmark_common only
 ```
 
-A source with no timestamp at all gets a hand-bumped `LAST_REVIEWED`
-constant in its probe; a row count is not a watermark.
+A register on a common platform needs no probe of its own: its model calls
+one source of `raw/landmarks_probe.py` with the city's code and the register's
+address, and each such call is its own source and watermark to Trilogy.
+
+```
+file `../landmarks_probe.py#nrhp`('USBEL');
+file `../landmarks_probe.py#arcgis_edit`('AUPER', 'https://.../FeatureServer/1');
+file `../landmarks_probe.py#wfs_max_property`('AUBAL', 'https://...', 'layer', 'ufi_created', timeout := 180);
+```
+
+The sources (`nrhp`, `arcgis_edit`, `arcgis_field_max`, `arcgis_hub`, `ckan`,
+`socrata`, `wfs_max_property`, `http_last_modified`, `staging`, `reviewed`) and
+their arguments are listed in the script's docstring. A register that combines
+several stamps, or needs a request no platform helper makes, keeps a
+`{slug}_landmarks_probe.py` beside its model. The script declares contract 2
+(`[tool.trilogy] contract = 2`), so any literal argument reaches it intact.
+
+A source with no timestamp at all gets a hand-bumped date, the `reviewed`
+source's argument (or a `LAST_REVIEWED` constant in a bespoke probe); a row
+count is not a watermark.
 
 ## Building
 

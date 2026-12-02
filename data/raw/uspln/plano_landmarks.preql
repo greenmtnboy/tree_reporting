@@ -1,9 +1,17 @@
 import ..landmark_common;
 
+# Freshness probe for Plano, TX's landmarks.
+#
+# The newest NPS National Register `EDIT_DATE` over the rows inside
+# `CITY_BOUNDS["USPLN"]` (the whole box, not only the Plano rows, so a
+# listing whose `City` is corrected into Plano moves it too), so the weekly
+# landmark lane only rebuilds Plano's parquet when a listing has changed.
+# No stamp in the box raises (a schema question); an outage degrades through
+# `emit_freshness`.
 root datasource plano_landmarks_update_time (
     data_updated_through: uspln_landmark_data_updated_through
 )
-file `./plano_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USPLN');
 
 # The National Park Service's National Register listings in Plano, read live
 # -- no Nominatim geocoding, no committed CSV and no staging object.  Plano

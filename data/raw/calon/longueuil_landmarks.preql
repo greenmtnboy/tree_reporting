@@ -1,9 +1,14 @@
 import ..landmark_common;
 
+# Freshness probe for Longueuil's parks.
+#
+# The resource's own publication time, through `shared.platforms.ckan.data_last_modified`,
+# so the weekly landmark lane only rebuilds Longueuil's parquet when the 223-park
+# file has actually been republished.
 root datasource longueuil_landmarks_update_time (
     data_updated_through: calon_landmark_data_updated_through
 )
-file `./longueuil_landmarks_probe.py`;
+file `../landmarks_probe.py#ckan`('CALON', 'www.donneesquebec.ca/recherche', '481ca9a8-7ab7-4937-9092-66d3f4acb6d3');
 
 # Longueuil's 223 named parks and green spaces, on the same portal as the
 # trees, with real polygons rather than points.  Read directly -- no Nominatim

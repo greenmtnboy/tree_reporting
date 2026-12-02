@@ -1,9 +1,15 @@
 import ..landmark_common;
 
+# Freshness probe for Aurora, Illinois's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USAUR"]` (the whole box, not only Aurora's rows, so a
+# listing whose `City` is corrected into Aurora moves it too), so the weekly
+# landmark lane only rebuilds the city's parquet when the register changed.
 root datasource aurora_il_landmarks_update_time (
     data_updated_through: usaur_landmark_data_updated_through
 )
-file `./aurora_il_landmarks_probe.py`;
+file `../landmarks_probe.py#nrhp`('USAUR');
 
 # Aurora, IL's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the city), read live -- no Nominatim

@@ -1,9 +1,10 @@
 import ..landmark_common;
 
+# Freshness probe for Fairfax County's Inventory of Historic Sites.
 root datasource fairfax_county_landmarks_update_time (
     data_updated_through: usffx_landmark_data_updated_through
 )
-file `./fairfax_county_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('USFFX', 'https://services1.arcgis.com/ioennV6PpG5Xodq0/arcgis/rest/services/Historic_Sites_Inventory/FeatureServer/0');
 
 # Fairfax County's historic-sites register.  See fairfax_county_landmarks.py.
 root partial datasource raw_fairfax_county_landmark_info extends landmark_partition (

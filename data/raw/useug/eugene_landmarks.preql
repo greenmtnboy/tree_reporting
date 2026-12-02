@@ -1,9 +1,16 @@
 import ..landmark_common;
 
+# Freshness probe for Eugene, OR's landmarks.
+#
+# Reads the historic-sites layer's own `editingInfo.dataLastEditDate`
+# (2026-07-30 when the city was wired), so the weekly landmark lane only
+# rebuilds Eugene's parquet when the Planning Division has edited the
+# inventory.  `layer_last_edit` raises when the layer stops publishing
+# `editingInfo` (a schema change); an outage degrades.
 root datasource eugene_landmarks_update_time (
     data_updated_through: useug_landmark_data_updated_through
 )
-file `./eugene_landmarks_probe.py`;
+file `../landmarks_probe.py#arcgis_edit`('USEUG', 'https://services3.arcgis.com/F7NiRLGNbA2hh7gE/arcgis/rest/services/Historic_Sites_(public_view)/FeatureServer/0');
 
 # Eugene's City Historic Landmarks and National Register listings, from the
 # Planning Division's historic-sites layer on the city's own ArcGIS Online

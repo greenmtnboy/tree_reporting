@@ -29,7 +29,7 @@ file `../community_update_time.py`;
 root datasource calon_osm_update_time (
     data_updated_through: calon_osm_data_updated_through
 )
-file `./longueuil_osm_probe.py`;
+file `../osm_probe.py`('CALON');
 
 root partial datasource longueuil_raw_tree_info extends tree_partition (
     data_source: calon_source,
