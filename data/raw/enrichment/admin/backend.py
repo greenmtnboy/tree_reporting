@@ -37,6 +37,7 @@ from shared.ingest import (  # noqa: E402
     synonyms_of,
 )
 from enrichment._foliage_colors import FOLIAGE_COLUMNS, marker_tones  # noqa: E402
+from enrichment._shade_palette import with_packed_shades  # noqa: E402
 from enrichment._tree_enrichment_helpers import (  # noqa: E402
     normalize_hex_color,
     normalize_hex_colors,
@@ -781,6 +782,7 @@ class AdminState:
         if current is None:
             raise RuntimeError("published table vanished")
         patched, summary = apply_edits(current, edits)
+        patched = with_packed_shades(patched)
         pq.write_table(patched, PUBLISH_PATH)
         print(f"[admin] wrote {len(patched)} rows to {PUBLISH_PATH.name}", file=sys.stderr)
         _te.upload_to_gcs(str(PUBLISH_PATH), ENRICHMENT_GCS_URI)  # verifies after upload

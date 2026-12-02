@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -341,6 +341,12 @@ describe('fitted shade map', () => {
 
   test('the same shades always give the same colours', () => {
     expect([...fittedShadeMap(recorded, 6)]).toEqual([...fittedShadeMap([...recorded].reverse(), 6)].sort((x, y) => recorded.indexOf(x[0]) - recorded.indexOf(y[0])))
+  })
+
+  test('the pipeline packs the same palettes (data/raw/enrichment/_shade_palette.py)', () => {
+    const fixture = JSON.parse(readFileSync(join(__dirname, '../../../data/raw/tests/fixtures/shade_palette.json'), 'utf8'))
+    expect(Object.fromEntries(fittedShadeMap(fixture.input, fixture.overview_count))).toEqual(fixture.overview)
+    expect(Object.fromEntries(fineShadeMap(fixture.input, fixture.fine_budget))).toEqual(fixture.fine)
   })
 
   test('keeps a green leaf on a green colour', () => {

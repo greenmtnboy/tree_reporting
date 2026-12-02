@@ -523,6 +523,20 @@ export function speciesShadeSql(): string {
 GROUP BY species`
 }
 
+/**
+ * A packed shade table (packedShadeSql's shape) read straight from the
+ * enrichment table, whose writers pack each species' shades on both palettes
+ * (data/raw/enrichment/_shade_palette.py): `leaf_shades` for the fine one,
+ * `leaf_shades_overview` for the overview tiles'.
+ */
+export function publishedShadeSql(column: 'leaf_shades' | 'leaf_shades_overview', enrichment = 'species_enrichment'): string {
+  return `SELECT species, any_value(${column}) AS shades,
+  ${['g', 'a', 'b'].map((name, k) => `any_value(CAST(leaf_shade_counts[${k + 1}] AS INTEGER)) AS ${name}`).join(', ')},
+  any_value(${timingCodeSql('leaf_drop_timing')}) AS drop_timing, any_value(${timingCodeSql('leaf_out_timing')}) AS leaf_timing
+FROM ${enrichment} WHERE len(${column}) > 0
+GROUP BY species`
+}
+
 const hex2 = (v: number) => v.toString(16).padStart(2, '0')
 
 function rgb(hex: string): [number, number, number] | null {

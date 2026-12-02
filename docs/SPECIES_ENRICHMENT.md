@@ -116,6 +116,21 @@ species with no shade keeps its tree-form colour, which is most of the map
 until coverage grows. Coverage is sparse on purpose; the fields are not part
 of `ENRICHMENT_COMPLETE_SQL`.
 
+The map does not draw the recorded shades themselves: each is snapped to a
+palette fitted over the whole table, a fine one (at most 200 colours) for the
+dots, crowns and tree tiles, and eight k-means colours for the overview tiles.
+Every writer of the table (the job, `backfill.py`, the admin's publish)
+packs them per species with `with_packed_shades`
+(`enrichment/_shade_palette.py`): `leaf_shades` and `leaf_shades_overview`
+hold the growing, autumn and bare shades in that order, snapped,
+and `leaf_shade_counts` each phase's length. The browser reads them as they
+are; fitting them there cost its first load about 0.3 s. The palettes span
+the whole table, so one changed shade can move them: the upload refuses a
+file whose packing is stale (`assert_packed_shades`). The fits are ports of
+`fittedShadeMap` and `fineShadeMap` in `foliageSeason.ts`, which the worker
+still runs on a table published before these columns;
+`data/raw/tests/fixtures/shade_palette.json` holds both to the same answers.
+
 Where a shade comes from, most trusted first (`enrichment/_foliage_colors.py`):
 
 1. the admin form, which accepts `#abc` and a missing `#` and refuses

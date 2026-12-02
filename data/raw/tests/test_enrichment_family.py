@@ -148,5 +148,5 @@ def test_the_job_fills_family_on_load_and_for_a_new_row():
     row a run writes.  `"family": None` there is what left the column empty."""
     job = (RAW_DIR / "tree_enrichment.py").read_text(encoding="utf-8")
     assert '"family":               wcvp_family(scientific_name)' in job
-    chain = job[job.index("return with_sentinel_rows("):]
+    chain = job[job.index("return with_packed_shades(with_sentinel_rows("):]
     assert chain.index("with_species_aliases(") < chain.index("with_wcvp_family(")

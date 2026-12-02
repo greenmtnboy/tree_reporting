@@ -121,6 +121,7 @@ ROLLUP_PARQUET = (
 # Local filename derived from the GCS URI, e.g. "tree_enrichment_v2.parquet"
 _DEFAULT_OUTPUT = os.path.basename(ENRICHMENT_GCS_URI)
 from enrichment._foliage_colors import fetch_leaf_colors
+from enrichment._shade_palette import with_packed_shades
 from enrichment._tree_enrichment_helpers import (
     convert_length_range_to_feet,
     map_tree_form,
@@ -777,7 +778,7 @@ def _write_table(rows: list[dict], path: str) -> None:
             r["enriched_at"] = datetime.datetime.now(tz=datetime.timezone.utc)
         cleaned.append(r)
 
-    table = pa.Table.from_pylist(cleaned, schema=SCHEMA)
+    table = with_packed_shades(pa.Table.from_pylist(cleaned, schema=SCHEMA))
     pq.write_table(table, path)
 
 

@@ -97,7 +97,7 @@ const DETAIL_TILE_ZOOM = 15
 const PUBLISHED_TREE_FILTER_TABLE = 'published_tree_filter_ids'
 
 import { CATEGORY_COLORS as DEFAULT_CATEGORY_COLORS } from '../treeFormColors'
-import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, SHADE_PHASES, ShadeLookup, dayOfYear, seasonTable, shadeLookupSql } from '../lib/foliageSeason'
+import { FoliageLookup, fineShadeMap, fittedShadeMap, foliageDefaultsSql, foliageSpeciesSql, OVERVIEW_SHADE_COUNT, SHADE_PHASES, ShadeLookup, dayOfYear, publishedShadeSql, seasonTable, shadeLookupSql, speciesShadeSql } from '../lib/foliageSeason'
 import { SpeciesSizeLookup, speciesSizeSql } from '../lib/speciesSize'
 import type { InitStage } from '../lib/loadProgress'
 import { encodePointTiles, type PointProperty } from './pointTiles'
@@ -223,6 +223,8 @@ let treeRuleQueue: Promise<unknown> = Promise.resolve()
 /** True while the species shade tables exist (SHADE_TABLES): the leaf-shade scheme is the base colour. */
 let speciesShadeActive = false
 let speciesShadeSignature = 'none'
+/** True while species_enrichment carries the published packed shades (lib/foliageSeason publishedShadeSql). */
+let packedShades = false
 /** The day the leaf shades are painted for (setFoliageDate), and its day of the year. */
 let foliageDate = new Date()
 let foliageDay = dayOfYear(foliageDate)
@@ -1491,6 +1493,12 @@ async function doInit() {
   const timingColumns = await parquetHasColumn(speciesFile, 'leaf_drop_timing')
     ? 'leaf_drop_timing, leaf_out_timing'
     : 'CAST(NULL AS VARCHAR) AS leaf_drop_timing, CAST(NULL AS VARCHAR) AS leaf_out_timing'
+  // The shades packed on both palettes (December 2026): until the job republishes with them the
+  // worker fits the palettes itself (setSpeciesShadeSql).
+  packedShades = await parquetHasColumn(speciesFile, 'leaf_shades')
+  const packedColumns = packedShades
+    ? 'leaf_shades, leaf_shades_overview, leaf_shade_counts'
+    : 'CAST(NULL AS VARCHAR[]) AS leaf_shades, CAST(NULL AS VARCHAR[]) AS leaf_shades_overview, CAST(NULL AS INTEGER[]) AS leaf_shade_counts'
   const shadeColumns = hasShades
     ? 'foliage_colors, fall_foliage_colors, trunk_color'
     : 'CAST(NULL AS VARCHAR[]) AS foliage_colors, CAST(NULL AS VARCHAR[]) AS fall_foliage_colors, CAST(NULL AS VARCHAR) AS trunk_color'
@@ -1525,7 +1533,8 @@ async function doInit() {
         photo_attribution,
         ${trunkPhotoColumns},
         ${shadeColumns},
-        ${timingColumns}
+        ${timingColumns},
+        ${packedColumns}
       FROM read_parquet('${speciesFile}')
     `)
   } catch (e) {
@@ -1639,7 +1648,11 @@ async function setSpeciesShadeSql(sql: string | null) {
   if (signature === speciesShadeSignature) return
   const t0 = nowMs()
   for (const table of Object.values(SHADE_TABLES)) await conn.query(`DROP TABLE IF EXISTS ${table}`)
-  if (normalized) {
+  if (normalized && packedShades && normalized === speciesShadeSql().trim()) {
+    for (const [tier, table] of Object.entries(SHADE_TABLES)) {
+      await conn.query(`CREATE TEMP TABLE ${table} AS ${publishedShadeSql(tier === 'fine' ? 'leaf_shades' : 'leaf_shades_overview')}`)
+    }
+  } else if (normalized) {
     // Exact hexes first, then each painted two ways (lib/foliageSeason): a
     // few merged colours, fitted to the shades, for the overview tiles, where
     // each colour is a heatmap and a circle layer; and the fine palette for

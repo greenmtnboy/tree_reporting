@@ -99,6 +99,11 @@ property species.trunk_color string; # mature bark shade
 # spreads each tree's change across the local window by this and its tree id (src/src/lib/foliageSeason.ts).
 property species.leaf_drop_timing enum<string>['early', 'mid', 'late', 'marcescent']; # marcescent: dead leaves held into winter
 property species.leaf_out_timing enum<string>['early', 'mid', 'late'];
+# The shades above as the map draws them, packed at publish time (enrichment/_shade_palette.py): the growing,
+# autumn and bare lists in that order, snapped to the fine and the overview palettes, and each list's length.
+property species.leaf_shades list<string>;
+property species.leaf_shades_overview list<string>;
+property species.leaf_shade_counts list<int>;
 
 auto tree_eco_region<- unnest(native_ecoregions);
 
@@ -149,6 +154,9 @@ root datasource raw_tree_enrichment (
     ?trunk_color,
     ?leaf_drop_timing,
     ?leaf_out_timing,
+    ?leaf_shades,
+    ?leaf_shades_overview,
+    ?leaf_shade_counts,
     enriched_at,
 )
 grain (species)
@@ -198,6 +206,9 @@ datasource tree_enrichment (
     ?trunk_color,
     ?leaf_drop_timing,
     ?leaf_out_timing,
+    ?leaf_shades,
+    ?leaf_shades_overview,
+    ?leaf_shade_counts,
     enriched_at,
 )
 grain (species)
