@@ -490,7 +490,22 @@ def test_the_block_grid_is_the_maps_chunk_grid():
     assert f"export const WORLD_MANIFEST_FORMAT = {pb.FORMAT}" in frontend("workers/worldBlocks.ts")
     assert f"export const TILE_INDEX_ZOOM = {pb.INDEX_ZOOM}" in frontend("workers/cityTables.ts")
     # Where the map looks for the manifest is where the job writes it.
-    assert pb.PREFIX.endswith("/world/v1") and "/world/v1`" in frontend("workers/parquetUrls.ts")
+    assert pb.PREFIX.endswith("/world/v2") and "/world/v2`" in frontend("workers/parquetUrls.ts")
+    # And where a bundle falls back to before the first format-2 publish is the format-1 world.
+    assert pb.LEGACY_MANIFEST == "duckdb/trees/world/v1/manifest.json" and "/world/v1`" in frontend("workers/parquetUrls.ts")
+
+
+def test_the_guard_holds_a_first_publish_to_the_format_1_world(monkeypatch):
+    live = {"trees": 10, "cities": []}
+    assert pb.guard_baseline(live) is live
+    legacy = {"trees": 20, "cities": []}
+    asked = []
+    monkeypatch.setattr(pb, "head_generation", lambda url: asked.append(url) or 7)
+    monkeypatch.setattr(pb, "fetch_manifest", lambda url, generation: legacy if generation == 7 else None)
+    assert pb.guard_baseline(None) is legacy
+    assert asked == [f"{pb.PUBLIC_HOST}/{pb.BUCKET}/{pb.LEGACY_MANIFEST}"]
+    monkeypatch.setattr(pb, "head_generation", lambda url: None)
+    assert pb.guard_baseline(None) is None
 
 
 def test_the_tile_of_a_point_matches_the_maps(con):

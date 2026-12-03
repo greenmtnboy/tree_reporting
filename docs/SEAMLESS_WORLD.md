@@ -19,7 +19,7 @@ match it.
 blocks, once a day, after the projections:
 
 ```
-gs://trilogy_public_models/duckdb/trees/world/v1/
+gs://trilogy_public_models/duckdb/trees/world/v2/
   manifest.json                    the list of blocks; the commit point
   blocks/{key}-{hash}.parquet      one Web Mercator z12 tile of trees
   vocab-{hash}.parquet             every value of the string columns
@@ -42,7 +42,15 @@ gs://trilogy_public_models/duckdb/trees/world/v1/
   a block is mostly `tree_id`, whose 20- and 36-character hashes do not
   compress. The worker turns them back into degrees in its scan
   (`worldRowsSql` in `cityTables.ts`), and reads a `format: 1` manifest's
-  doubles too, until none is published.
+  doubles too.
+- **A new format is a new directory.** Format 2 is published under
+  `world/v2/`; `world/v1/` keeps the last format-1 build untouched, because
+  a bundle that reads only format 1 (arborary.world before it redeploys, a
+  rolled-back app) still opens it. The job never lists or deletes outside
+  its own directory, and holds its first run there to the format-1 world's
+  tree count (`guard_baseline`). Until that first run the map reads
+  `world/v1/` (`fetchWorldManifest` falls back on a 404). Once every live
+  bundle reads v2, delete `world/v1/` by hand and drop the fallback.
 - **A crown width is written to the centimetre** (`BLOCK_ROUNDED`). An
   imagery model's estimate is a float32 widened to a double, and its low
   bits were 3% of San Francisco's block; no inventory records a crown finer

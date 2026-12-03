@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { DuckDBInstance } from '@duckdb/node-api'
-import { REMOTE_TREES_PARQUET_URL, REMOTE_SPECIES_PARQUET_URL, WORLD_MANIFEST_URL, cityTreeParquetUrl, worldFileUrl } from './parquetUrls'
+import { REMOTE_TREES_PARQUET_URL, REMOTE_SPECIES_PARQUET_URL, cityTreeParquetUrl, fetchWorldManifest, worldFileUrl } from './parquetUrls'
 import { VOCAB_KINDS, WORLD_BLOCK_COLUMNS } from './cityTables'
 import { blockAt, blockFile, blockKey, parseWorldManifest } from './worldBlocks'
 import { formatDataSource } from '../data/dataSources'
@@ -254,9 +254,8 @@ describe('parquet schema', () => {
   // vocabulary read as the worker reads them, the published world is usable.
   // Only footers and one small block are read.
   test('the world manifest names blocks and a vocabulary the worker can read', async () => {
-    const response = await fetch(WORLD_MANIFEST_URL)
-    expect(response.ok, `world manifest: HTTP ${response.status}`).toBe(true)
-    const manifest = parseWorldManifest(await response.json())
+    // Before the block job's first run into world/v2 this reads the format-1 world, as the map does.
+    const manifest = parseWorldManifest(await fetchWorldManifest())
     expect(manifest.blocks.size).toBeGreaterThan(100)
     expect([...manifest.blocks.values()].reduce((n, b) => n + b.rows, 0)).toBe(manifest.trees)
     // Every bookmark the manifest lists is a city the app knows, and holds trees.

@@ -16,7 +16,7 @@ export const FIXTURE_DIR = mkdtempSync(join(tmpdir(), 'tree-worker-wasm-')).repl
 
 const lower = (city: string) => city.toLowerCase()
 
-const WORLD_DIR = `${FIXTURE_DIR}/world/v1`
+const WORLD_DIR = `${FIXTURE_DIR}/world/v2`
 
 /** The worker's own error for a world file that is not there (parquetUrls.ts). */
 export class WorldFileError extends Error {

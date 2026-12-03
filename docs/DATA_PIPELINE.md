@@ -64,9 +64,9 @@ the core, daily, reading only published parquets
                                                         -> {age,height}_{genus,class}_fits_v{n}.parquet
   refresh-foliage-defaults  raw/foliage_defaults.preql (at most weekly)
                                                         -> foliage_defaults_v{n}.parquet
-  publish-world-blocks  world_tree_blocks.preql         -> world/v1/manifest.json
-                                                        world/v1/blocks/{key}-{hash}.parquet
-                                                        world/v1/vocab-{hash}.parquet
+  publish-world-blocks  world_tree_blocks.preql         -> world/v2/manifest.json
+                                                        world/v2/blocks/{key}-{hash}.parquet
+                                                        world/v2/vocab-{hash}.parquet
   refresh-ecoregions-browser  raw/ecoregion_browser.preql -> ecoregion_browser_v{n}.parquet
   validate-core         raw/core_validate.preql
   publish-website       website_homepage.preql          -> arborary/website/v1/homepage.json

@@ -6,10 +6,14 @@
 
 """Publish the map's trees as geo blocks: one parquet per Web Mercator z12 tile.
 
-    gs://trilogy_public_models/duckdb/trees/world/v1/manifest.json
-    gs://trilogy_public_models/duckdb/trees/world/v1/blocks/{key}-{hash}.parquet
-    gs://trilogy_public_models/duckdb/trees/world/v1/vocab-{hash}.parquet
-    gs://trilogy_public_models/duckdb/trees/world/v1/notable-{code}-{hash}.parquet
+    gs://trilogy_public_models/duckdb/trees/world/v2/manifest.json
+    gs://trilogy_public_models/duckdb/trees/world/v2/blocks/{key}-{hash}.parquet
+    gs://trilogy_public_models/duckdb/trees/world/v2/vocab-{hash}.parquet
+    gs://trilogy_public_models/duckdb/trees/world/v2/notable-{code}-{hash}.parquet
+
+`world/v1/` holds the last format-1 build, left as it was for map bundles
+that read only format 1 (an arborary.world build that has not redeployed, a
+rollback). This job never writes, lists or deletes there.
 
 Run by the `publish-world-blocks` [[cloud.job]] (`world_tree_blocks.preql`
 `call`s this script) after the browser projections. The map reads these and
@@ -89,8 +93,11 @@ from publish_homepage import (  # noqa: E402
 #: doubles, and its pages use Parquet v2's encodings. Format 1 wrote the
 #: doubles; the worker reads either (src/src/workers/cityTables.ts).
 FORMAT = 2
-PREFIX = "duckdb/trees/world/v1"
+PREFIX = "duckdb/trees/world/v2"
 MANIFEST = f"{PREFIX}/manifest.json"
+#: The format-1 world's manifest: the kept-ratio guard's baseline until this
+#: prefix has a manifest of its own.
+LEGACY_MANIFEST = "duckdb/trees/world/v1/manifest.json"
 #: The block grid: Web Mercator tiles at this zoom. The frontend's point
 #: chunks are the same tiles (CHUNK_ZOOM in src/src/workers/cityPoints.ts);
 #: test_publish_world_blocks.py keeps the two in step.
@@ -271,8 +278,22 @@ def read_live(bucket: Bucket | None, listed: dict[str, dict]) -> tuple[dict | No
     generation = listed[MANIFEST]["generation"] if MANIFEST in listed else (None if bucket else head_generation(url))
     if not generation:
         return None, 0
+    return fetch_manifest(url, generation), generation
+
+
+def fetch_manifest(url: str, generation: int) -> dict:
     with urlopen(pinned(url, generation), timeout=60) as resp:
-        return json.loads(resp.read()), generation
+        return json.loads(resp.read())
+
+
+def guard_baseline(live: dict | None) -> dict | None:
+    """What a candidate is held against: the live manifest, or before this
+    prefix's first publish, the format-1 world's."""
+    if live is not None:
+        return live
+    url = f"{PUBLIC_HOST}/{BUCKET}/{LEGACY_MANIFEST}"
+    generation = head_generation(url)
+    return fetch_manifest(url, generation) if generation else None
 
 
 # ---------------------------------------------------------------------------
@@ -595,7 +616,7 @@ def stale_objects(listed: dict[str, dict], keep: set[str], now: datetime) -> lis
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="build and validate, never upload or delete")
-    parser.add_argument("--output-dir", type=Path, help="keep the built files here (the layout under world/v1/)")
+    parser.add_argument("--output-dir", type=Path, help="keep the built files here (the layout under world/v2/)")
     parser.add_argument("--inputs-dir", type=Path,
                         help="read {code}_tree_browser_v2.parquet from this directory instead of the bucket")
     parser.add_argument("--force", action="store_true", help="publish a candidate the kept-ratio guard refuses")
@@ -649,7 +670,7 @@ def main(argv: list[str] | None = None) -> int:
         con.close()
 
         manifest = build_manifest(cities, blocks, vocab, notable, inputs, started)
-        validate(manifest, live, force=args.force)
+        validate(manifest, guard_baseline(live), force=args.force)
         body = dumps(manifest)
         (out / "manifest.json").write_bytes(body)
         duplicates = sum(read.values()) - manifest["trees"]

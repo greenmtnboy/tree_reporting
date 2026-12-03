@@ -19,12 +19,21 @@ export const REMOTE_ECOREGION_BROWSER_PARQUET_URL = `${REMOTE_TREES_BASE_URL}/ec
  * files sit in. This is what the map draws from; the per-city files below
  * serve the reads that are about one city (a species count, a deep link).
  */
-export const WORLD_BASE_URL: string = import.meta.env?.VITE_WORLD_BASE_URL || `${REMOTE_TREES_BASE_URL}/world/v1`
+export const WORLD_BASE_URL: string = import.meta.env?.VITE_WORLD_BASE_URL || `${REMOTE_TREES_BASE_URL}/world/v2`
 export const WORLD_MANIFEST_URL = `${WORLD_BASE_URL}/manifest.json`
+/**
+ * The format-1 world, left as it was for bundles that read only it. Read when
+ * WORLD_BASE_URL has no manifest yet: the app deploys before the block job's
+ * first run into the new directory.
+ */
+const WORLD_FALLBACK_BASE_URL: string | null = import.meta.env?.VITE_WORLD_BASE_URL ? null : `${REMOTE_TREES_BASE_URL}/world/v1`
+
+/** The directory of the manifest last fetched: its files sit beside it. */
+let worldBaseUrl = WORLD_BASE_URL
 
 /** A file under the world's base URL, by the name the manifest gives it. */
 export function worldFileUrl(name: string): string {
-  return `${WORLD_BASE_URL}/${name}`
+  return `${worldBaseUrl}/${name}`
 }
 
 /**
@@ -32,9 +41,16 @@ export function worldFileUrl(name: string): string {
  * a stale copy can name blocks that have since been deleted.
  */
 export async function fetchWorldManifest(): Promise<unknown> {
-  const response = await fetch(WORLD_MANIFEST_URL, { cache: 'no-cache' })
+  let base = WORLD_BASE_URL
+  let response = await fetch(`${base}/manifest.json`, { cache: 'no-cache' })
+  if (response.status === 404 && WORLD_FALLBACK_BASE_URL) {
+    base = WORLD_FALLBACK_BASE_URL
+    response = await fetch(`${base}/manifest.json`, { cache: 'no-cache' })
+  }
   if (!response.ok) throw new Error(`World manifest: HTTP ${response.status}`)
-  return response.json()
+  const json = await response.json()
+  worldBaseUrl = base
+  return json
 }
 
 /**

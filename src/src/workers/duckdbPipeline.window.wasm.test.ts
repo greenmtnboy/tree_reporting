@@ -40,10 +40,10 @@ function lngLatToTile(lng: number, lat: number, z: number) {
 /** A block as the fixture world's manifest lists it: its file and its rows. */
 function manifestBlock([lng, lat]: [number, number]): { file: string; rows: number; bytes: number } {
   const at = blockAt(lng, lat)
-  const manifest = JSON.parse(readFileSync(`${FIXTURE_DIR}/world/v1/manifest.json`, 'utf-8')) as { blocks: [number, number, string][] }
+  const manifest = JSON.parse(readFileSync(`${FIXTURE_DIR}/world/v2/manifest.json`, 'utf-8')) as { blocks: [number, number, string][] }
   const [key, rows, hash] = manifest.blocks.find((block) => block[0] === blockKey(at.x, at.y))!
   const file = `blocks/${key}-${hash}.parquet`
-  return { file, rows, bytes: statSync(`${FIXTURE_DIR}/world/v1/${file}`).size }
+  return { file, rows, bytes: statSync(`${FIXTURE_DIR}/world/v2/${file}`).size }
 }
 
 describe('a phone holds the city in windows', () => {
