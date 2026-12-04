@@ -65,6 +65,8 @@ def prepare(root, base, policy, config_path):
     new = pd.read_parquet(source)
     # Preserve other sources, including manually added trees, outside this refresh.
     new = new[new.data_source.eq('SF_OPENDATA') & new.tree_id.str.startswith('sf-')].copy()
+    # A published snapshot's positions are DECIMAL degrees: object columns of Decimal in pandas.
+    new[['latitude', 'longitude']] = new[['latitude', 'longitude']].astype(float)
     new = new[np.isfinite(new.latitude) & np.isfinite(new.longitude)].copy()
     new = _add_source_label_eligibility(new, config.inventory)
     new = assign_spatial_splits(new, config.split, config.seed)

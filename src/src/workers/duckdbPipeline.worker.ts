@@ -1455,8 +1455,13 @@ async function doInit() {
   // fetched the full projection and its row groups pruned nothing. Range
   // reads need it off; the ranged-HEAD sizing (reliableHeadRequests false)
   // is the one studio uses for the dashboards (trilogy-studio-core #277).
+  // Positions are published as DECIMAL degrees (tree_common.preql, the world
+  // blocks): Arrow hands a DECIMAL to JS as a scaled-integer object, so a
+  // query's rows (the chat, a deep link's coordinates) would carry that, not a
+  // number. Cast them to doubles on the way out.
   await db.open({
     filesystem: { reliableHeadRequests: false, allowFullHTTPReads: true, forceFullHTTPReads: false },
+    query: { castDecimalToDouble: true },
   })
 
   conn = await db.connect()

@@ -75,8 +75,8 @@ property tree_id.significance string;
 property tree_id.significance_source string;
 property tree_id.plant_date date;
 property tree_id.diameter_at_breast_height float;
-property tree_id.latitude float;
-property tree_id.longitude float;
+property tree_id.latitude numeric(9,7);
+property tree_id.longitude numeric(10,7);
 property tree_id.submission_photo_url string;
 
 # When any city last published, from the objects rather than from a column

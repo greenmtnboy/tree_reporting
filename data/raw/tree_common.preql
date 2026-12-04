@@ -10,8 +10,12 @@ property tree_id.significance_source string; # where the significance came from:
 property tree_id.plant_date date; # date the tree was planted
 property tree_id.crown_width_m float; # observed crown spread in metres, where a source measured or read one: a municipal crown-spread field, an OSM diameter_crown tag, or a reviewed satellite detection's crown read from the image by the model. Null for most trees; the allometric estimate from DBH is tree_predictions' predicted_crown_width_m, never this.
 property tree_id.diameter_at_breast_height float; # diameter at breast height - standard forestry measure of tree diameter at about 4.5 feet above ground
-property tree_id.latitude float::latitude; # latitude of the tree's base (its trunk), for mapping
-property tree_id.longitude float::longitude; # longitude of the tree's base (its trunk), for mapping
+# Degrees to seven decimals (about 1 cm), stored as Parquet DECIMAL: the
+# scaled integer packs to about a third of a DOUBLE's bytes. The merge in
+# tree_dedup.preql (`corrected_latitude`) casts, since a target is written with
+# the type its expression has, not the type declared here.
+property tree_id.latitude numeric(9,7)::latitude; # latitude of the tree's base (its trunk), for mapping
+property tree_id.longitude numeric(10,7)::longitude; # longitude of the tree's base (its trunk), for mapping
 
 # Whether the map marks this tree out: it has a name or a significance blurb.
 auto is_notable <- tree_name is not null or significance is not null;
