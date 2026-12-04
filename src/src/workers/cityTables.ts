@@ -99,6 +99,26 @@ export const WORLD_BLOCK_COLUMNS = [
   'latitude', 'longitude', 'submission_photo_url',
 ] as const
 
+/**
+ * The decimals a block stores a position to (BLOCK_TYPES in
+ * data/world/publish_blocks.py: `DECIMAL(9,7)`, `DECIMAL(10,7)`).
+ */
+export const BLOCK_POSITION_DECIMALS = 7
+
+/**
+ * A box as the scan's own filter, its bounds rounded outward to the blocks'
+ * decimals so each is a literal of the column's own scale: the engine then
+ * prunes row groups by their statistics. A finer bound becomes a cast of the
+ * column, which prunes nothing, and a phone's partly fetched block
+ * (sparseBlocks.ts) would read row groups it never fetched.
+ */
+export function blockBoxSql(box: { west: number; east: number; south: number; north: number }): string {
+  const unit = 10 ** BLOCK_POSITION_DECIMALS
+  const down = (value: number) => (Math.floor(value * unit) / unit).toFixed(BLOCK_POSITION_DECIMALS)
+  const up = (value: number) => (Math.ceil(value * unit) / unit).toFixed(BLOCK_POSITION_DECIMALS)
+  return `AND latitude BETWEEN ${down(box.south)} AND ${up(box.north)} AND longitude BETWEEN ${down(box.west)} AND ${up(box.east)}`
+}
+
 const sqlString = (value: string) => `'${value.replace(/'/g, "''")}'`
 
 /** The empty table `trees_fast` always unions in, for its shape. */
@@ -205,7 +225,7 @@ export function windowStagingSql(
   box: { west: number; east: number; south: number; north: number },
   cellZoom: number,
 ): { create: string; counts: string } {
-  const where = `AND latitude BETWEEN ${box.south} AND ${box.north} AND longitude BETWEEN ${box.west} AND ${box.east}`
+  const where = blockBoxSql(box)
   return {
     create: `CREATE TABLE ${staging} AS
     SELECT * FROM (${worldRowsSql(files, where)}) chunk

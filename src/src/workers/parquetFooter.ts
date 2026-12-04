@@ -20,7 +20,12 @@ export type RowGroupSpan = {
   start: number
   end: number
   rows: number
-  /** Minimum and maximum of each DOUBLE or FLOAT column that carries statistics. */
+  /**
+   * Minimum and maximum of each DOUBLE, FLOAT or DECIMAL column that carries
+   * statistics. A DECIMAL's is its value, widened by one unit of its scale so
+   * a bound the engine rounds outward to that scale never keeps a group this
+   * leaves out.
+   */
   ranges: Map<string, { min: number; max: number }>
 }
 
@@ -111,7 +116,9 @@ class Reader {
 }
 
 const utf8 = new TextDecoder()
-const PARQUET_FLOAT = 4, PARQUET_DOUBLE = 5
+const PARQUET_INT32 = 1, PARQUET_INT64 = 2, PARQUET_FLOAT = 4, PARQUET_DOUBLE = 5
+/** `ConvertedType.DECIMAL`: an integer column whose value is its scaled integer. */
+const CONVERTED_DECIMAL = 5
 
 /** How many bytes the footer and its trailer take, read from the file's last eight bytes. */
 export function footerLength(tail: Uint8Array): number {
@@ -131,6 +138,12 @@ export function parquetRowGroups(tail: Uint8Array): RowGroupSpan[] {
   const meta = new Reader(tail.subarray(tail.length - length, tail.length - 8)).struct()
   const groups = meta.get(4)
   if (!Array.isArray(groups)) throw new Error('parquet footer: no row groups')
+  // A DECIMAL column's scale, by name: the schema's flat leaves (the blocks nest nothing).
+  const scales = new Map<string, number>()
+  for (const element of (meta.get(2) ?? []) as ThriftStruct[]) {
+    const name = element.get(4), converted = element.get(6), scale = element.get(7)
+    if (name instanceof Uint8Array && converted === CONVERTED_DECIMAL && typeof scale === 'number') scales.set(utf8.decode(name), scale)
+  }
   return groups.map((group) => {
     const columns = (group as ThriftStruct).get(1)
     const rows = (group as ThriftStruct).get(3)
@@ -151,11 +164,21 @@ export function parquetRowGroups(tail: Uint8Array): RowGroupSpan[] {
       const stats = column.get(12) as ThriftStruct | undefined
       const max = stats?.get(5), min = stats?.get(6)
       if (!Array.isArray(path) || !(max instanceof Uint8Array) || !(min instanceof Uint8Array)) continue
-      const number = (bytes: Uint8Array) => type === PARQUET_DOUBLE && bytes.length === 8
-        ? new DataView(bytes.buffer, bytes.byteOffset, 8).getFloat64(0, true)
-        : type === PARQUET_FLOAT && bytes.length === 4 ? new DataView(bytes.buffer, bytes.byteOffset, 4).getFloat32(0, true) : NaN
-      const range = { min: number(min), max: number(max) }
-      if (Number.isFinite(range.min) && Number.isFinite(range.max)) ranges.set(path.map((part) => utf8.decode(part as Uint8Array)).join('.'), range)
+      const name = path.map((part) => utf8.decode(part as Uint8Array)).join('.')
+      const scale = scales.get(name)
+      const number = (bytes: Uint8Array) => {
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
+        if (type === PARQUET_DOUBLE && bytes.length === 8) return view.getFloat64(0, true)
+        if (type === PARQUET_FLOAT && bytes.length === 4) return view.getFloat32(0, true)
+        if (scale === undefined) return NaN
+        if (type === PARQUET_INT32 && bytes.length === 4) return view.getInt32(0, true)
+        if (type === PARQUET_INT64 && bytes.length === 8) return Number(view.getBigInt64(0, true))
+        return NaN
+      }
+      const range = scale === undefined
+        ? { min: number(min), max: number(max) }
+        : { min: (number(min) - 1) / 10 ** scale, max: (number(max) + 1) / 10 ** scale }
+      if (Number.isFinite(range.min) && Number.isFinite(range.max)) ranges.set(name, range)
     }
     if (!(end > start)) throw new Error('parquet footer: empty row group')
     return { start, end, rows, ranges }
