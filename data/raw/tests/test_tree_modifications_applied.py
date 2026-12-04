@@ -157,7 +157,7 @@ def test_a_corrected_species_and_dbh_replace_the_merged_values(published):
     row = published["sf-1"]
     assert row["species"] == "Quercus lobata"
     assert row["diameter_at_breast_height"] == 22.5
-    assert (row["latitude"], row["longitude"]) == P1
+    assert (float(row["latitude"]), float(row["longitude"])) == P1
 
 
 def test_a_dbh_reported_unknown_publishes_as_null(published):
@@ -168,7 +168,7 @@ def test_a_dbh_reported_unknown_publishes_as_null(published):
 
 def test_a_corrected_position_moves_the_tree(published):
     row = published["sf-2"]
-    assert (row["latitude"], row["longitude"]) == MOVED
+    assert (float(row["latitude"]), float(row["longitude"])) == MOVED
     assert row["species"] == "Unknown", "a report that leaves the species alone keeps the source's"
 
 
@@ -178,7 +178,7 @@ def test_a_report_corrects_a_community_tree_too(published):
 
 def test_an_unreported_tree_is_untouched(published):
     row = published["sf-4"]
-    assert (row["species"], row["diameter_at_breast_height"], row["latitude"]) == ("Pinus radiata", 12.0, P4[0])
+    assert (row["species"], row["diameter_at_breast_height"], float(row["latitude"])) == ("Pinus radiata", 12.0, P4[0])
     assert (row["tree_name"], row["significance"], row["significance_source"]) == (None, None, None)
 
 

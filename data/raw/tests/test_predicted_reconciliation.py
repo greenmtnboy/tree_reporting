@@ -222,7 +222,7 @@ def test_an_inventory_tree_absorbs_a_prediction_and_takes_none_of_it(published):
     # The inventory left species and crown empty; the model's guesses stay out.
     assert row["species"] == "Unknown"
     assert row["crown_width_m"] is None
-    assert (row["latitude"], row["longitude"]) == P1
+    assert (float(row["latitude"]), float(row["longitude"])) == P1
 
 
 def test_a_lone_prediction_publishes_its_own_values(published):
@@ -230,7 +230,7 @@ def test_a_lone_prediction_publishes_its_own_values(published):
     assert row["merged_sources"] == "PREDICTED_USBOS"
     assert row["species"] == "Platanus"
     assert row["crown_width_m"] == 6.0
-    assert (row["latitude"], row["longitude"]) == P2
+    assert (float(row["latitude"]), float(row["longitude"])) == P2
     assert absorbed(row) == []
 
 
