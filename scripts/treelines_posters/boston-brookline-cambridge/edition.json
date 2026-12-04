@@ -1,0 +1,80 @@
+{
+  "name": "Boston, Brookline & Cambridge",
+  "slug": "boston-brookline-cambridge",
+  "municipalities": [
+    "BOSTON",
+    "BROOKLINE",
+    "CAMBRIDGE"
+  ],
+  "inventory_partitions": {
+    "inventory": "USBOS",
+    "brookline": "USBKL",
+    "cambridge": "USCAM"
+  },
+  "projection": {
+    "central_longitude": -71.064,
+    "central_latitude": 42.313
+  },
+  "bounds_km": [
+    -13.9,
+    13.9,
+    -13.9,
+    13.9
+  ],
+  "viewport_lonlat": [
+    -71.236,
+    42.186,
+    -70.89,
+    42.44
+  ],
+  "band_width_m": 1400,
+  "water_fade": {
+    "centre_projected_km": [
+      0,
+      0
+    ],
+    "fade_start_km": 10.8,
+    "fade_end_km": 13.6
+  },
+  "credits": [
+    "arborary.world",
+    "USDA NAIP",
+    "Boston",
+    "Brookline",
+    "Cambridge",
+    "Arnold Arboretum",
+    "MIT",
+    "Northeastern University",
+    "© OpenStreetMap contributors",
+    "MassGIS / MassDEP / USGS"
+  ],
+  "insets": [
+    {
+      "label": "Harvard Square",
+      "lonlat": [
+        -71.1204,
+        42.3726
+      ],
+      "diameter_km": 1.55,
+      "dot_area": 0.7
+    },
+    {
+      "label": "Back Bay & Public Garden",
+      "lonlat": [
+        -71.0738,
+        42.3525
+      ],
+      "diameter_km": 1.55,
+      "dot_area": 0.7
+    },
+    {
+      "label": "Larz Anderson Park",
+      "lonlat": [
+        -71.1338,
+        42.3101
+      ],
+      "diameter_km": 1.4,
+      "dot_area": 0.72
+    }
+  ]
+}

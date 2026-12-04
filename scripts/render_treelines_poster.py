@@ -29,7 +29,9 @@ MARGIN = 0.04
 FRAME_WIDTH = 0.65
 
 
-def tracked_caps(fig, text, cx, baseline, size, tracking, color, *, accent=None):
+def tracked_caps(
+    fig, text, cx, baseline, size, tracking, color, *, accent=None, max_width=None
+):
     font = FontProperties(fname=ASSETS / "Jost-Variable.ttf", size=size)
     renderer = fig.canvas.get_renderer()
     em = renderer.points_to_pixels(size)
@@ -40,6 +42,10 @@ def tracked_caps(fig, text, cx, baseline, size, tracking, color, *, accent=None)
         if letter == "," or text[i + 1 : i + 2] == ",":
             gap *= 0.4
         advances.append((width + gap) / fig.bbox.width)
+    if max_width and sum(advances) > max_width:
+        scale = max_width / sum(advances)
+        font.set_size(size * scale)
+        advances = [width * scale for width in advances]
     pen = cx - sum(advances) / 2
     letter_colors = [color] * len(text)
     if accent:
@@ -198,6 +204,7 @@ def render(city, out):
         0.42,
         ink,
         accent=("TREES", snapshot["median_color"]),
+        max_width=1 - 2 * MARGIN,
     )
     fig.text(
         0.5,

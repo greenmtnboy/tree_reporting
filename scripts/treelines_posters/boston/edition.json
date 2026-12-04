@@ -1,6 +1,8 @@
 {
   "name": "Boston",
   "slug": "boston",
+  "municipalities": ["BOSTON"],
+  "inventory_partitions": {"inventory": "USBOS"},
   "projection": {
     "central_longitude": -71.064,
     "central_latitude": 42.313

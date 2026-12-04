@@ -44,12 +44,20 @@ def freeze(city, inputs):
         return project_lonlat(lon, lat, projection)
 
     features = json.loads(files["boundary"].read_bytes())["features"]
-    if city == "boston":
-        features = [f for f in features if f["properties"]["TOWN"] == "BOSTON"]
-    if len(features) != 1:
-        raise ValueError("Expected a single municipal boundary")
+    if "municipalities" in spec:
+        towns = set(spec["municipalities"])
+        features = [f for f in features if f["properties"]["TOWN"] in towns]
+        if {f["properties"]["TOWN"] for f in features} != towns:
+            raise ValueError("Missing a requested municipal boundary")
+    elif len(features) != 1:
+        raise ValueError(
+            "An edition with multiple boundaries must name its municipalities"
+        )
+    polygons = [shape(f["geometry"]) for f in features]
     boundary = shapely.transform(
-        shape(features[0]["geometry"]), project, interleaved=False
+        unary_union(polygons) if len(polygons) > 1 else polygons[0],
+        project,
+        interleaved=False,
     )
     shapely.prepare(boundary)
     with duckdb.connect() as db:
@@ -68,11 +76,27 @@ def freeze(city, inputs):
                 rx, ry = project(ring["lon"], ring["lat"])
                 distances = ring["distance_m"]
         else:
-            filters = visible_tree_filters("USBOS", db.table("inventory").columns)
+            partitions = spec["inventory_partitions"]
+            selections = []
+            for table, code in partitions.items():
+                filters = visible_tree_filters(code, db.table(table).columns)
+                selections.append(
+                    f"select tree_id, longitude, latitude, data_source, species, city "
+                    f'from "{table}" where {" AND ".join(filters)}'
+                )
             db.execute(
-                f"create temp table visible as select * from inventory where {' AND '.join(filters)}",
-                ["USBOS"],
+                "create temp table visible as " + " union all ".join(selections),
+                list(partitions.values()),
             )
+            if (
+                len(partitions) > 1
+                and db.execute("""
+                select 1 from visible group by longitude, latitude having count(distinct city)>1 limit 1
+            """).fetchone()
+            ):
+                raise ValueError(
+                    "Resolve overlapping tree centers between source partitions before freezing"
+                )
             tree_query = (
                 "select tree_id, longitude, latitude, data_source, species from visible"
             )
@@ -163,7 +187,9 @@ def freeze(city, inputs):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("city", choices=["dc", "boston"])
+    parser.add_argument(
+        "city", choices=sorted(p.parent.name for p in EDITIONS.glob("*/edition.json"))
+    )
     parser.add_argument(
         "sources", type=Path, help="JSON map of source keys to file paths"
     )
