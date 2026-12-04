@@ -1,0 +1,67 @@
+{
+  "name": "Boston",
+  "slug": "boston",
+  "projection": {
+    "central_longitude": -71.064,
+    "central_latitude": 42.313
+  },
+  "bounds_km": [
+    -13.9,
+    13.9,
+    -13.9,
+    13.9
+  ],
+  "viewport_lonlat": [
+    -71.236,
+    42.186,
+    -70.89,
+    42.44
+  ],
+  "band_width_m": 1400,
+  "water_fade": {
+    "centre_projected_km": [
+      0,
+      0
+    ],
+    "fade_start_km": 10.8,
+    "fade_end_km": 13.6
+  },
+  "credits": [
+    "arborary.world",
+    "USDA NAIP",
+    "City of Boston",
+    "Arnold Arboretum",
+    "Northeastern University",
+    "© OpenStreetMap contributors",
+    "MassGIS / MassDEP / USGS"
+  ],
+  "insets": [
+    {
+      "label": "Back Bay & Public Garden",
+      "lonlat": [
+        -71.0738,
+        42.3525
+      ],
+      "diameter_km": 1.55,
+      "dot_area": 0.7
+    },
+    {
+      "label": "Jamaica Pond",
+      "lonlat": [
+        -71.1208,
+        42.3181
+      ],
+      "diameter_km": 1.42,
+      "dot_area": 0.72
+    },
+    {
+      "label": "Arnold Arboretum",
+      "lonlat": [
+        -71.1266,
+        42.299
+      ],
+      "diameter_km": 1.95,
+      "dot_area": 0.68
+    }
+  ]
+}

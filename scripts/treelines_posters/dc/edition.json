@@ -1,0 +1,69 @@
+{
+  "name": "Washington, DC",
+  "slug": "washington-dc",
+  "bounds_km": [
+    -12.600000000000433,
+    12.600000000000433,
+    -12.599999999999925,
+    12.599999999999925
+  ],
+  "water_fade": {
+    "centre_projected_km": [
+      0.0,
+      0.0
+    ],
+    "radius_km": 12.15,
+    "fade_start_km": 10.570500000000001,
+    "fade_end_km": 12.5145,
+    "semantics": "Artistic vignette, not an imagery coverage boundary"
+  },
+  "band_width_m": 1400,
+  "projection": {
+    "name": "local equirectangular",
+    "units": "km",
+    "central_longitude": -77.013,
+    "central_latitude": 38.894
+  },
+  "viewport_lonlat": [
+    -77.15859058357422,
+    38.78068555240793,
+    -76.86740941642579,
+    39.007314447592066
+  ],
+  "credits": [
+    "arborary.world",
+    "USDA NAIP",
+    "DC GIS",
+    "© OpenStreetMap contributors",
+    "U.S. Census Bureau"
+  ],
+  "insets": [
+    {
+      "label": "Rock Creek Park",
+      "lonlat": [
+        -77.0409,
+        38.9649
+      ],
+      "diameter_km": 1.75,
+      "dot_area": 0.68
+    },
+    {
+      "label": "Kenilworth Aquatic Gardens",
+      "lonlat": [
+        -76.9456,
+        38.9124
+      ],
+      "diameter_km": 1.45,
+      "dot_area": 0.7
+    },
+    {
+      "label": "White House & Reflecting Pool",
+      "lonlat": [
+        -77.0429,
+        38.8935
+      ],
+      "diameter_km": 1.9,
+      "dot_area": 0.54
+    }
+  ]
+}

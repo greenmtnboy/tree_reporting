@@ -1,0 +1,48 @@
+{
+  "tree_count": 1021905,
+  "excluded_outside_city": 0,
+  "gray_context": 648858,
+  "median_color": "#3e7a3a",
+  "unmatched_shades": 36407,
+  "counts_by_source": {
+    "OSM_USWAS": 10348,
+    "PREDICTED_DC_EDGE": 24486,
+    "PREDICTED_KENILWORTH_FTV2": 500,
+    "PREDICTED_USWAS": 770349,
+    "WASHINGTONDC_OPENDATA": 216222
+  },
+  "inputs": {
+    "baseline": {
+      "filename": "uswas_predicted_staging.parquet",
+      "sha256": "95d0653cc0133a4e4fc33683d028fe1cc30ee30701dfefb709eeb81a53329994"
+    },
+    "boundary": {
+      "filename": "official-dc-border.geojson",
+      "sha256": "713b0fa4eff2d335f6849c028ed578a57d5660cc528c58e7243eccde7aa1d338"
+    },
+    "centers": {
+      "filename": "clipped-city-kenilworth-ftv2.parquet",
+      "sha256": "413eed1422c60858a4071d546b5dfcd3eff22a7162349a35efc909ba842c3c24"
+    },
+    "enrichment": {
+      "filename": "foliage-enrichment.parquet",
+      "sha256": "ce237c78a7ead21c533b71fc52c6b26ab85805c49769332e2144687b48affa02"
+    },
+    "inventory": {
+      "filename": "uswas_tree_info_v2.parquet",
+      "sha256": "aba6e738f8a72096bb49aeb1a6ca7e58457ffba6e3bd8184d9938683f18b0588"
+    },
+    "ring": {
+      "filename": "poster-ring.npz",
+      "sha256": "dd6e4ec9b5c5c159430a3ef7968d7ca53539cc9f40c9792bbf548b7923929350"
+    },
+    "updated": {
+      "filename": "uswas_predicted_staging.parquet",
+      "sha256": "e9885547053c37b2f8a1def8754433325464397cea75434ea64b8618ef88238c"
+    },
+    "water": {
+      "filename": "treelines-water-3c144d7ac544ce7b.geojson",
+      "sha256": "4c2b80279740fe9748b7163488ff80c68e83c954b67ce2296d011952a6e1ec44"
+    }
+  }
+}

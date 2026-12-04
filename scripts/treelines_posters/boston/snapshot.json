@@ -1,0 +1,38 @@
+{
+  "tree_count": 554419,
+  "excluded_outside_city": 269,
+  "gray_context": 608060,
+  "median_color": "#4a7c3a",
+  "unmatched_shades": 32483,
+  "counts_by_source": {
+    "ARNOLD_ARBORETUM": 16404,
+    "CITY_OF_BOSTON": 51935,
+    "COMMUNITY_USBOS": 8,
+    "NORTHEASTERN": 2170,
+    "OSM_USBOS": 5071,
+    "PREDICTED_USBOS": 478816,
+    "SATELLITE_USBOS": 15
+  },
+  "inputs": {
+    "boundary": {
+      "filename": "boston-municipalities-35958538c891cd74.geojson",
+      "sha256": "caf4f85a1f62659aebbe23680877abc4dd3e265a4ce4fb436fa96601a9773b5e"
+    },
+    "enrichment": {
+      "filename": "foliage-enrichment.parquet",
+      "sha256": "ce237c78a7ead21c533b71fc52c6b26ab85805c49769332e2144687b48affa02"
+    },
+    "inventory": {
+      "filename": "usbos_tree_info_v2.parquet",
+      "sha256": "4568d0c60a7b14e0e654d2042727e1a8934a2f22d30fee3a1f102bc864f9c895"
+    },
+    "ring": {
+      "filename": "usbos_predicted_staging.parquet",
+      "sha256": "2ae36eff5f32de14ac9422e092729771350f7d962ed84f935a9e525153fa39e0"
+    },
+    "water": {
+      "filename": "boston-water-35958538c891cd74.geojson",
+      "sha256": "5266c7120e058266c242fbf8f0a8fd9463e02c26a159de2a7e358ff388c65a8d"
+    }
+  }
+}

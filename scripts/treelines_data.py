@@ -28,6 +28,18 @@ def source_groups(sources, inventory_sources):
     return inventory, aerial, other
 
 
+def visible_tree_filters(city, columns):
+    """Predicates for the published map layer. Bind the first parameter to the city."""
+    filters = ["city = ?", "isfinite(latitude)", "isfinite(longitude)",
+               "latitude BETWEEN -90 AND 90", "longitude BETWEEN -180 AND 180"]
+    for flag in ("reported_missing", "is_duplicate", f"{city.lower()}_border_duplicate"):
+        if flag in columns:
+            filters.append(f"NOT coalesce({flag}, false)")
+    if "cluster_id" in columns:
+        filters.append("(cluster_id IS NULL OR tree_id = cluster_id)")
+    return filters
+
+
 def load_city_points(location, city, inventory_sources, source_mode):
     with duckdb.connect() as con:
         con.execute("SET TimeZone='UTC'")
@@ -36,13 +48,7 @@ def load_city_points(location, city, inventory_sources, source_mode):
         required = {"tree_id", "city", "data_source", "latitude", "longitude"}
         if required - columns:
             raise ValueError(f"Missing columns: {sorted(required-columns)}")
-        filters = ["city = ?", "isfinite(latitude)", "isfinite(longitude)",
-                   "latitude BETWEEN -90 AND 90", "longitude BETWEEN -180 AND 180"]
-        for flag in ("reported_missing", "is_duplicate", f"{city.lower()}_border_duplicate"):
-            if flag in columns:
-                filters.append(f"NOT coalesce({flag}, false)")
-        if "cluster_id" in columns:
-            filters.append("(cluster_id IS NULL OR tree_id = cluster_id)")
+        filters = visible_tree_filters(city, columns)
         stamp = f"{city.lower()}_published_data_updated_through"
         stamp = stamp if stamp in columns else "NULL"
         crown = "crown_width_m" if "crown_width_m" in columns else "NULL::DOUBLE"
@@ -120,7 +126,11 @@ def load_city_water(config, projection):
             geometries.append(geometry.intersection(clip))
         provenance.append({**source, "cache": str(cache), "features": len(collection["features"]),
                            "sha256": hashlib.sha256(cache.read_bytes()).hexdigest()})
-    water = unary_union(geometries)
+    return project_water_polygons(unary_union(geometries), projection), provenance
+
+
+def project_water_polygons(water, projection):
+    """Build filled map paths, preserving islands and interior rings."""
     paths = []
     parts = [water] if water.geom_type == "Polygon" else list(water.geoms)
     for polygon in parts:
@@ -136,4 +146,4 @@ def load_city_water(config, projection):
         paths.append(MplPath(vertices, codes))
     if not paths:
         raise ValueError("No water polygons intersect the viewport.")
-    return paths, provenance
+    return paths
