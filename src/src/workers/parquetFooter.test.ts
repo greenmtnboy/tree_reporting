@@ -97,4 +97,21 @@ describe('parquet footer', () => {
     const blind = groups.map((group) => ({ ...group, ranges: new Map() }))
     expect(rowGroupsInBox(blind, box)).toEqual(groups.map((_, i) => i))
   })
+
+  test('a DECIMAL position is read in degrees and takes the same groups', async () => {
+    // As publish_blocks.py writes a block: DECIMAL(9,7) and DECIMAL(10,7), Parquet v2.
+    const decimalFile = file.replace(/\.parquet$/, '_decimal.parquet')
+    await conn.run(`COPY (SELECT * REPLACE (CAST(latitude AS DECIMAL(9,7)) AS latitude, CAST(longitude AS DECIMAL(10,7)) AS longitude)
+      FROM read_parquet('${file}')
+    ) TO '${decimalFile}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096, PARQUET_VERSION V2)`)
+    const decimal = parquetRowGroups(new Uint8Array(readFileSync(decimalFile)))
+    const doubles = parquetRowGroups(bytes)
+    for (const [i, group] of decimal.entries()) {
+      // The scaled integer's range, a unit wider each way.
+      expect(group.ranges.get('latitude')!.min).toBeCloseTo(doubles[i].ranges.get('latitude')!.min - 1e-7, 9)
+      expect(group.ranges.get('longitude')!.max).toBeCloseTo(doubles[i].ranges.get('longitude')!.max + 1e-7, 9)
+    }
+    const box = { west: -71.171, east: -71.158, south: 42.30, north: 42.34 }
+    expect(rowGroupsInBox(decimal, box)).toEqual(rowGroupsInBox(doubles, box))
+  })
 })

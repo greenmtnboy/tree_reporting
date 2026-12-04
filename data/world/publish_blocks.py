@@ -145,6 +145,23 @@ COLUMNS = (
 )
 #: Columns a projection built before they existed may lack; read as null.
 OPTIONAL_COLUMNS = {"cultivar", "crown_width_m", "height_m", "predicted_height_m", "submission_photo_url", "notable"}
+#: A block's position, in degrees to seven decimals (about a centimetre).
+#: Parquet stores a DECIMAL as its scaled integer (INT32 to nine digits,
+#: INT64 past), which the v2 writer delta-packs: over rows in Morton order
+#: that is a few bits a tree, where a double's low bits, noise below any
+#: survey's precision, were a third of a block. Any reader that casts to
+#: DOUBLE reads them unchanged.
+BLOCK_TYPES = {"latitude": "DECIMAL(9,7)", "longitude": "DECIMAL(10,7)"}
+#: Measurements a block rounds as it writes them, to this many decimals of a
+#: metre. An imagery model's crown estimate is a float32 widened to a double:
+#: its low bits are not a measurement, and a centimetre is finer than any
+#: inventory records a crown. 3% of San Francisco's block.
+BLOCK_ROUNDED = {"crown_width_m": 2}
+#: The columns of a block file as written.
+BLOCK_COLUMNS = tuple((name, BLOCK_TYPES.get(name, kind)) for name, kind in COLUMNS)
+#: Parquet's v2 writer: delta-packed integers, byte-stream-split floats and
+#: delta-length strings, where v1 wrote them plain. Blocks only.
+BLOCK_PARQUET_VERSION = "V2"
 #: The string columns the worker stores as ENUMs (CITY_ENUM_TYPES in
 #: src/src/workers/cityTables.ts), as `kind` in the vocabulary file.
 VOCAB_COLUMNS = ("city", "data_source", "species", "cultivar", "display_name")
@@ -388,8 +405,16 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     `cities`), the vocabulary's name and the notable files' names by city
     code (only cities with a notable tree)."""
     (out / "blocks").mkdir(parents=True, exist_ok=True)
-    names = ", ".join(name for name, _ in COLUMNS)
+    def written(name: str) -> str:
+        if name in BLOCK_TYPES:
+            return f"CAST({name} AS {BLOCK_TYPES[name]}) AS {name}"
+        if name in BLOCK_ROUNDED:
+            return f"round({name}, {BLOCK_ROUNDED[name]}) AS {name}"
+        return name
+
+    names = ", ".join(written(name) for name, _ in COLUMNS)
     options = f"FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {ROW_GROUP_SIZE}"
+    block_options = f"{options}, PARQUET_VERSION {BLOCK_PARQUET_VERSION}"
 
     by_block: dict[int, dict] = {}
     for key, city, rows in con.execute(
@@ -403,7 +428,7 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     for key, entry in by_block.items():
         con.execute(
             f"COPY (SELECT {names} FROM world WHERE block = {key} ORDER BY morton, tree_id) "
-            f"TO '{scratch.as_posix()}' ({options})"
+            f"TO '{scratch.as_posix()}' ({block_options})"
         )
         entry["hash"] = hashlib.sha256(scratch.read_bytes()).hexdigest()[:16]
         scratch.replace(out / block_name(key, entry["hash"]))

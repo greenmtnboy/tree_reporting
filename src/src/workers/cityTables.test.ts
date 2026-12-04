@@ -36,6 +36,7 @@ import {
   windowCellSql,
   windowCellTable,
   windowStagingSql,
+  blockBoxSql,
   windowViewSql,
   worldTablesSql,
 } from './cityTables'
@@ -84,8 +85,9 @@ describe('world tables', () => {
     vocab = file('vocab.parquet')
     const block = (values: string) => `
       SELECT * REPLACE (
-        CAST(diameter_at_breast_height AS DOUBLE) AS diameter_at_breast_height, CAST(latitude AS DOUBLE) AS latitude,
-        CAST(longitude AS DOUBLE) AS longitude, CAST(crown_width_m AS DOUBLE) AS crown_width_m,
+        -- The position as publish_blocks.py writes it: a DECIMAL to seven places.
+        CAST(diameter_at_breast_height AS DOUBLE) AS diameter_at_breast_height, CAST(latitude AS DECIMAL(9,7)) AS latitude,
+        CAST(longitude AS DECIMAL(10,7)) AS longitude, CAST(crown_width_m AS DOUBLE) AS crown_width_m,
         CAST(predicted_crown_width_m AS FLOAT) AS predicted_crown_width_m,
         CAST(height_m AS FLOAT) AS height_m, CAST(predicted_height_m AS FLOAT) AS predicted_height_m
       ) FROM (VALUES ${values}) v(${WORLD_BLOCK_COLUMNS.join(', ')})`
@@ -125,7 +127,7 @@ describe('world tables', () => {
     expect(columns.predicted_crown_width_m).toBe('FLOAT')
     expect(columns.rn).toBe('UINTEGER')
     expect(Object.keys(columns).filter((c) => /tile_z/.test(c)).sort()).toEqual([`xtile_z${TILE_INDEX_ZOOM}`, `ytile_z${TILE_INDEX_ZOOM}`])
-    // The measurements the card and the chat print stay exact.
+    // The measurements the card and the chat print stay decimal (the blocks round a crown to the centimetre).
     expect(columns.diameter_at_breast_height).toBe('DOUBLE')
     expect(columns.crown_width_m).toBe('DOUBLE')
     expect(columns.latitude).toBe('DOUBLE')
@@ -360,6 +362,12 @@ WHERE ${where};`
       expect(hexLiterals(OAKS_AND_MAPLES)).toEqual(['#aa5500', '#cc0000'])
       expect(hexLiterals(`SELECT tree_id, "dim"."foliage_colors"[1] AS override_color FROM trees`)).toEqual([])
     })
+  })
+
+  test('a box is filtered on literals of the blocks own scale, rounded outward', () => {
+    // A finer literal is a cast of the DECIMAL column, which prunes no row group.
+    expect(blockBoxSql({ west: -122.43000001, east: -122.41234567891, south: 37.76, north: 37.7712345678 }))
+      .toBe('AND latitude BETWEEN 37.7600000 AND 37.7712346 AND longitude BETWEEN -122.4300001 AND -122.4123456')
   })
 
   test('a phone cuts its finer cells out of a block in one scan, each into its own table', async () => {

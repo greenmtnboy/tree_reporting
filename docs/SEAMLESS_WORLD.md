@@ -32,6 +32,23 @@ gs://trilogy_public_models/duckdb/trees/world/v1/
   published it, in the projection's columns less its watermark and the
   notable text (`tree_name`, `significance`, `significance_source`). Rows are in
   Morton order of their z20 tile, so a phone's z14 cell is one run of rows.
+- **A block's position is a DECIMAL**, `latitude` as `DECIMAL(9,7)` and
+  `longitude` as `DECIMAL(10,7)`: degrees to seven decimals (about a
+  centimetre), written with Parquet v2's encodings (`BLOCK_TYPES`). Parquet
+  stores a DECIMAL as its scaled integer, which v2 delta-packs: over rows in
+  Morton order that is a few bits a tree, where the projection's doubles,
+  their low bits noise below any survey's precision, were a third of a
+  block. Measured on 2026-12-02 over the 43 blocks around San Francisco
+  (1.04M trees): 27.6 MB as doubles, 18.8 MB as decimals (−32%); the rest of
+  a block is mostly `tree_id`, whose 20- and 36-character hashes do not
+  compress. The names, the degrees and the manifest's format are unchanged:
+  the worker's scan casts the position to DOUBLE, as it always did. The
+  phone's footer reader (`parquetFooter.ts`) scales the integer statistics
+  by the column's declared scale to prune row groups.
+- **A crown width is written to the centimetre** (`BLOCK_ROUNDED`). An
+  imagery model's estimate is a float32 widened to a double, and its low
+  bits were 3% of San Francisco's block; no inventory records a crown finer
+  than a centimetre.
 - **A tree two inventories both publish** (an OpenStreetMap node inside two
   cities' territories) is written once, to the first city by code. The
   projections carry 15,459 such rows today; drawn from city files they were

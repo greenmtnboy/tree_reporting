@@ -156,9 +156,13 @@ export async function writeWorld(cities: string[], build = '0'): Promise<{ block
     entry.cities.push(Number(row.city), Number(row.n))
     perBlock.set(Number(row.block), entry)
   }
+  // As publish_blocks.py writes them: the position a DECIMAL (BLOCK_TYPES), Parquet v2.
+  const columns = WORLD_BLOCK_COLUMNS.map((column) =>
+    column === 'latitude' ? 'CAST(latitude AS DECIMAL(9,7)) AS latitude'
+      : column === 'longitude' ? 'CAST(longitude AS DECIMAL(10,7)) AS longitude' : column)
   for (const key of perBlock.keys()) {
-    conn.query(`COPY (SELECT ${WORLD_BLOCK_COLUMNS.join(', ')} FROM world WHERE ${block} = ${key} ORDER BY (yt >> 6), (xt >> 6), tree_id)
-      TO '${WORLD_DIR}/blocks/${key}-${hash(key)}.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096)`)
+    conn.query(`COPY (SELECT ${columns.join(', ')} FROM world WHERE ${block} = ${key} ORDER BY (yt >> 6), (xt >> 6), tree_id)
+      TO '${WORLD_DIR}/blocks/${key}-${hash(key)}.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096, PARQUET_VERSION V2)`)
   }
   const vocab = `vocab-${hash(0)}.parquet`
   conn.query(`COPY (${Object.values(VOCAB_KINDS).map((column) =>

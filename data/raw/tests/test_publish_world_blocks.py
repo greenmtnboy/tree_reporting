@@ -125,16 +125,63 @@ def test_every_tree_lands_in_the_block_of_its_own_position(con, world):
     assert manifest["trees"] == 5800 == sum(b[1] for b in manifest["blocks"])
     for key, rows, digest, _cities in manifest["blocks"]:
         path = out / pb.block_name(key, digest)
-        positions = con.execute(f"SELECT longitude, latitude FROM read_parquet('{path.as_posix()}')").fetchall()
+        positions = con.execute(f"SELECT longitude::DOUBLE, latitude::DOUBLE FROM read_parquet('{path.as_posix()}')").fetchall()
         assert len(positions) == rows
         assert {block_key(lon, lat) for lon, lat in positions} == {key}
+
+
+def test_a_blocks_position_is_the_projections_to_a_ten_millionth_of_a_degree(con, world):
+    manifest, out, sources = world
+    files = ", ".join(f"'{(out / pb.block_name(key, digest)).as_posix()}'" for key, _r, digest, _c in manifest["blocks"])
+    worst = con.execute(f"""
+        SELECT max(abs(CAST(b.latitude AS DOUBLE) - p.latitude)),
+               max(abs(CAST(b.longitude AS DOUBLE) - p.longitude)),
+               count(*)
+        FROM read_parquet([{files}]) b
+        JOIN read_parquet([{", ".join(f"'{path}'" for path in sources.values())}]) p USING (tree_id)
+    """).fetchone()
+    assert worst[2] == manifest["trees"]
+    assert worst[0] <= 0.5e-7 and worst[1] <= 0.5e-7
+
+
+def test_a_blocks_crown_width_is_the_projections_to_the_centimetre(con, tmp_path):
+    path = write_projection(con, tmp_path / "usbos.parquet", "USBOS", BOSTON, 50)
+    widened = tmp_path / "widened.parquet"
+    # An imagery estimate as the projections carry it: a float32's value widened to a double.
+    con.execute(
+        f"COPY (SELECT * REPLACE (CAST(CAST(3.0 + hash(tree_id) % 1000 / 7.0 AS FLOAT) AS DOUBLE) AS crown_width_m) "
+        f"FROM read_parquet('{path}')) TO '{widened.as_posix()}' (FORMAT parquet)"
+    )
+    manifest, out = build(con, tmp_path, {"USBOS": widened.as_posix()})
+    files = ", ".join(f"'{(out / pb.block_name(b[0], b[2])).as_posix()}'" for b in manifest["blocks"])
+    rows = con.execute(f"""
+        SELECT b.crown_width_m, p.crown_width_m
+        FROM read_parquet([{files}]) b JOIN read_parquet('{widened.as_posix()}') p USING (tree_id)
+    """).fetchall()
+    assert len(rows) == 50
+    assert any(projected != round(projected, 2) for _, projected in rows)
+    for written, projected in rows:
+        assert written == round(projected, 2)
+
+
+def test_a_blocks_position_is_delta_encoded(con, world):
+    """Parquet v2: the DECIMAL position as delta-packed scaled integers, the
+    encoding that makes it a few bits a tree in Morton order."""
+    manifest, out, _ = world
+    key, _rows, digest, _ = manifest["blocks"][0]
+    stored = {name: (kind, encodings) for name, kind, encodings in con.execute(
+        "SELECT path_in_schema, type, encodings FROM parquet_metadata(?) WHERE path_in_schema IN ('latitude', 'longitude')",
+        [(out / pb.block_name(key, digest)).as_posix()],
+    ).fetchall()}
+    assert {name: kind for name, (kind, _) in stored.items()} == {"latitude": "INT32", "longitude": "INT64"}
+    assert all("DELTA_BINARY_PACKED" in encodings for _, encodings in stored.values()), stored
 
 
 def test_a_block_is_the_projection_columns_without_the_watermark(con, world):
     manifest, out, _ = world
     key, _rows, digest, _ = manifest["blocks"][0]
     described = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{(out / pb.block_name(key, digest)).as_posix()}')").fetchall()
-    assert [(name, kind) for name, kind, *_ in described] == list(pb.COLUMNS)
+    assert [(name, kind) for name, kind, *_ in described] == list(pb.BLOCK_COLUMNS)
     assert manifest["columns"] == [name for name, _ in pb.COLUMNS]
     assert "prediction_inputs_published_through" not in manifest["columns"]
     # The text stays out of the blocks and the vocabulary: it is the notable
