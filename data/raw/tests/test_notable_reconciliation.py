@@ -106,7 +106,7 @@ def test_a_linked_row_names_its_own_tree_and_lends_nothing_else(published):
     assert "NOTABLE_USBOS" in oak["merged_sources"]
     # the inventory's own values, not the register's
     assert oak["diameter_at_breast_height"] == pytest.approx(40.0)
-    assert oak["latitude"] == pytest.approx(P1[0])
+    assert float(oak["latitude"]) == pytest.approx(P1[0])
 
 
 def test_the_tree_beside_the_register_point_is_not_named(published):
@@ -119,7 +119,7 @@ def test_an_unlinked_row_is_a_tree_of_its_own(published):
     ginkgo = published["tb-alone"]
     assert ginkgo["species"] == "Ginkgo biloba"
     assert ginkgo["diameter_at_breast_height"] == pytest.approx(41.5)
-    assert ginkgo["latitude"] == pytest.approx(P3[0])
+    assert float(ginkgo["latitude"]) == pytest.approx(P3[0])
     assert ginkgo["significance"] == "A big old ginkgo."
     assert ginkgo["merged_sources"] == "NOTABLE_USBOS"
 

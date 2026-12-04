@@ -17,6 +17,7 @@ does, so what is checked is what a refresh would publish.
 from __future__ import annotations
 
 import math
+from decimal import Decimal
 import re
 import sys
 from pathlib import Path
@@ -379,6 +380,17 @@ def test_the_cluster_merge_still_picks_the_community_point(published):
     assert row["position_adjustment"] == "building"
     assert close(row["latitude"], 44.47903)
     assert "c-shared" not in published  # absorbed
+
+
+@pytest.mark.parametrize("tree", ["m-road", "m-building", "m-open"])
+def test_positions_are_published_as_seven_decimal_degrees(published, tree):
+    """A target is written with its expression's type, not its declared one,
+    so the merge casts: the published parquet's positions are DECIMAL(9,7) and
+    DECIMAL(10,7), about a third of a DOUBLE's bytes (tree_common.preql)."""
+    row = published[tree]
+    for column in ("latitude", "longitude", "source_latitude", "source_longitude"):
+        assert isinstance(row[column], Decimal), (column, type(row[column]))
+        assert row[column].as_tuple().exponent == -7, (column, row[column])
 
 
 def test_no_coordinates_stay_null(published):

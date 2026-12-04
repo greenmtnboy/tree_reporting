@@ -204,7 +204,7 @@ def test_a_linked_detection_is_absorbed_by_its_inventory_tree(published):
     assert sources(row) == ["SATELLITE_USSFO", "SF_OPENDATA"]
     # The inventory's own values win: measured diameter, trunk position.
     assert row["diameter_at_breast_height"] == 20.0
-    assert (row["latitude"], row["longitude"]) == P1
+    assert (float(row["latitude"]), float(row["longitude"])) == P1
 
 
 def test_a_detection_fills_the_gaps_an_inventory_row_left(published):
@@ -213,7 +213,7 @@ def test_a_detection_fills_the_gaps_an_inventory_row_left(published):
     row = published["sf-2"]
     assert absorbed(row) == ["sat-c"]
     assert row["species"] == "Ficus microcarpa"
-    assert (row["latitude"], row["longitude"]) == P3
+    assert (float(row["latitude"]), float(row["longitude"])) == P3
 
 
 def test_a_lone_detection_publishes_and_anchors_osm(published):
@@ -221,7 +221,7 @@ def test_a_lone_detection_publishes_and_anchors_osm(published):
     assert row["species"] == "Platanus x hispanica"
     assert absorbed(row) == ["osm-1"]
     assert sources(row) == ["OSM_USSFO", "SATELLITE_USSFO"]
-    assert (row["latitude"], row["longitude"]) == P2
+    assert (float(row["latitude"]), float(row["longitude"])) == P2
 
 
 def test_a_submission_owns_its_cluster_over_a_detection(published):
@@ -229,7 +229,7 @@ def test_a_submission_owns_its_cluster_over_a_detection(published):
     assert absorbed(row) == ["sat-d"]
     # Community first: the person's identification beats the model's.
     assert row["species"] == "Acer rubrum"
-    assert (row["latitude"], row["longitude"]) == P4
+    assert (float(row["latitude"]), float(row["longitude"])) == P4
 
 
 def test_a_detection_and_an_osm_node_both_join_a_submission(published):

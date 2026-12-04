@@ -114,6 +114,13 @@ describe('tile worker on DuckDB-WASM', () => {
     expect([...registeredFiles]).toEqual([])
   })
 
+  it('a DECIMAL column comes back as a number, as a published position is read', async () => {
+    const res = await worker.call<QueryResult>('query', {
+      sql: 'SELECT CAST(42.3601234 AS DECIMAL(9,7)) AS latitude, CAST(-71.0589123 AS DECIMAL(10,7)) AS longitude',
+    })
+    expect(res.rows[0]).toEqual({ latitude: 42.3601234, longitude: -71.0589123 })
+  })
+
   it('serves trees at every zoom of a walk from the city view to the street', async () => {
     for (const z of [11, 12, 13, 14, 15, 16, 17, 18]) {
       const range = rangeAround(z, 1)

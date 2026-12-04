@@ -6,8 +6,8 @@ import core;
 key ranking_tree_id string;
 property ranking_tree_id.ranking_city string;
 property ranking_tree_id.ranking_species string;
-property ranking_tree_id.ranking_latitude float;
-property ranking_tree_id.ranking_longitude float;
+property ranking_tree_id.ranking_latitude numeric(9,7); # as published (tree_common.preql)
+property ranking_tree_id.ranking_longitude numeric(10,7);
 property ranking_tree_id.ranking_tree_form string;
 property ranking_tree_id.species_city_count int;
 property ranking_tree_id.identified_city_count int;

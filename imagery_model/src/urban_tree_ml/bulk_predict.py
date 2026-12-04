@@ -1075,7 +1075,8 @@ def overview(args: argparse.Namespace) -> int:
 
     url = PARQUET_URL.format(code=city.lower())
     published = duckdb.execute(
-        f"select latitude, longitude, data_source from read_parquet('{url}') "
+        # Positions are DECIMAL degrees in the published file; as doubles here.
+        f"select latitude::double, longitude::double, data_source from read_parquet('{url}') "
         "where latitude is not null and longitude is not null and data_source not like 'PREDICTED_%'"
     ).fetchall()
     cell_lat, cell_lon = cell_degrees(city)

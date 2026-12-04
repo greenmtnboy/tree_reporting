@@ -45,7 +45,10 @@
 # script contract 2 (pytrilogy #1172, #1164).
 # Raised to 0.3.561: data/trilogy.toml's [parquet] section (v2 pages, zstd)
 # is read from 0.3.561 (pytrilogy #1195); older releases write v1 Snappy.
-pytrilogy>=0.3.561
+# Raised to 0.3.562: tree positions are `numeric(9,7)::latitude`, and before
+# 0.3.562 a trait over a numeric reads as schema drift on every run, so every
+# city would rebuild on every schedule (pytrilogy #1197).
+pytrilogy>=0.3.562
 # DuckDB 1.5.3+ is the first 1.5.x with the `nanoarrow` community extension
 # published for linux_amd64 (1.5.0 ships `arrow` but not `nanoarrow`, so
 # `LOAD arrow` fails with "Nested load of nanoarrow failed" on the runner).
