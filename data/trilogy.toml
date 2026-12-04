@@ -13,6 +13,17 @@ enable_spatial = true
 enable_python_datasources = true
 gcs_cache_bust = true
 
+# Every parquet a build writes (datasource targets and `copy into`): Parquet v2
+# pages, zstd. Against DuckDB's default (v1, Snappy) the published city files
+# are 35-44% smaller with the same rows and row groups (SF tree_info 41.5 ->
+# 25.2 MB, NYC browser 65.1 -> 42.3 MB). A datasource's own `storage (...)`
+# overrides a key. Not part of a datasource's fingerprint, so changing it
+# rebuilds nothing: each file switches on its next scheduled build. Needs
+# pytrilogy 0.3.561 (#1195); older releases only warn about the section.
+[parquet]
+parquet_version = "v2"
+compression = "zstd"
+
 [serve]
 studio_url="http://localhost:5173/trilogy-studio-core/"
 
