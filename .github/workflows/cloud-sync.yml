@@ -52,7 +52,8 @@ env:
   # 0.3.554 parses a `file` address called with arguments
   # (`file \`../osm_probe.py\`('USBEL')`) and sends them to a script that
   # declares contract 2 (pytrilogy #1172, #1164); the shared probes need both.
-  TRILOGY_CLI: 'pytrilogy>=0.3.554'
+  # 0.3.561 reads trilogy.toml's [parquet] section (pytrilogy #1195).
+  TRILOGY_CLI: 'pytrilogy>=0.3.561'
   # pytrilogy publishes real platform wheels only for cp311-cp313; the cp314
   # "wheel" is wasm32, so an unpinned interpreter can silently fall back to a
   # slow, fragile source build. Pin to one that has wheels.

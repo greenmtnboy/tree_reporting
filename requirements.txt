@@ -43,7 +43,9 @@
 # Raised to 0.3.554: the shared probes (raw/osm_probe.py, derived_probe.py,
 # landmarks_probe.py) are `file` addresses called with arguments and declare
 # script contract 2 (pytrilogy #1172, #1164).
-pytrilogy>=0.3.554
+# Raised to 0.3.561: data/trilogy.toml's [parquet] section (v2 pages, zstd)
+# is read from 0.3.561 (pytrilogy #1195); older releases write v1 Snappy.
+pytrilogy>=0.3.561
 # DuckDB 1.5.3+ is the first 1.5.x with the `nanoarrow` community extension
 # published for linux_amd64 (1.5.0 ships `arrow` but not `nanoarrow`, so
 # `LOAD arrow` fails with "Nested load of nanoarrow failed" on the runner).
