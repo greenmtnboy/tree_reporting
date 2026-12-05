@@ -1,36 +1,59 @@
 <template>
   <Teleport to="body">
     <transition name="modal-fade">
-      <div v-if="visible" class="welcome-overlay" @click.self="dismiss">
+      <div v-if="shown" class="welcome-overlay" data-testid="welcome-modal" @click.self="dismiss">
         <div class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
           <div class="welcome-header">
             <h2 id="welcome-title">Welcome to Tree Explorer</h2>
-            <button class="welcome-close" @click="dismiss" aria-label="Close">&times;</button>
+            <button ref="closeBtn" class="welcome-close" @click="dismiss" aria-label="Close">&times;</button>
           </div>
           <div class="welcome-body">
-                        <p>
-              We're glad you're here!
+            <p>
+              Tree Explorer is an interactive map of <strong>individual trees</strong> across many cities.
+              Wander your favourite city to discover the diversity and distribution of its urban forest.
+            </p>
 
-            </p>
-            <p>
-              Tree Explorer is an interactive map of <strong>individual trees</strong> across multiple cities.
-              Navigate across your favorite city to discover the diversity and distribution of trees 
-              in it's urban forest.
+            <div class="welcome-section welcome-controls" data-testid="welcome-controls">
+              <h3>Map controls</h3>
+              <dl v-if="!isMobile" class="controls-list">
+                <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys</dt>
+                <dd>Move around the map</dd>
+                <dt>Left-drag</dt>
+                <dd>Pan</dd>
+                <dt>Right-drag <span class="controls-or">or</span> <kbd>Ctrl</kbd> + drag</dt>
+                <dd>Rotate and tilt the view</dd>
+                <dt>Scroll wheel <span class="controls-or">or</span> <kbd>+</kbd> <kbd>&minus;</kbd></dt>
+                <dd>Zoom in and out</dd>
+                <dt><kbd>Shift</kbd> + arrow keys</dt>
+                <dd>Rotate and tilt from the keyboard</dd>
+                <dt>Double-click</dt>
+                <dd>Zoom in on a spot</dd>
+                <dt>Click a tree</dt>
+                <dd>Open its details card</dd>
+                <dt>Compass letters</dt>
+                <dd>Turn to face north, east, south or west</dd>
+              </dl>
+              <dl v-else class="controls-list">
+                <dt>Drag</dt>
+                <dd>Pan</dd>
+                <dt>Pinch</dt>
+                <dd>Zoom in and out</dd>
+                <dt>Tap a tree</dt>
+                <dd>Open its details card</dd>
+              </dl>
+              <p v-if="!isMobile" class="controls-hint">
+                Reopen this any time with the <strong>Controls</strong> button at the bottom left of the map.
+              </p>
+            </div>
 
+            <p>
+              You can explore freely, or ask the <strong>AI agent assistant</strong> in the chat panel
+              questions, request filters, or let it guide you through interesting patterns in the data.
             </p>
             <p>
-              You can navigate the map freely, or optionally use the
-              <strong>AI agent assistant</strong> in the chat panel — ask it questions, request
-              filters, or let it guide you through interesting patterns in the data.
-            </p>
-            <p>
-              Tree and city level summary reports, accessible on the left, will
-              give you a quick overview if you want to see a summarized form.
-            </p>
-            <p>
-              You can also navigate by landmark in most cities - this is a great
-              way to explore trees around your favorite parks, buildings,
-              monuments, and other points of interest.
+              Tree and city level summary reports, on the left, give you a quick overview.
+              You can also navigate by landmark in most cities: a great way to explore the trees
+              around your favourite parks, buildings, monuments and other points of interest.
             </p>
             <div class="welcome-section">
               <h3>Agent API Access</h3>
@@ -68,24 +91,54 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { useWelcome } from '../composables/useWelcome'
+import { useIsMobile } from '../composables/useIsMobile'
 
-const STORAGE_KEY = 'sf_trees_welcome_dismissed'
+const { welcomeOpen, phoneMapShowing, showOnFirstVisit, closeWelcome } = useWelcome()
+const { isMobile } = useIsMobile()
+const route = useRoute()
 
-const visible = ref(false)
-const dontShowAgain = ref(true)
-
-onMounted(() => {
-  if (!localStorage.getItem(STORAGE_KEY)) {
-    visible.value = true
-  }
+// Nothing until the router has resolved the first route (before then the name
+// is not yet 'map'). A phone's map route opens on its own Near Me / Explore
+// City screen; the welcome waits behind it and appears once a choice opens the
+// map.
+const shown = computed(() => {
+  if (!welcomeOpen.value || route.matched.length === 0) return false
+  if (isMobile.value && route.name === 'map') return phoneMapShowing.value
+  return true
 })
 
-function dismiss() {
-  visible.value = false
-  if (dontShowAgain.value) {
-    localStorage.setItem(STORAGE_KEY, '1')
+const dontShowAgain = ref(true)
+const closeBtn = ref<HTMLButtonElement | null>(null)
+let returnFocus: HTMLElement | null = null
+
+onMounted(() => {
+  showOnFirstVisit()
+  window.addEventListener('keydown', onKeydown)
+})
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+
+// Take focus while open, so the map's WASD and arrow keys don't move the
+// camera behind the dialog, and hand it back on close.
+watch(shown, async (open) => {
+  if (open) {
+    returnFocus = document.activeElement as HTMLElement | null
+    await nextTick()
+    closeBtn.value?.focus()
+  } else {
+    returnFocus?.focus?.()
+    returnFocus = null
   }
+}, { immediate: true })
+
+function onKeydown(e: KeyboardEvent) {
+  if (shown.value && e.key === 'Escape') dismiss()
+}
+
+function dismiss() {
+  closeWelcome(dontShowAgain.value)
 }
 </script>
 
@@ -213,6 +266,50 @@ function dismiss() {
 
 .welcome-section a:hover {
   text-decoration: underline;
+}
+
+.controls-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+}
+
+.controls-list dt {
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.controls-list dd {
+  margin: 0;
+}
+
+.controls-or {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.welcome-body kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 5px;
+  margin-right: 2px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-ink);
+  background: rgba(var(--surface-rgb), 0.9);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+.welcome-section .controls-hint {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
 }
 
 .welcome-disclaimer {

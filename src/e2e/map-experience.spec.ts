@@ -63,6 +63,10 @@ for (const [label, viewport] of [
 ] as const) {
   test.describe(`Map experience — ${label}`, () => {
     test.use({ viewport })
+    // The welcome popup opens once a choice shows the map (welcome-controls.spec.ts); keep it off these.
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('sf_trees_welcome_dismissed', '1'))
+    })
 
     test('a city hint keeps the chooser open and exploration uses that city', async ({ page }) => {
       await page.goto('/#/?city=USBOS')

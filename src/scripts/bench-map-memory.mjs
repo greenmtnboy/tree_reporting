@@ -85,6 +85,8 @@ async function rendererPrivateMb() {
 const context = await browser.newContext(layout === 'mobile'
   ? { ...devices['iPhone 13'] }
   : { viewport: { width: 1400, height: 900 } })
+// The desktop map opens the welcome popup on a first visit; it would sit over the clicks below.
+await context.addInitScript(() => { localStorage.setItem('sf_trees_welcome_dismissed', '1') })
 const page = await context.newPage()
 const origin = new URL(base).origin
 if (isolate) {

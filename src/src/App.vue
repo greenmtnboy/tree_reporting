@@ -17,7 +17,7 @@
     </div>
     <ChatPanel />
   </template>
-  <WelcomeModal v-if="route.name !== 'map'" />
+  <WelcomeModal />
 </template>
 
 <script setup lang="ts">
