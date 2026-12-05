@@ -7,11 +7,13 @@ export const WELCOME_STORAGE_KEY = 'sf_trees_welcome_dismissed'
 
 const welcomeOpen = ref(false)
 // A phone's map route opens on the Near Me / Explore City screen; the welcome
-// waits until that choice has been made and the map is showing.
-const mapEntryVisible = ref(false)
+// waits until a choice has been made and MapExperience says its map is
+// showing. False until it says so: unknown means hidden, so the dialog never
+// flashes over the entry screen (and steals its focus) while it mounts.
+const phoneMapShowing = ref(false)
 
-export function setMapEntryVisible(visible: boolean) {
-  mapEntryVisible.value = visible
+export function setPhoneMapShowing(showing: boolean) {
+  phoneMapShowing.value = showing
 }
 
 function readDismissed(): boolean {
@@ -42,5 +44,5 @@ export function useWelcome() {
     }
   }
 
-  return { welcomeOpen, mapEntryVisible, showOnFirstVisit, openWelcome, closeWelcome }
+  return { welcomeOpen, phoneMapShowing, showOnFirstVisit, openWelcome, closeWelcome }
 }

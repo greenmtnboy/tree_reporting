@@ -96,14 +96,19 @@ import { useRoute } from 'vue-router'
 import { useWelcome } from '../composables/useWelcome'
 import { useIsMobile } from '../composables/useIsMobile'
 
-const { welcomeOpen, mapEntryVisible, showOnFirstVisit, closeWelcome } = useWelcome()
+const { welcomeOpen, phoneMapShowing, showOnFirstVisit, closeWelcome } = useWelcome()
 const { isMobile } = useIsMobile()
 const route = useRoute()
 
-// A phone's map route opens on its own Near Me / Explore City screen; the
-// welcome waits behind it and appears once a choice opens the map.
-const shown = computed(() =>
-  welcomeOpen.value && !(isMobile.value && route.name === 'map' && mapEntryVisible.value))
+// Nothing until the router has resolved the first route (before then the name
+// is not yet 'map'). A phone's map route opens on its own Near Me / Explore
+// City screen; the welcome waits behind it and appears once a choice opens the
+// map.
+const shown = computed(() => {
+  if (!welcomeOpen.value || route.matched.length === 0) return false
+  if (isMobile.value && route.name === 'map') return phoneMapShowing.value
+  return true
+})
 
 const dontShowAgain = ref(true)
 const closeBtn = ref<HTMLButtonElement | null>(null)
