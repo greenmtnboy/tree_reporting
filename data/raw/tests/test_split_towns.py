@@ -44,6 +44,8 @@ METRO_TOWNS = (
     "USLYN", "USMBH", "USMED", "USMIL", "USMLD", "USMRS", "USNAH", "USNEE",
     "USNWT", "USPEA", "USQCY", "USREV", "USSAL", "USSAU", "USSWA", "USWEL",
     "USWLT", "USWNC", "USWNT",
+    # The South Shore: the same shape, predicted by a run of their own.
+    "USBRA", "USHIN", "USHUL", "USWEY",
 )
 
 HARVARD_SQUARE = (42.3736, -71.1190)  # Cambridge

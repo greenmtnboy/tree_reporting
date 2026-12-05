@@ -753,6 +753,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
+  USBRA: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USBRK: {
     ecoregionId: 423, // California interior chaparral and woodlands
     usdaZone: 10,
@@ -927,10 +933,22 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Deserts & Xeric Shrublands',
     realm: 'nearctic',
   },
+  USHIN: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USHOU: {
     ecoregionId: 384, // Western Gulf coastal grasslands
     usdaZone: 9,
     biome: 'Tropical & Subtropical Grasslands, Savannas & Shrublands',
+    realm: 'nearctic',
+  },
+  USHUL: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'nearctic',
   },
   USLAN: {
@@ -1348,6 +1366,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     realm: 'nearctic',
   },
   USWEL: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  USWEY: {
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
     biome: 'Temperate Broadleaf & Mixed Forests',

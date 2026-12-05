@@ -1,0 +1,37 @@
+import ..landmark_common;
+
+# Freshness probe for Hull, Massachusetts's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USHUL"]` (the whole box, not only Hull's rows, so a
+# listing whose `City` is corrected into Hull moves it too), so the weekly
+# landmark lane only rebuilds Hull's parquet when the register changed.
+root datasource hull_landmarks_update_time (
+    data_updated_through: ushul_landmark_data_updated_through
+)
+file `../landmarks_probe.py#nrhp`('USHUL');
+
+# Hull's National Register listings (the National Park Service's
+# nrhp_locations MapServer cut to the city), read live -- no Nominatim
+# geocoding, no committed CSV and no staging object.  A register of the
+# town's own is a follow-up.  `lm_type` names the register and
+# `register_number` the NRIS reference number.
+root partial datasource raw_hull_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'USHUL'
+file `./hull_landmarks.py`;
+
+partial datasource hull_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    ushul_landmark_data_updated_through,
+)
+complete where city = 'USHUL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/ushul_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/ushul_landmark_info_v{data_version}.parquet`
+freshness by ushul_landmark_data_updated_through;
