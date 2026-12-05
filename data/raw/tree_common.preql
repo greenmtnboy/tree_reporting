@@ -277,6 +277,7 @@ property <*>.usboi_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.usbos_osm_data_updated_through datetime;
 property <*>.usbou_data_updated_through datetime; # when Boulder data is through
 property <*>.usbou_osm_data_updated_through datetime; # GCS publication time of Boulder's staged OSM parquet
+property <*>.usbra_osm_data_updated_through datetime; # GCS publication time of Braintree's staged OSM parquet
 property <*>.usbrk_data_updated_through datetime; # when Berkeley data is through
 property <*>.usbrk_osm_data_updated_through datetime; # GCS publication time of Berkeley's staged OSM parquet
 property <*>.usbtr_data_updated_through datetime; # when Baton Rouge data is through
@@ -329,8 +330,10 @@ property <*>.usgeg_data_updated_through datetime; # when Spokane data is through
 property <*>.usgeg_osm_data_updated_through datetime; # GCS publication time of Spokane's staged OSM parquet
 property <*>.usgjt_data_updated_through datetime; # when Grand Junction data is through
 property <*>.usgjt_osm_data_updated_through datetime; # GCS publication time of Grand Junction's staged OSM parquet
+property <*>.ushin_osm_data_updated_through datetime; # GCS publication time of Hingham's staged OSM parquet
 property <*>.ushou_data_updated_through datetime; # when Houston data is through
 property <*>.ushou_osm_data_updated_through datetime; # GCS publication time of Houston's staged OSM parquet
+property <*>.ushul_osm_data_updated_through datetime; # GCS publication time of Hull's staged OSM parquet
 property <*>.uslan_data_updated_through datetime; # when Lansing data is through
 property <*>.uslan_osm_data_updated_through datetime; # GCS publication time of Lansing's staged OSM parquet
 property <*>.uslas_data_updated_through datetime; # when Las Vegas data is through
@@ -452,6 +455,7 @@ property <*>.uswas_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.uswat_data_updated_through datetime; # when Watertown data is through
 property <*>.uswat_osm_data_updated_through datetime; # GCS publication time of Watertown's staged OSM parquet
 property <*>.uswel_osm_data_updated_through datetime; # GCS publication time of Wellesley's staged OSM parquet
+property <*>.uswey_osm_data_updated_through datetime; # GCS publication time of Weymouth's staged OSM parquet
 property <*>.uswho_data_updated_through datetime; # when West Hollywood data is through
 property <*>.uswho_osm_data_updated_through datetime; # GCS publication time of West Hollywood's staged OSM parquet
 property <*>.uswlt_osm_data_updated_through datetime; # GCS publication time of Waltham's staged OSM parquet
@@ -466,6 +470,7 @@ property <*>.usbel_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.usbev_predicted_data_updated_through datetime; # GCS publication time of the Boston run Beverly reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usbkl_predicted_data_updated_through datetime; # GCS publication time of the Boston run Brookline reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usbos_predicted_data_updated_through datetime; # GCS publication time of Boston's staged bulk imagery predictions (predicted_update_time.py)
+property <*>.usbra_predicted_data_updated_through datetime; # GCS publication time of the Boston run Braintree reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uscam_predicted_data_updated_through datetime; # GCS publication time of the Boston run Cambridge reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uscan_predicted_data_updated_through datetime; # GCS publication time of the Boston run Canton reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usche_predicted_data_updated_through datetime; # GCS publication time of the Boston run Chelsea reads its predictions from (PREDICTED_STAGED_WITH)
@@ -474,6 +479,8 @@ property <*>.usded_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.useve_predicted_data_updated_through datetime; # GCS publication time of the Boston run Everett reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usfch_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Falls Church reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usffx_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Fairfax County reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.ushin_predicted_data_updated_through datetime; # GCS publication time of the Boston run Hingham reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.ushul_predicted_data_updated_through datetime; # GCS publication time of the Boston run Hull reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uslax_predicted_data_updated_through datetime; # GCS publication time of Los Angeles's staged bulk imagery predictions (predicted_update_time.py)
 property <*>.uslyf_predicted_data_updated_through datetime; # GCS publication time of the Boston run Lynnfield reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uslyn_predicted_data_updated_through datetime; # GCS publication time of the Boston run Lynn reads its predictions from (PREDICTED_STAGED_WITH)
@@ -498,6 +505,7 @@ property <*>.usswa_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.uswas_predicted_data_updated_through datetime; # GCS publication time of Washington, DC's staged bulk imagery predictions (predicted_update_time.py)
 property <*>.uswat_predicted_data_updated_through datetime; # GCS publication time of the Boston run Watertown reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uswel_predicted_data_updated_through datetime; # GCS publication time of the Boston run Wellesley reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.uswey_predicted_data_updated_through datetime; # GCS publication time of the Boston run Weymouth reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uswho_predicted_data_updated_through datetime; # GCS publication time of the Los Angeles run West Hollywood reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uswlt_predicted_data_updated_through datetime; # GCS publication time of the Boston run Waltham reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uswnc_predicted_data_updated_through datetime; # GCS publication time of the Boston run Winchester reads its predictions from (PREDICTED_STAGED_WITH)

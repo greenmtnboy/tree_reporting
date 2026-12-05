@@ -137,6 +137,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USBOI": ("BOISE_OPENDATA",),
     "USBOS": ("CITY_OF_BOSTON", "ARNOLD_ARBORETUM", "NORTHEASTERN"),
     "USBOU": ("BOULDER_OPENDATA",),
+    "USBRA": (),
     "USBRK": ("BERKELEY_OPENDATA",),
     "USBTR": ("BATON_ROUGE_OPENDATA",),
     "USBTV": ("BURLINGTON_OPENDATA",),
@@ -166,7 +167,9 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USFSD": ("SIOUXFALLS_OPENDATA",),
     "USGEG": ("SPOKANE_OPENDATA",),
     "USGJT": ("GRAND_JUNCTION_OPENDATA",),
+    "USHIN": (),
     "USHOU": ("HOUSTON_OPENDATA",),
+    "USHUL": (),
     "USLAN": ("LANSING_OPENDATA",),
     "USLAS": ("LAS_VEGAS_OPENDATA",),
     "USLAX": ("LOSANGELES_OPENDATA",),
@@ -237,6 +240,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USWAS": ("WASHINGTONDC_OPENDATA", "NPS_NAMA_CHERRY"),
     "USWAT": ("WATERTOWN",),
     "USWEL": (),
+    "USWEY": (),
     "USWHO": ("WEST_HOLLYWOOD",),
     "USWLT": (),
     "USWNC": (),
@@ -367,6 +371,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USBOI": "OSM_USBOI",
     "USBOS": "OSM_USBOS",
     "USBOU": "OSM_USBOU",
+    "USBRA": "OSM_USBRA",
     "USBRK": "OSM_USBRK",
     "USBTR": "OSM_USBTR",
     "USBTV": "OSM_USBTV",
@@ -396,7 +401,9 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USFSD": "OSM_USFSD",
     "USGEG": "OSM_USGEG",
     "USGJT": "OSM_USGJT",
+    "USHIN": "OSM_USHIN",
     "USHOU": "OSM_USHOU",
+    "USHUL": "OSM_USHUL",
     "USLAN": "OSM_USLAN",
     "USLAS": "OSM_USLAS",
     "USLAX": "OSM_USLAX",
@@ -467,6 +474,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USWAS": "OSM_USWAS",
     "USWAT": "OSM_USWAT",
     "USWEL": "OSM_USWEL",
+    "USWEY": "OSM_USWEY",
     "USWHO": "OSM_USWHO",
     "USWLT": "OSM_USWLT",
     "USWNC": "OSM_USWNC",
@@ -601,6 +609,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USBOI": (43.5021, 43.7, -116.37, -116.08),
     "USBOS": (42.15, 42.55, -71.25, -70.74),
     "USBOU": (39.95, 40.13, -105.35, -105.15),
+    "USBRA": (42.1683, 42.2385, -71.0495, -70.9601),
     "USBRK": (37.83, 37.92, -122.368, -122.22),
     "USBTR": (30.22, 30.58, -91.27, -90.84),
     "USBTV": (44.35, 44.6, -73.35, -73.1),
@@ -637,7 +646,9 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USFSD": (43.45, 43.6454, -96.8607, -96.5981),
     "USGEG": (47.58, 47.76, -117.6041, -117.3),
     "USGJT": (39.01, 39.16, -108.7, -108.45),
+    "USHIN": (42.1575, 42.2747, -70.9335, -70.827),
     "USHOU": (29.45, 30.156, -95.9098, -95.0),
+    "USHUL": (42.258, 42.3725, -70.9604, -70.8003),
     "USLAN": (42.63, 42.8, -84.7013, -84.4176),
     "USLAS": (36.1, 36.4015, -115.42, -115.05),
     "USLAX": (33.7, 34.35, -118.7, -118.1),
@@ -708,6 +719,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USWAS": (38.78, 39.01, -77.15, -76.88),
     "USWAT": (42.35, 42.4, -71.23, -71.13),
     "USWEL": (42.2696, 42.3281, -71.3298, -71.2275),
+    "USWEY": (42.1355, 42.2896, -70.9813, -70.902),
     "USWHO": (34.07, 34.11, -118.4, -118.34),
     "USWLT": (42.3536, 42.4245, -71.2861, -71.1941),
     "USWNC": (42.4355, 42.4739, -71.1897, -71.1095),
@@ -1275,6 +1287,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # while its model published the towns around it.
     "USBOS": ((42.2279, 42.4009, -71.1913, -70.7488),),
     "USBOU": ((39.9569, 40.0945, -105.3015, -105.1783),),
+    "USBRA": ((42.1683, 42.2385, -71.0495, -70.9601),),
     "USBRK": ((37.8357, 37.9059, -122.3678, -122.2341),),
     "USBTR": ((30.22, 30.58, -91.27, -90.84),),
     "USBTV": ((44.4459, 44.5399, -73.2771, -73.1762),),
@@ -1318,7 +1331,9 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USFSD": ((43.4642, 43.6454, -96.8607, -96.5981),),
     "USGEG": ((47.5867, 47.7588, -117.6041, -117.3038),),
     "USGJT": ((39.0194, 39.1534, -108.6759, -108.4595),),
+    "USHIN": ((42.1575, 42.2747, -70.9335, -70.827),),
     "USHOU": ((29.5162, 30.156, -95.9098, -95.0126),),
+    "USHUL": ((42.258, 42.3725, -70.9604, -70.8003),),
     "USLAN": ((42.6474, 42.7949, -84.7013, -84.4176),),
     "USLAS": ((36.1295, 36.4015, -115.4066, -115.0621),),
     # Los Angeles's own line (boundaries/uslax.json), not the basin box it had
@@ -1407,6 +1422,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USWAS": ((38.7916, 38.9959, -77.1198, -76.9093),),
     "USWAT": ((42.3584, 42.3861, -71.2171, -71.1399),),
     "USWEL": ((42.2696, 42.3281, -71.3298, -71.2275),),
+    "USWEY": ((42.1355, 42.2896, -70.9813, -70.902),),
     # West Hollywood's own line (boundaries/uswho.json), an enclave between
     # Los Angeles and Beverly Hills.  Its inventory was a partition of Los
     # Angeles's model until 2026-11.
@@ -1937,6 +1953,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 6->8 removes 52 duplicates for 23 hidden trees (2.26),
     # 8->10 removes 17 for 21 (0.81), so 8 m.
     "USBOU": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBRA": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 199, 4.0% false;
     # 8m adds 8 true for 6 false (6.6% false).
     "USBRK": 6,
@@ -2025,12 +2045,20 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-23): 6 m flags 1,594, 41 false (2.6%), recall 84%;
     # 8 m adds 103 true for 35 false.
     "USGJT": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USHIN": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 24,731 staged OSM nodes against 215,139 anchors.  Mutual-NN 61.6% in
     # 5-10 m, 28.8% in 10-20 m (n=594): a 10 m guarantee caps it at 20.
     # Marginal table: 8->10 removes 68 duplicates for 36 hidden trees (1.89),
     # 10->14 removes 62 for 98 (0.63), so 10 m.
     "USHOU": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USHUL": 10,
     # osm_dedup_validation (2026-11-23): 4 m flags 18, 0 false; OSM barely overlaps
     # the inventory (3,816 OSM trees, 104 near one); 6 m is 13% false.
     "USLAN": 4,
@@ -2240,6 +2268,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USWAS": 10,
     "USWAT": 10,
     "USWEL": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USWEY": 10,
     # Not calibratable: OSM has 2 trees inside the line (2026-11).  10 m is the
     # cell these rows were deduplicated at as a partition of Los Angeles.
     "USWHO": 10,
@@ -2372,6 +2404,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USBOI": "Boise",
     "USBOS": "Boston",
     "USBOU": "Boulder",
+    "USBRA": "Braintree",
     "USBRK": "Berkeley",
     "USBTR": "Baton Rouge",
     "USBTV": "Burlington",
@@ -2401,7 +2434,9 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USFSD": "Sioux Falls",
     "USGEG": "Spokane",
     "USGJT": "Grand Junction",
+    "USHIN": "Hingham",
     "USHOU": "Houston",
+    "USHUL": "Hull",
     "USLAN": "Lansing",
     "USLAS": "Las Vegas",
     "USLAX": "Los Angeles",
@@ -2472,6 +2507,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USWAS": "Washington DC",
     "USWAT": "Watertown",
     "USWEL": "Wellesley",
+    "USWEY": "Weymouth",
     "USWHO": "West Hollywood",
     "USWLT": "Waltham",
     "USWNC": "Winchester",
@@ -2487,6 +2523,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USBEV": "SATELLITE_USBEV",
     "USBKL": "SATELLITE_USBKL",
     "USBOS": "SATELLITE_USBOS",
+    "USBRA": "SATELLITE_USBRA",
     "USCAM": "SATELLITE_USCAM",
     "USCAN": "SATELLITE_USCAN",
     "USCHE": "SATELLITE_USCHE",
@@ -2495,6 +2532,8 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USEVE": "SATELLITE_USEVE",
     "USFCH": "SATELLITE_USFCH",
     "USFFX": "SATELLITE_USFFX",
+    "USHIN": "SATELLITE_USHIN",
+    "USHUL": "SATELLITE_USHUL",
     "USLAX": "SATELLITE_USLAX",
     "USLYF": "SATELLITE_USLYF",
     "USLYN": "SATELLITE_USLYN",
@@ -2520,6 +2559,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USWAS": "SATELLITE_USWAS",
     "USWAT": "SATELLITE_USWAT",
     "USWEL": "SATELLITE_USWEL",
+    "USWEY": "SATELLITE_USWEY",
     "USWHO": "SATELLITE_USWHO",
     "USWLT": "SATELLITE_USWLT",
     "USWNC": "SATELLITE_USWNC",
@@ -2535,6 +2575,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USBEV": "PREDICTED_USBEV",
     "USBKL": "PREDICTED_USBKL",
     "USBOS": "PREDICTED_USBOS",
+    "USBRA": "PREDICTED_USBRA",
     "USCAM": "PREDICTED_USCAM",
     "USCAN": "PREDICTED_USCAN",
     "USCHE": "PREDICTED_USCHE",
@@ -2543,6 +2584,8 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USEVE": "PREDICTED_USEVE",
     "USFCH": "PREDICTED_USFCH",
     "USFFX": "PREDICTED_USFFX",
+    "USHIN": "PREDICTED_USHIN",
+    "USHUL": "PREDICTED_USHUL",
     "USLAX": "PREDICTED_USLAX",
     "USLYF": "PREDICTED_USLYF",
     "USLYN": "PREDICTED_USLYN",
@@ -2567,6 +2610,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USWAS": "PREDICTED_USWAS",
     "USWAT": "PREDICTED_USWAT",
     "USWEL": "PREDICTED_USWEL",
+    "USWEY": "PREDICTED_USWEY",
     "USWHO": "PREDICTED_USWHO",
     "USWLT": "PREDICTED_USWLT",
     "USWNC": "PREDICTED_USWNC",
@@ -2581,6 +2625,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USBEL": "USBOS",
     "USBEV": "USBOS",
     "USBKL": "USBOS",
+    "USBRA": "USBOS",
     "USCAM": "USBOS",
     "USCAN": "USBOS",
     "USCHE": "USBOS",
@@ -2589,6 +2634,8 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USEVE": "USBOS",
     "USFCH": "USWAS",
     "USFFX": "USWAS",
+    "USHIN": "USBOS",
+    "USHUL": "USBOS",
     "USLYF": "USBOS",
     "USLYN": "USBOS",
     "USMBH": "USBOS",
@@ -2610,6 +2657,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USSWA": "USBOS",
     "USWAT": "USBOS",
     "USWEL": "USBOS",
+    "USWEY": "USBOS",
     "USWHO": "USLAX",
     "USWLT": "USBOS",
     "USWNC": "USBOS",

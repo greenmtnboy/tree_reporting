@@ -1851,6 +1851,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-usbra"
+name = "urban-tree-landmarks-refresh-usbra"
+entrypoint = "raw/usbra/braintree_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 39 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-usbrk"
 name = "urban-tree-landmarks-refresh-usbrk"
 entrypoint = "raw/usbrk/berkeley_landmarks.preql"
@@ -2166,6 +2177,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-ushin"
+name = "urban-tree-landmarks-refresh-ushin"
+entrypoint = "raw/ushin/hingham_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 41 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-ushou"
 name = "urban-tree-landmarks-refresh-ushou"
 entrypoint = "raw/ushou/houston_landmarks.preql"
@@ -2173,6 +2195,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 30 4 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ushul"
+name = "urban-tree-landmarks-refresh-ushul"
+entrypoint = "raw/ushul/hull_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 43 2 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2933,6 +2966,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 27 1 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-uswey"
+name = "urban-tree-landmarks-refresh-uswey"
+entrypoint = "raw/uswey/weymouth_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 37 2 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4388,6 +4432,17 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "city-usbra"
+name = "urban-tree-city-usbra"
+entrypoint = "raw/usbra/braintree_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBRA`.
+schedule = "0 50 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "city-usbrk"
 name = "urban-tree-city-usbrk"
 entrypoint = "raw/usbrk/berkeley_tree_info.preql"
@@ -4709,6 +4764,17 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "city-ushin"
+name = "urban-tree-city-ushin"
+entrypoint = "raw/ushin/hingham_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USHIN`.
+schedule = "0 55 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "city-ushou"
 name = "urban-tree-city-ushou"
 entrypoint = "raw/ushou/houston_tree_info.preql"
@@ -4716,6 +4782,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USHOU`.
 schedule = "0 20 7 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ushul"
+name = "urban-tree-city-ushul"
+entrypoint = "raw/ushul/hull_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USHUL`.
+schedule = "0 5 16 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -5484,6 +5561,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USWEL`.
 schedule = "0 55 14 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-uswey"
+name = "urban-tree-city-uswey"
+entrypoint = "raw/uswey/weymouth_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USWEY`.
+schedule = "0 45 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -6995,6 +7083,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-usbra"
+name = "urban-tree-osm-usbra"
+entrypoint = "osm_staging/usbra_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 15 19 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-usbrk"
 name = "urban-tree-osm-usbrk"
 entrypoint = "osm_staging/usbrk_osm_staging.preql"
@@ -7339,6 +7439,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-ushin"
+name = "urban-tree-osm-ushin"
+entrypoint = "osm_staging/ushin_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 19 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-ushou"
 name = "urban-tree-osm-ushou"
 entrypoint = "osm_staging/ushou_osm_staging.preql"
@@ -7347,6 +7459,18 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 0 5 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ushul"
+name = "urban-tree-osm-ushul"
+entrypoint = "osm_staging/ushul_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 45 19 * * SUN"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -8176,6 +8300,18 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 15 16 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-uswey"
+name = "urban-tree-osm-uswey"
+entrypoint = "osm_staging/uswey_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 19 * * SUN"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -9400,6 +9536,15 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-usbra"
+name = "urban-tree-derived-usbra"
+entrypoint = "raw/usbra/braintree_tree_derived.preql"
+operation = "refresh"
+schedule = "0 50 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-usbrk"
 name = "urban-tree-derived-usbrk"
 entrypoint = "raw/usbrk/berkeley_tree_derived.preql"
@@ -9661,11 +9806,29 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-ushin"
+name = "urban-tree-derived-ushin"
+entrypoint = "raw/ushin/hingham_tree_derived.preql"
+operation = "refresh"
+schedule = "0 55 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-ushou"
 name = "urban-tree-derived-ushou"
 entrypoint = "raw/ushou/houston_tree_derived.preql"
 operation = "refresh"
 schedule = "0 20 7 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ushul"
+name = "urban-tree-derived-ushul"
+entrypoint = "raw/ushul/hull_tree_derived.preql"
+operation = "refresh"
+schedule = "0 5 16 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -10296,6 +10459,15 @@ name = "urban-tree-derived-uswel"
 entrypoint = "raw/uswel/wellesley_tree_derived.preql"
 operation = "refresh"
 schedule = "0 55 14 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-uswey"
+name = "urban-tree-derived-uswey"
+entrypoint = "raw/uswey/weymouth_tree_derived.preql"
+operation = "refresh"
+schedule = "0 45 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 

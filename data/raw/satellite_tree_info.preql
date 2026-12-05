@@ -20,6 +20,7 @@ property <*>.usbel_satellite_data_updated_through datetime; # when published sat
 property <*>.usbev_satellite_data_updated_through datetime; # when published satellite trees for USBEV are through
 property <*>.usbkl_satellite_data_updated_through datetime; # when published satellite trees for USBKL are through
 property <*>.usbos_satellite_data_updated_through datetime; # when published satellite trees for USBOS are through
+property <*>.usbra_satellite_data_updated_through datetime; # when published satellite trees for USBRA are through
 property <*>.uscam_satellite_data_updated_through datetime; # when published satellite trees for USCAM are through
 property <*>.uscan_satellite_data_updated_through datetime; # when published satellite trees for USCAN are through
 property <*>.usche_satellite_data_updated_through datetime; # when published satellite trees for USCHE are through
@@ -28,6 +29,8 @@ property <*>.usded_satellite_data_updated_through datetime; # when published sat
 property <*>.useve_satellite_data_updated_through datetime; # when published satellite trees for USEVE are through
 property <*>.usfch_satellite_data_updated_through datetime; # when published satellite trees for USFCH are through
 property <*>.usffx_satellite_data_updated_through datetime; # when published satellite trees for USFFX are through
+property <*>.ushin_satellite_data_updated_through datetime; # when published satellite trees for USHIN are through
+property <*>.ushul_satellite_data_updated_through datetime; # when published satellite trees for USHUL are through
 property <*>.uslax_satellite_data_updated_through datetime; # when published satellite trees for USLAX are through
 property <*>.uslyf_satellite_data_updated_through datetime; # when published satellite trees for USLYF are through
 property <*>.uslyn_satellite_data_updated_through datetime; # when published satellite trees for USLYN are through
@@ -53,6 +56,7 @@ property <*>.usswa_satellite_data_updated_through datetime; # when published sat
 property <*>.uswas_satellite_data_updated_through datetime; # when published satellite trees for USWAS are through
 property <*>.uswat_satellite_data_updated_through datetime; # when published satellite trees for USWAT are through
 property <*>.uswel_satellite_data_updated_through datetime; # when published satellite trees for USWEL are through
+property <*>.uswey_satellite_data_updated_through datetime; # when published satellite trees for USWEY are through
 property <*>.uswho_satellite_data_updated_through datetime; # when published satellite trees for USWHO are through
 property <*>.uswlt_satellite_data_updated_through datetime; # when published satellite trees for USWLT are through
 property <*>.uswnc_satellite_data_updated_through datetime; # when published satellite trees for USWNC are through
