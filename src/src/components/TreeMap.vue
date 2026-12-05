@@ -89,6 +89,13 @@
     </div>
   </div>
   <div v-if="!props.simplified" class="cache-refresh-wrap">
+    <button type="button" class="map-controls-btn" data-testid="map-controls-button" aria-haspopup="dialog" @click="openWelcome()">
+      <svg viewBox="0 0 16 12" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="14.5" height="10.5" rx="1.75" />
+        <path d="M3.5 4h1M6 4h1M8.5 4h1M11 4h1.5M3.5 6.5h1M11 6.5h1.5M5 8.75h6" />
+      </svg>
+      Controls
+    </button>
     <div v-if="!isInitialLoading" class="cache-refresh-btn-wrap">
       <button class="cache-refresh-btn" :disabled="cacheRefreshing" @click="void purgeAndRefresh()">&#x21BA;</button>
       <span class="cache-refresh-tooltip">Refresh map cache</span>
@@ -391,6 +398,7 @@ import { getCityBiome, getCityEcoregionId } from '../composables/dashboardContex
 import { useRoute, useRouter } from 'vue-router'
 import { useDuckDB } from '../composables/useDuckDB'
 import { useMapIntro } from '../composables/useMapIntro'
+import { useWelcome } from '../composables/useWelcome'
 import { useMapLifecycle } from '../composables/useMapLifecycle'
 import { useMapLayers, TREES_SOURCE_MAXZOOM, addLandmarkLayer, removeLandmarkLayer, registerLandmarkEyeIcon, treeCircleLayerIds, treeHeatLayerIds, treeSourceFeatureCount } from '../composables/useMapLayers'
 import { useLandmarkData } from '../composables/useLandmarkData'
@@ -539,6 +547,8 @@ const WASD_DIRS: Record<string, [number, number]> = {
 }
 
 // --- Composables ---
+
+const { openWelcome } = useWelcome()
 
 const {
   query: duckQuery,
@@ -3069,6 +3079,39 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.map-controls-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
+  background: rgba(var(--surface-rgb), 0.86);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.map-controls-btn:hover {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+
+.map-controls-btn svg {
+  width: 16px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
 }
 
 .cache-refresh-btn {

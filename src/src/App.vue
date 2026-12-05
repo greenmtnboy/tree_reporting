@@ -17,7 +17,10 @@
     </div>
     <ChatPanel />
   </template>
-  <WelcomeModal v-if="route.name !== 'map'" />
+  <!-- On a phone the map route opens on its own entry screen (Near Me /
+       Explore City), so the welcome waits for another page there. The desktop
+       map shows it on the first visit; its Controls button reopens it. -->
+  <WelcomeModal v-if="!(isMobile && route.name === 'map')" />
 </template>
 
 <script setup lang="ts">
