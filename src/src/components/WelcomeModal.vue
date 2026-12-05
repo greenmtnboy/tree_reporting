@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <transition name="modal-fade">
-      <div v-if="welcomeOpen" class="welcome-overlay" data-testid="welcome-modal" @click.self="dismiss">
+      <div v-if="shown" class="welcome-overlay" data-testid="welcome-modal" @click.self="dismiss">
         <div class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
           <div class="welcome-header">
             <h2 id="welcome-title">Welcome to Tree Explorer</h2>
@@ -91,12 +91,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useWelcome } from '../composables/useWelcome'
 import { useIsMobile } from '../composables/useIsMobile'
 
-const { welcomeOpen, showOnFirstVisit, closeWelcome } = useWelcome()
+const { welcomeOpen, mapEntryVisible, showOnFirstVisit, closeWelcome } = useWelcome()
 const { isMobile } = useIsMobile()
+const route = useRoute()
+
+// A phone's map route opens on its own Near Me / Explore City screen; the
+// welcome waits behind it and appears once a choice opens the map.
+const shown = computed(() =>
+  welcomeOpen.value && !(isMobile.value && route.name === 'map' && mapEntryVisible.value))
 
 const dontShowAgain = ref(true)
 const closeBtn = ref<HTMLButtonElement | null>(null)
@@ -110,7 +117,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 // Take focus while open, so the map's WASD and arrow keys don't move the
 // camera behind the dialog, and hand it back on close.
-watch(welcomeOpen, async (open) => {
+watch(shown, async (open) => {
   if (open) {
     returnFocus = document.activeElement as HTMLElement | null
     await nextTick()
@@ -122,7 +129,7 @@ watch(welcomeOpen, async (open) => {
 }, { immediate: true })
 
 function onKeydown(e: KeyboardEvent) {
-  if (welcomeOpen.value && e.key === 'Escape') dismiss()
+  if (shown.value && e.key === 'Escape') dismiss()
 }
 
 function dismiss() {

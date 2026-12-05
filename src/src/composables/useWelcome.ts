@@ -6,6 +6,13 @@ import { ref } from 'vue'
 export const WELCOME_STORAGE_KEY = 'sf_trees_welcome_dismissed'
 
 const welcomeOpen = ref(false)
+// A phone's map route opens on the Near Me / Explore City screen; the welcome
+// waits until that choice has been made and the map is showing.
+const mapEntryVisible = ref(false)
+
+export function setMapEntryVisible(visible: boolean) {
+  mapEntryVisible.value = visible
+}
 
 function readDismissed(): boolean {
   try {
@@ -35,5 +42,5 @@ export function useWelcome() {
     }
   }
 
-  return { welcomeOpen, showOnFirstVisit, openWelcome, closeWelcome }
+  return { welcomeOpen, mapEntryVisible, showOnFirstVisit, openWelcome, closeWelcome }
 }

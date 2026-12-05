@@ -28,3 +28,21 @@ test.describe('Desktop welcome and map controls', () => {
     await expect(page.getByTestId('welcome-modal')).toHaveCount(0)
   })
 })
+
+test.describe('Phone welcome', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the welcome waits behind the Near Me / Explore City screen and opens with the map', async ({ page }) => {
+    await page.goto('/#/')
+    await expect(page.locator('.map-entry')).toBeVisible()
+    await expect(page.getByTestId('welcome-modal')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Explore City', exact: true }).click()
+    await expect(page.locator('.tree-map')).toBeVisible()
+    const welcome = page.getByTestId('welcome-modal')
+    await expect(welcome).toBeVisible()
+    await expect(welcome.getByTestId('welcome-controls')).toContainText('Pinch')
+    await welcome.getByRole('button', { name: 'Get Started' }).click()
+    await expect(welcome).toHaveCount(0)
+  })
+})

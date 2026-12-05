@@ -41,6 +41,7 @@ import { useDuckDB } from '../composables/useDuckDBClient'
 import { useIsMobile } from '../composables/useIsMobile'
 import { resolveMapWindow } from '../composables/useMapWindow'
 import { getCurrentPosition } from '../lib/geo'
+import { setMapEntryVisible } from '../composables/useWelcome'
 import { hasMapUrlFilters, readMapUrlFilters } from '../lib/mapUrlFilters'
 
 defineProps<{ simplified?: boolean }>()
@@ -84,6 +85,7 @@ const location = ref<{ lat: number; lng: number } | null>(null)
 const showEntry = computed(() => !mode.value || (mode.value === 'nearby' && !location.value))
 watch(showEntry, (value) => {
   emit('entry-change', value)
+  setMapEntryVisible(value)
   // Both of the entry's buttons lead to the map.
   if (value && !mode.value) prefetchEngineFiles()
 }, { immediate: true })
@@ -171,6 +173,7 @@ watch(mode, (value) => {
     void router.replace({ query: { ...route.query, mode: 'explore' } })
   }
 }, { immediate: true })
+onUnmounted(() => setMapEntryVisible(false))
 onUnmounted(() => {
   request++
   window.clearTimeout(enginePrefetchTimer)
