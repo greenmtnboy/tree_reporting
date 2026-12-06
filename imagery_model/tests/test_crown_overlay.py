@@ -25,25 +25,6 @@ if(!near(window.estimateCrown({species:'Salix alba',dbh_in:5000}).width_m,k(5000
     subprocess.run(['node','-e',js],check=True,capture_output=True,text=True)
 
 
-def test_genus_without_a_tallo_fit_borrows_the_matched_model_crown():
-    js = """const window={predictedCrownBySample:{ginkgo:7.5,oak:9,palm:4,nodbh:5},crownCoefficients:{
- 'genus:Quercus':{scale:.3,b:.7,dbh_max_cm:100,fit_level:'genus',fit_taxon:'Quercus'},
- 'genus:Ginkgo':{scale:.228162,b:.708135,dbh_max_cm:770,fit_level:'division',fit_taxon:'Gymnosperm'},
- 'division:Angiosperm':{scale:.35,b:.65,dbh_max_cm:385,fit_level:'division',fit_taxon:'Angiosperm'}}};""" + CROWN_JS + """
-const k=d=>Math.min(2.5,Math.max(.75,3.65*Math.max(d,1)**-.42));
-const near=(a,b)=>Math.abs(a-b)<1e-9*b;
-const g=window.estimateCrown({sample_id:'ginkgo',species:'Ginkgo biloba',dbh_in:8.1});
-if(g.width_m!==7.5||g.level!=='matched-prediction')throw Error('division fit should borrow the model crown');
-const lone=window.estimateCrown({sample_id:'alone',species:'Ginkgo biloba',dbh_in:8.1});
-if(lone.level!=='division'||!near(lone.width_m,k(8.1)*2*.228162*(8.1*2.54)**.708135))throw Error('unmatched keeps scaled Tallo');
-if(!near(window.estimateCrown({sample_id:'oak',species:'Quercus rubra',dbh_in:10}).width_m,k(10)*.6*25.4**.7))throw Error('own genus fit wins');
-if(window.estimateCrown({sample_id:'nodbh',species:'Quercus rubra',dbh_in:null}).width_m!==5)throw Error('no DBH borrows');
-if(window.estimateCrown({sample_id:'palm',species:'Palm',dbh_in:10}).width_m!==4)throw Error('palm borrows');
-if(!/nearest model prediction/.test(window.crownDescription({sample_id:'ginkgo',species:'Ginkgo biloba',dbh_in:8.1})))throw Error('label');
-"""
-    subprocess.run(['node','-e',js],check=True,capture_output=True,text=True)
-
-
 def test_missing_table_is_explicit_not_fabricated(tmp_path,monkeypatch):
     monkeypatch.setenv('TREE_ML_DATA_ROOT',str(tmp_path/'imagery/artifacts'))
     html=inject_crown_overlay('<head></head><header></header>')

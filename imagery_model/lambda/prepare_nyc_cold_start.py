@@ -173,7 +173,7 @@ def build(root):
         xs, ys = to_xy.transform(frame.longitude.to_numpy(), frame.latitude.to_numpy())
         # No park inventory claims are used as reference labels or reviewer trees.
         frame = frame.loc[~contains_xy(park, xs, ys)].copy()
-        frame.to_parquet(inventory_path, index=False)
+        # This run's park exclusion must not shrink the canonical city inventory.
         xs, ys = to_xy.transform(frame.longitude.to_numpy(), frame.latitude.to_numpy())
         inv = ~source.transform
         cols, rows = inv.a * xs + inv.c, inv.e * ys + inv.f

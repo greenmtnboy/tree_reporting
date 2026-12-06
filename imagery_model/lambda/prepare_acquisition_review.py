@@ -47,8 +47,7 @@ def prepare_review_inventory(config, chips, work):
     from urban_tree_ml.taxonomy import Taxonomy, encode_taxonomy
 
     city = config.inventory.city.lower()
-    source = (Path(config.inventory.parquet_url) if city == 'usnyc'
-              else config.paths.root/'inventory'/city/'inventory.parquet')
+    source = config.paths.root/'inventory'/city/'inventory.parquet'
     inventory = pd.read_parquet(source)
     with rasterio.open(config.imagery.local_raster) as raster:
         project = Transformer.from_crs('EPSG:4326', raster.crs, always_xy=True)

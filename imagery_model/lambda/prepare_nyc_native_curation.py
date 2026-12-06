@@ -127,14 +127,13 @@ def prepare(root):
         save(target/'config-central-park.json',unscored.model_dump(mode='json'))
         if not (root/'chips'/unscored.dataset/'summary.json').exists():
             build_prediction_chips(unscored,raster,park_windows,labels_template=chip_root/'labels.parquet')
-    # Switch only NYC's canonical inventory for the newly requested acquisition;
-    # preserve the previous encoded inventory and all frozen 2022 evaluations.
+    # The acquisition subset belongs to this run, never the citywide inventory.
     canonical=root/'inventory/usnyc';canonical.mkdir(parents=True,exist_ok=True)
     previous=old/'encoded-inventory-before-native30.parquet'
     if (canonical/'inventory.parquet').exists() and not previous.exists():
         shutil.copyfile(canonical/'inventory.parquet',previous)
-    shutil.copyfile(target/'inventory.parquet',canonical/'inventory.parquet')
-    shutil.copyfile(target/'taxonomy.json',canonical/'taxonomy.json')
+    if not (canonical/'inventory.parquet').exists():
+        raise ValueError('Prepare the full NYC inventory before registering an acquisition')
     acquisition(root,raster,register=True)
     review=root/'qa/registration'/raster.stem
     if not (review/'manifest.json').exists():

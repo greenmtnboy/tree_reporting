@@ -287,6 +287,41 @@ existing annotation bundle. Registration samples default to aligned, so only exc
 attention. `--evaluation-dir` chooses the initially selected run and the sibling run directory to
 scan.
 
+Inventory exports carry deterministic prediction columns from each inventory row's city publication
+`{city}_tree_predictions_v2.parquet`, joined by city and exact tree ID. The old
+combined file predates LA's switch of municipal inventories. The two ID
+namespaces refer to different trees, even when their numeric suffixes match. Existing columns
+are preserved when reading an already-enriched final parquet. The curator reads
+these columns from local `inventory.parquet` as a fallback when its inventory
+crown estimate is unavailable, including the measured/age DBH source and fit
+provenance. No vision crown or nearby-tree match supplies this fallback. Values
+reflect published inventory age rather than age at imagery capture, and are not
+saved as human crown measurements. To refresh prediction columns in every local
+inventory export, run `python lambda/refresh_inventory_predictions.py --root <artifacts>`.
+This leaves original inventory labels and frozen training exports intact.
+
+City inventory files must remain citywide; acquisition and training subsets belong
+under their run inputs. NYC's historical numeric curator IDs remain durable keys
+for saved annotations and links. `published_tree_id` carries the verified current
+publisher UUID, using the city's official OBJECTID/GlobalID crosswalk; prediction
+refreshes join that identity when present. An unresolved identity remains null,
+never guessed from proximity. New trees use their current published ID directly.
+`lambda/migrate_nyc_inventory.py --help` describes staging and offline application
+of a citywide restoration. It records source hashes, checks existing references,
+keeps a rollback copy, and does not rewrite saved annotations or frozen runs.
+Geographic train/validation/test assignments do not grant training admission:
+NYC training remains curated-only, and sealed tests stay excluded from review.
+
+For a restoration, download the official NYC `hn5i-inap` crosswalk fields
+`objectid,globalid,location` with stable `:id` ordering and capture its `count(*)`.
+Pass all pages and that count to `migrate_nyc_inventory.py --crosswalk ...
+--crosswalk-count ...`, along with the legacy full inventory, current published
+city inventory/predictions, config, artifact root and a new staging directory.
+Inspect `report.json` and `identity-crosswalk.parquet` before stopping the curator
+through its launcher and rerunning with `--apply --root ... --output ...`.
+The staging directory retains the original inventory and summary for rollback;
+large parquets and private annotation snapshots are not committed to Git.
+
 The scoped chip reviewer shows a 16-source-pixel context border on each side,
 including corners, read from the neighboring tiles in the same raster. An amber
 dashed boundary marks the original tile; the lightly tinted outer band belongs

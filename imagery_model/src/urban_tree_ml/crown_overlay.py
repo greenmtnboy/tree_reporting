@@ -20,7 +20,7 @@ def inject_crown_overlay(html):
     script = '<script>window.crownCoefficients=' + payload + ';window.crownCoefficientHash=' + json.dumps(digest) + ';' + CROWN_JS + '</script>'
     style = '<style>.crown-circle{position:absolute;display:block;transform:translate(-50%,-50%);border:1px solid #d9f6b380;border-radius:50%;pointer-events:none;background:none;z-index:2}.crown-circle.predicted{border-color:#ecc0fc70}.tree-marker[data-status="occluded"],.tree-choice[data-status="occluded"]{border-color:#9aa9ba!important}.tree-species-label[data-status="occluded"]{color:#9aa9ba}</style>'
     style += '<style>.crown-circle[hidden]{display:none}.crown-legend{font-size:12px;color:#bfd0c3}</style>'
-    legend='<p class="crown-legend">Thin green circles: inventory crown estimates; pale purple: model-derived estimates. Tallo allometry from DBH and genus, drawn wider for small street trees and narrower for veterans (×' + str(TALLO_REVIEW_SCALE_MAX) + ' at a sapling, ×' + str(TALLO_REVIEW_SCALE_MIN) + ' past ~43 in), not measured canopy; a genus Tallo has no fit for borrows the nearest model crown. Dashed halos remain the matching tolerance.</p>'
+    legend='<p class="crown-legend">Thin green circles: inventory crown estimates; pale purple: vision-model estimates. Missing inventory estimates use published deterministic crowns carried in the inventory parquet for the same tree ID, with measured or age-derived DBH. Published ages reflect the inventory build, not the imagery date. Vision crowns are never substituted; these are estimates, not measured canopy. Dashed halos remain the matching tolerance.</p>'
     return html.replace('<head>', '<head>'+script+style, 1).replace('</header>',legend+'</header>',1)
 
 
@@ -56,30 +56,23 @@ def tallo_review_scale(dbh_in: float) -> float:
     raw = TALLO_REVIEW_SCALE_A * max(dbh_in, 1.0) ** TALLO_REVIEW_SCALE_P
     return min(TALLO_REVIEW_SCALE_MAX, max(TALLO_REVIEW_SCALE_MIN, raw))
 
-# Fit levels that are Tallo's own data for the tree (its genus, or relatives in
-# its family).  A division or global fallback is Tallo having no data for it,
-# so the overlay prefers the model's crown at that spot when one was matched.
-TALLO_OWN_FIT_LEVELS = ('genus', 'family')
-
 CROWN_JS = OVERLAY_DOM_JS + r"""
 // Multiplier on a Tallo width by DBH in inches (crown_overlay.tallo_review_scale).
 window.talloReviewScale=dbh=>Math.min(__SMAX__,Math.max(__SMIN__,__SA__*Math.max(dbh,1)**__SP__));
-// Inventory trees with no Tallo fit of their own borrow the matched model
-// prediction's crown: sample_id -> crown width in metres (set by the page).
-window.predictedCrownBySample=window.predictedCrownBySample||{};
 window.estimateCrown = function(tree){
  const radius=Number(tree.crown_radius_m);
  if(Number.isFinite(radius)&&radius>0)return {width_m:2*radius,level:'image-head',taxon:'direct crown prediction'};
- const matched=Number(tree.sample_id!=null?window.predictedCrownBySample[tree.sample_id]:NaN);
- const borrowed=Number.isFinite(matched)&&matched>0?{width_m:matched,level:'matched-prediction',taxon:'nearest model crown'}:null;
+ const published=tree,width=Number(published.predicted_crown_width_m);
+ const fallback=Number.isFinite(width)&&width>0?{width_m:width,level:'published-deterministic',
+  dbh_source:published.crown_dbh_source,fit_level:published.crown_model_level,taxon:published.crown_model_taxon,
+  inputs_through:published.prediction_inputs_published_through}:null;
  const dbh=Number(tree.dbh_in),species=String(tree.inventory_species||tree.species||'Unknown').trim(),genus=species.split(/\s+/)[0];
- if(!Number.isFinite(dbh)||dbh<=0)return borrowed;
+ if(!Number.isFinite(dbh)||dbh<=0)return fallback;
  const rows=window.crownCoefficients,row=rows['genus:'+genus];
- if(tree.tree_form==='palm'||species==='Palm'||species==='Cactus'||row?.family==='Arecaceae')return borrowed;
- const fallback=['Unknown','Dead','Shrub',''].includes(species)?'global:all':tree.tree_form==='conifer'?'division:Gymnosperm':'division:Angiosperm';
- const fit=row||rows[fallback];
- if(borrowed&&!(fit&&__OWN_LEVELS__.includes(fit.fit_level)))return borrowed;
- if(!fit)return null;
+ if(tree.tree_form==='palm'||species==='Palm'||species==='Cactus'||row?.family==='Arecaceae')return fallback;
+ const fallbackFit=['Unknown','Dead','Shrub',''].includes(species)?'global:all':tree.tree_form==='conifer'?'division:Gymnosperm':'division:Angiosperm';
+ const fit=row||rows[fallbackFit];
+ if(!fit)return fallback;
  // The fit's own curve up to its largest stem, then its tail fit's exponent
  // up to the tail's largest stem (crown_allometry_fit.crown_width_m), scaled
  // for street trees by DBH (talloReviewScale).
@@ -90,13 +83,13 @@ window.estimateCrown = function(tree){
 };
 window.crownDescription=function(tree){const c=window.estimateCrown(tree);if(!c)return 'Crown estimate unavailable';
  if(c.level==='image-head')return `Image-predicted crown diameter ${c.width_m.toFixed(1)} m`;
- if(c.level==='matched-prediction')return `Crown width ${c.width_m.toFixed(1)} m from the nearest model prediction; no Tallo fit for this genus`;
+ if(c.level==='published-deterministic')return `Published deterministic crown diameter ${c.width_m.toFixed(1)} m · ${c.dbh_source==='age'?'age-derived DBH':c.dbh_source==='measured'?'measured DBH':'DBH source unavailable'} · ${c.fit_level||'unknown'} fit (${c.taxon||'unknown'})${c.inputs_through?' · inputs through '+c.inputs_through:''}`;
  return `Estimated crown width ${c.width_m.toFixed(1)} m · Tallo ${c.level} fit (${c.taxon}) ×${c.scale.toFixed(2)} for a street tree this size; DBH-derived, not image-measured`};
 const calculateCrown=window.estimateCrown,crownCache=new Map();
 window.estimateCrown=function(tree){
  const key=JSON.stringify([tree.inventory_species||tree.species,tree.dbh_in,tree.tree_form,tree.crown_radius_m,
-   tree.sample_id!=null?window.predictedCrownBySample[tree.sample_id]??null:null]);
+  tree.predicted_crown_width_m,tree.crown_dbh_source,tree.crown_model_level,tree.crown_model_taxon,tree.prediction_inputs_published_through]);
  if(crownCache.has(key))return crownCache.get(key);
  const value=calculateCrown(tree);if(crownCache.size>10000)crownCache.clear();crownCache.set(key,value);return value;
 };
-""".replace('__SA__', repr(TALLO_REVIEW_SCALE_A)).replace('__SP__', repr(TALLO_REVIEW_SCALE_P)).replace('__SMIN__', repr(TALLO_REVIEW_SCALE_MIN)).replace('__SMAX__', repr(TALLO_REVIEW_SCALE_MAX)).replace('__OWN_LEVELS__', json.dumps(list(TALLO_OWN_FIT_LEVELS)))
+""".replace('__SA__', repr(TALLO_REVIEW_SCALE_A)).replace('__SP__', repr(TALLO_REVIEW_SCALE_P)).replace('__SMIN__', repr(TALLO_REVIEW_SCALE_MIN)).replace('__SMAX__', repr(TALLO_REVIEW_SCALE_MAX))

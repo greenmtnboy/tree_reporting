@@ -96,14 +96,15 @@ def test_expanded_inventory_uses_full_source_and_keeps_empty_split_schema(tmp_pa
     import urban_tree_ml.splits as splits
     import rasterio
 
-    source = tmp_path/'citywide.parquet'
+    source = tmp_path/'inventory/usnyc/inventory.parquet'
+    source.parent.mkdir(parents=True)
     pd.DataFrame(dict(tree_id=['outside-old-area','future','other-window'],
         longitude=[10.,20.,600.],latitude=[10.,10.,10.],
         species=['Acer rubrum']*3, diameter_at_breast_height=[12.]*3,
         plant_date=['2020-01-01','2026-01-01','2020-01-01'])).to_parquet(source)
     taxonomy = tmp_path/'taxonomy.json'
     taxonomy.write_text(json.dumps(dict(species=['Acer rubrum'],genera=['Acer'],species_to_genus=[0])))
-    config = SimpleNamespace(inventory=InventoryConfig(city='USNYC',parquet_url=str(source),
+    config = SimpleNamespace(inventory=InventoryConfig(city='USNYC',parquet_url=str(tmp_path/'obsolete-run-subset.parquet'),
         min_dbh_in=4,max_dbh_in=60,excluded_species=['Unknown'],min_species_examples=2,max_species_classes=99),
         imagery=SimpleNamespace(local_raster=tmp_path/'grid.vrt',chip_pixels=512,planting_date_cutoff=date(2025,1,1)),
         split=None,seed=42,reference=SimpleNamespace(taxonomy_path=taxonomy),paths=SimpleNamespace(root=tmp_path))
