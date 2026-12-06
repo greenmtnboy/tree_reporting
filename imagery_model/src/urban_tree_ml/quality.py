@@ -1050,9 +1050,10 @@ def _render_grouped_registration_html(
       update();
       if(next&&sceneMatches(scenesById[next]))openScene(next);
     }}
-    function matchesSceneReviewFilter(value, review) {{
+    function matchesSceneReviewFilter(value, review, scene) {{
       const done=Boolean(review?.done),more=Boolean(review?.more_done);
       return !value || (value==='pending'&&!done) || (value==='done'&&done)
+        || (value==='auto-curated'&&Boolean(scene?.auto_curated))
         || (value==='not-final'&&!more)
         || (value==='second-pending'&&done&&!more) || (value==='more-done'&&more);
     }}
@@ -1879,7 +1880,7 @@ def _render_grouped_registration_html(
             ? !sceneDone : statusOf(sample.sample_id) === statusFilter.value));
         const visible = completingScene===scene.scene_id || ((!splitFilter.value || scene.splits.includes(splitFilter.value))
           && (!coverageFilter.value || (coverageFilter.value === "seam") === Boolean(scene.seam_priority))
-          && matchesSceneReviewFilter(sceneStatusFilter.value, sceneReviews[scene.scene_id])
+          && matchesSceneReviewFilter(sceneStatusFilter.value, sceneReviews[scene.scene_id], scene)
           && (statusMatches.length > 0 || (scene.anchor && (!statusFilter.value || (statusFilter.value==='unreviewed'&&!sceneDone)))));
         if (!visible && card.classList.contains("fullscreen")) {{
           setExpanded(card, false);queueMicrotask(()=>update());
@@ -2521,7 +2522,7 @@ def _render_grouped_registration_html(
       if(completingScene===scene.scene_id)return true;
       return (!splitFilter.value||scene.splits.includes(splitFilter.value))
         && (!coverageFilter.value||(coverageFilter.value==='seam')===Boolean(scene.seam_priority))
-        && matchesSceneReviewFilter(sceneStatusFilter.value,sceneReviews[scene.scene_id])
+        && matchesSceneReviewFilter(sceneStatusFilter.value,sceneReviews[scene.scene_id],scene)
         && ((scene.anchor&&(!statusFilter.value||(statusFilter.value==='unreviewed'&&!sceneReviews[scene.scene_id]?.done))) || scene.sample_ids.some(id=>{{const sample=samplesById[id];
           return (showStacks.checked||!isStacked(sample))&&(!statusFilter.value
             ||(statusFilter.value==='unreviewed'?!sceneReviews[scene.scene_id]?.done:statusOf(id)===statusFilter.value));}}));

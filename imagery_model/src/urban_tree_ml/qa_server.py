@@ -155,7 +155,7 @@ def _safe_curation_return(value: str | None) -> str:
     return parsed.path + (f"?{parsed.query}" if parsed.query else "")
 
 
-def _validation_chip_review_status(review_dir: str | Path) -> dict[str, object]:
+def _validation_chip_review_status(review_dir: str | Path, context=None) -> dict[str, object]:
     directory = Path(review_dir)
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     scenes = manifest.get("scenes", [])
@@ -164,6 +164,8 @@ def _validation_chip_review_status(review_dir: str | Path) -> dict[str, object]:
     scene_reviews = load_persisted_reviews(directory).get("scene_reviews", {})
     if not isinstance(scene_reviews, dict):
         scene_reviews = {}
+    from urban_tree_ml.review_status import auto_curated_scene_ids
+    automatic = auto_curated_scene_ids(context,manifest) if context else set()
     chips: dict[str, dict[str, object]] = {}
     for scene in scenes:
         if not isinstance(scene, dict) or not scene.get("validation_chip_id"):
@@ -173,6 +175,7 @@ def _validation_chip_review_status(review_dir: str | Path) -> dict[str, object]:
             "scene_id": scene_id,
             "reviewed": bool(scene_reviews.get(scene_id, {}).get("done")),
             "more_done": bool(scene_reviews.get(scene_id, {}).get("more_done")),
+            "auto_curated": scene_id in automatic,
         }
     return {"chips": chips}
 
@@ -684,10 +687,14 @@ def _serve_review_contexts(
                     with review_state_lock:
                         if path == '/api/review-gallery' and query.get('city') == ['all']:
                             from urban_tree_ml.review_gallery import combined_gallery
-                            result = combined_gallery({city: read_collection(owner.directory) for city, owner in contexts.items()}, query)
+                            from urban_tree_ml.review_status import auto_curated_scene_ids
+                            collections = {city: read_collection(owner.directory) for city, owner in contexts.items()}
+                            result = combined_gallery(collections, query, auto_curated={city:
+                                auto_curated_scene_ids(contexts[city],value[0]) for city,value in collections.items()})
                         else:
                             manifest, state = read_collection(context.directory)
-                            result = (gallery_page(manifest, state, query) if path.endswith('gallery') else
+                            from urban_tree_ml.review_status import auto_curated_scene_ids
+                            result = (gallery_page(manifest, state, query, auto_curated=auto_curated_scene_ids(context,manifest)) if path.endswith('gallery') else
                                       scene_state(manifest, state, query.get('scene', [''])[0]))
                         if path == '/api/review-scene':
                             from urban_tree_ml.border_inventory import neighboring_inventory
@@ -1036,7 +1043,11 @@ def _serve_review_contexts(
                         unscored = not grid.issubset(bundle.chip_ids)
                     except FileNotFoundError:
                         pass
-                self._json_response(HTTPStatus.OK, bundle.summary() | {
+                from urban_tree_ml.training_membership import annotate_training_use
+                summary = bundle.summary()
+                summary['chips'] = annotate_training_use(summary['chips'],bundle.artifact_root,
+                    bundle.training_run_id,bundle.raster_path,bundle.config.imagery.chip_pixels,bundle.config.inventory.city)
+                self._json_response(HTTPStatus.OK, summary | {
                     "no_imagery": sorted(missing_chips(bundle.raster_path, bundle.config.imagery.chip_pixels,
                                                        bundle.chip_ids)),
                     "curation_available": owner is not None, "has_additional_validation_chips": unscored})
@@ -1145,7 +1156,7 @@ def _serve_review_contexts(
                 try:
                     self._json_response(
                         HTTPStatus.OK,
-                        _validation_chip_review_status(context.directory),
+                        _validation_chip_review_status(context.directory, context),
                     )
                 except (OSError, ValueError, json.JSONDecodeError) as error:
                     self._json_response(HTTPStatus.BAD_REQUEST, {"error": str(error)})

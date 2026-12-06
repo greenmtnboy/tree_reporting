@@ -182,6 +182,9 @@ def combined_summary(catalog, run_id, context, contexts=None, *, records=None, v
     }}
     from urban_tree_ml.temporal_studio import tile_label
     display_acquisition = acquisition or getattr(context, 'acquisition_id', None)
+    from urban_tree_ml.training_membership import annotate_training_use
+    rows = annotate_training_use(rows, context.config.paths.root, selected.training_run_id,
+        getattr(selected, 'raster_path', context.raster), result['display'].get('chip_pixels',512), city)
     return {**result, 'assignments': assignments,
             'no_imagery': [city + ':' + chip for chip in sorted(missing)],
             'assignment_options': assignment_choices(context.config.paths.root, all_records, [city]),
@@ -316,7 +319,7 @@ const rows=state.chips.filter(c=>(!pageParams.get('chip')||c.chip_id===pageParam
       :c.inference_run?'/api/model/image/'+c.chip_id+'.png?'+new URLSearchParams({run:c.inference_run})
       :c.review_run?'/api/review-next-image?'+new URLSearchParams({run:c.review_run,city:c.city,chip:c.chip_id,split:c.split})
       :'/api/training-image?'+new URLSearchParams({city:c.city,chip:c.chip_id});
-    slot.innerHTML=`<article class="card"><div class="card-head"><strong>${escapeHtml(c.display_label||c.city+' · '+c.chip_id)}</strong><span>${c.split}</span><a class="action-link" href="${escapeHtml(url)}">Curate</a></div><a href="${escapeHtml(url)}"><div class="image"><img loading="lazy" src="${escapeHtml(image)}">${data?markerLayers(data,matchChip(data)):''}</div></a><div class="facts">${c.provisional_reference?`${c.missed} missed reference trees · ${c.ground_truth} inventory trees · review for this year`:c.prediction_only?'Prediction snapshot has no reference labels':c.missed==null?'Inference unavailable':`${c.missed} missed targets · ${c.ground_truth} targets`} · ${curationStatus[c.key]?.reviewed?'Reviewed':'Not done'}</div></article>`;
+    slot.innerHTML=`<article class="card"><div class="card-head"><strong>${escapeHtml(c.display_label||c.city+' · '+c.chip_id)}</strong><span>${c.split}</span><a class="action-link" href="${escapeHtml(url)}">Curate</a></div><div class="facts">${trainingUseBadge(c)}${curationStatus[c.key]?.auto_curated?' · Auto-curated':''}</div><a href="${escapeHtml(url)}"><div class="image"><img loading="lazy" src="${escapeHtml(image)}">${data?markerLayers(data,matchChip(data)):''}</div></a><div class="facts">${c.provisional_reference?`${c.missed} missed reference trees · ${c.ground_truth} inventory trees · review for this year`:c.prediction_only?'Prediction snapshot has no reference labels':c.missed==null?'Inference unavailable':`${c.missed} missed targets · ${c.ground_truth} targets`} · ${curationStatus[c.key]?.reviewed?'Reviewed':'Not done'}</div></article>`;
     bindTooltips(slot);
     window.attachChipTags?.(slot,c.inference_run,c.chip_id,c.city);
    }catch(error){if(gen===generation)slot.textContent=c.chip_id+' · Could not load; change a filter to retry'}

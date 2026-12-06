@@ -179,7 +179,7 @@ def apply_scene_patch(directory, scene_id, patch, *, timings=None):
     return result
 
 
-def gallery_page(manifest, state, query, *, paginate=True):
+def gallery_page(manifest, state, query, *, paginate=True, auto_curated=()):
     value = lambda key, default='': query.get(key, [default])[0]
     status, split = value('status'), value('split')
     rows = []
@@ -191,19 +191,20 @@ def gallery_page(manifest, state, query, *, paginate=True):
         if split and split not in scene['splits']:
             continue
         if status and not {'pending':not done, 'done':done, 'second-pending':done and not final,
-                           'not-final':not final, 'more-done':final}.get(status, False):
+                           'not-final':not final, 'more-done':final,
+                           'auto-curated':scene['scene_id'] in auto_curated}.get(status, False):
             continue
         rows.append({k:scene.get(k) for k in ['scene_id','image','validation_chip_id','splits','tree_count']} |
-                    {'done':done,'more_done':final})
+                    {'done':done,'more_done':final,'auto_curated':scene['scene_id'] in auto_curated})
     page = max(0, min(int(value('page', '0')), max(0, (len(rows)-1)//12)))
     return {'total':len(rows), 'page':page, 'page_size':12, 'items':rows[page*12:(page+1)*12] if paginate else rows,
             'queue':[r['scene_id'] for r in rows]}
 
 
-def combined_gallery(collections, query):
+def combined_gallery(collections, query, *, auto_curated=None):
     rows = []
     for city, (manifest, state) in collections.items():
-        rows.extend({**row, 'city': city} for row in gallery_page(manifest, state, query, paginate=False)['items'])
+        rows.extend({**row, 'city': city} for row in gallery_page(manifest, state, query, paginate=False, auto_curated=(auto_curated or {}).get(city,()))['items'])
     rows.sort(key=lambda r: (r['scene_id'], r['city']))
     page = max(0, min(int(query.get('page', ['0'])[0]), max(0, (len(rows)-1)//12)))
     return {'total': len(rows), 'page': page, 'page_size': 12,
@@ -251,7 +252,7 @@ async function load(){
  for(const item of data.items){const card=document.createElement('article'),title=document.createElement('h2'),img=document.createElement('img'),details=document.createElement('p'),link=document.createElement('a');
  const owner=item.city||city;
  title.textContent=owner.toUpperCase()+' · '+(item.validation_chip_id||item.scene_id);img.src='/city-assets/'+encodeURIComponent(acquisition||owner)+'/'+item.image;img.loading='lazy';img.alt='Imagery preview '+title.textContent;
- details.textContent=item.tree_count+' inventory trees · '+item.splits.join(' / ')+' · '+(item.more_done?'More done':item.done?'Done':'To review');
+ details.textContent=item.tree_count+' inventory trees · '+item.splits.join(' / ')+' · '+(item.more_done?'More done':item.done?'Done':'To review')+(item.auto_curated?' · Auto-curated':'');
  const target=new URLSearchParams({city:owner,scene:item.scene_id,fullscreen:'1',queue:navigationQueue,queue_chip:item.scene_id,return:'/registration?'+q});
  if(acquisition)target.set('acquisition',acquisition);
  if(!navigationQueue){target.delete('queue');target.delete('queue_chip')}
