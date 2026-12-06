@@ -13,7 +13,7 @@ from urban_tree_ml.feedback import (
     normalize_review_payload, normalize_scene_review_payload, persist_review_payload,
     _write_json_atomic, _review_state_sha256, _read_manifest,
 )
-from urban_tree_ml.tree_curation import tree_records, expand_tree_records, transformers, storage_payload
+from urban_tree_ml.tree_curation import tree_records, transformers, storage_payload
 
 
 _primed = {}
@@ -46,9 +46,18 @@ def read_collection(directory):
     # the large manifest/reviews. A review-only write can reuse the manifest.
     manifest = cached[1] if cached and cached[0][0] == version[0] else _read_manifest(directory)
     state = load_persisted_reviews(directory, manifest=manifest)
+    stored = None
+    path = directory / 'reviews.json'
+    if path.exists() and manifest['metadata'].get('curation_schema_version') == 2:
+        raw = json.loads(path.read_text(encoding='utf-8'))
+        if 'tree_reviews' in raw and raw.get('metadata', {}).get('review_id') in (None, manifest['metadata'].get('review_id')):
+            from urban_tree_ml.tree_curation import migrate_crown_storage
+            # Keep geographic coordinates exactly as saved. Projecting them back
+            # from display offsets can drift, even when no tree was edited.
+            stored = migrate_crown_storage(raw)
     if collection_version(directory) != version:
         raise ReviewStateConflictError('Annotations changed during load; reload before saving')
-    prime_collection(directory, version, manifest, state)
+    prime_collection(directory, version, manifest, state, stored)
     return manifest, state
 
 
@@ -118,7 +127,7 @@ def apply_scene_patch(directory, scene_id, patch, *, timings=None):
     merged = {**state, 'reviews': dict(state['reviews']), 'scene_reviews': dict(state['scene_reviews'])}
     # Update every projected view of a changed tree using its canonical world position.
     if changed_trees:
-        merged['reviews'].update(expand_tree_records(changed_trees, manifest))
+        merged['reviews'].update(normalize_review_payload({'tree_reviews': changed_trees}, manifest))
     merged['scene_reviews'].update(normalize_scene_review_payload({'scene_reviews': patch.get('scene_reviews', {})}, scoped))
     for key in patch.get('delete_scene_reviews', []):
         merged['scene_reviews'].pop(key, None)
