@@ -85,8 +85,8 @@ def test_validation_chip_review_status_uses_scene_completion(tmp_path: Path) -> 
 
     assert _validation_chip_review_status(tmp_path) == {
         "chips": {
-            "r000001_c000002": {"scene_id": "scene-1", "reviewed": True, "more_done": False},
-            "r000003_c000004": {"scene_id": "scene-2", "reviewed": False, "more_done": False},
+            "r000001_c000002": {"scene_id": "scene-1", "reviewed": True, "more_done": False, "auto_curated": False},
+            "r000003_c000004": {"scene_id": "scene-2", "reviewed": False, "more_done": False, "auto_curated": False},
         }
     }
 

@@ -13,7 +13,7 @@ def test_pending_drafts_and_quota_do_not_block_server_save():
 const data=new Map([['unrelated-draft','keep']]);let fail=false;
 const localStorage={setItem(k,v){if(fail)throw Error('quota');data.set(k,v)},removeItem:k=>data.delete(k)};
 const document={getElementById:()=>({textContent:''})};
-const reviewLoadError=null,metadata={};
+const reviewLoadError=null,reviewSaveConflict=false,metadata={};
 const storageKey='current';let serverRevision='r1',editVersion=1,savedVersion=0;
 let reviews={a:{status:'aligned'},b:{status:'uncertain'}},sceneReviews={},maskRegions=[];
 let savedSnapshot={reviews:{a:{status:'aligned'}},scene_reviews:{},mask_regions:[]};
@@ -24,6 +24,7 @@ async function performReviewSave(){calls++;savedVersion=editVersion;storeLocalSt
 if(!storeLocalState())throw Error('draft not stored');
 const draft=JSON.parse(data.get('current'));
 if(draft.reviews.a||!draft.reviews.b||draft.base_revision!=='r1')throw Error('not a delta');
+if(JSON.stringify(draft.base_state)!==JSON.stringify(savedSnapshot))throw Error('recovery baseline missing');
 fail=true;
 if(!await syncReviews()||calls!==1)throw Error('quota blocked server save');
 if(data.has('current'))throw Error('acknowledged draft retained');

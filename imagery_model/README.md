@@ -322,6 +322,13 @@ through its launcher and rerunning with `--apply --root ... --output ...`.
 The staging directory retains the original inventory and summary for rollback;
 large parquets and private annotation snapshots are not committed to Git.
 
+Chip review shows training-use badges for the selected run: used, not used,
+overlapping training crop, or unknown when the consumed manifest/audit is missing.
+The badge describes that run, not its ancestors or pretraining. Geographic training
+splits and prediction-only coverage do not establish training use. The shared
+review-status selector also includes **Auto-curated**, based on acquisition-scoped
+automatic drafts or explicit chip tags; this does not mark a tile human-reviewed.
+
 The scoped chip reviewer shows a 16-source-pixel context border on each side,
 including corners, read from the neighboring tiles in the same raster. An amber
 dashed boundary marks the original tile; the lightly tinted outer band belongs

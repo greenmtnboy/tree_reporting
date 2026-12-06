@@ -13,7 +13,7 @@ from urban_tree_ml.feedback import (
     normalize_review_payload, normalize_scene_review_payload, persist_review_payload,
     _write_json_atomic, _review_state_sha256, _read_manifest,
 )
-from urban_tree_ml.tree_curation import tree_records, expand_tree_records, transformers, storage_payload
+from urban_tree_ml.tree_curation import tree_records, transformers, storage_payload
 
 
 _primed = {}
@@ -46,9 +46,18 @@ def read_collection(directory):
     # the large manifest/reviews. A review-only write can reuse the manifest.
     manifest = cached[1] if cached and cached[0][0] == version[0] else _read_manifest(directory)
     state = load_persisted_reviews(directory, manifest=manifest)
+    stored = None
+    path = directory / 'reviews.json'
+    if path.exists() and manifest['metadata'].get('curation_schema_version') == 2:
+        raw = json.loads(path.read_text(encoding='utf-8'))
+        if 'tree_reviews' in raw and raw.get('metadata', {}).get('review_id') in (None, manifest['metadata'].get('review_id')):
+            from urban_tree_ml.tree_curation import migrate_crown_storage
+            # Keep geographic coordinates exactly as saved. Projecting them back
+            # from display offsets can drift, even when no tree was edited.
+            stored = migrate_crown_storage(raw)
     if collection_version(directory) != version:
         raise ReviewStateConflictError('Annotations changed during load; reload before saving')
-    prime_collection(directory, version, manifest, state)
+    prime_collection(directory, version, manifest, state, stored)
     return manifest, state
 
 
@@ -118,7 +127,7 @@ def apply_scene_patch(directory, scene_id, patch, *, timings=None):
     merged = {**state, 'reviews': dict(state['reviews']), 'scene_reviews': dict(state['scene_reviews'])}
     # Update every projected view of a changed tree using its canonical world position.
     if changed_trees:
-        merged['reviews'].update(expand_tree_records(changed_trees, manifest))
+        merged['reviews'].update(normalize_review_payload({'tree_reviews': changed_trees}, manifest))
     merged['scene_reviews'].update(normalize_scene_review_payload({'scene_reviews': patch.get('scene_reviews', {})}, scoped))
     for key in patch.get('delete_scene_reviews', []):
         merged['scene_reviews'].pop(key, None)
@@ -179,7 +188,7 @@ def apply_scene_patch(directory, scene_id, patch, *, timings=None):
     return result
 
 
-def gallery_page(manifest, state, query, *, paginate=True):
+def gallery_page(manifest, state, query, *, paginate=True, auto_curated=()):
     value = lambda key, default='': query.get(key, [default])[0]
     status, split = value('status'), value('split')
     rows = []
@@ -191,19 +200,20 @@ def gallery_page(manifest, state, query, *, paginate=True):
         if split and split not in scene['splits']:
             continue
         if status and not {'pending':not done, 'done':done, 'second-pending':done and not final,
-                           'not-final':not final, 'more-done':final}.get(status, False):
+                           'not-final':not final, 'more-done':final,
+                           'auto-curated':scene['scene_id'] in auto_curated}.get(status, False):
             continue
         rows.append({k:scene.get(k) for k in ['scene_id','image','validation_chip_id','splits','tree_count']} |
-                    {'done':done,'more_done':final})
+                    {'done':done,'more_done':final,'auto_curated':scene['scene_id'] in auto_curated})
     page = max(0, min(int(value('page', '0')), max(0, (len(rows)-1)//12)))
     return {'total':len(rows), 'page':page, 'page_size':12, 'items':rows[page*12:(page+1)*12] if paginate else rows,
             'queue':[r['scene_id'] for r in rows]}
 
 
-def combined_gallery(collections, query):
+def combined_gallery(collections, query, *, auto_curated=None):
     rows = []
     for city, (manifest, state) in collections.items():
-        rows.extend({**row, 'city': city} for row in gallery_page(manifest, state, query, paginate=False)['items'])
+        rows.extend({**row, 'city': city} for row in gallery_page(manifest, state, query, paginate=False, auto_curated=(auto_curated or {}).get(city,()))['items'])
     rows.sort(key=lambda r: (r['scene_id'], r['city']))
     page = max(0, min(int(query.get('page', ['0'])[0]), max(0, (len(rows)-1)//12)))
     return {'total': len(rows), 'page': page, 'page_size': 12,
@@ -251,7 +261,7 @@ async function load(){
  for(const item of data.items){const card=document.createElement('article'),title=document.createElement('h2'),img=document.createElement('img'),details=document.createElement('p'),link=document.createElement('a');
  const owner=item.city||city;
  title.textContent=owner.toUpperCase()+' · '+(item.validation_chip_id||item.scene_id);img.src='/city-assets/'+encodeURIComponent(acquisition||owner)+'/'+item.image;img.loading='lazy';img.alt='Imagery preview '+title.textContent;
- details.textContent=item.tree_count+' inventory trees · '+item.splits.join(' / ')+' · '+(item.more_done?'More done':item.done?'Done':'To review');
+ details.textContent=item.tree_count+' inventory trees · '+item.splits.join(' / ')+' · '+(item.more_done?'More done':item.done?'Done':'To review')+(item.auto_curated?' · Auto-curated':'');
  const target=new URLSearchParams({city:owner,scene:item.scene_id,fullscreen:'1',queue:navigationQueue,queue_chip:item.scene_id,return:'/registration?'+q});
  if(acquisition)target.set('acquisition',acquisition);
  if(!navigationQueue){target.delete('queue');target.delete('queue_chip')}

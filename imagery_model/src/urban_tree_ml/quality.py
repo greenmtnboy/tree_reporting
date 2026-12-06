@@ -613,6 +613,12 @@ def _render_grouped_registration_html(
     <button id="retry-review-load" type="button">Retry loading</button>
     <button id="export-pending-draft" type="button">Download pending browser draft</button>
   </aside>
+  <aside id="review-save-error" role="alert" hidden style="position:fixed;top:calc(var(--studio-nav-height, 0px) + 8px);left:12px;right:12px;z-index:301;background:#4a251f;color:white;padding:16px;border:2px solid #ecb590;border-radius:8px">
+    <strong>Changes have not been saved. Stay on this page.</strong>
+    <p id="review-save-message"></p>
+    <button id="retry-review-save" type="button">Retry save</button>
+    <button id="export-save-draft" type="button">Download pending browser draft</button>
+  </aside>
   <main id="cards"></main>
   <script>
     {OVERLAY_DOM_JS}
@@ -784,9 +790,25 @@ def _render_grouped_registration_html(
         delete_scene_reviews:Object.keys(baseline.scene_reviews).filter(id=>!Object.hasOwn(snapshot.scene_reviews,id)),
         mask_regions:Object.values(changed(masks,oldMasks)),delete_mask_regions:Object.keys(oldMasks).filter(id=>!Object.hasOwn(masks,id))}};
     }}
-    let editVersion=0,savedVersion=-1;
+    let editVersion=0,savedVersion=-1,reviewSaveConflict=false;
+    function showReviewSaveError(message, conflict=false) {{
+      reviewSaveConflict=conflict;
+      document.getElementById('review-save-message').textContent=message +
+        (conflict?' Editing is paused to protect your work. Download the pending draft before reloading.':' Your edits remain in this tab. Retry saving or download the pending draft.');
+      document.getElementById('review-save-error').hidden=false;
+      if(conflict)cards.inert=true;
+    }}
+    function downloadPendingDraft() {{
+      const draft=serverRevision?{{draft_version:1,base_revision:serverRevision,base_state:savedSnapshot,
+        ...reviewDelta({{reviews,scene_reviews:sceneReviews,mask_regions:maskRegions}},savedSnapshot)}}:storedState;
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([JSON.stringify({{metadata,...draft}},null,2)],{{type:'application/json'}}));
+      link.download='registration-pending-draft.json';link.click();URL.revokeObjectURL(link.href);
+    }}
+    document.getElementById('export-save-draft').addEventListener('click',downloadPendingDraft);
+    document.getElementById('retry-review-save').addEventListener('click',()=>{{reviewSaveConflict=false;syncReviews();}});
     function syncReviews() {{
-      if(reviewLoadError || (metadata.editor_scene_id&&!serverRevision))return Promise.resolve(false);
+      if(reviewSaveConflict || reviewLoadError || (metadata.editor_scene_id&&!serverRevision))return Promise.resolve(false);
       clearTimeout(syncTimer);
       clearTimeout(localSaveTimer);storeLocalState();
       const pending = reviewSaveChain.then(async()=>{{
@@ -797,7 +819,7 @@ def _render_grouped_registration_html(
       return pending;
     }}
     async function performReviewSave() {{
-      if(reviewLoadError)return false;
+      if(reviewSaveConflict || reviewLoadError)return false;
       if(savedVersion===editVersion)return true;
       const savingVersion=editVersion;
       const sync = document.getElementById("sync");
@@ -809,11 +831,12 @@ def _render_grouped_registration_html(
           body: JSON.stringify({{schema_version: 1, metadata, base_revision: serverRevision,
             ...changes}})}});
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || `HTTP ${{response.status}}`);
+        if (!response.ok) throw Object.assign(new Error(result.error || `HTTP ${{response.status}}`),{{status:response.status}});
         serverRevision = result.state_revision;
         savedSnapshot=snapshot;
         savedVersion=savingVersion;
         storeLocalState();
+        reviewSaveConflict=false;document.getElementById('review-save-error').hidden=true;cards.inert=false;
         sync.textContent = result.snapshot_pending?'Saved locally · snapshot pending':
           `Saved ${{result.reviews}} tree reviews · ${{result.mask_regions}} mask areas · ${{result.completed_scenes}} images done · durable snapshot updated`;
         if(result.snapshot_pending)watchSnapshot();
@@ -821,6 +844,7 @@ def _render_grouped_registration_html(
         return true;
       }} catch (error) {{
         sync.textContent = location.protocol === "file:" ? "Local only — serve the UI to auto-save" : `Save failed: ${{error.message}}`;
+        storeLocalState();showReviewSaveError(sync.textContent,error.status===409);
         return false;
       }}
     }}
@@ -834,7 +858,7 @@ def _render_grouped_registration_html(
         }}
         if(!serverRevision)return false;
         const changes=reviewDelta({{reviews,scene_reviews:sceneReviews,mask_regions:maskRegions}},savedSnapshot);
-        localStorage.setItem(storageKey,JSON.stringify({{draft_version:1,base_revision:serverRevision,...changes}}));
+        localStorage.setItem(storageKey,JSON.stringify({{draft_version:1,base_revision:serverRevision,base_state:savedSnapshot,...changes}}));
         return true;
       }} catch(error) {{
         document.getElementById('sync').textContent='Browser draft backup unavailable; keep this tab open until the server save succeeds.';
@@ -1050,9 +1074,10 @@ def _render_grouped_registration_html(
       update();
       if(next&&sceneMatches(scenesById[next]))openScene(next);
     }}
-    function matchesSceneReviewFilter(value, review) {{
+    function matchesSceneReviewFilter(value, review, scene) {{
       const done=Boolean(review?.done),more=Boolean(review?.more_done);
       return !value || (value==='pending'&&!done) || (value==='done'&&done)
+        || (value==='auto-curated'&&Boolean(scene?.auto_curated))
         || (value==='not-final'&&!more)
         || (value==='second-pending'&&done&&!more) || (value==='more-done'&&more);
     }}
@@ -1879,7 +1904,7 @@ def _render_grouped_registration_html(
             ? !sceneDone : statusOf(sample.sample_id) === statusFilter.value));
         const visible = completingScene===scene.scene_id || ((!splitFilter.value || scene.splits.includes(splitFilter.value))
           && (!coverageFilter.value || (coverageFilter.value === "seam") === Boolean(scene.seam_priority))
-          && matchesSceneReviewFilter(sceneStatusFilter.value, sceneReviews[scene.scene_id])
+          && matchesSceneReviewFilter(sceneStatusFilter.value, sceneReviews[scene.scene_id], scene)
           && (statusMatches.length > 0 || (scene.anchor && (!statusFilter.value || (statusFilter.value==='unreviewed'&&!sceneDone)))));
         if (!visible && card.classList.contains("fullscreen")) {{
           setExpanded(card, false);queueMicrotask(()=>update());
@@ -2521,7 +2546,7 @@ def _render_grouped_registration_html(
       if(completingScene===scene.scene_id)return true;
       return (!splitFilter.value||scene.splits.includes(splitFilter.value))
         && (!coverageFilter.value||(coverageFilter.value==='seam')===Boolean(scene.seam_priority))
-        && matchesSceneReviewFilter(sceneStatusFilter.value,sceneReviews[scene.scene_id])
+        && matchesSceneReviewFilter(sceneStatusFilter.value,sceneReviews[scene.scene_id],scene)
         && ((scene.anchor&&(!statusFilter.value||(statusFilter.value==='unreviewed'&&!sceneReviews[scene.scene_id]?.done))) || scene.sample_ids.some(id=>{{const sample=samplesById[id];
           return (showStacks.checked||!isStacked(sample))&&(!statusFilter.value
             ||(statusFilter.value==='unreviewed'?!sceneReviews[scene.scene_id]?.done:statusOf(id)===statusFilter.value));}}));
@@ -2702,12 +2727,7 @@ def _render_grouped_registration_html(
       }}
     }});
     document.getElementById('retry-review-load').addEventListener('click',hydrateServerReviews);
-    document.getElementById('export-pending-draft').addEventListener('click',()=>{{
-      // Export the untouched journal, including deletions and its base revision.
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(new Blob([JSON.stringify({{metadata,...storedState}},null,2)],{{type:'application/json'}}));
-      link.download='registration-pending-draft.json';link.click();URL.revokeObjectURL(link.href);
-    }});
+    document.getElementById('export-pending-draft').addEventListener('click',downloadPendingDraft);
     async function hydrateServerReviews() {{
       const errorPanel=document.getElementById('review-load-error');
       const retry=document.getElementById('retry-review-load');retry.disabled=true;

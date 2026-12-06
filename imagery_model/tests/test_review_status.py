@@ -19,4 +19,4 @@ for(const [filter,expected] of Object.entries({all:[true,true,true],pending:[tru
 '''
     subprocess.run(['node', '-e', js], check=True, capture_output=True, text=True)
     for script in re.findall(r'<script>(.*?)</script>', MODEL_DEBUG_HTML, re.S):
-        subprocess.run(['node', '--check'], input=script, check=True, capture_output=True, text=True)
+        subprocess.run(['node', '--check'], input=script, check=True, capture_output=True, encoding='utf-8')
