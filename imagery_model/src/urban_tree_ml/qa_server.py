@@ -357,7 +357,10 @@ def _serve_review_contexts(
             image, surrounding = scene_image_urls(context, scene, scene['image'])
             scoped['scenes'] = [{**scene, 'image': image, 'context_pixels': CONTEXT_PIXELS,
                                  'context_image': surrounding}]
-            page = _render_registration_html(scoped['samples'], scoped['metadata'], scoped['scenes'])
+            from urban_tree_ml.published_predictions import attach_predictions
+            render_samples = attach_predictions(scoped['samples'],
+                context.config.paths.root / 'inventory' / context.config.inventory.city.lower() / 'inventory.parquet')
+            page = _render_registration_html(render_samples, scoped['metadata'], scoped['scenes'])
             from html import escape
             from urban_tree_ml.temporal_studio import tile_label
             label = tile_label(context.city, scoped['scenes'][0].get('validation_chip_id') or scene_id,

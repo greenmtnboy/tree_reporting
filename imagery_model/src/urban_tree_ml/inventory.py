@@ -5,10 +5,12 @@ import json
 import duckdb
 import numpy as np
 import pandas as pd
+import polars as pl
 
 from urban_tree_ml.config import InventoryConfig, ProjectConfig, taxonomy_path
 from urban_tree_ml.splits import assign_spatial_splits
 from urban_tree_ml.taxonomy import Taxonomy, build_taxonomy, encode_taxonomy
+from urban_tree_ml.published_predictions import PREDICTION_COLUMNS, enrich_inventory
 
 INVENTORY_COLUMNS = (
     "tree_id",
@@ -33,7 +35,8 @@ def planted_after_imagery(frame: pd.DataFrame, cutoff) -> pd.Series:
 
 
 def _read_inventory(config: ProjectConfig) -> pd.DataFrame:
-    columns = ", ".join(INVENTORY_COLUMNS)
+    names = {r[0] for r in duckdb.execute('DESCRIBE SELECT * FROM read_parquet(?)', [config.inventory.parquet_url]).fetchall()}
+    columns = ", ".join([*INVENTORY_COLUMNS, *(c for c in (*PREDICTION_COLUMNS, 'published_tree_id') if c in names)])
     query = f"""
         select {columns}
         from read_parquet(?)
@@ -46,7 +49,8 @@ def _read_inventory(config: ProjectConfig) -> pd.DataFrame:
           and longitude between -180 and 180
     """
     parameters: list[object] = [config.inventory.parquet_url, config.inventory.city]
-    return duckdb.execute(query, parameters).fetchdf()
+    frame = pl.from_arrow(duckdb.sql(query, params=parameters).to_arrow_table())
+    return enrich_inventory(frame).to_pandas()
 
 
 def _add_source_label_eligibility(

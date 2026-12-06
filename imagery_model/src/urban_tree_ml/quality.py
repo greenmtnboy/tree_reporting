@@ -1690,46 +1690,6 @@ def _render_grouped_registration_html(
     {PREDICTION_MATCH_JS}
     {CURATION_COMPARE_JS}
     {ACCEPT_PREDICTION_JS}
-    // Crowns for inventory trees Tallo has no fit for (crown_overlay.py): the
-    // run's predictions on the scene's chip, each tree matched to the nearest
-    // predicted crown centre within CROWN_FALLBACK_MATCH_M of where it is drawn.
-    const CROWN_FALLBACK_MATCH_M = 3;
-    const crownFallbackLoaded = new Set();
-    async function loadCrownFallback(scene) {{
-      if (!scene?.validation_chip_id || crownFallbackLoaded.has(scene.scene_id)) return;
-      crownFallbackLoaded.add(scene.scene_id);
-      try {{
-        const apiUrl = new URL(`/api/model/chip/${{encodeURIComponent(scene.validation_chip_id)}}`, location.origin);
-        if (predictionRun) apiUrl.searchParams.set("run", predictionRun);
-        const response = await fetch(apiUrl);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || `HTTP ${{response.status}}`);
-        const threshold = Number.isFinite(requestedPredictionThreshold)
-          ? requestedPredictionThreshold : Number(data.confidence_threshold);
-        const pixels = Number(data.display?.chip_pixels), stride = Number(data.display?.output_stride);
-        const extentM = pixels * Number(data.display?.resolution_m);
-        if (!(pixels > 0 && stride > 0 && extentM > 0)) return;
-        const crowns = data.predictions
-          .filter(prediction => Number(prediction.score) >= threshold && Number(prediction.crown_radius_m) > 0)
-          .map(prediction => ({{x: Number(prediction.output_x) * stride / pixels,
-            y: Number(prediction.output_y) * stride / pixels, width: 2 * Number(prediction.crown_radius_m)}}));
-        const matched = window.predictedCrownBySample || (window.predictedCrownBySample = {{}});
-        scene.sample_ids.forEach(sampleId => {{
-          const sample = samplesById[sampleId], position = displayedPosition(sample);
-          const x = position.x / sample.image_width, y = position.y / sample.image_height;
-          let best = null, bestM = CROWN_FALLBACK_MATCH_M;
-          crowns.forEach(crown => {{
-            const distanceM = Math.hypot(crown.x - x, crown.y - y) * extentM;
-            if (distanceM <= bestM) {{ best = crown; bestM = distanceM; }}
-          }});
-          if (best) matched[sampleId] = best.width; else delete matched[sampleId];
-        }});
-        update(scene.scene_id);
-      }} catch (error) {{
-        crownFallbackLoaded.delete(scene.scene_id);
-        console.warn("crown fallback unavailable", error);
-      }}
-    }}
     async function loadPredictionOverlay(card, scene) {{
       if (pageParameters.get('source_predictions') === 'unavailable') return;
       if (!scene.validation_chip_id || ["loading", "true"].includes(card.dataset.predictionsLoaded)) return;
@@ -1804,7 +1764,6 @@ def _render_grouped_registration_html(
         const button = card.querySelector(".expand-button");
         button.textContent = curationReturn ? "Back to chip review" : "Close";
         button.setAttribute("aria-expanded", "true"); card.scrollTop = 0;
-        void loadCrownFallback(scenesById[card.dataset.scene]);
         const compareButton = card.querySelector('.compare-models');
         if (curationComparisonEnabled && compareButton) {{
           if(!card._comparisonPanel||card._comparisonPanel.hidden)
