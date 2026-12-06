@@ -126,10 +126,14 @@ def test_save_deduplicates_and_waits_for_edits_during_request():
 let syncTimer=null,localSaveTimer=null,serverRevision='r1',calls=0,injectEdit=false,fail=false;
 const reviewLoadError=null;
 const metadata={},reviews={},sceneReviews={},maskRegions=[];
-const document={getElementById:()=>({textContent:''})},location={protocol:'http:'};
+const elements=new Map(),cards={inert:false};
+const document={getElementById(id){
+  if(!elements.has(id))elements.set(id,{textContent:'',hidden:true,addEventListener(){}});
+  return elements.get(id);
+}},location={protocol:'http:'};
 const storeLocalState=()=>{};
 const fetch=async()=>{calls++;if(injectEdit){injectEdit=false;editVersion++;}
-return {ok:!fail,json:async()=>({state_revision:'r'+calls,reviews:1,mask_regions:0,completed_scenes:0,error:'failed'})}};
+return {ok:!fail,status:fail?500:200,json:async()=>({state_revision:'r'+calls,reviews:1,mask_regions:0,completed_scenes:0,error:'failed'})}};
 """+html[start:end]+"""
 (async()=>{
 if(!await syncReviews()||calls!==1)throw Error('initial save');
@@ -137,7 +141,9 @@ await Promise.all([syncReviews(),syncReviews()]);if(calls!==1)throw Error('dupli
 editVersion++;injectEdit=true;
 if(!await syncReviews()||calls!==3||savedVersion!==editVersion)throw Error('lost in-flight edit');
 editVersion++;fail=true;if(await syncReviews())throw Error('failure allowed navigation');
+if(elements.get('review-save-error').hidden)throw Error('save failure hidden');
 fail=false;if(!await syncReviews()||savedVersion!==editVersion)throw Error('retry failed');
+if(!elements.get('review-save-error').hidden)throw Error('successful retry left error visible');
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
     subprocess.run(['node','-e',js],check=True,capture_output=True,encoding='utf-8')
