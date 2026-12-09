@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('sf_trees_welcome_dismissed', '1'))

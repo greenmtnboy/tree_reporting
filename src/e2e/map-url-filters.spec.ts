@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 
 for (const [name, viewport] of [
   ['desktop', { width: 1280, height: 800 }],

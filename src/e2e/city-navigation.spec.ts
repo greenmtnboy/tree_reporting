@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './gcsCache'
 
 // City name → city code, matching cityConfig.json
 const CITY_CODE: Record<string, string> = {
