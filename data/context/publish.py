@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb", "numpy", "pyarrow", "rasterio", "pyproj", "requests", "shapely>=2.1", "google-cloud-storage"]
+# dependencies = ["duckdb", "numpy", "pyarrow", "pyproj", "tifffile", "requests", "shapely>=2.1", "google-cloud-storage"]
 # ///
 """Publish an already-built current city seed, without repeating the source fetch."""
 import argparse
