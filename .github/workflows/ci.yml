@@ -335,12 +335,38 @@ jobs:
       working-directory: ./src
       run: pnpm exec playwright install --with-deps chromium
 
+    # The published data the specs read, kept between runs (src/e2e/gcsCache.ts):
+    # without it every run downloads the world blocks and city parquets from
+    # the public bucket again, per test. The cache revalidates each object's
+    # generation, so a restored copy is never served stale. The key starts
+    # over each month so blocks the bucket has since deleted fall out.
+    - name: Name the published-data cache
+      id: gcs-cache
+      run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the published-data cache
+      uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: src/.gcs-cache
+        key: gcs-cache-${{ steps.gcs-cache.outputs.month }}-${{ github.run_id }}
+        restore-keys: |
+          gcs-cache-${{ steps.gcs-cache.outputs.month }}-
+
     # The build is Playwright's webServer command (src/playwright.config.ts):
     # `pnpm build:e2e`, which loads src/.env.e2e for the placeholder Firebase
     # config and the fixture seam the badge specs drive.
     - name: Run Playwright tests
       working-directory: ./src
       run: pnpm test:e2e
+
+    # Keyed on the cached generations: a run that downloaded nothing new
+    # matches the restored key and saves nothing.
+    - name: Save the published-data cache
+      if: ${{ !cancelled() }}
+      uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: src/.gcs-cache
+        key: gcs-cache-${{ steps.gcs-cache.outputs.month }}-${{ hashFiles('src/.gcs-cache/**/*.meta.json') }}
 
     - name: Verify unified tree sprite rendering
       working-directory: ./src

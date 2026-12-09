@@ -12,6 +12,7 @@ node_modules/
 dist/
 
 playwright-report/
+.gcs-cache/
 test-results/
 
 *.pyc

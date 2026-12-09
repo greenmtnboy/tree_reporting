@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 
 test.describe('Desktop welcome and map controls', () => {
   test.use({ viewport: { width: 1280, height: 800 } })

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './gcsCache'
 
 // The map draws the trees under the camera, whichever inventory published
 // them (docs/SEAMLESS_WORLD.md): it reads the world's block files as the

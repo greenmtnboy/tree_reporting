@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './gcsCache'
 
 /**
  * Clicking a tree must open the three-pane tree card.

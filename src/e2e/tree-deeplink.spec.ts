@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './gcsCache'
 
 /**
  * `#/?city=USSFO&tree=sf-1` must open that tree's card without a click, and

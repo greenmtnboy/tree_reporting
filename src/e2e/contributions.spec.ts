@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 import type { E2EFixtures } from '../src/lib/e2eFixtures'
 
 /**

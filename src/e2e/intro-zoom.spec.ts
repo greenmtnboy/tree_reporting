@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 
 /**
  * The desktop intro must actually fly: it starts close in (INTRO_START_ZOOM,

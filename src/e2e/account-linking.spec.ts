@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 import { BADGES } from '../src/lib/badges'
 
 for (const [name, viewport] of Object.entries({

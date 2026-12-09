@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Route } from '@playwright/test'
+import { test, expect, type Page, type Route } from './gcsCache'
 
 /*
   The chat agent loop with a scripted model, and the tool inspector on top.

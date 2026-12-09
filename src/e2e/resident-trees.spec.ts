@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './gcsCache'
 
 // The desktop draws every tree from memory in one custom layer
 // (composables/treeDotsLayer.ts) instead of vector tiles: a colour change

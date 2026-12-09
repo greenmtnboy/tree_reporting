@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './gcsCache'
 
 // Landmarks are queried once the DuckDB worker has finished loading the city
 // (enrichment, tree and vocab parquets, extensions), which takes 10-15 s on a
