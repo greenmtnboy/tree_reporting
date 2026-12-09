@@ -1,0 +1,36 @@
+import ..landmark_common;
+
+# Freshness probe for Greater Geelong's Victorian Heritage Register places.
+#
+# The register layer's newest `ufi_created` -- the time Vicmap stamps on a
+# parcel feature when it is added or re-captured -- read as one row sorted
+# descending (`wfs_max_property`).  The layer is statewide and carries no
+# council column, so this watermark moves when Heritage Victoria edits any
+# place in Victoria, not only Greater Geelong's; that costs a rebuild of a
+# 120-row parquet on the weekly landmark lane, which is cheaper than reading
+# the city boundary here (Ballarat's probe is the same call).
+root datasource geelong_landmarks_update_time (
+    data_updated_through: augee_landmark_data_updated_through
+)
+file `../landmarks_probe.py#wfs_max_property`('AUGEE', 'https://opendata.maps.vic.gov.au/geoserver/wfs', 'open-data-platform:heritage_register', 'ufi_created', timeout := 180);
+
+# Greater Geelong's places on the Victorian Heritage Register, read live from
+# Vicmap's open-data WFS and cut to the City of Greater Geelong with the LGA's own
+# boundary (see geelong_landmarks.py) -- an official register, so no
+# Nominatim geocoding, no committed CSV and no staging object.  `lm_type`
+# names the register and `register_number` carries the VHR number (H2089).
+root partial datasource raw_geelong_landmark_info extends landmark_partition (
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+)
+complete where city = 'AUGEE'
+file `./geelong_landmarks.py`;
+
+partial datasource geelong_landmark_info extends published_landmark_info (
+    ?lm_type,
+    ?register_number,
+    augee_landmark_data_updated_through,
+)
+complete where city = 'AUGEE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/augee_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/augee_landmark_info_v{data_version}.parquet`
+freshness by augee_landmark_data_updated_through;

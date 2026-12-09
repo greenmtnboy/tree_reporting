@@ -1,0 +1,27 @@
+import ..landmark_common;
+
+root datasource rotterdam_landmarks_update_time (
+    data_updated_through: nlrtm_landmark_data_updated_through
+)
+file `./rotterdam_landmarks_probe.py`;
+
+# Rotterdam's national monuments: RCE's rijksmonumenten (PDOK Protected
+# Sites, CC BY 4.0) inside the municipality's boundary; only monuments the
+# register names publish, not those known only by an address.  See
+# rotterdam_landmarks.py.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_rotterdam_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLRTM'
+file `./rotterdam_landmarks.py`;
+
+partial datasource rotterdam_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlrtm_landmark_data_updated_through,
+)
+complete where city = 'NLRTM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlrtm_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlrtm_landmark_info_v{data_version}.parquet`
+freshness by nlrtm_landmark_data_updated_through;

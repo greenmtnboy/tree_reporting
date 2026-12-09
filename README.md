@@ -214,6 +214,9 @@ Currently has data from the following cities:
 - [Ventura, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USVEN)
 - [Berkeley, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USBRK)
 - [Mountain View, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USMTV)
+- [Geelong, Australia](https://greenmtnboy.github.io/tree_reporting/#/?city=AUGEE)
+- [Rotterdam, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLRTM)
+- [London, Ontario, Canada](https://greenmtnboy.github.io/tree_reporting/#/?city=CALDN)
 
 **[Live page](https://greenmtnboy.github.io/tree_reporting/)**
 
@@ -455,6 +458,9 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Ventura | City of San Buenaventura - Street Trees (OpenData_AssetsOther_Trees) (no licence stated; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=ca347cdaaf64404188cfd88a3b053f61 |
 | Berkeley | City of Berkeley Parks, Recreation & Waterfront - City Trees Inventory (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.cityofberkeley.info/arcgis3/rest/services/Parks/Trees/MapServer/0 |
 | Mountain View | City of Mountain View GIS - Trees (provided as is; the City permits viewing, copying and distributing at the user's own risk) | https://www.arcgis.com/home/item.html?id=72667718eb9b427d95b6eb55e25c36a7 |
+| Geelong | City of Greater Geelong - Trees, Geelong Data Exchange (CC BY 3.0 AU) | https://www.geelongdataexchange.com.au/explore/dataset/plaprodplacestreepoints_prod/information/ |
+| Rotterdam | Gemeente Rotterdam - Bomen (Public Domain Mark 1.0) | https://data.overheid.nl/dataset/6098-bomen-rotterdam |
+| London, ON | City of London (Ontario) - Forestry (City of London Open Data Terms of Use) | https://opendata.london.ca/datasets/005a0ce264154ff884c34eaf5472cd90 |
 
 Every tree row carries a `data_source` column identifying which of the above it came from.
 
@@ -658,6 +664,9 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Berkeley | City of Berkeley Planning - Historic Resources (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.cityofberkeley.info/arcgis3/rest/services/Public/Portal_Planning/MapServer/2 |
 | Berkeley | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
 | Mountain View | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Geelong | Victorian Heritage Register (Vicmap, Department of Transport and Planning, CC BY 4.0), clipped to the LGA boundary | https://discover.data.vic.gov.au/dataset/victorian-heritage-register |
+| Rotterdam | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| London, ON | City of London (Ontario) - Heritage Parcels, named properties (City of London Open Data Terms of Use) | https://opendata.london.ca/ |
 
 ### Species enrichment
 

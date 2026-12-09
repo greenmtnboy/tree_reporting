@@ -20,6 +20,7 @@ property <*>.aubxg_community_data_updated_through datetime; # when approved comm
 property <*>.aucbr_community_data_updated_through datetime; # when approved community submissions for AUCBR are through
 property <*>.auckb_community_data_updated_through datetime; # when approved community submissions for AUCKB are through
 property <*>.aucol_community_data_updated_through datetime; # when approved community submissions for AUCOL are through
+property <*>.augee_community_data_updated_through datetime; # when approved community submissions for AUGEE are through
 property <*>.aulst_community_data_updated_through datetime; # when approved community submissions for AULST are through
 property <*>.aultv_community_data_updated_through datetime; # when approved community submissions for AULTV are through
 property <*>.aumel_community_data_updated_through datetime; # when approved community submissions for AUMEL are through
@@ -43,6 +44,7 @@ property <*>.cahfx_community_data_updated_through datetime; # when approved comm
 property <*>.cakel_community_data_updated_through datetime; # when approved community submissions for CAKEL are through
 property <*>.cakgn_community_data_updated_through datetime; # when approved community submissions for CAKGN are through
 property <*>.cakit_community_data_updated_through datetime; # when approved community submissions for CAKIT are through
+property <*>.caldn_community_data_updated_through datetime; # when approved community submissions for CALDN are through
 property <*>.calet_community_data_updated_through datetime; # when approved community submissions for CALET are through
 property <*>.calng_community_data_updated_through datetime; # when approved community submissions for CALNG are through
 property <*>.calon_community_data_updated_through datetime; # when approved community submissions for CALON are through
@@ -110,6 +112,7 @@ property <*>.krsel_community_data_updated_through datetime; # when approved comm
 property <*>.nlams_community_data_updated_through datetime; # when approved community submissions for NLAMS are through
 property <*>.nlein_community_data_updated_through datetime; # when approved community submissions for NLEIN are through
 property <*>.nlgrq_community_data_updated_through datetime; # when approved community submissions for NLGRQ are through
+property <*>.nlrtm_community_data_updated_through datetime; # when approved community submissions for NLRTM are through
 property <*>.nlutc_community_data_updated_through datetime; # when approved community submissions for NLUTC are through
 property <*>.nzchc_community_data_updated_through datetime; # when approved community submissions for NZCHC are through
 property <*>.nzhas_community_data_updated_through datetime; # when approved community submissions for NZHAS are through

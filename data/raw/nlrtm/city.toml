@@ -1,0 +1,63 @@
+# Rotterdam's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "NLRTM"
+name = "Rotterdam"
+slug = "rotterdam"
+center = [4.4733, 51.918]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.83, 52.01, 3.95, 4.62]
+territory = [[51.83, 52.01, 3.95, 4.62]]
+municipal_sources = ["ROTTERDAM_OPENDATA"]
+dedup_note = """
+Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+--inventory-parquet on a local ingest run) against the staged extract
+(78,754 OSM nodes, 199,314 anchors).  Mutual-NN 91.6% in 2-5 m, 34.3% in
+5-10 m (n=1,469): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+removes 421 duplicates for 366 hidden trees (1.15), 8->10 removes 139 for
+334 (0.42), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+ROTTERDAM_OPENDATA = "Rotterdam Open Data"
+
+[[tree_sources]]
+label = "Gemeente Rotterdam - Bomen (Public Domain Mark 1.0)"
+url = "https://data.overheid.nl/dataset/6098-bomen-rotterdam"
+
+[[landmark_sources]]
+label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
+url = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS"
+
+[jobs.city]
+schedule = "0 40 17 * * FRI,MON"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city NLRTM`.
+"""
+
+[jobs.osm]
+schedule = "0 15 13 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 47 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free two-minute Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

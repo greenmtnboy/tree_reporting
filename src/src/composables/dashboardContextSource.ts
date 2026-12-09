@@ -75,6 +75,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'australasia',
   },
+  AUGEE: {
+    ecoregionId: 176, // Southeast Australia temperate forests
+    usdaZone: 9,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'australasia',
+  },
   AULST: {
     ecoregionId: 178, // Tasmanian temperate forests
     usdaZone: 9,
@@ -210,6 +216,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
   CAKIT: {
     ecoregionId: 334, // Eastern Great Lakes lowland forests
     usdaZone: 5,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  CALDN: {
+    ecoregionId: 342, // Southern Great Lakes forests
+    usdaZone: 6,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'nearctic',
   },
@@ -610,6 +622,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     realm: 'palearctic',
   },
   NLGRQ: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  NLRTM: {
     ecoregionId: 664, // European Atlantic mixed forests
     usdaZone: 8,
     biome: 'Temperate Broadleaf & Mixed Forests',
