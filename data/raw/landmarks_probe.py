@@ -27,6 +27,7 @@ epoch and the city sits the tick out, while a payload that changed shape fails.
     ckan                CODE DOMAIN ID [ID...]    the newest data stamp over the resources
     socrata             CODE DOMAIN DATASET       the dataset's rowsUpdatedAt
     wfs_max_property    CODE BASE TYPE PROPERTY   the newest value of a WFS property
+    rce                 CODE                      the newest rijksmonument inside the city's box (NL)
     http_last_modified  CODE URL                  one HEAD's Last-Modified
     staging             CODE OBJECT               a staged parquet's publication time
     reviewed            CODE YYYY-MM-DD           a constant: the day a person last checked
@@ -46,6 +47,7 @@ from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent))
 from shared.ingest import freshness_table, head_with_retry, staging_modified_at  # noqa: E402
 from shared.nrhp import national_register_modified_at  # noqa: E402
+from shared.rce import rijksmonumenten_modified_at  # noqa: E402
 from shared.platforms.arcgis import FeatureLayer, field_max, hub_last_modified, layer_last_edit  # noqa: E402
 from shared.platforms.ckan import CkanResource, data_last_modified  # noqa: E402
 from shared.platforms.socrata import SocrataDataset, rows_updated_at  # noqa: E402
@@ -98,6 +100,7 @@ SOURCES = {
     "arcgis_hub": probe(lambda _, a, t: hub_last_modified(a[0], a[1], timeout=t)),
     "ckan": probe(lambda _, a, t: max(data_last_modified(CkanResource(a[0], r, timeout=t)) for r in a[1:])),
     "socrata": probe(lambda _, a, t: rows_updated_at(SocrataDataset(a[0], a[1], timeout=t))),
+    "rce": probe(lambda code, _, t: rijksmonumenten_modified_at(code, t)),
     "wfs_max_property": probe(lambda _, a, t: wfs_max_property(WfsLayer(a[0], a[1], timeout=t), a[2])),
     "http_last_modified": probe(lambda _, a, t: http_last_modified(a[0], t)),
     "staging": probe(lambda _, a, __: staging_modified_at(a[0])),

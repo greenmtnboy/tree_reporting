@@ -233,14 +233,26 @@ property <*>.krsel_data_updated_through datetime; # when Seoul data is through
 property <*>.krsel_osm_data_updated_through datetime; # GCS publication time of Seoul's staged OSM parquet
 property <*>.nlams_data_updated_through datetime; # when Amsterdam data is through
 property <*>.nlams_osm_data_updated_through datetime; # GCS publication time of Amsterdam's staged OSM parquet
+property <*>.nlarn_data_updated_through datetime; # when Arnhem data is through
+property <*>.nlarn_osm_data_updated_through datetime; # GCS publication time of Arnhem's staged OSM parquet
+property <*>.nlbrd_data_updated_through datetime; # when Breda data is through
+property <*>.nlbrd_osm_data_updated_through datetime; # GCS publication time of Breda's staged OSM parquet
+property <*>.nldlf_data_updated_through datetime; # when Delft data is through
+property <*>.nldlf_osm_data_updated_through datetime; # GCS publication time of Delft's staged OSM parquet
 property <*>.nlein_data_updated_through datetime; # when Eindhoven data is through
 property <*>.nlein_osm_data_updated_through datetime; # GCS publication time of Eindhoven's staged OSM parquet
 property <*>.nlgrq_data_updated_through datetime; # when Groningen data is through
 property <*>.nlgrq_osm_data_updated_through datetime; # GCS publication time of Groningen's staged OSM parquet
+property <*>.nlhaa_data_updated_through datetime; # when Haarlem data is through
+property <*>.nlhaa_osm_data_updated_through datetime; # GCS publication time of Haarlem's staged OSM parquet
+property <*>.nlnij_data_updated_through datetime; # when Nijmegen data is through
+property <*>.nlnij_osm_data_updated_through datetime; # GCS publication time of Nijmegen's staged OSM parquet
 property <*>.nlrtm_data_updated_through datetime; # when Rotterdam data is through
 property <*>.nlrtm_osm_data_updated_through datetime; # GCS publication time of Rotterdam's staged OSM parquet
 property <*>.nlutc_data_updated_through datetime; # when Utrecht data is through
 property <*>.nlutc_osm_data_updated_through datetime; # GCS publication time of Utrecht's staged OSM parquet
+property <*>.nlztm_data_updated_through datetime; # when Zoetermeer data is through
+property <*>.nlztm_osm_data_updated_through datetime; # GCS publication time of Zoetermeer's staged OSM parquet
 property <*>.nzchc_data_updated_through datetime; # when Christchurch data is through
 property <*>.nzchc_osm_data_updated_through datetime; # GCS publication time of Christchurch's staged OSM parquet
 property <*>.nzhas_data_updated_through datetime; # when Hastings data is through

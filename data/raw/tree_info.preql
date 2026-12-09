@@ -449,6 +449,18 @@ root partial datasource amsterdam_tree_info extends app_city_trees ()
 complete where city = 'NLAMS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlams_tree_info_v{data_version}.parquet`;
 
+root partial datasource arnhem_tree_info extends app_city_trees ()
+complete where city = 'NLARN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlarn_tree_info_v{data_version}.parquet`;
+
+root partial datasource breda_tree_info extends app_city_trees ()
+complete where city = 'NLBRD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrd_tree_info_v{data_version}.parquet`;
+
+root partial datasource delft_tree_info extends app_city_trees ()
+complete where city = 'NLDLF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldlf_tree_info_v{data_version}.parquet`;
+
 root partial datasource eindhoven_tree_info extends app_city_trees ()
 complete where city = 'NLEIN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlein_tree_info_v{data_version}.parquet`;
@@ -457,6 +469,14 @@ root partial datasource groningen_tree_info extends app_city_trees ()
 complete where city = 'NLGRQ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgrq_tree_info_v{data_version}.parquet`;
 
+root partial datasource haarlem_tree_info extends app_city_trees ()
+complete where city = 'NLHAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource nijmegen_tree_info extends app_city_trees ()
+complete where city = 'NLNIJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnij_tree_info_v{data_version}.parquet`;
+
 root partial datasource rotterdam_tree_info extends app_city_trees ()
 complete where city = 'NLRTM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrtm_tree_info_v{data_version}.parquet`;
@@ -464,6 +484,10 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrtm_t
 root partial datasource utrecht_tree_info extends app_city_trees ()
 complete where city = 'NLUTC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlutc_tree_info_v{data_version}.parquet`;
+
+root partial datasource zoetermeer_tree_info extends app_city_trees ()
+complete where city = 'NLZTM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlztm_tree_info_v{data_version}.parquet`;
 
 root partial datasource christchurch_tree_info extends app_city_trees ()
 complete where city = 'NZCHC'
