@@ -74,6 +74,7 @@ import sys
 import zipfile
 from datetime import date
 from pathlib import Path
+from typing import IO
 
 import pyarrow as pa
 
@@ -297,30 +298,44 @@ def name_of(genus: str, epithet: str) -> str | None:
 # Shapefile reading (point .shp + dBase III .dbf), as aubxg/bendigo_tree_info.py
 # ---------------------------------------------------------------------------
 
-def read_dbf(data: bytes, encoding: str = "cp1252") -> tuple[list[str], list[dict]]:
-    """Every record of a dBase table as a dict of stripped strings."""
-    if len(data) < 32:
+def read_dbf(
+    stream: IO[bytes], wanted: frozenset[str], encoding: str = "cp1252"
+) -> tuple[list[str], list[dict]]:
+    """Every record of a dBase table as a dict of the `wanted` columns, stripped.
+
+    Read a record at a time from `stream`, never whole: the street file's
+    .dbf is 251 MB uncompressed (most of its fourteen fields 200 characters
+    wide), and holding it plus every column of every record as Python strings
+    peaked near 600 MB and got the job OOM-killed alongside the other
+    councils' ingests.  The unread columns are never decoded.
+    """
+    head = stream.read(32)
+    if len(head) < 32:
         raise RuntimeError("Brimbank shapefile: the .dbf is truncated")
-    count = struct.unpack("<I", data[4:8])[0]
-    header_len, record_len = struct.unpack("<HH", data[8:12])
-    fields: list[tuple[str, int]] = []
-    off = 32
-    while off < header_len - 1 and data[off] != 0x0D:
-        name = data[off:off + 11].split(b"\0")[0].decode("ascii")
-        fields.append((name, data[off + 16]))
+    count = struct.unpack("<I", head[4:8])[0]
+    header_len, record_len = struct.unpack("<HH", head[8:12])
+    descriptors = stream.read(header_len - 32)
+    if len(descriptors) < header_len - 32:
+        raise RuntimeError("Brimbank shapefile: the .dbf is truncated")
+    names: list[str] = []
+    slices: list[tuple[str, int, int]] = []
+    off, pos = 0, 1
+    while off < len(descriptors) - 1 and descriptors[off] != 0x0D:
+        name = descriptors[off:off + 11].split(b"\0")[0].decode("ascii")
+        width = descriptors[off + 16]
+        names.append(name)
+        if name in wanted:
+            slices.append((name, pos, pos + width))
+        pos += width
         off += 32
-    names = [name for name, _ in fields]
     rows: list[dict] = []
     for i in range(count):
-        start = header_len + i * record_len
-        record = data[start:start + record_len]
+        record = stream.read(record_len)
         if len(record) < record_len:
             raise RuntimeError(f"Brimbank shapefile: the .dbf ends at record {i} of {count}")
         row = {"_deleted": record[0:1] == b"*"}
-        pos = 1
-        for name, width in fields:
-            row[name] = record[pos:pos + width].decode(encoding, errors="replace").strip()
-            pos += width
+        for name, start, end in slices:
+            row[name] = record[start:end].decode(encoding, errors="replace").strip()
         rows.append(row)
     return names, rows
 
@@ -348,7 +363,9 @@ def read_points(data: bytes) -> list[tuple[float | None, float | None]]:
     return points
 
 
-def download(resource: CkanResource, layer: str) -> tuple[list[dict], list[tuple[float | None, float | None]]]:
+def download(
+    resource: CkanResource, layer: str, crown_column: str
+) -> tuple[list[dict], list[tuple[float | None, float | None]]]:
     response = get_with_retry(resource_download_url(resource), timeout=resource.timeout)
     try:
         archive = zipfile.ZipFile(io.BytesIO(response.content))
@@ -365,7 +382,8 @@ def download(resource: CkanResource, layer: str) -> tuple[list[dict], list[tuple
     prj = archive.read(members[f"{layer}.prj"]).decode("ascii", errors="replace")
     if "PROJCS" in prj or not ("GDA_1994" in prj or "WGS_1984" in prj):
         raise RuntimeError(f"Brimbank `{layer}` is no longer GDA94/WGS84 lon/lat: {prj[:200]}")
-    names, rows = read_dbf(archive.read(members[f"{layer}.dbf"]))
+    with archive.open(members[f"{layer}.dbf"]) as dbf:
+        names, rows = read_dbf(dbf, frozenset(REQUIRED) | {crown_column})
     points = read_points(archive.read(members[f"{layer}.shp"]))
     if len(points) != len(rows):
         raise RuntimeError(f"Brimbank `{layer}`: {len(points)} shapes but {len(rows)} records")
@@ -440,10 +458,11 @@ def transform(layers: list[tuple[list[dict], list, str]]) -> pa.Table:
 if __name__ == "__main__":
     layers = []
     for resource, layer, crown_column in LAYERS:
-        rows, points = download(resource, layer)
+        rows, points = download(resource, layer, crown_column)
         print(f"Brimbank: {len(rows)} records in `{layer}`", file=sys.stderr)
         layers.append((rows, points, crown_column))
     table = transform(layers)
+    del layers  # the raw records, no longer needed once in the Arrow table
     table = drop_stacked_coordinates(table, label="Brimbank", identical=("species",))
     table = validate_coordinates(table, city="Melbourne", city_code="AUMEL")
     table = enforce_tree_schema(table, city="Melbourne", data_source="BRIMBANK")
