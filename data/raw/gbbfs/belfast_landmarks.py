@@ -60,11 +60,18 @@ def _in(values: tuple[str, ...]) -> str:
     return ", ".join("'" + v.replace("'", "''") + "'" for v in values)
 
 
-def fetch_all(layer: FeatureLayer, where: str, out_fields: str) -> list[dict]:
+def fetch_all(
+    layer: FeatureLayer, where: str, out_fields: str, order_by: str = "OBJECTID"
+) -> list[dict]:
     return [
         feature
         for page in iter_features(
-            layer, where=where, out_fields=out_fields, return_geometry=True, out_sr=4326
+            layer,
+            where=where,
+            out_fields=out_fields,
+            return_geometry=True,
+            out_sr=4326,
+            order_by=order_by,
         )
         for feature in page
     ]
@@ -74,7 +81,9 @@ def listed_buildings(rows: dict[str, list]) -> int:
     features = fetch_all(
         BUILDINGS,
         f"Council = '{COUNCIL}' AND CurrentGra IN ({_in(LISTED_GRADES)})",
-        "OBJECTID,HB_ref,CurrentGra,Address",
+        # HED renamed this layer's OID field to OBJECTID_1; OBJECTID is gone.
+        "OBJECTID_1,HB_ref,CurrentGra,Address",
+        order_by="OBJECTID_1",
     )
     if not features:
         raise RuntimeError(f"{BUILDINGS.base} returned no listed buildings in Belfast")
