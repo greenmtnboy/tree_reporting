@@ -30,10 +30,13 @@ non-null and unique over all 85,306 rows (1,003 to 241,477 with gaps).
 Published as `bordeaux-12345`.
 
 **Rows kept.**  `statut` is VIVANT (alive, 79.3k), MORT (dead, 889), SOUCHE
-(stump, 5.1k) or PROJET (a planned planting, 28).  Stumps and planned sites
-are not trees and are dropped with a count; a dead tree is a tree standing at
-that spot and stays, as the shared rule keeps dead trees.  An unknown statut
-raises: the portal's coded list changed.
+(stump, 5.1k), PROJET (a planned planting, 28) or OCCUPE (an occupied tree
+position, 26, added 2026-11-30 and not in the portal's documented list; all
+in one park with species `Indéterminé` and no measurements).  Stumps and
+planned sites are not trees and are dropped with a count; a dead tree is a
+tree standing at that spot and stays, as the shared rule keeps dead trees, and
+so does an occupied position.  An unknown statut raises: the portal's coded
+list changed.
 
 **Species is `espece`**, a full botanical name with the cultivar quoted:
 `Pyrus calleryana 'Chanticleer'`, `Malus 'Evereste'`, `Quercus sp.`.  The
@@ -106,7 +109,7 @@ SOURCE_URL = (
     f"/exports/parquet?select={','.join(FIELDS)}&timezone=UTC"
 )
 
-KEPT_STATUSES = frozenset({"VIVANT", "MORT"})
+KEPT_STATUSES = frozenset({"VIVANT", "MORT", "OCCUPE"})
 DROPPED_STATUSES = frozenset({"SOUCHE", "PROJET"})
 
 UNKNOWN_NAMES = frozenset({"indéterminé", "indetermine", "inconnu"})
