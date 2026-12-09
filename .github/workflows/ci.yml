@@ -108,7 +108,7 @@ jobs:
       run: >
         uv run --no-project --with duckdb --with matplotlib --with numpy
         --with requests --with scipy --with "shapely>=2.1"
-        --with pytest --with pyarrow --with rasterio --with pyproj --with statsmodels --with pillow
+        --with pytest --with pyarrow --with rasterio --with tifffile --with pyproj --with statsmodels --with pillow
         python -m pytest scripts/tests -q
 
   # Exercise the training/reviewer code with synthetic fixtures on CPU. Install
