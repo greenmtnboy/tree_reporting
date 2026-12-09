@@ -674,6 +674,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-augee"
+name = "urban-tree-landmarks-refresh-augee"
+entrypoint = "raw/augee/geelong_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 45 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-aulst"
 name = "urban-tree-landmarks-refresh-aulst"
 entrypoint = "raw/aulst/launceston_landmarks.preql"
@@ -907,6 +918,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 14 1 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-caldn"
+name = "urban-tree-landmarks-refresh-caldn"
+entrypoint = "raw/caldn/londonon_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 49 2 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -1598,6 +1620,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 46 1 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-nlrtm"
+name = "urban-tree-landmarks-refresh-nlrtm"
+entrypoint = "raw/nlrtm/rotterdam_landmarks.preql"
+operation = "refresh"
+# The next free two-minute Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 47 2 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3171,6 +3204,17 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "city-augee"
+name = "urban-tree-city-augee"
+entrypoint = "raw/augee/geelong_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city AUGEE`.
+schedule = "0 20 17 * * FRI,MON"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "city-aulst"
 name = "urban-tree-city-aulst"
 entrypoint = "raw/aulst/launceston_tree_info.preql"
@@ -3418,6 +3462,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city CAKIT`.
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-caldn"
+name = "urban-tree-city-caldn"
+entrypoint = "raw/caldn/londonon_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city CALDN`.
+schedule = "0 0 18 * * FRI,MON"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -4171,6 +4226,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city NLGRQ`.
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-nlrtm"
+name = "urban-tree-city-nlrtm"
+entrypoint = "raw/nlrtm/rotterdam_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city NLRTM`.
+schedule = "0 40 17 * * FRI,MON"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -5753,6 +5819,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-augee"
+name = "urban-tree-osm-augee"
+entrypoint = "osm_staging/augee_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 13 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-aulst"
 name = "urban-tree-osm-aulst"
 entrypoint = "osm_staging/aulst_osm_staging.preql"
@@ -6022,6 +6100,18 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 15 9 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-caldn"
+name = "urban-tree-osm-caldn"
+entrypoint = "osm_staging/caldn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 13 * * THU"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -6806,6 +6896,18 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 15 10 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-nlrtm"
+name = "urban-tree-osm-nlrtm"
+entrypoint = "osm_staging/nlrtm_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 15 13 * * THU"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -8519,6 +8621,15 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-augee"
+name = "urban-tree-derived-augee"
+entrypoint = "raw/augee/geelong_tree_derived.preql"
+operation = "refresh"
+schedule = "0 20 17 * * FRI,MON"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-aulst"
 name = "urban-tree-derived-aulst"
 entrypoint = "raw/aulst/launceston_tree_derived.preql"
@@ -8722,6 +8833,15 @@ name = "urban-tree-derived-cakit"
 entrypoint = "raw/cakit/kitchener_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-caldn"
+name = "urban-tree-derived-caldn"
+entrypoint = "raw/caldn/londonon_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 18 * * FRI,MON"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -9325,6 +9445,15 @@ name = "urban-tree-derived-nlgrq"
 entrypoint = "raw/nlgrq/groningen_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-nlrtm"
+name = "urban-tree-derived-nlrtm"
+entrypoint = "raw/nlrtm/rotterdam_tree_derived.preql"
+operation = "refresh"
+schedule = "0 40 17 * * FRI,MON"
 timeout_seconds = 1800
 memory_mb = 2048
 

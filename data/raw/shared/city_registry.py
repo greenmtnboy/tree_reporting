@@ -16,6 +16,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "AUCBR": ("CANBERRA_OPENDATA",),
     "AUCKB": ("COCKBURN_OPENDATA",),
     "AUCOL": ("COLAC_OTWAY_OPENDATA",),
+    "AUGEE": ("GEELONG_OPENDATA",),
     "AULST": ("LAUNCESTON_OPENDATA",),
     "AULTV": ("LATROBE_OPENDATA",),
     "AUMEL": ("MELBOURNE_OPENDATA", "PORT_PHILLIP", "YARRA", "GLEN_EIRA", "HOBSONS_BAY", "BRIMBANK", "MANNINGHAM"),
@@ -39,6 +40,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "CAKEL": ("KELOWNA_OPENDATA",),
     "CAKGN": ("KINGSTON_OPENDATA",),
     "CAKIT": ("KITCHENER_OPENDATA",),
+    "CALDN": ("LONDON_ON_OPENDATA",),
     "CALET": ("LETHBRIDGE_OPENDATA",),
     "CALNG": ("LANGLEY_OPENDATA",),
     "CALON": ("LONGUEUIL_OPENDATA",),
@@ -114,6 +116,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "NLAMS": ("AMSTERDAM_OPENDATA",),
     "NLEIN": ("EINDHOVEN_OPENDATA",),
     "NLGRQ": ("GRONINGEN_OPENDATA",),
+    "NLRTM": ("ROTTERDAM_OPENDATA",),
     "NLUTC": ("UTRECHT_OPENDATA",),
     "NZCHC": ("CHRISTCHURCH_OPENDATA",),
     "NZHAS": ("HASTINGS_OPENDATA",),
@@ -258,6 +261,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "AUCBR": "OSM_AUCBR",
     "AUCKB": "OSM_AUCKB",
     "AUCOL": "OSM_AUCOL",
+    "AUGEE": "OSM_AUGEE",
     "AULST": "OSM_AULST",
     "AULTV": "OSM_AULTV",
     "AUMEL": "OSM_AUMEL",
@@ -281,6 +285,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "CAKEL": "OSM_CAKEL",
     "CAKGN": "OSM_CAKGN",
     "CAKIT": "OSM_CAKIT",
+    "CALDN": "OSM_CALDN",
     "CALET": "OSM_CALET",
     "CALNG": "OSM_CALNG",
     "CALON": "OSM_CALON",
@@ -348,6 +353,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "NLAMS": "OSM_NLAMS",
     "NLEIN": "OSM_NLEIN",
     "NLGRQ": "OSM_NLGRQ",
+    "NLRTM": "OSM_NLRTM",
     "NLUTC": "OSM_NLUTC",
     "NZCHC": "OSM_NZCHC",
     "NZHAS": "OSM_NZHAS",
@@ -492,6 +498,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "AUCBR": (-35.95, -35.12, 148.75, 149.4),
     "AUCKB": (-32.2, -32.06, 115.73, 115.93),
     "AUCOL": (-38.87, -38.01, 143.24, 143.95),
+    "AUGEE": (-38.32, -37.78, 144.18, 144.74),
     "AULST": (-41.5, -41.17, 147.02, 147.51),
     "AULTV": (-38.5, -38.0, 146.15, 146.75),
     "AUMEL": (-38.1, -37.55, 144.55, 145.4),
@@ -515,6 +522,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "CAKEL": (49.75, 50.0, -119.6, -119.3),
     "CAKGN": (44.15, 44.52, -76.75, -76.17),
     "CAKIT": (43.36, 43.52, -80.57, -80.38),
+    "CALDN": (42.81, 43.08, -81.4, -81.09),
     "CALET": (49.6, 49.8, -113.0, -112.68),
     "CALNG": (49.0, 49.21, -122.681, -122.4),
     "CALON": (45.4, 45.62, -73.58, -73.3),
@@ -586,6 +594,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "NLAMS": (52.25, 52.45, 4.7, 5.1),
     "NLEIN": (51.37, 51.51, 5.35, 5.58),
     "NLGRQ": (53.1, 53.32, 6.45, 6.8),
+    "NLRTM": (51.83, 52.01, 3.95, 4.62),
     "NLUTC": (52.02, 52.15, 4.96, 5.2),
     "NZCHC": (-43.9, -43.35, 172.4, 173.15),
     "NZHAS": (-39.85, -39.1, 176.5, 177.05),
@@ -737,6 +746,14 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "AUCBR": ((-35.95, -35.12, 148.75, 149.4),),
     "AUCKB": ((-32.2, -32.06, 115.73, 115.93),),
     "AUCOL": ((-38.87, -38.01, 143.24, 143.95),),
+    # Greater Geelong meets Melbourne's box (AUMEL, Wyndham's councils) at
+    # 144.55 E north of -38.1: the LGA's land east of that line lies south of it
+    # (the Bellarine Peninsula), and none of Geelong's 193,549 inventory trees
+    # sits north of -38.1 and east of 144.55 (the furthest east is 144.525).
+    "AUGEE": (
+        (-38.32, -38.1, 144.18, 144.74),
+        (-38.1, -37.78, 144.18, 144.55),
+    ),
     "AULST": ((-41.5, -41.17, 147.02, 147.51),),
     "AULTV": ((-38.5, -38.0, 146.15, 146.75),),
     "AUMEL": ((-38.1, -37.57, 144.55, 145.4),),
@@ -909,6 +926,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
         (43.36, 43.505, -80.48, -80.47),
         (43.36, 43.52, -80.47, -80.38),
     ),
+    "CALDN": ((42.81, 43.08, -81.4, -81.09),),
     "CALET": ((49.6, 49.8, -113.0, -112.68),),
     # West edge follows 196 St, the Surrey border, in steps: the two
     # inventories come within metres of each other along it, so each band's
@@ -1234,6 +1252,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "NLAMS": ((52.25, 52.45, 4.7, 5.1),),
     "NLEIN": ((51.37, 51.51, 5.35, 5.58),),
     "NLGRQ": ((53.1, 53.32, 6.45, 6.8),),
+    "NLRTM": ((51.83, 52.01, 3.95, 4.62),),
     "NLUTC": ((52.02, 52.15, 4.96, 5.2),),
     "NZCHC": ((-43.9, -43.35, 172.4, 173.15),),
     # Hastings District with Napier City cut out (no HDC tree or landmark
@@ -1475,6 +1494,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-22): 916 OSM trees; 6 m flags 6, none false;
     # 8 m adds 2 for 1 false.
     "AUCOL": 6,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract
+    # (25,337 OSM nodes, 193,549 anchors).  Mutual-NN 90.9% in 2-5 m, 42.1% in
+    # 5-10 m (n=1,536): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+    # removes 429 duplicates for 303 hidden trees (1.42), 8->10 removes 182 for
+    # 305 (0.60), so 8 m.
+    "AUGEE": 8,
     # osm_dedup_validation (2026-11-21): 6 m flags 767, 3.0% false, 71.7% recall;
     # 4 m is 1.3% false at 60%. Median planting spacing is wide.
     "AULST": 6,
@@ -1578,6 +1604,15 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-18: few OSM trees (370 near the inventory); 8 m keeps 2.5
     # true per false at the margin, 10 m reaches 1.0.
     "CAKIT": 8,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract
+    # (9,099 OSM nodes, 196,784 anchors).  Most of London's OSM trees are
+    # woodland nodes far from any inventory tree, so recall is low at every size
+    # (33.6% at 10 m).  Mutual-NN stays above 85% through 5-10 m and the marginal
+    # trade stays above 1 out to 20 m, but the inventory is dense (median
+    # spacing 8.8 m) and false merges reach 9.4% of flagged rows at 20 m against
+    # 5.6% at 10 m, so 10 m.
+    "CALDN": 10,
     # 5-10 m band 35.0% over n=103: neighbour-dominated, and Lethbridge's
     # inventory is the tightest-planted of the six (median 6.0 m to the
     # nearest other tree, a quarter within 4.1 m).  4->6 removes 50 duplicates
@@ -1858,6 +1893,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "NLEIN": 8,
     # osm_dedup_validation 2026-11-20: 6m 3170/46 (1.4%), marginal 5.0; 8m 1.6.
     "NLGRQ": 6,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract
+    # (78,754 OSM nodes, 199,314 anchors).  Mutual-NN 91.6% in 2-5 m, 34.3% in
+    # 5-10 m (n=1,469): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+    # removes 421 duplicates for 366 hidden trees (1.15), 8->10 removes 139 for
+    # 334 (0.42), so 8 m.
+    "NLRTM": 8,
     # Calibrated 2026-11-17 (osm_dedup_validation.py, local inventory parquet)
     # against the staged extract. Mutual-NN 84.8% in 2-5 m, 22.0% in 5-10 m
     # (n=946): a 5 m guarantee caps it at 10. Marginal table: 4->6 removes 463
@@ -2291,6 +2333,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "AUCBR": "Canberra",
     "AUCKB": "Cockburn",
     "AUCOL": "Colac Otway",
+    "AUGEE": "Geelong",
     "AULST": "Launceston",
     "AULTV": "Latrobe City",
     "AUMEL": "Melbourne",
@@ -2314,6 +2357,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "CAKEL": "Kelowna",
     "CAKGN": "Kingston",
     "CAKIT": "Kitchener",
+    "CALDN": "London, ON",
     "CALET": "Lethbridge",
     "CALNG": "Langley Township",
     "CALON": "Longueuil",
@@ -2381,6 +2425,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "NLAMS": "Amsterdam",
     "NLEIN": "Eindhoven",
     "NLGRQ": "Groningen",
+    "NLRTM": "Rotterdam",
     "NLUTC": "Utrecht",
     "NZCHC": "Christchurch",
     "NZHAS": "Hastings",

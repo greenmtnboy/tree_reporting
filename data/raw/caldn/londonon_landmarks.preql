@@ -1,0 +1,33 @@
+import ..landmark_common;
+
+# Freshness probe for London, Ontario's heritage register.
+#
+# The "Heritage Parcels" MapServer layer publishes no `editingInfo` and has
+# no edit-date column, so the stamp is the opendata.london.ca Hub catalogue's
+# `modified` for the layer (2026-03-18 when the city was wired).
+root datasource londonon_landmarks_update_time (
+    data_updated_through: caldn_landmark_data_updated_through
+)
+file `../landmarks_probe.py#arcgis_hub`('CALDN', 'opendata.london.ca', 'https://maps.london.ca/server/rest/services/OpenData/OpenData_Community/MapServer/7', timeout := 60);
+
+# London, Ontario's Register of Cultural Heritage Resources (Heritage
+# Parcels), the parcels the register names; see londonon_landmarks.py.  The
+# register's attributes ride along in existing landmark_common properties:
+# the address, the year built and the designation (property_type).
+root partial datasource raw_londonon_landmark_info extends landmark_partition (
+    address: ?address,
+    year_built: ?year_built,
+    property_type: ?property_type,
+)
+complete where city = 'CALDN'
+file `./londonon_landmarks.py`;
+
+partial datasource londonon_landmark_info extends published_landmark_info (
+    ?address,
+    ?year_built,
+    ?property_type,
+    caldn_landmark_data_updated_through,
+)
+complete where city = 'CALDN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/caldn_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/caldn_landmark_info_v{data_version}.parquet`
+freshness by caldn_landmark_data_updated_through;

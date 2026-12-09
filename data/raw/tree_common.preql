@@ -55,6 +55,8 @@ property <*>.auckb_data_updated_through datetime; # when Cockburn data is throug
 property <*>.auckb_osm_data_updated_through datetime; # GCS publication time of Cockburn's staged OSM parquet
 property <*>.aucol_data_updated_through datetime; # when Colac Otway data is through
 property <*>.aucol_osm_data_updated_through datetime; # GCS publication time of Colac Otway's staged OSM parquet
+property <*>.augee_data_updated_through datetime; # when Geelong data is through
+property <*>.augee_osm_data_updated_through datetime; # GCS publication time of Geelong's staged OSM parquet
 property <*>.aulst_data_updated_through datetime; # when Launceston data is through
 property <*>.aulst_osm_data_updated_through datetime; # GCS publication time of Launceston's staged OSM parquet
 property <*>.aultv_data_updated_through datetime; # when Latrobe City data is through
@@ -101,6 +103,8 @@ property <*>.cakgn_data_updated_through datetime; # when Kingston data is throug
 property <*>.cakgn_osm_data_updated_through datetime; # GCS publication time of Kingston's staged OSM parquet
 property <*>.cakit_data_updated_through datetime; # when Kitchener data is through
 property <*>.cakit_osm_data_updated_through datetime; # GCS publication time of Kitchener's staged OSM parquet
+property <*>.caldn_data_updated_through datetime; # when London, ON data is through
+property <*>.caldn_osm_data_updated_through datetime; # GCS publication time of London, ON's staged OSM parquet
 property <*>.calet_data_updated_through datetime; # when Lethbridge data is through
 property <*>.calet_osm_data_updated_through datetime; # GCS publication time of Lethbridge's staged OSM parquet
 property <*>.calng_data_updated_through datetime; # when Langley Township data is through
@@ -233,6 +237,8 @@ property <*>.nlein_data_updated_through datetime; # when Eindhoven data is throu
 property <*>.nlein_osm_data_updated_through datetime; # GCS publication time of Eindhoven's staged OSM parquet
 property <*>.nlgrq_data_updated_through datetime; # when Groningen data is through
 property <*>.nlgrq_osm_data_updated_through datetime; # GCS publication time of Groningen's staged OSM parquet
+property <*>.nlrtm_data_updated_through datetime; # when Rotterdam data is through
+property <*>.nlrtm_osm_data_updated_through datetime; # GCS publication time of Rotterdam's staged OSM parquet
 property <*>.nlutc_data_updated_through datetime; # when Utrecht data is through
 property <*>.nlutc_osm_data_updated_through datetime; # GCS publication time of Utrecht's staged OSM parquet
 property <*>.nzchc_data_updated_through datetime; # when Christchurch data is through
