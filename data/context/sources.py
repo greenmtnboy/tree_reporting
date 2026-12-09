@@ -8,15 +8,13 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 from pyproj import CRS, Transformer
-import rasterio
-from rasterio.transform import from_origin
-from rasterio.vrt import WarpedVRT
-from rasterio.warp import transform_bounds
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import shapely
 from shapely.geometry import shape
+
+from cog import read_nearest
 
 STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/search'
 QUALITY = ('Exclude fill/cloud/cirrus/shadow/snow/water and medium/high cloud confidence; '
@@ -66,7 +64,8 @@ def mosaic(arrays):
 
 def heat_table(city, day, mean, counts, transform, crs):
     rows, cols = np.where(np.isfinite(mean))
-    east, north = transform * (cols + .5, rows + .5)
+    a, _, c, _, e, f = transform
+    east, north = c + a*(cols + .5), f + e*(rows + .5)
     lon, lat = Transformer.from_crs(crs, 4326, always_xy=True).transform(east, north)
     cells = [f'{crs}:30:{int(e)}:{int(n)}' for e, n in zip(np.floor(east/30), np.floor(north/30))]
     return pa.table({
@@ -84,10 +83,10 @@ def build_heat(city, config, year, output, cache):
     cache = Path(cache)
     cache.mkdir(parents=True, exist_ok=True)
     crs = config['crs']
-    left, bottom, right, top = transform_bounds('EPSG:4326', crs, *config['bbox'])
+    left, bottom, right, top = Transformer.from_crs('EPSG:4326', crs, always_xy=True).transform_bounds(*config['bbox'])
     left, bottom = np.floor(np.array([left, bottom])/30)*30
     right, top = np.ceil(np.array([right, top])/30)*30
-    transform = from_origin(left, top, 30, 30)
+    transform = (30., 0., float(left), 0., -30., float(top))  # affine a, b, c, d, e, f
     width, height = int((right-left)/30), int((top-bottom)/30)
     def scene(item):
         # Cache is scratch space for this build, never a previous season's input.
@@ -95,11 +94,7 @@ def build_heat(city, config, year, output, cache):
         for band in ('lwir11', 'qa_pixel', 'qa', 'cdist'):
             href = get_json('https://planetarycomputer.microsoft.com/api/sas/v1/sign',
                             href=item['assets'][band]['href'])['href']
-            with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_MAX_RETRY='3',
-                              GDAL_HTTP_RETRY_DELAY='2', GDAL_HTTP_TIMEOUT='120'):
-                with rasterio.open(href) as src, WarpedVRT(src, crs=crs, transform=transform,
-                        width=width, height=height, nodata=0) as vrt:
-                    arrays[band] = vrt.read(1)
+            arrays[band] = read_nearest(href, crs, transform, width, height, nodata=0)
         valid = clear_land_mask(arrays['lwir11'], arrays['qa_pixel'], arrays['qa'], arrays['cdist'])
         result = np.where(valid, arrays['lwir11']*.00341802+149-273.15, np.nan).astype('float32')
         path = cache / (item['id'] + '.npy')
@@ -129,7 +124,7 @@ def build_heat(city, config, year, output, cache):
             'source_url': 'https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature',
             'access_url': 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2',
             'year': year, 'season': 'June-August', 'dates': dates, 'coverage_by_date': coverage,
-            'crs': crs, 'transform': list(transform)[:6], 'width': width, 'height': height,
+            'crs': crs, 'transform': list(transform), 'width': width, 'height': height,
             'delivered_pixel_m': 30, 'native_thermal_sampling_m': 100, 'units': 'degree Celsius',
             'resampling': 'nearest', 'processing_version': 'landsat-clear-land-v1',
             'quality': QUALITY, 'rows': total, 'rights': 'USGS Landsat data: public domain; credit USGS.',

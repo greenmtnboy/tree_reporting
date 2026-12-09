@@ -8,7 +8,6 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pyarrow.parquet as pq
 import pytest
-from rasterio.transform import from_origin
 from shapely.geometry import box, mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data/context'))
@@ -20,7 +19,7 @@ from refresh import digest, publish, validate
 def seed(tmp_path):
     heat, water, meta = filenames('USBOS')
     table = heat_table('USBOS', '2026-07-01', np.array([[30., np.nan]], dtype='float32'),
-                       np.array([[2, 0]], dtype='uint16'), from_origin(325000, 4690000, 30, 30), 'EPSG:32619')
+                       np.array([[2, 0]], dtype='uint16'), (30., 0., 325000., 0., -30., 4690000.), 'EPSG:32619')
     pq.write_table(table, tmp_path/heat)
     write_water(tmp_path/water, 'USBOS', [{'properties': {'OBJECTID': 7, 'NAME': None, 'POLY_CODE': 1},
                                          'geometry': mapping(box(-71.1, 42.3, -71.09, 42.31))}])
@@ -63,7 +62,7 @@ def test_heat_rows_are_pixel_centers_and_dates_not_poster_averages(tmp_path):
 
 def test_fully_clouded_dates_keep_same_parquet_schema(tmp_path):
     args = ('USBOS', '2026-07-01')
-    transform = from_origin(325000, 4690000, 30, 30)
+    transform = (30., 0., 325000., 0., -30., 4690000.)
     empty = heat_table(*args, np.full((1, 2), np.nan, dtype='float32'),
                        np.zeros((1, 2), dtype='uint16'), transform, 'EPSG:32619')
     valid = heat_table(*args, np.full((1, 2), 30., dtype='float32'),
