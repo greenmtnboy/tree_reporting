@@ -9,8 +9,12 @@ ecoregion_name = "European Atlantic mixed forests"
 usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
-bounds = [51.83, 52.01, 3.95, 4.62]
-territory = [[51.83, 52.01, 3.95, 4.62]]
+bounds = [51.83, 52.01, 3.94, 4.62]
+territory_note = """
+The municipality's polygon (GM0599, Kadaster Bestuurlijke Gebieden via PDOK,
+boundaries/nlrtm.json); this rectangle is its envelope.
+"""
+territory = [[51.8421, 52.0046, 3.9407, 4.6019]]
 municipal_sources = ["ROTTERDAM_OPENDATA"]
 dedup_note = """
 Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py

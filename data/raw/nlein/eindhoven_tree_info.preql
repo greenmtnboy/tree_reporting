@@ -63,7 +63,7 @@ root partial datasource nlein_osm_tree_info extends tree_partition (
 )
 complete where city = 'NLEIN' and nlein_source = 'OSM_NLEIN'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlein_osm_staging.parquet`
-where (raw_latitude >= 51.37 and raw_latitude < 51.51 and raw_longitude >= 5.35 and raw_longitude < 5.58);
+where (raw_latitude >= 51.4 and raw_latitude < 51.4971 and raw_longitude >= 5.3567 and raw_longitude < 5.5489);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

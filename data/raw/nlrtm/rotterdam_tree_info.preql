@@ -63,7 +63,7 @@ root partial datasource nlrtm_osm_tree_info extends tree_partition (
 )
 complete where city = 'NLRTM' and nlrtm_source = 'OSM_NLRTM'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlrtm_osm_staging.parquet`
-where (raw_latitude >= 51.83 and raw_latitude < 52.01 and raw_longitude >= 3.95 and raw_longitude < 4.62);
+where (raw_latitude >= 51.8421 and raw_latitude < 52.0046 and raw_longitude >= 3.9407 and raw_longitude < 4.6019);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

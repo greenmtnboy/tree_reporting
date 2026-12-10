@@ -10,7 +10,11 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [52.02, 52.15, 4.96, 5.2]
-territory = [[52.02, 52.15, 4.96, 5.2]]
+territory_note = """
+The municipality's polygon (GM0344, Kadaster Bestuurlijke Gebieden via PDOK,
+boundaries/nlutc.json); this rectangle is its envelope.
+"""
+territory = [[52.0262, 52.1421, 4.97, 5.1952]]
 municipal_sources = ["UTRECHT_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-17 (osm_dedup_validation.py, local inventory parquet)
