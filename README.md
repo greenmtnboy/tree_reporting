@@ -217,6 +217,12 @@ Currently has data from the following cities:
 - [Geelong, Australia](https://greenmtnboy.github.io/tree_reporting/#/?city=AUGEE)
 - [Rotterdam, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLRTM)
 - [London, Ontario, Canada](https://greenmtnboy.github.io/tree_reporting/#/?city=CALDN)
+- [Nijmegen, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLNIJ)
+- [Arnhem, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLARN)
+- [Haarlem, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLHAA)
+- [Zoetermeer, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLZTM)
+- [Delft, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLDLF)
+- [Breda, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLBRD)
 
 **[Live page](https://greenmtnboy.github.io/tree_reporting/)**
 
@@ -461,6 +467,12 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Geelong | City of Greater Geelong - Trees, Geelong Data Exchange (CC BY 3.0 AU) | https://www.geelongdataexchange.com.au/explore/dataset/plaprodplacestreepoints_prod/information/ |
 | Rotterdam | Gemeente Rotterdam - Bomen (Public Domain Mark 1.0) | https://data.overheid.nl/dataset/6098-bomen-rotterdam |
 | London, ON | City of London (Ontario) - Forestry (City of London Open Data Terms of Use) | https://opendata.london.ca/datasets/005a0ce264154ff884c34eaf5472cd90 |
+| Nijmegen | Gemeente Nijmegen - Bomen (CC BY 4.0) | https://data.overheid.nl/dataset/odn-bomen |
+| Arnhem | Gemeente Arnhem - Bomenkaart (CC BY 4.0) | https://data.overheid.nl/dataset/bomenkaart-arnhem |
+| Haarlem | Gemeente Haarlem - Bomenkaart (CC BY-SA 4.0) | https://data.overheid.nl/dataset/bomenkaart-haarlem |
+| Zoetermeer | Gemeente Zoetermeer - Bomen (CC0 1.0) | https://data.overheid.nl/dataset/bomen |
+| Delft | Gemeente Delft - Bomen in beheer door gemeente Delft (CC BY 4.0) | https://www.arcgis.com/home/item.html?id=d83a50486b384bfe8038c2d762f5e628 |
+| Breda | Gemeente Breda - Bomen (CC0 1.0) | https://data.overheid.nl/dataset/bomen-breda |
 
 Every tree row carries a `data_source` column identifying which of the above it came from.
 
@@ -667,6 +679,12 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Geelong | Victorian Heritage Register (Vicmap, Department of Transport and Planning, CC BY 4.0), clipped to the LGA boundary | https://discover.data.vic.gov.au/dataset/victorian-heritage-register |
 | Rotterdam | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | London, ON | City of London (Ontario) - Heritage Parcels, named properties (City of London Open Data Terms of Use) | https://opendata.london.ca/ |
+| Nijmegen | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| Arnhem | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| Haarlem | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| Zoetermeer | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| Delft | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| Breda | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 
 ### Species enrichment
 

@@ -1,0 +1,67 @@
+# Nijmegen's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "NLNIJ"
+name = "Nijmegen"
+slug = "nijmegen"
+center = [5.852, 51.842]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.78, 51.905, 5.74, 5.92]
+territory_note = """
+The municipality's polygon (GM0268, Kadaster Bestuurlijke Gebieden via PDOK,
+boundaries/nlnij.json); this rectangle is its envelope.
+"""
+territory = [[51.7905,  51.8947,  5.7576,  5.9084]]
+municipal_sources = ["NIJMEGEN_OPENDATA"]
+dedup_note = """
+Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+--inventory-parquet on a local ingest run) against the staged extract:
+2,942 OSM nodes, 70,544 anchors.  Mutual-NN 92.0% in 2-5 m, 36.8% in
+5-10 m (n=95): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+removes 37 duplicates for 30 hidden trees (1.23), 8->10 removes 9 for 16
+(0.56), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+NIJMEGEN_OPENDATA = "Nijmegen Open Data"
+
+[[tree_sources]]
+label = "Gemeente Nijmegen - Bomen (CC BY 4.0)"
+url = "https://data.overheid.nl/dataset/odn-bomen"
+
+[[landmark_sources]]
+label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
+url = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS"
+
+[jobs.city]
+schedule = "0 10 18 * * FRI,MON"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city NLNIJ`.
+"""
+
+[jobs.osm]
+schedule = "0 45 13 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 51 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free two-minute Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

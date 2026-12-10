@@ -110,10 +110,16 @@ property <*>.itmil_community_data_updated_through datetime; # when approved comm
 property <*>.jptyo_community_data_updated_through datetime; # when approved community submissions for JPTYO are through
 property <*>.krsel_community_data_updated_through datetime; # when approved community submissions for KRSEL are through
 property <*>.nlams_community_data_updated_through datetime; # when approved community submissions for NLAMS are through
+property <*>.nlarn_community_data_updated_through datetime; # when approved community submissions for NLARN are through
+property <*>.nlbrd_community_data_updated_through datetime; # when approved community submissions for NLBRD are through
+property <*>.nldlf_community_data_updated_through datetime; # when approved community submissions for NLDLF are through
 property <*>.nlein_community_data_updated_through datetime; # when approved community submissions for NLEIN are through
 property <*>.nlgrq_community_data_updated_through datetime; # when approved community submissions for NLGRQ are through
+property <*>.nlhaa_community_data_updated_through datetime; # when approved community submissions for NLHAA are through
+property <*>.nlnij_community_data_updated_through datetime; # when approved community submissions for NLNIJ are through
 property <*>.nlrtm_community_data_updated_through datetime; # when approved community submissions for NLRTM are through
 property <*>.nlutc_community_data_updated_through datetime; # when approved community submissions for NLUTC are through
+property <*>.nlztm_community_data_updated_through datetime; # when approved community submissions for NLZTM are through
 property <*>.nzchc_community_data_updated_through datetime; # when approved community submissions for NZCHC are through
 property <*>.nzhas_community_data_updated_through datetime; # when approved community submissions for NZHAS are through
 property <*>.nzwlg_community_data_updated_through datetime; # when approved community submissions for NZWLG are through

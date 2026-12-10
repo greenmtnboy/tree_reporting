@@ -1,0 +1,67 @@
+# Delft's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "NLDLF"
+name = "Delft"
+slug = "delft"
+center = [4.36, 52.01]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.956, 52.043, 4.31, 4.418]
+territory_note = """
+The municipality's polygon (GM0503, Kadaster Bestuurlijke Gebieden via PDOK,
+boundaries/nldlf.json); this rectangle is its envelope.
+"""
+territory = [[51.9663,  52.0326,  4.3202,  4.408]]
+municipal_sources = ["DELFT_OPENDATA"]
+dedup_note = """
+Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+--inventory-parquet on a local ingest run) against the staged extract:
+4,476 OSM nodes, 36,617 anchors.  Mutual-NN 93.0% in 2-5 m, 43.0% in
+5-10 m (n=165): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+removes 52 duplicates for 28 hidden trees (1.86), 8->10 removes 25 for 31
+(0.81), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+DELFT_OPENDATA = "Delft Open Data"
+
+[[tree_sources]]
+label = "Gemeente Delft - Bomen in beheer door gemeente Delft (CC BY 4.0)"
+url = "https://www.arcgis.com/home/item.html?id=d83a50486b384bfe8038c2d762f5e628"
+
+[[landmark_sources]]
+label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
+url = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS"
+
+[jobs.city]
+schedule = "0 50 18 * * FRI,MON"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city NLDLF`.
+"""
+
+[jobs.osm]
+schedule = "0 45 14 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 59 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free two-minute Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

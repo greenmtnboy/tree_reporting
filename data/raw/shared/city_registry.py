@@ -114,10 +114,16 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRSEL": ("SEOUL_OPENDATA",),
     "NLAMS": ("AMSTERDAM_OPENDATA",),
+    "NLARN": ("ARNHEM_OPENDATA",),
+    "NLBRD": ("BREDA_OPENDATA",),
+    "NLDLF": ("DELFT_OPENDATA",),
     "NLEIN": ("EINDHOVEN_OPENDATA",),
     "NLGRQ": ("GRONINGEN_OPENDATA",),
+    "NLHAA": ("HAARLEM_OPENDATA",),
+    "NLNIJ": ("NIJMEGEN_OPENDATA",),
     "NLRTM": ("ROTTERDAM_OPENDATA",),
     "NLUTC": ("UTRECHT_OPENDATA",),
+    "NLZTM": ("ZOETERMEER_OPENDATA",),
     "NZCHC": ("CHRISTCHURCH_OPENDATA",),
     "NZHAS": ("HASTINGS_OPENDATA",),
     "NZWLG": ("WELLINGTON_OPENDATA",),
@@ -351,10 +357,16 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "JPTYO": "OSM_JPTYO",
     "KRSEL": "OSM_KRSEL",
     "NLAMS": "OSM_NLAMS",
+    "NLARN": "OSM_NLARN",
+    "NLBRD": "OSM_NLBRD",
+    "NLDLF": "OSM_NLDLF",
     "NLEIN": "OSM_NLEIN",
     "NLGRQ": "OSM_NLGRQ",
+    "NLHAA": "OSM_NLHAA",
+    "NLNIJ": "OSM_NLNIJ",
     "NLRTM": "OSM_NLRTM",
     "NLUTC": "OSM_NLUTC",
+    "NLZTM": "OSM_NLZTM",
     "NZCHC": "OSM_NZCHC",
     "NZHAS": "OSM_NZHAS",
     "NZWLG": "OSM_NZWLG",
@@ -592,10 +604,16 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRSEL": (37.42, 37.71, 126.76, 127.19),
     "NLAMS": (52.25, 52.45, 4.7, 5.1),
+    "NLARN": (51.92, 52.088, 5.792, 6.001),
+    "NLBRD": (51.475, 51.654, 4.647, 4.882),
+    "NLDLF": (51.956, 52.043, 4.31, 4.418),
     "NLEIN": (51.37, 51.51, 5.35, 5.58),
     "NLGRQ": (53.1, 53.32, 6.45, 6.8),
+    "NLHAA": (52.328, 52.44, 4.51, 4.7),
+    "NLNIJ": (51.78, 51.905, 5.74, 5.92),
     "NLRTM": (51.83, 52.01, 3.95, 4.62),
     "NLUTC": (52.02, 52.15, 4.96, 5.2),
+    "NLZTM": (52.02, 52.104, 4.4, 4.57),
     "NZCHC": (-43.9, -43.35, 172.4, 173.15),
     "NZHAS": (-39.85, -39.1, 176.5, 177.05),
     "NZWLG": (-41.37, -41.13, 174.6, 174.9),
@@ -1250,10 +1268,28 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
     "KRSEL": ((37.42, 37.71, 126.76, 127.19),),
     "NLAMS": ((52.25, 52.45, 4.7, 5.1),),
+    # The municipality's polygon (GM0202, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlarn.json); this rectangle is its envelope.
+    "NLARN": ((51.9334, 52.0779, 5.8029, 5.9904),),
+    # The municipality's polygon (GM0758, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbrd.json); this rectangle is its envelope.
+    "NLBRD": ((51.4855, 51.6432, 4.6579, 4.8717),),
+    # The municipality's polygon (GM0503, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldlf.json); this rectangle is its envelope.
+    "NLDLF": ((51.9663, 52.0326, 4.3202, 4.408),),
     "NLEIN": ((51.37, 51.51, 5.35, 5.58),),
     "NLGRQ": ((53.1, 53.32, 6.45, 6.8),),
+    # The municipality's polygon (GM0392, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhaa.json); this rectangle is its envelope.
+    "NLHAA": ((52.3389, 52.4286, 4.5995, 4.687),),
+    # The municipality's polygon (GM0268, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnij.json); this rectangle is its envelope.
+    "NLNIJ": ((51.7905, 51.8947, 5.7576, 5.9084),),
     "NLRTM": ((51.83, 52.01, 3.95, 4.62),),
     "NLUTC": ((52.02, 52.15, 4.96, 5.2),),
+    # The municipality's polygon (GM0637, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlztm.json); this rectangle is its envelope.
+    "NLZTM": ((52.0312, 52.0933, 4.4152, 4.5577),),
     "NZCHC": ((-43.9, -43.35, 172.4, 173.15),),
     # Hastings District with Napier City cut out (no HDC tree or landmark
     # falls in the hole), so Napier's OSM trees are not labelled Hastings.
@@ -1889,10 +1925,45 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "KRSEL": 4,
     # 29.9% over n=2,508.
     "NLAMS": 10,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract:
+    # 6,774 OSM nodes, 47,023 anchors.  Mutual-NN 96.2% in 2-5 m, 46.2% in
+    # 5-10 m (n=130): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+    # removes 49 duplicates for 22 hidden trees (2.23), 8->10 removes 13 for 18
+    # (0.72), so 8 m.
+    "NLARN": 8,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract:
+    # 6,927 OSM nodes, 117,020 anchors.  Mutual-NN 83.9% in 2-5 m, 32.4% in
+    # 5-10 m (n=213): a 5 m guarantee caps it at 10.  Marginal table: 4->6
+    # removes 129 duplicates for 48 hidden trees (2.69), 6->8 removes 32 for 47
+    # (0.68), so 6 m.
+    "NLBRD": 6,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract:
+    # 4,476 OSM nodes, 36,617 anchors.  Mutual-NN 93.0% in 2-5 m, 43.0% in
+    # 5-10 m (n=165): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+    # removes 52 duplicates for 28 hidden trees (1.86), 8->10 removes 25 for 31
+    # (0.81), so 8 m.
+    "NLDLF": 8,
     # Calibrated 2026-11-18: 8m cell: recall 97.0%, 2.4% false; 10m adds +44 true / +142 false.
     "NLEIN": 8,
     # osm_dedup_validation 2026-11-20: 6m 3170/46 (1.4%), marginal 5.0; 8m 1.6.
     "NLGRQ": 6,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract:
+    # 4,241 OSM nodes, 66,136 anchors.  Mutual-NN 92.1% in 2-5 m, 56.0% in
+    # 5-10 m (n=357): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+    # removes 163 duplicates for 65 hidden trees (2.51), 8->10 breaks even
+    # (52 for 52), so 8 m.
+    "NLHAA": 8,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract:
+    # 2,942 OSM nodes, 70,544 anchors.  Mutual-NN 92.0% in 2-5 m, 36.8% in
+    # 5-10 m (n=95): a 5 m guarantee caps it at 10.  Marginal table: 6->8
+    # removes 37 duplicates for 30 hidden trees (1.23), 8->10 removes 9 for 16
+    # (0.56), so 8 m.
+    "NLNIJ": 8,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract
     # (78,754 OSM nodes, 199,314 anchors).  Mutual-NN 91.6% in 2-5 m, 34.3% in
@@ -1906,6 +1977,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # duplicates for 209 hidden trees (2.22), 6->8 removes 157 for 279 (0.56),
     # so 6 m.
     "NLUTC": 6,
+    # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
+    # --inventory-parquet on a local ingest run) against the staged extract:
+    # 6,799 OSM nodes, 47,123 anchors.  Mutual-NN 83.3% in 2-5 m, 26.0% in
+    # 5-10 m (n=146): a 5 m guarantee caps it at 10.  Marginal table: 4->6
+    # removes 48 duplicates for 32 hidden trees (1.50), 6->8 removes 27 for 41
+    # (0.66), so 6 m.
+    "NLZTM": 6,
     # Christchurch: calibrated 2026-11-17 with --inventory-parquet (132,548 anchors)
     # against the staged extract. Mutual-NN 91.5% in 2-5 m, 50.6% in 5-10 m
     # (n=2,527): a 5 m guarantee caps it at 10. Marginal table: 6->8 removes
@@ -2423,10 +2501,16 @@ OSM_CITY_NAMES: dict[str, str] = {
     "JPTYO": "Tokyo",
     "KRSEL": "Seoul",
     "NLAMS": "Amsterdam",
+    "NLARN": "Arnhem",
+    "NLBRD": "Breda",
+    "NLDLF": "Delft",
     "NLEIN": "Eindhoven",
     "NLGRQ": "Groningen",
+    "NLHAA": "Haarlem",
+    "NLNIJ": "Nijmegen",
     "NLRTM": "Rotterdam",
     "NLUTC": "Utrecht",
+    "NLZTM": "Zoetermeer",
     "NZCHC": "Christchurch",
     "NZHAS": "Hastings",
     "NZWLG": "Wellington",
