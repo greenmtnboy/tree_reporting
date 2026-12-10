@@ -29,7 +29,7 @@ export const TREE_INVENTORY_SOURCES: CitySourceLink[] = [
   { city: 'Austin', label: 'City of Austin - Tree Inventory (Socrata, public domain)', url: 'https://data.austintexas.gov/d/wrik-xasw' },
   { city: 'Ballarat', label: 'City of Ballarat Open Data - Trees (CC BY 3.0 AU)', url: 'https://data.ballarat.vic.gov.au/explore/dataset/trees/' },
   { city: 'Ballarat', label: 'City of Ballarat Open Data - Exceptional Tree Register (CC BY 3.0 AU)', url: 'https://data.ballarat.vic.gov.au/explore/dataset/exceptional-tree-register/' },
-  { city: 'Baltimore', label: 'Baltimore City Recreation & Parks, Forestry - Street Tree Inventory (ArcGIS)', url: 'https://gis.baltimorecity.gov/egis/rest/services/Foresty/TreeInventory_Public/MapServer/0' },
+  { city: 'Baltimore', label: 'Baltimore City Recreation & Parks, Forestry - Street Tree Inventory (ArcGIS)', url: 'https://baltegis.baltimorecity.gov/mapping/rest/services/Forestry/TreeInventory_Public/MapServer/0' },
   { city: 'Barcelona', label: 'Ajuntament de Barcelona - Atles de la Biodiversitat, tree inventory (Open Data BCN, CC BY 4.0)', url: 'https://opendata-ajuntament.barcelona.cat/data/en/dataset/atles-biodiversitat-arbrat-geometries' },
   { city: 'Barrie', label: 'City of Barrie Open Data - Tree (Open Government Licence - Barrie; contains information licensed under the Open Government Licence - Barrie)', url: 'https://opendata.barrie.ca/datasets/d053284adf6341d7939486d13bfd6911' },
   { city: 'Basel', label: 'Stadtgärtnerei Basel-Stadt - Baumkataster: Baumbestand (data.bs.ch 100052, CC BY 4.0, Geodaten Kanton Basel-Stadt)', url: 'https://data.bs.ch/explore/dataset/100052/' },
