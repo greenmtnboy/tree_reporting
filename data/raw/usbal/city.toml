@@ -20,6 +20,8 @@ Marginal table: 6->8 removes 136 duplicates for 115 hidden trees (1.18),
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 BALTIMORE_OPENDATA = "Baltimore Open Data"

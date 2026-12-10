@@ -620,16 +620,31 @@ def run_config_path(artifacts: Path, run: str, city: str) -> Path:
     raise SystemExit(f"{plain} not found; is {run} a run with a {city} config?")
 
 
+def run_config(artifacts: Path, run: str, city: str) -> dict[str, Any]:
+    """The config a run predicts *city* with.  A city the run never trained a
+    config for, only evaluated (Baltimore's `validation-usbal-naip-2023`, a
+    review cohort scored by the run), takes that cohort's config, the one the
+    Predictor itself loads (`point_predict.city_cohort`)."""
+    from urban_tree_ml.point_predict import city_cohort, own_cohorts
+
+    try:
+        return json.loads(run_config_path(artifacts, run, city).read_text(encoding="utf-8"))
+    except SystemExit:
+        cohort = city_cohort(own_cohorts(artifacts / "runs" / run), city)
+        if cohort is None:
+            raise
+        return json.loads(cohort.read_text(encoding="utf-8"))["config"]
+
+
 def run_geometry(artifacts: Path, run: str, city: str) -> tuple[float, float]:
     """(tile_m, run threshold) from the run's own config, without loading the model."""
-    config = json.loads(run_config_path(artifacts, run, city).read_text(encoding="utf-8"))
+    config = run_config(artifacts, run, city)
     imagery = config["imagery"]
     return int(imagery["chip_pixels"]) * float(imagery["resolution_m"]), float(config["evaluation"]["confidence_threshold"])
 
 
 def run_chip_pixels(artifacts: Path, run: str, city: str) -> int:
-    config = json.loads(run_config_path(artifacts, run, city).read_text(encoding="utf-8"))
-    return int(config["imagery"]["chip_pixels"])
+    return int(run_config(artifacts, run, city)["imagery"]["chip_pixels"])
 
 
 def published_points(city: str) -> list[tuple[float, float]]:

@@ -16,6 +16,7 @@ import tree_common;
 property <*>.usalx_satellite_data_updated_through datetime; # when published satellite trees for USALX are through
 property <*>.usarc_satellite_data_updated_through datetime; # when published satellite trees for USARC are through
 property <*>.usarl_satellite_data_updated_through datetime; # when published satellite trees for USARL are through
+property <*>.usbal_satellite_data_updated_through datetime; # when published satellite trees for USBAL are through
 property <*>.usbel_satellite_data_updated_through datetime; # when published satellite trees for USBEL are through
 property <*>.usbev_satellite_data_updated_through datetime; # when published satellite trees for USBEV are through
 property <*>.usbkl_satellite_data_updated_through datetime; # when published satellite trees for USBKL are through

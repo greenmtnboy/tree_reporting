@@ -522,6 +522,27 @@ def test_a_city_trained_on_named_flights_takes_its_own_cohort_and_config(tmp_pat
     assert bulk_predict.run_chip_pixels(tmp_path, "r", "USWAS") == 512
     with pytest.raises(SystemExit):
         bulk_predict.run_config_path(tmp_path, "r", "USNYC")
+    with pytest.raises(SystemExit):
+        bulk_predict.run_chip_pixels(tmp_path, "r", "USNYC")
+
+
+def test_a_city_the_run_only_evaluated_plans_with_that_cohorts_config(tmp_path):
+    """Baltimore has no config-usbal*.json in the run, only a review cohort the
+    run scored; plan takes that cohort's config, as the Predictor does, and
+    never another city's or the parent's."""
+    run = tmp_path / "runs" / "r"
+    for cohort, checkpoint, pixels in (("parent-validation-usbal-naip-2023", "/runs/parent/checkpoints/1.ckpt", 128),
+                                       ("validation-usbal-naip-2023", "/runs/r/checkpoints/5.ckpt", 512),
+                                       ("validation-usbos", "/runs/r/checkpoints/5.ckpt", 256)):
+        (run / "evaluation" / cohort).mkdir(parents=True)
+        (run / "evaluation" / cohort / "evaluation-metadata.json").write_text(json.dumps({
+            "checkpoint": checkpoint,
+            "config": {"imagery": {"chip_pixels": pixels, "resolution_m": 0.3},
+                       "evaluation": {"confidence_threshold": 0.13}}}))
+    assert bulk_predict.run_chip_pixels(tmp_path, "r", "USBAL") == 512
+    assert bulk_predict.run_geometry(tmp_path, "r", "USBAL") == pytest.approx((153.6, 0.13))
+    with pytest.raises(SystemExit):
+        bulk_predict.run_chip_pixels(tmp_path, "r", "USNYC")
 
 
 def test_a_fine_tune_predicts_with_its_own_checkpoint_not_its_parents(tmp_path):

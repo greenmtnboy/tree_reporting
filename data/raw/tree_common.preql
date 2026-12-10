@@ -484,6 +484,7 @@ property <*>.uswnt_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.usalx_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Alexandria reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usarc_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Arlington County reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usarl_predicted_data_updated_through datetime; # GCS publication time of the Boston run Arlington, MA reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usbal_predicted_data_updated_through datetime; # GCS publication time of Baltimore's staged bulk imagery predictions (predicted_update_time.py)
 property <*>.usbel_predicted_data_updated_through datetime; # GCS publication time of the Boston run Belmont reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usbev_predicted_data_updated_through datetime; # GCS publication time of the Boston run Beverly reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usbkl_predicted_data_updated_through datetime; # GCS publication time of the Boston run Brookline reads its predictions from (PREDICTED_STAGED_WITH)
