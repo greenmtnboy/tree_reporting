@@ -603,7 +603,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRSEL": (37.42, 37.71, 126.76, 127.19),
-    "NLAMS": (52.25, 52.45, 4.7, 5.1),
+    "NLAMS": (52.25, 52.45, 4.7, 5.11),
     "NLARN": (51.92, 52.088, 5.792, 6.001),
     "NLBRD": (51.475, 51.654, 4.647, 4.882),
     "NLDLF": (51.956, 52.043, 4.31, 4.418),
@@ -611,7 +611,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "NLGRQ": (53.1, 53.32, 6.45, 6.8),
     "NLHAA": (52.328, 52.44, 4.51, 4.7),
     "NLNIJ": (51.78, 51.905, 5.74, 5.92),
-    "NLRTM": (51.83, 52.01, 3.95, 4.62),
+    "NLRTM": (51.83, 52.01, 3.94, 4.62),
     "NLUTC": (52.02, 52.15, 4.96, 5.2),
     "NLZTM": (52.02, 52.104, 4.4, 4.57),
     "NZCHC": (-43.9, -43.35, 172.4, 173.15),
@@ -1267,7 +1267,9 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "ITMIL": ((45.38, 45.54, 9.03, 9.29),),
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
     "KRSEL": ((37.42, 37.71, 126.76, 127.19),),
-    "NLAMS": ((52.25, 52.45, 4.7, 5.1),),
+    # The municipality's polygon (GM0363, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlams.json); this rectangle is its envelope.
+    "NLAMS": ((52.2779, 52.4311, 4.7287, 5.1077),),
     # The municipality's polygon (GM0202, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlarn.json); this rectangle is its envelope.
     "NLARN": ((51.9334, 52.0779, 5.8029, 5.9904),),
@@ -1277,16 +1279,24 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # The municipality's polygon (GM0503, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nldlf.json); this rectangle is its envelope.
     "NLDLF": ((51.9663, 52.0326, 4.3202, 4.408),),
-    "NLEIN": ((51.37, 51.51, 5.35, 5.58),),
-    "NLGRQ": ((53.1, 53.32, 6.45, 6.8),),
+    # The municipality's polygon (GM0772, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlein.json); this rectangle is its envelope.
+    "NLEIN": ((51.4, 51.4971, 5.3567, 5.5489),),
+    # The municipality's polygon (GM0014, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgrq.json); this rectangle is its envelope.
+    "NLGRQ": ((53.1062, 53.313, 6.4627, 6.7726),),
     # The municipality's polygon (GM0392, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlhaa.json); this rectangle is its envelope.
     "NLHAA": ((52.3389, 52.4286, 4.5995, 4.687),),
     # The municipality's polygon (GM0268, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlnij.json); this rectangle is its envelope.
     "NLNIJ": ((51.7905, 51.8947, 5.7576, 5.9084),),
-    "NLRTM": ((51.83, 52.01, 3.95, 4.62),),
-    "NLUTC": ((52.02, 52.15, 4.96, 5.2),),
+    # The municipality's polygon (GM0599, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrtm.json); this rectangle is its envelope.
+    "NLRTM": ((51.8421, 52.0046, 3.9407, 4.6019),),
+    # The municipality's polygon (GM0344, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlutc.json); this rectangle is its envelope.
+    "NLUTC": ((52.0262, 52.1421, 4.97, 5.1952),),
     # The municipality's polygon (GM0637, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlztm.json); this rectangle is its envelope.
     "NLZTM": ((52.0312, 52.0933, 4.4152, 4.5577),),

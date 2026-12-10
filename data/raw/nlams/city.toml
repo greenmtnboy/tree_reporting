@@ -9,8 +9,12 @@ ecoregion_name = "European Atlantic mixed forests"
 usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
-bounds = [52.25, 52.45, 4.7, 5.1]
-territory = [[52.25, 52.45, 4.7, 5.1]]
+bounds = [52.25, 52.45, 4.7, 5.11]
+territory_note = """
+The municipality's polygon (GM0363, Kadaster Bestuurlijke Gebieden via PDOK,
+boundaries/nlams.json); this rectangle is its envelope.
+"""
+territory = [[52.2779, 52.4311, 4.7287, 5.1077]]
 municipal_sources = ["AMSTERDAM_OPENDATA"]
 dedup_note = """
 29.9% over n=2,508.

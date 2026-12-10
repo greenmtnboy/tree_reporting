@@ -10,7 +10,11 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [53.1, 53.32, 6.45, 6.8]
-territory = [[53.1, 53.32, 6.45, 6.8]]
+territory_note = """
+The municipality's polygon (GM0014, Kadaster Bestuurlijke Gebieden via PDOK,
+boundaries/nlgrq.json); this rectangle is its envelope.
+"""
+territory = [[53.1062, 53.313, 6.4627, 6.7726]]
 municipal_sources = ["GRONINGEN_OPENDATA"]
 dedup_note = """
 osm_dedup_validation 2026-11-20: 6m 3170/46 (1.4%), marginal 5.0; 8m 1.6.
