@@ -1776,6 +1776,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-usaac"
+name = "urban-tree-landmarks-refresh-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_landmarks.preql"
+operation = "refresh"
+# A free Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 7 3 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-usaco"
 name = "urban-tree-landmarks-refresh-usaco"
 entrypoint = "raw/usaco/auroraco_landmarks.preql"
@@ -1860,6 +1871,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 28 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-usbco"
+name = "urban-tree-landmarks-refresh-usbco"
+entrypoint = "raw/usbco/baltimore_county_landmarks.preql"
+operation = "refresh"
+# A free Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 5 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2305,6 +2327,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 43 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ushwc"
+name = "urban-tree-landmarks-refresh-ushwc"
+entrypoint = "raw/ushwc/howard_county_landmarks.preql"
+operation = "refresh"
+# A free Sunday slot; every one must land before the 05:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 9 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4450,6 +4483,17 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "city-usaac"
+name = "urban-tree-city-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "city-usaco"
 name = "urban-tree-city-usaco"
 entrypoint = "raw/usaco/auroraco_tree_info.preql"
@@ -4534,6 +4578,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USBAL`.
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-usbco"
+name = "urban-tree-city-usbco"
+entrypoint = "raw/usbco/baltimore_county_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -4991,6 +5046,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USHUL`.
 schedule = "0 5 16 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ushwc"
+name = "urban-tree-city-ushwc"
+entrypoint = "raw/ushwc/howard_county_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USHWC`.
+schedule = "0 50 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -7200,6 +7266,20 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-usaac"
+name = "urban-tree-osm-usaac"
+entrypoint = "osm_staging/usaac_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 22 * * SUN"
+timeout_seconds = 1800
+# A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+# extract (as USNVA).
+memory_mb = 2048
+
+[[cloud.job]]
 key = "osm-usaco"
 name = "urban-tree-osm-usaco"
 entrypoint = "osm_staging/usaco_osm_staging.preql"
@@ -7294,6 +7374,20 @@ operation = "refresh"
 schedule = "0 0 7 * * THU"
 timeout_seconds = 1800
 memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-usbco"
+name = "urban-tree-osm-usbco"
+entrypoint = "osm_staging/usbco_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 17 * * SUN"
+timeout_seconds = 1800
+# A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+# extract (as USNVA).
+memory_mb = 2048
 
 [[cloud.job]]
 key = "osm-usbel"
@@ -7779,6 +7873,20 @@ operation = "refresh"
 schedule = "0 45 19 * * SUN"
 timeout_seconds = 1800
 memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ushwc"
+name = "urban-tree-osm-ushwc"
+entrypoint = "osm_staging/ushwc_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 15 22 * * SUN"
+timeout_seconds = 1800
+# A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+# extract (as USNVA).
+memory_mb = 2048
 
 [[cloud.job]]
 key = "osm-uslan"
@@ -9779,6 +9887,15 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-usaac"
+name = "urban-tree-derived-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_tree_derived.preql"
+operation = "refresh"
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-usaco"
 name = "urban-tree-derived-usaco"
 entrypoint = "raw/usaco/auroraco_tree_derived.preql"
@@ -9847,6 +9964,15 @@ name = "urban-tree-derived-usbal"
 entrypoint = "raw/usbal/baltimore_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-usbco"
+name = "urban-tree-derived-usbco"
+entrypoint = "raw/usbco/baltimore_county_tree_derived.preql"
+operation = "refresh"
+schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -10216,6 +10342,15 @@ name = "urban-tree-derived-ushul"
 entrypoint = "raw/ushul/hull_tree_derived.preql"
 operation = "refresh"
 schedule = "0 5 16 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ushwc"
+name = "urban-tree-derived-ushwc"
+entrypoint = "raw/ushwc/howard_county_tree_derived.preql"
+operation = "refresh"
+schedule = "0 50 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 

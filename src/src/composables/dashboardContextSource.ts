@@ -711,6 +711,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Tropical & Subtropical Moist Broadleaf Forests',
     realm: 'indo_malay',
   },
+  USAAC: {
+    ecoregionId: 399, // Southeast US conifer savannas
+    usdaZone: 7,
+    biome: 'Temperate Grasslands, Savannas & Shrublands',
+    realm: 'nearctic',
+  },
   USACO: {
     ecoregionId: 402, // Western shortgrass prairie
     usdaZone: 6,
@@ -757,6 +763,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     ecoregionId: 399, // Southeast US conifer savannas
     usdaZone: 7,
     biome: 'Temperate Grasslands, Savannas & Shrublands',
+    realm: 'nearctic',
+  },
+  USBCO: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'nearctic',
   },
   USBEL: {
@@ -1000,6 +1012,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     realm: 'nearctic',
   },
   USHUL: {
+    ecoregionId: 339, // Northeast US Coastal forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  USHWC: {
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
     biome: 'Temperate Broadleaf & Mixed Forests',

@@ -1,0 +1,37 @@
+import ..landmark_common;
+
+# Freshness probe for Howard County's landmarks.
+#
+# The newest `EDIT_DATE` over the NPS National Register rows inside
+# `CITY_BOUNDS["USHWC"]` (the whole box, not only the rows inside the county's
+# polygon), so the weekly landmark lane only rebuilds Howard County's parquet when
+# the register changed.
+root datasource howard_county_landmarks_update_time (
+    data_updated_through: ushwc_landmark_data_updated_through
+)
+file `../landmarks_probe.py#nrhp`('USHWC');
+
+# Howard County's National Register listings (the National Park Service's
+# nrhp_locations MapServer cut to the county's polygon), read live -- no Nominatim
+# geocoding, no committed CSV and no staging object.  A register of the
+# county's own is a follow-up.  `lm_type` names the register and
+# `register_number` the NRIS reference number.
+root partial datasource raw_howard_county_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'USHWC'
+file `./howard_county_landmarks.py`;
+
+partial datasource howard_county_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    ushwc_landmark_data_updated_through,
+)
+complete where city = 'USHWC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/ushwc_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/ushwc_landmark_info_v{data_version}.parquet`
+freshness by ushwc_landmark_data_updated_through;

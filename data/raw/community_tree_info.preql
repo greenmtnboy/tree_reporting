@@ -126,6 +126,7 @@ property <*>.nzwlg_community_data_updated_through datetime; # when approved comm
 property <*>.ptlis_community_data_updated_through datetime; # when approved community submissions for PTLIS are through
 property <*>.sgsin_community_data_updated_through datetime; # when approved community submissions for SGSIN are through
 property <*>.twtpe_community_data_updated_through datetime; # when approved community submissions for TWTPE are through
+property <*>.usaac_community_data_updated_through datetime; # when approved community submissions for USAAC are through
 property <*>.usaco_community_data_updated_through datetime; # when approved community submissions for USACO are through
 property <*>.usalx_community_data_updated_through datetime; # when approved community submissions for USALX are through
 property <*>.usarc_community_data_updated_through datetime; # when approved community submissions for USARC are through
@@ -134,6 +135,7 @@ property <*>.usatl_community_data_updated_through datetime; # when approved comm
 property <*>.usaur_community_data_updated_through datetime; # when approved community submissions for USAUR are through
 property <*>.usaus_community_data_updated_through datetime; # when approved community submissions for USAUS are through
 property <*>.usbal_community_data_updated_through datetime; # when approved community submissions for USBAL are through
+property <*>.usbco_community_data_updated_through datetime; # when approved community submissions for USBCO are through
 property <*>.usbel_community_data_updated_through datetime; # when approved community submissions for USBEL are through
 property <*>.usbev_community_data_updated_through datetime; # when approved community submissions for USBEV are through
 property <*>.usbis_community_data_updated_through datetime; # when approved community submissions for USBIS are through
@@ -175,6 +177,7 @@ property <*>.usgjt_community_data_updated_through datetime; # when approved comm
 property <*>.ushin_community_data_updated_through datetime; # when approved community submissions for USHIN are through
 property <*>.ushou_community_data_updated_through datetime; # when approved community submissions for USHOU are through
 property <*>.ushul_community_data_updated_through datetime; # when approved community submissions for USHUL are through
+property <*>.ushwc_community_data_updated_through datetime; # when approved community submissions for USHWC are through
 property <*>.uslan_community_data_updated_through datetime; # when approved community submissions for USLAN are through
 property <*>.uslas_community_data_updated_through datetime; # when approved community submissions for USLAS are through
 property <*>.uslax_community_data_updated_through datetime; # when approved community submissions for USLAX are through

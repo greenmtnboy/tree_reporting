@@ -286,6 +286,16 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (38.7830, -77.0168): ("USPGC", "USALX"),  # National Harbor
         (38.8823, -77.1711): ("USFCH", "USFFX"),  # Falls Church, an enclave of Fairfax County
         (38.9187, -77.2311): ("USFFX", "USARC"),  # Tysons
+        # Baltimore city is a hole in Baltimore County; Anne Arundel and Howard meet it to the south and west.
+        (39.4015, -76.6019): ("USBCO", "USBAL"),  # Towson
+        (39.3292, -76.6205): ("USBAL", "USBCO"),  # Johns Hopkins Homewood, city side
+        (39.2904, -76.6122): ("USBAL", "USBCO"),  # downtown Baltimore
+        (39.2507, -76.5205): ("USBCO", "USBAL"),  # Dundalk
+        (39.1626, -76.6247): ("USAAC", "USBAL"),  # Glen Burnie
+        (39.1774, -76.6684): ("USAAC", "USHWC"),  # BWI Marshall airport
+        (39.2673, -76.7983): ("USHWC", "USBCO"),  # Ellicott City
+        (39.2154, -76.7114): ("USHWC", "USAAC"),  # Elkridge
+        (39.2719, -76.7319): ("USBCO", "USHWC"),  # Catonsville
     }
     for (lat, lon), (owner, other) in cases.items():
         assert in_city_territory(owner, lat, lon), (lat, lon, owner)

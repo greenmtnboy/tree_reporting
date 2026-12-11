@@ -1,0 +1,65 @@
+# Howard County's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USHWC"
+name = "Howard County, MD"
+slug = "howard_county"
+center = [-76.9244, 39.2523]
+osm_name = "Howard County"
+ecoregion = 339
+ecoregion_name = "Northeast US Coastal forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "nearctic"
+bounds = [39.098, 39.374, -77.192, -76.691]
+territory_note = """
+Howard County's own line (boundaries/ushwc.json), the Census county layer
+(GEOID 24027): in Maryland the county is the local government for land no
+incorporated place covers, so the Baltimore-metro cities are counties, as
+around DC, and their towns stay inside them.
+"""
+territory = [[39.1031, 39.3694, -77.1872, -76.6964]]
+municipal_sources = []
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+predicted_staged_with = "USBAL"
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the Baltimore aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 50 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USHWC`.
+"""
+
+[jobs.osm]
+schedule = "0 15 22 * * SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+memory_mb_note = """
+A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+extract (as USNVA).
+"""
+
+[jobs.landmarks]
+schedule = "0 9 3 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

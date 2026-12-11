@@ -13,10 +13,12 @@ import tree_common;
 # below) and wiring its model:
 # `test_satellite_city_is_fully_wired` names whatever is missing.
 # >>> sync_cities: satellite freshness
+property <*>.usaac_satellite_data_updated_through datetime; # when published satellite trees for USAAC are through
 property <*>.usalx_satellite_data_updated_through datetime; # when published satellite trees for USALX are through
 property <*>.usarc_satellite_data_updated_through datetime; # when published satellite trees for USARC are through
 property <*>.usarl_satellite_data_updated_through datetime; # when published satellite trees for USARL are through
 property <*>.usbal_satellite_data_updated_through datetime; # when published satellite trees for USBAL are through
+property <*>.usbco_satellite_data_updated_through datetime; # when published satellite trees for USBCO are through
 property <*>.usbel_satellite_data_updated_through datetime; # when published satellite trees for USBEL are through
 property <*>.usbev_satellite_data_updated_through datetime; # when published satellite trees for USBEV are through
 property <*>.usbkl_satellite_data_updated_through datetime; # when published satellite trees for USBKL are through
@@ -32,6 +34,7 @@ property <*>.usfch_satellite_data_updated_through datetime; # when published sat
 property <*>.usffx_satellite_data_updated_through datetime; # when published satellite trees for USFFX are through
 property <*>.ushin_satellite_data_updated_through datetime; # when published satellite trees for USHIN are through
 property <*>.ushul_satellite_data_updated_through datetime; # when published satellite trees for USHUL are through
+property <*>.ushwc_satellite_data_updated_through datetime; # when published satellite trees for USHWC are through
 property <*>.uslax_satellite_data_updated_through datetime; # when published satellite trees for USLAX are through
 property <*>.uslyf_satellite_data_updated_through datetime; # when published satellite trees for USLYF are through
 property <*>.uslyn_satellite_data_updated_through datetime; # when published satellite trees for USLYN are through

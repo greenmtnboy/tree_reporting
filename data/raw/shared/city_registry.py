@@ -130,6 +130,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "PTLIS": ("LISBON_OPENDATA",),
     "SGSIN": ("SINGAPORE_NPARKS",),
     "TWTPE": ("TAIPEI_OPENDATA",),
+    "USAAC": (),
     "USACO": ("AURORA_CO_OPENDATA",),
     "USALX": (),
     "USARC": ("ARLINGTON",),
@@ -138,6 +139,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USAUR": (),
     "USAUS": ("AUSTIN_OPENDATA",),
     "USBAL": ("BALTIMORE_OPENDATA",),
+    "USBCO": (),
     "USBEL": ("BELMONT",),
     "USBEV": (),
     "USBIS": ("BISMARCK_OPENDATA",),
@@ -179,6 +181,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USHIN": (),
     "USHOU": ("HOUSTON_OPENDATA",),
     "USHUL": (),
+    "USHWC": (),
     "USLAN": ("LANSING_OPENDATA",),
     "USLAS": ("LAS_VEGAS_OPENDATA",),
     "USLAX": ("LOSANGELES_OPENDATA",),
@@ -373,6 +376,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "PTLIS": "OSM_PTLIS",
     "SGSIN": "OSM_SGSIN",
     "TWTPE": "OSM_TWTPE",
+    "USAAC": "OSM_USAAC",
     "USACO": "OSM_USACO",
     "USALX": "OSM_USALX",
     "USARC": "OSM_USARC",
@@ -381,6 +385,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USAUR": "OSM_USAUR",
     "USAUS": "OSM_USAUS",
     "USBAL": "OSM_USBAL",
+    "USBCO": "OSM_USBCO",
     "USBEL": "OSM_USBEL",
     "USBEV": "OSM_USBEV",
     "USBIS": "OSM_USBIS",
@@ -422,6 +427,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USHIN": "OSM_USHIN",
     "USHOU": "OSM_USHOU",
     "USHUL": "OSM_USHUL",
+    "USHWC": "OSM_USHWC",
     "USLAN": "OSM_USLAN",
     "USLAS": "OSM_USLAS",
     "USLAX": "OSM_USLAX",
@@ -620,6 +626,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "PTLIS": (38.68, 38.8, -9.24, -9.08),
     "SGSIN": (1.15, 1.48, 103.59, 104.1),
     "TWTPE": (24.95, 25.22, 121.45, 121.68),
+    "USAAC": (38.706, 39.242, -76.845, -76.344),
     "USACO": (39.53, 39.85, -104.95, -104.45),
     "USALX": (38.78, 38.85, -77.149, -77.032),
     "USARC": (38.822, 38.939, -77.177, -77.027),
@@ -628,6 +635,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USAUR": (41.6798, 41.8222, -88.4083, -88.2049),
     "USAUS": (30.05, 30.55, -98.05, -97.45),
     "USBAL": (39.19, 39.38, -76.72, -76.52),
+    "USBCO": (39.152, 39.726, -76.901, -76.283),
     "USBEL": (42.36, 42.43, -71.22, -71.14),
     "USBEV": (42.4959, 42.5916, -70.9224, -70.7335),
     "USBIS": (46.72, 46.89, -100.85, -100.68),
@@ -676,6 +684,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USHIN": (42.1575, 42.2747, -70.9335, -70.827),
     "USHOU": (29.45, 30.156, -95.9098, -95.0),
     "USHUL": (42.258, 42.3725, -70.9604, -70.8003),
+    "USHWC": (39.098, 39.374, -77.192, -76.691),
     "USLAN": (42.63, 42.8, -84.7013, -84.4176),
     "USLAS": (36.1, 36.4015, -115.42, -115.05),
     "USLAX": (33.7, 34.35, -118.7, -118.1),
@@ -1368,6 +1377,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
         (1.44, 1.452, 103.66, 103.8),
     ),
     "TWTPE": ((24.95, 25.22, 121.45, 121.68),),
+    # Anne Arundel County's own line (boundaries/usaac.json), the Census county layer
+    # (GEOID 24003): in Maryland the county is the local government for land no
+    # incorporated place covers, so the Baltimore-metro cities are counties, as
+    # around DC, and their towns stay inside them.
+    "USAAC": ((38.711, 39.2374, -76.8404, -76.3494),),
     "USACO": ((39.5509, 39.8269, -104.8867, -104.489),),
     # Alexandria's own line (boundaries/usalx.json), the Census county layer:
     # in Virginia the county or independent city is the local government for
@@ -1387,6 +1401,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USAUR": ((41.6798, 41.8222, -88.4083, -88.2049),),
     "USAUS": ((30.0755, 30.5167, -97.9384, -97.5275),),
     "USBAL": ((39.1972, 39.3723, -76.7116, -76.5294),),
+    # Baltimore County's own line (boundaries/usbco.json), the Census county layer
+    # (GEOID 24005): in Maryland the county is the local government for land no
+    # incorporated place covers, so the Baltimore-metro cities are counties, as
+    # around DC, and their towns stay inside them. Baltimore city, an independent city, is a hole in it.
+    "USBCO": ((39.1566, 39.7214, -76.8956, -76.2876),),
     "USBEL": ((42.375, 42.4154, -71.2113, -71.1522),),
     "USBEV": ((42.4959, 42.5916, -70.9224, -70.7335),),
     "USBIS": ((46.72, 46.89, -100.85, -100.68),),
@@ -1444,6 +1463,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USHIN": ((42.1575, 42.2747, -70.9335, -70.827),),
     "USHOU": ((29.5162, 30.156, -95.9098, -95.0126),),
     "USHUL": ((42.258, 42.3725, -70.9604, -70.8003),),
+    # Howard County's own line (boundaries/ushwc.json), the Census county layer
+    # (GEOID 24027): in Maryland the county is the local government for land no
+    # incorporated place covers, so the Baltimore-metro cities are counties, as
+    # around DC, and their towns stay inside them.
+    "USHWC": ((39.1031, 39.3694, -77.1872, -76.6964),),
     "USLAN": ((42.6474, 42.7949, -84.7013, -84.4176),),
     "USLAS": ((36.1295, 36.4015, -115.4066, -115.0621),),
     # Los Angeles's own line (boundaries/uslax.json), not the basin box it had
@@ -2071,6 +2095,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # inventory plants at a 4.2 m median, second only to Tokyo, so the
     # asymmetry argues for not widening on an ambiguous reading.
     "TWTPE": 10,
+    "USAAC": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 4,061, 4.8% false;
     # 8m adds 139 true for 186 false (8.7% false).
     "USACO": 6,
@@ -2106,6 +2131,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 6->8 removes 136 duplicates for 115 hidden trees (1.18),
     # 8->10 removes 77 for 151 (0.51), so 8 m.
     "USBAL": 8,
+    "USBCO": 10,
     "USBEL": 10,
     "USBEV": 10,
     # osm_dedup_validation (2026-11-23): 4 m flags 340, 0 false, recall 79%;
@@ -2234,6 +2260,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USHUL": 10,
+    "USHWC": 10,
     # osm_dedup_validation (2026-11-23): 4 m flags 18, 0 false; OSM barely overlaps
     # the inventory (3,816 OSM trees, 104 near one); 6 m is 13% false.
     "USLAN": 4,
@@ -2572,6 +2599,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "PTLIS": "Lisbon",
     "SGSIN": "Singapore",
     "TWTPE": "Taipei",
+    "USAAC": "Anne Arundel County",
     "USACO": "Aurora, CO",
     "USALX": "Alexandria",
     "USARC": "Arlington County",
@@ -2580,6 +2608,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USAUR": "Aurora, IL",
     "USAUS": "Austin",
     "USBAL": "Baltimore",
+    "USBCO": "Baltimore County",
     "USBEL": "Belmont",
     "USBEV": "Beverly",
     "USBIS": "Bismarck",
@@ -2621,6 +2650,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USHIN": "Hingham",
     "USHOU": "Houston",
     "USHUL": "Hull",
+    "USHWC": "Howard County",
     "USLAN": "Lansing",
     "USLAS": "Las Vegas",
     "USLAX": "Los Angeles",
@@ -2700,10 +2730,12 @@ OSM_CITY_NAMES: dict[str, str] = {
 
 
 SATELLITE_DATA_SOURCES: dict[str, str] = {
+    "USAAC": "SATELLITE_USAAC",
     "USALX": "SATELLITE_USALX",
     "USARC": "SATELLITE_USARC",
     "USARL": "SATELLITE_USARL",
     "USBAL": "SATELLITE_USBAL",
+    "USBCO": "SATELLITE_USBCO",
     "USBEL": "SATELLITE_USBEL",
     "USBEV": "SATELLITE_USBEV",
     "USBKL": "SATELLITE_USBKL",
@@ -2719,6 +2751,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USFFX": "SATELLITE_USFFX",
     "USHIN": "SATELLITE_USHIN",
     "USHUL": "SATELLITE_USHUL",
+    "USHWC": "SATELLITE_USHWC",
     "USLAX": "SATELLITE_USLAX",
     "USLYF": "SATELLITE_USLYF",
     "USLYN": "SATELLITE_USLYN",
@@ -2753,10 +2786,12 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
 
 
 PREDICTED_DATA_SOURCES: dict[str, str] = {
+    "USAAC": "PREDICTED_USAAC",
     "USALX": "PREDICTED_USALX",
     "USARC": "PREDICTED_USARC",
     "USARL": "PREDICTED_USARL",
     "USBAL": "PREDICTED_USBAL",
+    "USBCO": "PREDICTED_USBCO",
     "USBEL": "PREDICTED_USBEL",
     "USBEV": "PREDICTED_USBEV",
     "USBKL": "PREDICTED_USBKL",
@@ -2772,6 +2807,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USFFX": "PREDICTED_USFFX",
     "USHIN": "PREDICTED_USHIN",
     "USHUL": "PREDICTED_USHUL",
+    "USHWC": "PREDICTED_USHWC",
     "USLAX": "PREDICTED_USLAX",
     "USLYF": "PREDICTED_USLYF",
     "USLYN": "PREDICTED_USLYN",
@@ -2805,9 +2841,11 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
 
 
 PREDICTED_STAGED_WITH: dict[str, str] = {
+    "USAAC": "USBAL",
     "USALX": "USWAS",
     "USARC": "USWAS",
     "USARL": "USBOS",
+    "USBCO": "USBAL",
     "USBEL": "USBOS",
     "USBEV": "USBOS",
     "USBKL": "USBOS",
@@ -2822,6 +2860,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USFFX": "USWAS",
     "USHIN": "USBOS",
     "USHUL": "USBOS",
+    "USHWC": "USBAL",
     "USLYF": "USBOS",
     "USLYN": "USBOS",
     "USMBH": "USBOS",
