@@ -1012,6 +1012,10 @@ NETWORK_RETRY_MAX_S = 300
 NETWORK_MARKERS = (
     "NameResolution", "getaddrinfo", "Failed to resolve", "Could not resolve host",
     "Max retries exceeded", "timed out", "Timeout was reached", "Connection reset", "Connection aborted",
+    # Planetary Computer throttling a run that reads ahead: wait it out, never
+    # record it against the tile.  An overloaded STAC API also answers with a
+    # page that is not a STAC object.
+    "rate limited", "Too Many Requests", "does not resolve to a STAC object",
 )
 
 
@@ -1068,7 +1072,8 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
 
 
 def predict(args: argparse.Namespace) -> int:
-    from tree_predictions.point_predict import open_predictor, predict_block, predict_tile, release_directory
+    from tree_predictions import point_predict
+    from tree_predictions.point_predict import open_predictor, predict_tile, release_directory
 
     out = Path(args.out)
     if args.sync:
@@ -1123,31 +1128,60 @@ def predict(args: argparse.Namespace) -> int:
         render=False,  # tile_record keeps the detections, not the image
     )
 
-    def records(unit: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """The record of each tile of *unit*: one tile, or the pending tiles of one block."""
+    def wanted(unit: list[dict[str, Any]]) -> dict[tuple[int, int], tuple[float, float]]:
+        return {block_position(tile, block): (tile["lat"], tile["lon"]) for tile in unit}
+
+    def records(unit: list[dict[str, Any]], fetched=None) -> list[dict[str, Any]]:
+        """The record of each tile of *unit*: one tile, or the pending tiles of one
+        block (from *fetched*, its imagery read ahead, when there is one)."""
         if block == 1:
             (tile,) = unit
             result = predict_tile(predictor, tile["lat"], tile["lon"], context=not args.no_context, **shared)
             return [tile_record(result, context=not args.no_context)]
-        positions = [block_position(tile, block) for tile in unit]
-        results = predict_block(
-            predictor, {position: (tile["lat"], tile["lon"]) for position, tile in zip(positions, unit)},
-            tiles=block, margin=margin, **shared,
+        positions = list(wanted(unit))
+        results = point_predict.predict_block(
+            predictor, wanted(unit), tiles=block, margin=margin, fetched=fetched, **shared,
         )
         return [tile_record(results[position], context=True, margin=margin) for position in positions]
+
+    # The GPU predicts one block while the next blocks' imagery downloads: a
+    # block is ~0.6 s of model on a GPU and seconds of reads, so reading one
+    # block at a time left the GPU idle nearly all the time.  A failed fetch
+    # is not recorded here: the block is fetched again, in the loop below,
+    # which waits out a network outage or records the tile's own error.
+    units = block_units(todo, block)
+    ahead = max(0, getattr(args, "prefetch", 4)) if block > 1 else 0
+    fetch_args = {k: shared[k] for k in ("artifacts", "year", "stac_url", "city", "envelopes", "territory",
+                                         "epsg_hint")}
+    inflight: dict[int, Any] = {}
+
+    def top_up(index: int) -> None:
+        for k in range(index, min(index + 1 + ahead, len(units))):
+            if k not in inflight and time.monotonic() < deadline:
+                inflight[k] = point_predict.fetch_pool(ahead).submit(
+                    point_predict.fetch_block, predictor, wanted(units[k]), tiles=block, margin=margin, **fetch_args,
+                )
 
     deadline = time.monotonic() + args.max_minutes * 60
     done = 0
     offline = False
-    for unit in block_units(todo, block):
+    for index, unit in enumerate(units):
         if offline or time.monotonic() > deadline:
             break
+        fetched = None
+        if ahead:
+            top_up(index)
+            try:
+                fetched = inflight.pop(index).result()
+            except Exception:
+                fetched = None
         paths = [tile_path(out, tile) for tile in unit]
         name = paths[0].name if len(paths) == 1 else f"{paths[0].name} and {len(paths) - 1} more of its block"
         for attempt in itertools.count():
             try:
-                written = records(unit)
+                written = records(unit, fetched)
             except Exception as error:  # one bad tile must not end the batch
+                fetched = None
                 if network_failure(error):
                     # Not the tile's fault (a machine just woken from sleep has no DNS
                     # for a minute): wait and try the same tile, never record it.
@@ -1163,6 +1197,8 @@ def predict(args: argparse.Namespace) -> int:
                 path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             done += len(unit)
             break
+    for future in inflight.values():
+        future.cancel()  # not started yet; one already reading finishes into the cache
     remaining = len(todo) - done
     if args.sync:
         _sync_or_warn(args, "push")
@@ -1502,6 +1538,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--shard", type=parse_shard, default=None, metavar="K/N",
                    help="predict only the K-th of N disjoint sets of tiles; run one process per K on one machine")
     p.add_argument("--threads", type=int, default=None, help="CPU threads for the model (default: torch's)")
+    p.add_argument("--prefetch", type=int, default=4, metavar="N",
+                   help="blocks whose imagery is read ahead while the model runs (default 4; 0 reads each "
+                        "block only when it is predicted)")
 
     p = sub.add_parser("assemble", help="threshold, seam dedup and write the staged parquet")
     p.add_argument("--out", required=True)
