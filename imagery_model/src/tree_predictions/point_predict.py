@@ -453,6 +453,70 @@ def year_items(bounds: dict[str, float], year: int, stac_url: str) -> list[Any]:
     return sorted(search.items(), key=lambda item: item.id)
 
 
+class BlockItems:
+    """One year's NAIP items over a block and its ring, searched once and
+    filtered per tile from their footprints.
+
+    A run made a STAC search per tile and per uncached neighbour, and
+    Planetary Computer rate-limits those long before the GPU is busy.  This
+    makes one bbox search (lazily: a block whose tiles are all cached makes
+    none) over *bounds*, which must cover every tile asked about, and
+    answers each question the per-tile searches answered with the same
+    test the STAC API applies: footprint intersects point or box.
+    ``read_tile`` orders a tile's items by id itself, so the same set gives
+    the same pixels.  A box reaching past *bounds* is searched for directly
+    (and counted in ``fallbacks``) rather than answered from a set that may
+    miss an item.  Thread-safe: a block's reads share one.
+    """
+
+    def __init__(self, bounds: dict[str, float], year: int, stac_url: str):
+        import threading
+
+        self.bounds, self.year, self.stac_url = bounds, year, stac_url
+        self._items: list[tuple[Any, Any]] | None = None
+        self._lock = threading.Lock()
+        self.searches = 0
+        self.fallbacks = 0
+
+    def _footprints(self) -> list[tuple[Any, Any]]:
+        from shapely.geometry import shape
+
+        with self._lock:
+            if self._items is None:
+                self.searches += 1
+                self._items = [(item, shape(item.geometry)) for item in year_items(self.bounds, self.year, self.stac_url)]
+            return self._items
+
+    def covers(self, bounds: dict[str, float]) -> bool:
+        b = self.bounds
+        return (b["west"] <= bounds["west"] and bounds["east"] <= b["east"]
+                and b["south"] <= bounds["south"] and bounds["north"] <= b["north"])
+
+    def at_point(self, lat: float, lon: float) -> list[Any]:
+        """``search_items(lat, lon, year)``: the items whose footprint meets the point."""
+        from shapely.geometry import Point
+
+        if not self.covers({"west": lon, "east": lon, "south": lat, "north": lat}):
+            self.fallbacks += 1
+            return search_items(lat, lon, self.year, self.stac_url)
+        point = Point(lon, lat)
+        items = [item for item, footprint in self._footprints() if footprint.intersects(point)]
+        if not items:
+            raise SystemExit(f"no NAIP item covers {lat},{lon} in {self.year}")
+        return items
+
+    def meeting(self, bounds: dict[str, float]) -> list[Any]:
+        """``year_items(bounds, year)``: the items whose footprint meets the box, by id."""
+        from shapely.geometry import box
+
+        if not self.covers(bounds):
+            self.fallbacks += 1
+            return year_items(bounds, self.year, self.stac_url)
+        area = box(bounds["west"], bounds["south"], bounds["east"], bounds["north"])
+        return sorted((item for item, footprint in self._footprints() if footprint.intersects(area)),
+                      key=lambda item: item.id)
+
+
 # A bulk run walks its plan tile by tile, and each tile's context is its eight
 # neighbours: nine reads a tile, six of them the tile before's.  Decoded tiles
 # (1 MB each) are kept here so a tile is read once while the run is near it.
@@ -483,9 +547,10 @@ def cached_tile(tif_path: Path, manifest_path: Path):
 
 
 def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixels: int,
-                   resolution_m: float, bands: list[int], stac_url: str):
+                   resolution_m: float, bands: list[int], stac_url: str, lookup: BlockItems | None = None):
     """The cached grid tile at (west, north) of *cache_dir*'s year, read and cached
-    when missing; zeros where that year has no imagery."""
+    when missing; zeros where that year has no imagery.  *lookup*, of that
+    year, answers the item search instead of STAC."""
     import numpy as np
 
     epsg = int(crs.removeprefix("EPSG:"))
@@ -496,7 +561,9 @@ def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixe
         return hit[0]
     year = int(cache_dir.name.removeprefix("naip"))
     affine = [resolution_m, 0.0, west, 0.0, -resolution_m, north]
-    candidates = year_items(tile_bounds_lonlat(affine, crs, pixels, pixels), year, stac_url)
+    bounds = tile_bounds_lonlat(affine, crs, pixels, pixels)
+    candidates = (lookup.meeting(bounds) if lookup is not None and lookup.year == year
+                  else year_items(bounds, year, stac_url))
     if not candidates:
         return np.zeros((len(bands), pixels, pixels), dtype=np.uint8)
     image, valid, used = read_tile(
@@ -581,7 +648,8 @@ def context_image(image, cache_dir: Path, *, crs: str, west: float, north: float
 
 
 def block_image(images: dict[tuple[int, int], Any], cache_dir: Path, *, crs: str, west: float, north: float,
-                tiles: int, pixels: int, margin: int, resolution_m: float, bands: list[int], stac_url: str):
+                tiles: int, pixels: int, margin: int, resolution_m: float, bands: list[int], stac_url: str,
+                lookup: BlockItems | None = None):
     """A block of *tiles* x *tiles* grid tiles whose north-west corner is
     (west, north), with *margin* pixels of the tiles around it:
     [bands, tiles * pixels + 2 * margin, ...].
@@ -600,7 +668,7 @@ def block_image(images: dict[tuple[int, int], Any], cache_dir: Path, *, crs: str
         c, r = position
         return neighbour_tile(
             cache_dir, crs=crs, west=west + c * tile_m, north=north - r * tile_m,
-            pixels=pixels, resolution_m=resolution_m, bands=bands, stac_url=stac_url,
+            pixels=pixels, resolution_m=resolution_m, bands=bands, stac_url=stac_url, lookup=lookup,
         )
 
     found = {**images, **dict(zip(missing, read_pool().map(read, missing)))}
@@ -964,9 +1032,12 @@ class TileImagery:
 
 
 def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path, year: int | None,
-              stac_url: str, epsg_hint: int | None = None) -> TileImagery:
+              stac_url: str, epsg_hint: int | None = None, lookup: BlockItems | None = None) -> TileImagery:
     """The grid tile nearest a point: from the window cache, else read from NAIP
-    and cached (``predict_tile`` says how *epsg_hint* and *year* choose)."""
+    and cached (``predict_tile`` says how *epsg_hint* and *year* choose).
+    *lookup*, of *year*, answers the item searches instead of STAC."""
+    if lookup is not None and lookup.year != year:
+        lookup = None
     def locate(epsg: int) -> tuple[str, str, float, float]:
         from pyproj import Transformer
 
@@ -986,7 +1057,7 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
         hits = sorted(cache.glob(f"naip{year or '*'}/{chip_id}{suffix}.manifest.json"))
         manifest_path = hits[-1] if hits else None
     if manifest_path is None:
-        items = search_items(lat, lon, year, stac_url)
+        items = lookup.at_point(lat, lon) if lookup is not None else search_items(lat, lon, year, stac_url)
         props = items[0].properties
         crs, chip_id, west, north = locate(
             int(props.get("proj:epsg") or str(props["proj:code"]).removeprefix("EPSG:"))
@@ -1004,8 +1075,17 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
         if not items:
             # A hinted but obsolete manifest supplied the grid, not STAC items.
             year = int(manifest_path.parent.name.removeprefix("naip"))
-            items = search_items(lat, lon, year, stac_url)
-        candidates = tile_items(items, bounds, stac_url)
+            if lookup is not None and lookup.year != year:
+                lookup = None
+            items = lookup.at_point(lat, lon) if lookup is not None else search_items(lat, lon, year, stac_url)
+        if lookup is not None:
+            # tile_items: the box's items plus the point's; the box's already hold them.
+            by_id = {item.id: item for item in lookup.meeting(bounds)}
+            for item in items:
+                by_id.setdefault(item.id, item)
+            candidates = list(by_id.values())
+        else:
+            candidates = tile_items(items, bounds, stac_url)
         image, valid, used = read_tile(
             candidates, crs=crs, west=west, north=north, pixels=predictor.chip_pixels,
             resolution_m=predictor.resolution_m, bands=predictor.bands,
@@ -1145,6 +1225,21 @@ def predict_tile(
     )
 
 
+def block_search_bounds(wanted: dict[tuple[int, int], tuple[float, float]], tile_m: float,
+                        tiles: int) -> dict[str, float]:
+    """A lon/lat box over every tile a *tiles*-wide block reads: its tiles and
+    the ring around them.  From any point in the block, the ring's far edge is
+    at most *tiles* + 1 tiles away; *tiles* + 2 are added, so the grid's slight
+    rotation from lon/lat is covered too, and a box still reaching past is
+    searched for on its own (``BlockItems``)."""
+    lats = [lat for lat, _ in wanted.values()]
+    lons = [lon for _, lon in wanted.values()]
+    pad = (tiles + 2) * tile_m
+    dlat = pad / 111_320
+    dlon = pad / (111_320 * max(math.cos(math.radians(max(abs(min(lats)), abs(max(lats))))), 0.01))
+    return {"west": min(lons) - dlon, "east": max(lons) + dlon, "south": min(lats) - dlat, "north": max(lats) + dlat}
+
+
 @dataclass(frozen=True)
 class FetchedBlock:
     """A block's imagery, read and ready for the model (``fetch_block``)."""
@@ -1171,13 +1266,19 @@ def fetch_block(
     once, on read_pool), the city each belongs to, and the block's image with
     its ring of neighbours.  No model: a caller runs this ahead of the GPU.
 
+    With *year* (a bulk run's), the block's item searches are one
+    (``BlockItems``) over the block and its ring, not one per tile.
+
     Call it from any thread but read_pool's own: it waits on read_pool."""
     positions = list(wanted)
+    lookup = (BlockItems(block_search_bounds(wanted, predictor.chip_pixels * predictor.resolution_m, tiles),
+                         year, stac_url)
+              if year is not None else None)
 
     def load(position: tuple[int, int]) -> TileImagery:
         lat, lon = wanted[position]
         return load_tile(predictor, lat, lon, artifacts=artifacts, year=year, stac_url=stac_url,
-                         epsg_hint=epsg_hint)
+                         epsg_hint=epsg_hint, lookup=lookup)
 
     loaded = dict(zip(positions, read_pool().map(load, positions)))
     cities = {
@@ -1193,7 +1294,7 @@ def fetch_block(
         {position: tile.image for position, tile in loaded.items()}, first.cache_dir, crs=first.crs,
         west=first.west - column * tile_m, north=first.north + row * tile_m, tiles=tiles,
         pixels=predictor.chip_pixels, margin=margin, resolution_m=predictor.resolution_m,
-        bands=predictor.bands, stac_url=stac_url,
+        bands=predictor.bands, stac_url=stac_url, lookup=lookup,
     )
     return FetchedBlock(loaded, cities, image)
 

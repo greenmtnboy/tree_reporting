@@ -1150,7 +1150,7 @@ def predict(args: argparse.Namespace) -> int:
     # is not recorded here: the block is fetched again, in the loop below,
     # which waits out a network outage or records the tile's own error.
     units = block_units(todo, block)
-    ahead = max(0, getattr(args, "prefetch", 2)) if block > 1 else 0
+    ahead = max(0, getattr(args, "prefetch", 4)) if block > 1 else 0
     fetch_args = {k: shared[k] for k in ("artifacts", "year", "stac_url", "city", "envelopes", "territory",
                                          "epsg_hint")}
     inflight: dict[int, Any] = {}
@@ -1538,8 +1538,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--shard", type=parse_shard, default=None, metavar="K/N",
                    help="predict only the K-th of N disjoint sets of tiles; run one process per K on one machine")
     p.add_argument("--threads", type=int, default=None, help="CPU threads for the model (default: torch's)")
-    p.add_argument("--prefetch", type=int, default=2, metavar="N",
-                   help="blocks whose imagery is read ahead while the model runs (default 2; 0 reads each "
+    p.add_argument("--prefetch", type=int, default=4, metavar="N",
+                   help="blocks whose imagery is read ahead while the model runs (default 4; 0 reads each "
                         "block only when it is predicted)")
 
     p = sub.add_parser("assemble", help="threshold, seam dedup and write the staged parquet")
