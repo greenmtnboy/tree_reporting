@@ -10,7 +10,12 @@ usda_zone = 9
 biome = "Mediterranean Forests, Woodlands & Scrub"
 realm = "palearctic"
 bounds = [43.56, 43.66, 3.8, 3.95]
-territory = [[43.56, 43.66, 3.8, 3.95]]
+territory_note = """
+The polygon of the commune (admin_level 8): the inventory is the city's own, 99.6% inside it: OpenStreetMap relation 28722
+(ODbL, boundaries/frmpl.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[43.5667, 43.6534, 3.807, 3.9414]]
 municipal_sources = ["MONTPELLIER_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-18: 6 m keeps 1.3 true per false at the margin (94.2% recall);

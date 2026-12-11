@@ -63,7 +63,7 @@ root partial datasource frsxb_osm_tree_info extends tree_partition (
 )
 complete where city = 'FRSXB' and frsxb_source = 'OSM_FRSXB'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/frsxb_osm_staging.parquet`
-where (raw_latitude >= 48.43 and raw_latitude < 48.71 and raw_longitude >= 7.53 and raw_longitude < 7.9);
+where (raw_latitude >= 48.4339 and raw_latitude < 48.7023 and raw_longitude >= 7.5377 and raw_longitude < 7.8958);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

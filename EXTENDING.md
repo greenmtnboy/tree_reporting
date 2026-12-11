@@ -200,7 +200,22 @@ second the consolidated city or incorporated place containing the city's
 same layer (a place and a county subdivision can overlap). Either writes
 `boundaries/{code}.json` (US Census TIGER, public domain) and prints the
 territory: the polygon's envelope, one rectangle, for the manifest's
-`territory`; widen `bounds` if it does not hold it. The file is the whole registration
+`territory`; widen `bounds` if it does not hold it.
+
+Outside the US the line is an OpenStreetMap administrative relation (ODbL):
+
+```bash
+cd data/raw && uv run tools/fetch_boundary.py --code DECGN --osm-relation 62578
+cd data/raw && uv run tools/fetch_boundary.py --code DEHAM --osm-relation 62782 --within 53.39,53.74,9.7,10.33
+```
+
+Pick the relation that is the inventory's ground, which is not always the
+municipality: most French inventories are kept by the métropole
+(`boundary=local_authority`, e.g. Bordeaux Métropole 905682), and Lyon's by
+the Métropole de Lyon. Measure the published inventory against both lines
+and take the one that holds it. `--within` drops far exclaves nobody
+inventories (Hamburg's Neuwerk). The Dutch cities use the Kadaster's
+national line from PDOK (CC BY 4.0) instead. The file is the whole registration
 (`shared/boundary.py`):
 
 - the town's territory is the polygon inside that envelope;

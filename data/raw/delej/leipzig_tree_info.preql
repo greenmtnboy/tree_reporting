@@ -63,7 +63,7 @@ root partial datasource delej_osm_tree_info extends tree_partition (
 )
 complete where city = 'DELEJ' and delej_source = 'OSM_DELEJ'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/delej_osm_staging.parquet`
-where (raw_latitude >= 51.23 and raw_latitude < 51.45 and raw_longitude >= 12.23 and raw_longitude < 12.55);
+where (raw_latitude >= 51.2381 and raw_latitude < 51.4482 and raw_longitude >= 12.2366 and raw_longitude < 12.5425);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

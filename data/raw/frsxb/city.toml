@@ -10,7 +10,12 @@ usda_zone = 7
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [48.43, 48.71, 7.53, 7.9]
-territory = [[48.43, 48.71, 7.53, 7.9]]
+territory_note = """
+The polygon of the Eurométropole de Strasbourg, the body that keeps the inventory: OpenStreetMap relation 1443391
+(ODbL, boundaries/frsxb.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[48.4339, 48.7023, 7.5377, 7.8958]]
 municipal_sources = ["STRASBOURG_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-18: OSM carries much of the city's own layer (114k OSM vs 83k inventory).

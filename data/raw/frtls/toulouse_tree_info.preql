@@ -63,7 +63,7 @@ root partial datasource frtls_osm_tree_info extends tree_partition (
 )
 complete where city = 'FRTLS' and frtls_source = 'OSM_FRTLS'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/frtls_osm_staging.parquet`
-where (raw_latitude >= 43.47 and raw_latitude < 43.75 and raw_longitude >= 1.2 and raw_longitude < 1.6);
+where (raw_latitude >= 43.5162 and raw_latitude < 43.7672 and raw_longitude >= 1.204 and raw_longitude < 1.6319);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

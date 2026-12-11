@@ -63,7 +63,7 @@ root partial datasource defra_osm_tree_info extends tree_partition (
 )
 complete where city = 'DEFRA' and defra_source = 'OSM_DEFRA'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/defra_osm_staging.parquet`
-where (raw_latitude >= 50.01 and raw_latitude < 50.24 and raw_longitude >= 8.47 and raw_longitude < 8.81);
+where (raw_latitude >= 50.0153 and raw_latitude < 50.2272 and raw_longitude >= 8.4727 and raw_longitude < 8.8005);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

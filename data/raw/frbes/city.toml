@@ -10,7 +10,12 @@ usda_zone = 9
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [48.32, 48.48, -4.65, -4.31]
-territory = [[48.32, 48.48, -4.65, -4.31]]
+territory_note = """
+The polygon of Brest Métropole, the body that keeps the inventory: OpenStreetMap relation 1657556
+(ODbL, boundaries/frbes.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[48.3227, 48.4701, -4.6451, -4.3186]]
 municipal_sources = ["BREST_OPENDATA"]
 dedup_note = """
 osm_dedup_validation 2026-11-20: 8m 4037/107 (2.6%), marginal 2.1; 10m below 1.

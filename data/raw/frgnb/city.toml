@@ -9,8 +9,13 @@ ecoregion_name = "Western European broadleaf forests"
 usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
-bounds = [44.95, 45.3, 5.6, 5.9]
-territory = [[44.95, 45.3, 5.6, 5.9]]
+bounds = [44.95, 45.33, 5.56, 5.9]
+territory_note = """
+The polygon of Grenoble-Alpes Métropole, the body that keeps the inventory: OpenStreetMap relation 2102885
+(ODbL, boundaries/frgnb.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[44.956, 45.3226, 5.5691, 5.8812]]
 municipal_sources = ["GRENOBLE_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-18: OSM mirrors the inventory closely (92% within 2 m);

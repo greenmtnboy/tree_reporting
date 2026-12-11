@@ -10,7 +10,12 @@ usda_zone = 7
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [52.3, 52.7, 13.05, 13.8]
-territory = [[52.3, 52.7, 13.05, 13.8]]
+territory_note = """
+The polygon of the city-state (admin_level 4): OpenStreetMap relation 62422
+(ODbL, boundaries/deber.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[52.3382, 52.6756, 13.0883, 13.7612]]
 municipal_sources = ["BERLIN_OPENDATA"]
 dedup_note = """
 18.4% over n=12,630; Berlin's 6,157 osm_ref matches confirm the break.

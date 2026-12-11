@@ -10,7 +10,12 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [48.7, 49.05, 2.1, 2.6]
-territory = [[48.7, 49.05, 2.1, 2.6]]
+territory_note = """
+The polygon of the commune (admin_level 8); the city's cemeteries outside it (Thiais, Bagneux, Pantin, Ivry, Saint-Ouen) are clipped: OpenStreetMap relation 7444
+(ODbL, boundaries/frpar.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[48.8155, 48.9022, 2.2241, 2.4698]]
 municipal_sources = ["PARIS_OPENDATA"]
 dedup_note = """
 15.9% over n=5,042, and Paris's 3,906 osm_ref exact-id matches break at

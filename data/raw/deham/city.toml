@@ -10,7 +10,12 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [53.39, 53.74, 9.7, 10.33]
-territory = [[53.39, 53.74, 9.7, 10.33]]
+territory_note = """
+The polygon of the city-state (admin_level 4), without the Neuwerk exclave in the North Sea (`--within` its old box): OpenStreetMap relation 62782
+(ODbL, boundaries/deham.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[53.3951, 53.7395, 9.7301, 10.3253]]
 municipal_sources = ["HAMBURG_OPENDATA"]
 dedup_note = """
 Hamburg: osm_dedup_validation.py --inventory-parquet: 279,840 OSM nodes

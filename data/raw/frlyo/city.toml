@@ -10,7 +10,12 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [45.55, 45.95, 4.66, 5.07]
-territory = [[45.55, 45.95, 4.66, 5.07]]
+territory_note = """
+The polygon of the Métropole de Lyon, the body that keeps the inventory: OpenStreetMap relation 4850450
+(ODbL, boundaries/frlyo.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[45.557, 45.9393, 4.6917, 5.062]]
 municipal_sources = ["LYON_OPENDATA"]
 dedup_note = """
 Lyon: osm_dedup_validation.py --inventory-parquet: mutual-NN 86.0% in
