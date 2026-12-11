@@ -65,6 +65,7 @@ import pyarrow as pa
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
+    DbhFloorPolicy,
     emit,
     enforce_tree_schema,
     normalize_species,
@@ -76,6 +77,12 @@ from shared.platforms.socrata import SocrataDataset, iter_rows
 DATASET = SocrataDataset("data.sf.gov", "tkzw-k3nq", timeout=180)
 
 SELECT = "treeid,species,planteddate,mapdbh,latitude,longitude,planttype"
+
+# The replacement inventory clamps mapdbh to 3 inches, including archived
+# values of 0, 1 and 2. On plantings at least ten years old, treat that exact
+# floor as unmeasured so the shared age-to-DBH model can supply a crown size.
+# Young trees, missing dates and other measured diameters remain unchanged.
+DBH_FLOOR = DbhFloorPolicy(floor_inches=3.0, min_age_years=10)
 
 
 def is_a_tree(record: dict) -> bool:
@@ -177,6 +184,6 @@ if __name__ == "__main__":
     )
     table = validate_coordinates(table, city="San Francisco", city_code="USSFO")
     table = enforce_tree_schema(
-        table, city="San Francisco", data_source="SF_OPENDATA"
+        table, city="San Francisco", data_source="SF_OPENDATA", dbh_floor=DBH_FLOOR
     )
     emit(table)

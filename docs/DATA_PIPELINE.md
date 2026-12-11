@@ -448,6 +448,29 @@ community column, so an approval marks that city stale.
 `tests/test_tree_modifications_applied.py` runs reports through the SF build's
 own SQL.
 
+### Source diameter floors
+
+Every city uses `shared.ingest.enforce_tree_schema` for measurement hygiene.
+An inventory with a documented DBH default or minimum can pass
+`dbh_floor=DbhFloorPolicy(floor_inches=..., min_age_years=...)`. The shared
+Arrow rule clears only that exact value on plantings at least the configured
+age. Declare the value in canonical **inches**, after any source-unit conversion.
+It preserves rows, planting dates, other diameters, and young or undated trees;
+invalid planting dates are cleared before this rule runs. Streaming ingests
+accumulate `aged_dbh_floor` in their cleanup summary.
+
+San Francisco enables a 3-inch floor with a ten-year cutoff because its
+replacement inventory clamped smaller archived values to 3. Other inventories
+opt in with evidence of their own default: age alone does not make a small
+measurement invalid, and a diameter-class midpoint is not automatically a
+placeholder. Without a policy, no age-based diameter rejection occurs.
+
+The resulting null DBH follows the existing shared prediction path:
+`predicted_dbh_cm` from planting age supplies `crown_input_dbh_cm`, with
+`crown_dbh_source='age'` when a fit is available. The estimate is not written
+back as a measured DBH. Existing published files change only after their city
+ingest and downstream predictions are rebuilt.
+
 ## Rebuilding
 
 Staleness is decided by the freshness probes, which watch the source data,

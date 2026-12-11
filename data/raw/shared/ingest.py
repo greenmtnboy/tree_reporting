@@ -31,6 +31,7 @@ from shared import city_registry
 from trilogy.io.arrow import emit_arrow as emit  # noqa: F401  (re-exported)
 
 from shared.boundary import boundary_codes, city_boundary
+from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -2556,6 +2557,8 @@ def enforce_tree_schema(
     seen_ids: set[str] | None = None,
     summary: dict[str, int] | None = None,
     proper_names: bool = False,
+    dbh_floor: DbhFloorPolicy | None = None,
+    as_of: date | None = None,
 ) -> pa.Table:
     """Cast the tree ingest columns to their canonical Arrow types.
 
@@ -2593,6 +2596,13 @@ def enforce_tree_schema(
               ``TREE_NAME_MAX_REPEATS`` rows is still nulled, with a count in
               the log: a name is unique to its tree.  (A paged ingest checks
               repeats within a page.)
+    dbh_floor: Optional documented diameter-floor policy for this source. An
+              exact floor value on a sufficiently old planting becomes null,
+              letting downstream predictions use age. No policy means no
+              age-based rejection of small measured diameters. Units are inches
+              after the city's conversion; the same rule supports every city.
+    as_of:    Reference date for planting-date validation and the floor policy;
+              defaults to today. Streaming callers may pin it across pages.
     Raises if ``tree_id`` repeats or is null.  ``tree_id`` is the declared
     ``grain`` of every city datasource and neither failure errors anywhere: a
     repeat fans out the joins Trilogy builds on that grain, so the Parquet comes
@@ -2613,6 +2623,7 @@ def enforce_tree_schema(
     """
     import pyarrow.compute as pc
 
+    as_of = as_of or date.today()
     prefix = f"{city} ingest" if city else "Ingest"
     overrides = columns or {}
     if data_source is not None:
@@ -2820,7 +2831,7 @@ def enforce_tree_schema(
         not_a_planting = pc.fill_null(
             pc.or_(
                 pc.less(pc.year(planted), PLANT_DATE_MIN_YEAR),
-                pc.greater(planted, pa.scalar(date.today(), type=pa.date32())),
+                pc.greater(planted, pa.scalar(as_of, type=pa.date32())),
             ),
             False,
         )
@@ -2837,6 +2848,17 @@ def enforce_tree_schema(
                 )
             else:
                 report_implausible_plant_date(n_not_a_planting, city=city)
+
+    # Run after date hygiene so an invalid old date cannot invalidate a DBH.
+    if dbh_floor is not None:
+        table, n_floor = clear_aged_dbh_floor(
+            table, dbh_floor, dbh_column=dbh_column, date_column=date_column, as_of=as_of,
+        )
+        if n_floor:
+            if summary is not None:
+                summary["aged_dbh_floor"] = summary.get("aged_dbh_floor", 0) + n_floor
+            else:
+                report_aged_dbh_floor(n_floor, city=city)
 
     # Backfill the optional columns this source has no value for, as typed
     # nulls.  Every ingest then emits the identical column set, so a preql
@@ -2925,6 +2947,17 @@ def report_implausible_dbh(count: int, *, city: str = "") -> None:
     )
 
 
+def report_aged_dbh_floor(count: int, *, city: str = "") -> None:
+    """One summary for measurements rejected by a source's DBH floor policy."""
+    if count:
+        prefix = f"{city} ingest" if city else "Ingest"
+        print(
+            f"{prefix}: {count} diameter(s) matched the source's DBH floor on older "
+            "plantings and were published as null for age-based prediction",
+            file=sys.stderr,
+        )
+
+
 def report_implausible_plant_date(count: int, *, city: str = "") -> None:
     """One line for the planting dates ``enforce_tree_schema`` nulled."""
     if not count:
@@ -2953,6 +2986,7 @@ def report_species_cleanup(counts: dict[str, int], *, city: str = "") -> None:
             file=sys.stderr,
         )
     report_implausible_dbh(counts.get("implausible_dbh", 0), city=city)
+    report_aged_dbh_floor(counts.get("aged_dbh_floor", 0), city=city)
     report_implausible_crown_width(counts.get("implausible_crown_width", 0), city=city)
     report_implausible_plant_date(counts.get("implausible_plant_date", 0), city=city)
     report_repeated_tree_names(counts.get("repeated_tree_name", 0), city=city)
