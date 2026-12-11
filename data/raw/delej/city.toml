@@ -10,7 +10,12 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [51.23, 51.45, 12.23, 12.55]
-territory = [[51.23, 51.45, 12.23, 12.55]]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62649
+(ODbL, boundaries/delej.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.2381, 51.4482, 12.2366, 12.5425]]
 municipal_sources = ["LEIPZIG_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-17 (osm_dedup_validation.py, local inventory parquet)

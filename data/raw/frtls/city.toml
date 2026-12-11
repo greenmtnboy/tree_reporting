@@ -9,8 +9,13 @@ ecoregion_name = "Western European broadleaf forests"
 usda_zone = 9
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
-bounds = [43.47, 43.75, 1.2, 1.6]
-territory = [[43.47, 43.75, 1.2, 1.6]]
+bounds = [43.47, 43.77, 1.2, 1.64]
+territory_note = """
+The polygon of Toulouse Métropole, the body that keeps the inventory: OpenStreetMap relation 1370221
+(ODbL, boundaries/frtls.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[43.5162, 43.7672, 1.204, 1.6319]]
 municipal_sources = ["TOULOUSE_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-17 (osm_dedup_validation.py, local inventory parquet)

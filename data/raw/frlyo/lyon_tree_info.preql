@@ -66,7 +66,7 @@ root partial datasource frlyo_osm_tree_info extends tree_partition (
 )
 complete where city = 'FRLYO' and frlyo_source = 'OSM_FRLYO'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/frlyo_osm_staging.parquet`
-where (raw_latitude >= 45.55 and raw_latitude < 45.95 and raw_longitude >= 4.66 and raw_longitude < 5.07);
+where (raw_latitude >= 45.557 and raw_latitude < 45.9393 and raw_longitude >= 4.6917 and raw_longitude < 5.062);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

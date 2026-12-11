@@ -9,8 +9,13 @@ ecoregion_name = "European Atlantic mixed forests"
 usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
-bounds = [47.08, 47.35, -1.83, -1.37]
-territory = [[47.08, 47.35, -1.83, -1.37]]
+bounds = [47.08, 47.36, -1.93, -1.35]
+territory_note = """
+The polygon of Nantes Métropole, the body that keeps the inventory: OpenStreetMap relation 420326
+(ODbL, boundaries/frnte.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[47.1023, 47.3533, -1.9218, -1.3584]]
 municipal_sources = ["NANTES_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-20: OSM mirrors the inventory (68% caught at 2 m);

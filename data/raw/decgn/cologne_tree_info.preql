@@ -63,7 +63,7 @@ root partial datasource decgn_osm_tree_info extends tree_partition (
 )
 complete where city = 'DECGN' and decgn_source = 'OSM_DECGN'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/decgn_osm_staging.parquet`
-where (raw_latitude >= 50.83 and raw_latitude < 51.09 and raw_longitude >= 6.77 and raw_longitude < 7.17);
+where (raw_latitude >= 50.8304 and raw_latitude < 51.085 and raw_longitude >= 6.7725 and raw_longitude < 7.1621);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

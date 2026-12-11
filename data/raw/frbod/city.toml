@@ -9,8 +9,13 @@ ecoregion_name = "Cantabrian mixed forests"
 usda_zone = 9
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
-bounds = [44.7, 45.03, -0.85, -0.37]
-territory = [[44.7, 45.03, -0.85, -0.37]]
+bounds = [44.7, 45.05, -0.89, -0.37]
+territory_note = """
+The polygon of Bordeaux Métropole, the body that keeps the inventory: OpenStreetMap relation 905682
+(ODbL, boundaries/frbod.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[44.7416, 45.0411, -0.8839, -0.4549]]
 municipal_sources = ["BORDEAUX_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-18 (osm_dedup_validation.py, local inventory parquet):

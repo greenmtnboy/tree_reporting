@@ -575,15 +575,15 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "ESMAD": (40.31, 40.65, -3.89, -3.52),
     "FIHEL": (60.05, 60.35, 24.75, 25.3),
     "FRBES": (48.32, 48.48, -4.65, -4.31),
-    "FRBOD": (44.7, 45.03, -0.85, -0.37),
-    "FRGNB": (44.95, 45.3, 5.6, 5.9),
+    "FRBOD": (44.7, 45.05, -0.89, -0.37),
+    "FRGNB": (44.95, 45.33, 5.56, 5.9),
     "FRLYO": (45.55, 45.95, 4.66, 5.07),
     "FRMPL": (43.56, 43.66, 3.8, 3.95),
-    "FRNTE": (47.08, 47.35, -1.83, -1.37),
+    "FRNTE": (47.08, 47.36, -1.93, -1.35),
     "FRPAR": (48.7, 49.05, 2.1, 2.6),
-    "FRRNS": (47.95, 48.31, -1.96, -1.44),
+    "FRRNS": (47.93, 48.31, -1.97, -1.44),
     "FRSXB": (48.43, 48.71, 7.53, 7.9),
-    "FRTLS": (43.47, 43.75, 1.2, 1.6),
+    "FRTLS": (43.47, 43.77, 1.2, 1.64),
     "GBBFS": (54.53, 54.66, -6.05, -5.8),
     "GBBRS": (51.39, 51.55, -2.73, -2.5),
     "GBBSK": (51.13, 51.39, -1.47, -0.97),
@@ -1213,25 +1213,70 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "CHZUR": ((47.31, 47.44, 8.44, 8.63),),
     "COBOG": ((4.4, 4.9, -74.3, -73.95),),
     "CZPRG": ((49.93, 50.19, 14.21, 14.72),),
-    "DEBER": ((52.3, 52.7, 13.05, 13.8),),
-    "DECGN": ((50.83, 51.09, 6.77, 7.17),),
-    "DEFRA": ((50.01, 50.24, 8.47, 8.81),),
-    "DEHAM": ((53.39, 53.74, 9.7, 10.33),),
-    "DELEJ": ((51.23, 51.45, 12.23, 12.55),),
+    # The polygon of the city-state (admin_level 4): OpenStreetMap relation 62422
+    # (ODbL, boundaries/deber.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEBER": ((52.3382, 52.6756, 13.0883, 13.7612),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62578
+    # (ODbL, boundaries/decgn.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DECGN": ((50.8304, 51.085, 6.7725, 7.1621),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62400
+    # (ODbL, boundaries/defra.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEFRA": ((50.0153, 50.2272, 8.4727, 8.8005),),
+    # The polygon of the city-state (admin_level 4), without the Neuwerk exclave in the North Sea (`--within` its old box): OpenStreetMap relation 62782
+    # (ODbL, boundaries/deham.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEHAM": ((53.3951, 53.7395, 9.7301, 10.3253),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62649
+    # (ODbL, boundaries/delej.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DELEJ": ((51.2381, 51.4482, 12.2366, 12.5425),),
     "DKCPH": ((55.58, 55.76, 12.4, 12.7),),
     "ESBCN": ((41.32, 41.47, 2.05, 2.23),),
     "ESMAD": ((40.31, 40.65, -3.89, -3.52),),
     "FIHEL": ((60.05, 60.35, 24.75, 25.3),),
-    "FRBES": ((48.32, 48.48, -4.65, -4.31),),
-    "FRBOD": ((44.7, 45.03, -0.85, -0.37),),
-    "FRGNB": ((44.95, 45.3, 5.6, 5.9),),
-    "FRLYO": ((45.55, 45.95, 4.66, 5.07),),
-    "FRMPL": ((43.56, 43.66, 3.8, 3.95),),
-    "FRNTE": ((47.08, 47.35, -1.83, -1.37),),
-    "FRPAR": ((48.7, 49.05, 2.1, 2.6),),
-    "FRRNS": ((47.95, 48.31, -1.96, -1.44),),
-    "FRSXB": ((48.43, 48.71, 7.53, 7.9),),
-    "FRTLS": ((43.47, 43.75, 1.2, 1.6),),
+    # The polygon of Brest Métropole, the body that keeps the inventory: OpenStreetMap relation 1657556
+    # (ODbL, boundaries/frbes.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRBES": ((48.3227, 48.4701, -4.6451, -4.3186),),
+    # The polygon of Bordeaux Métropole, the body that keeps the inventory: OpenStreetMap relation 905682
+    # (ODbL, boundaries/frbod.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRBOD": ((44.7416, 45.0411, -0.8839, -0.4549),),
+    # The polygon of Grenoble-Alpes Métropole, the body that keeps the inventory: OpenStreetMap relation 2102885
+    # (ODbL, boundaries/frgnb.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRGNB": ((44.956, 45.3226, 5.5691, 5.8812),),
+    # The polygon of the Métropole de Lyon, the body that keeps the inventory: OpenStreetMap relation 4850450
+    # (ODbL, boundaries/frlyo.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRLYO": ((45.557, 45.9393, 4.6917, 5.062),),
+    # The polygon of the commune (admin_level 8): the inventory is the city's own, 99.6% inside it: OpenStreetMap relation 28722
+    # (ODbL, boundaries/frmpl.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRMPL": ((43.5667, 43.6534, 3.807, 3.9414),),
+    # The polygon of Nantes Métropole, the body that keeps the inventory: OpenStreetMap relation 420326
+    # (ODbL, boundaries/frnte.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRNTE": ((47.1023, 47.3533, -1.9218, -1.3584),),
+    # The polygon of the commune (admin_level 8); the city's cemeteries outside it (Thiais, Bagneux, Pantin, Ivry, Saint-Ouen) are clipped: OpenStreetMap relation 7444
+    # (ODbL, boundaries/frpar.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRPAR": ((48.8155, 48.9022, 2.2241, 2.4698),),
+    # The polygon of Rennes Métropole, the body that keeps the inventory: OpenStreetMap relation 2005861
+    # (ODbL, boundaries/frrns.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRRNS": ((47.934, 48.3061, -1.9617, -1.4672),),
+    # The polygon of the Eurométropole de Strasbourg, the body that keeps the inventory: OpenStreetMap relation 1443391
+    # (ODbL, boundaries/frsxb.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRSXB": ((48.4339, 48.7023, 7.5377, 7.8958),),
+    # The polygon of Toulouse Métropole, the body that keeps the inventory: OpenStreetMap relation 1370221
+    # (ODbL, boundaries/frtls.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "FRTLS": ((43.5162, 43.7672, 1.204, 1.6319),),
     "GBBFS": ((54.53, 54.66, -6.05, -5.8),),
     "GBBRS": ((51.39, 51.55, -2.73, -2.5),),
     "GBBSK": ((51.13, 51.39, -1.47, -0.97),),

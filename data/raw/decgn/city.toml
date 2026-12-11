@@ -10,7 +10,12 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [50.83, 51.09, 6.77, 7.17]
-territory = [[50.83, 51.09, 6.77, 7.17]]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62578
+(ODbL, boundaries/decgn.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[50.8304, 51.085, 6.7725, 7.1621]]
 municipal_sources = ["COLOGNE_OPENDATA"]
 dedup_note = """
 Cologne: osm_dedup_validation.py --inventory-parquet: mutual-NN 91.5% in

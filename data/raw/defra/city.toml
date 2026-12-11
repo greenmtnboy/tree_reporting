@@ -10,7 +10,12 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [50.01, 50.24, 8.47, 8.81]
-territory = [[50.01, 50.24, 8.47, 8.81]]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62400
+(ODbL, boundaries/defra.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[50.0153, 50.2272, 8.4727, 8.8005]]
 municipal_sources = ["FRANKFURT_OPENDATA"]
 dedup_note = """
 Frankfurt: osm_dedup_validation.py --inventory-parquet: mutual-NN 91.8% in
