@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -161,11 +162,57 @@ def test_dilate_adds_a_ring():
     assert len(dilate({(0, 0), (1, 0)})) == 12
 
 
-def test_ids_are_stable_and_prefixed():
-    a = prediction_id("run", "naip2023-abc", "p1", "p1:10:12")
-    assert a == prediction_id("run", "naip2023-abc", "p1", "p1:10:12")
-    assert a.startswith("pred-") and len(a) == 25
-    assert a != prediction_id("run-v14", "naip2023-abc", "p1", "p1:10:12")
+def test_ids_name_the_model_the_imagery_and_the_place():
+    a = prediction_id("run", "naip2023-abc", 42.3601, -71.0589)
+    assert a == prediction_id("run", "naip2023-abc", 42.3601, -71.0589)
+    assert a.startswith("pred-") and len(a) == 25  # the old ids' length: no bigger string heap
+    assert a == f"pred-{bulk_predict.model_code('run')}n23-{a[-12:]}"
+    # Another model, another year, another place: another id.  Another scene of
+    # the same year is the same imagery.
+    assert a != prediction_id("run-v14", "naip2023-abc", 42.3601, -71.0589)
+    assert a != prediction_id("run", "naip2021-abc", 42.3601, -71.0589)
+    assert a != prediction_id("run", "naip2023-abc", 42.3604, -71.0589)
+    assert a == prediction_id("run", "naip2023-def", 42.3601, -71.0589)
+
+
+def test_an_id_reads_back_to_its_cell():
+    for lat, lon in ((42.3601, -71.0589), (37.7749, -122.4194), (-33.8688, 151.2093), (0.0, 0.0)):
+        parsed = bulk_predict.parse_prediction_id(prediction_id("run", "naip2023-abc", lat, lon))
+        assert parsed["model"] == bulk_predict.model_code("run") and parsed["imagery"] == "n23"
+        # A z28 cell is 0.15 m across at the equator: its centre is within 0.11 m.
+        assert abs(parsed["latitude"] - lat) * 111320 < 0.11
+        assert abs(parsed["longitude"] - lon) * 111320 * math.cos(math.radians(lat)) < 0.11
+
+
+def test_neighbouring_detections_share_an_id_prefix():
+    """What makes the ids compress: the z-order code puts near trees on long common prefixes."""
+    a, b = (prediction_id("run", "naip2023-abc", 42.3601, lon) for lon in (-71.0589, -71.05891))
+    far = prediction_id("run", "naip2023-abc", 42.40, -71.0589)
+    common = lambda x, y: next(i for i, (p, q) in enumerate(zip(x, y)) if p != q)
+    assert common(a, b) >= 19 > common(a, far)
+
+
+def test_two_detections_half_a_metre_apart_have_two_ids():
+    """The closest two detections of one run in 14M staged rows were 0.61 m apart."""
+    lat = 42.3601
+    step = 0.4 / (111320 * math.cos(math.radians(lat)))
+    ids = bulk_predict.prediction_ids(["r"] * 50, ["naip2023-x"] * 50, [lat] * 50,
+                                      [-71.0589 + k * step for k in range(50)])
+    assert len(set(ids)) == 50
+
+
+def test_an_imagery_version_must_name_its_family_and_year():
+    assert bulk_predict.imagery_code("naip2022-ada3b894f962") == "n22"
+    assert bulk_predict.imagery_code("naip2025") == "n25"
+    with pytest.raises(ValueError):
+        bulk_predict.imagery_code("v")
+
+
+def test_a_staged_write_refuses_two_rows_with_one_id(tmp_path):
+    rows = [base_row("pred-a", 42.3601, -71.0589), base_row("pred-b", 42.3601, -71.0589 + 1e-8)]
+    with pytest.raises(SystemExit, match="more than one row"):
+        bulk_predict.write_masked(base_table(rows), tmp_path / "x.parquet", [], tmp_path)
+    assert not (tmp_path / "x.parquet").exists()
 
 
 def test_rows_carry_only_a_model_crown_head_width():
@@ -215,7 +262,9 @@ def test_assemble_from_bundles_writes_the_staged_contract(tmp_path):
     table = pq.read_table(out / "usbos_predicted_staging.parquet")
     assert tuple(table.column_names) == STAGED_COLUMNS
     rows = table.to_pylist()
-    assert len(rows) == 1 and rows[0]["tree_id"].startswith("pred-") and rows[0]["city"] == "USBOS"
+    assert len(rows) == 1 and rows[0]["city"] == "USBOS"
+    assert rows[0]["tree_id"] == prediction_id(rows[0]["run_id"], rows[0]["imagery_version"],
+                                               rows[0]["latitude"], rows[0]["longitude"])
 
 
 def test_assemble_refuses_tiles_predicted_in_context_and_alone(tmp_path):
@@ -439,7 +488,7 @@ def tile_lonlat(i, j, fx=0.5, fy=0.5):
 def base_row(tree_id, lat, lon, score=0.5, **extra):
     return {"tree_id": tree_id, "city": "USBOS", "latitude": lat, "longitude": lon, "genus": "Acer",
             "species": "Acer rubrum", "score": score, "crown_width_m": None, "run_id": "old",
-            "imagery_version": "v", "species_confidence": 0.5, "genus_confidence": 0.5, **extra}
+            "imagery_version": "naip2021-old", "species_confidence": 0.5, "genus_confidence": 0.5, **extra}
 
 
 def base_table(rows, *, with_habit=False):
@@ -495,6 +544,9 @@ def test_assemble_patches_onto_a_base_file(tmp_path):
     assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--patch-onto", str(base)]) == 0
     rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
     assert sorted(r["run_id"] for r in rows) == ["old", "run-v19"]
+    # The base's rows are re-minted with this run's: one id format per file.
+    assert all(r["tree_id"] == prediction_id(r["run_id"], r["imagery_version"], r["latitude"], r["longitude"])
+               for r in rows)
     assert (out / "patch-base.parquet").exists()
     assert json.loads((out / "patch.json").read_text())["replaced"] == 1
 
@@ -803,7 +855,7 @@ def test_a_patch_masks_the_base_rows_it_keeps(tmp_path):
     assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--patch-onto", str(base),
                               "--masks", str(masks)]) == 0
     rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
-    assert sorted(r["tree_id"] for r in rows if r["run_id"] == "old") == ["pred-keep"]
+    assert [(r["latitude"], r["longitude"]) for r in rows if r["run_id"] == "old"] == [tile_lonlat(I0 + 20, J0)]
     patch = json.loads((out / "patch.json").read_text())
     assert patch["masked"] == 1 and patch["rows"] == len(rows) == 2
 
@@ -816,10 +868,31 @@ def test_mask_step_masks_a_staged_file_as_it_is(tmp_path):
     assert bulk_predict.main(["mask", "--out", str(out), "--city", "USBOS", "--staged", str(base),
                               "--masks", str(masks)]) == 0
     rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
-    assert [r["tree_id"] for r in rows] == ["pred-street"]  # ids kept as they are
+    assert [(r["latitude"], r["longitude"]) for r in rows] == [(42.34, -71.08)]
+    assert [r["tree_id"] for r in rows] == [prediction_id("old", "naip2021-old", 42.34, -71.08)]
     assert (out / "mask-base.parquet").exists()
     with pytest.raises(SystemExit):  # nothing to mask is a mistake, not a no-op upload
         bulk_predict.main(["mask", "--out", str(out), "--city", "USBOS", "--staged", str(base), "--masks", "none"])
+
+
+def test_remint_rewrites_only_the_ids(tmp_path):
+    base = tmp_path / "staged.parquet"
+    old = [base_row("pred-0123456789abcdef0123", 42.33, -71.08), base_row("pred-fedcba98765432100123", 42.34, -71.08)]
+    pq.write_table(base_table(old, with_habit=True), base)
+    out = tmp_path / "out"
+    assert bulk_predict.main(["remint", "--out", str(out), "--city", "USBOS", "--staged", str(base),
+                              "--masks", "none"]) == 0
+    before = pq.read_table(base).to_pylist()
+    after = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
+    assert [{**r, "tree_id": None} for r in after] == [{**r, "tree_id": None} for r in before]
+    assert [r["tree_id"] for r in after] == [prediction_id("old", "naip2021-old", r["latitude"], r["longitude"])
+                                             for r in before]
+    assert (out / "remint-base.parquet").exists()
+    # Idempotent: a file already in the format comes back unchanged.
+    again = tmp_path / "again"
+    assert bulk_predict.main(["remint", "--out", str(again), "--city", "USBOS", "--staged",
+                              str(out / "usbos_predicted_staging.parquet"), "--masks", "none"]) == 0
+    assert pq.read_table(again / "usbos_predicted_staging.parquet").to_pylist() == after
 
 
 def test_repo_masks_are_polygons_with_a_reason_and_a_source():

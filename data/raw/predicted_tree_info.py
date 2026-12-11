@@ -17,7 +17,11 @@ no other source has a tree.
 
 The staged parquet's contract, one row per detection:
 
-    tree_id          string   stable id, `pred-` prefixed
+    tree_id          string   `pred-{model}{imagery}-{cell}`: the run, the imagery
+                              year and the detection's own z28 cell, so the
+                              same model on the same imagery mints the same id
+                              (imagery_model bulk_predict.prediction_id); read
+                              here only for its `pred-` prefix
     city             string   five-letter city code
     latitude         double   crown centre
     longitude        double

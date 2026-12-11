@@ -41,7 +41,13 @@ gs://trilogy_public_models/duckdb/trees/world/v1/
   block. Measured on 2026-12-02 over the 43 blocks around San Francisco
   (1.04M trees): 27.6 MB as doubles, 18.8 MB as decimals (−32%); the rest of
   a block is mostly `tree_id`, whose 20- and 36-character hashes do not
-  compress. The names, the degrees and the manifest's format are unchanged:
+  compress. A bulk prediction's id is no longer one: it names the model,
+  the imagery year and the detection's z28 Web Mercator cell as a z-order
+  code (`prediction_id` in `imagery_model/src/urban_tree_ml/bulk_predict.py`),
+  so trees next to each other in a block share most of their id. Measured on
+  2026-12-10 over the 87 blocks under the four predicted metros (13.9M rows,
+  13.2M of them predictions): `tree_id` 159.9 MB -> 66.1 MB, the blocks
+  303.5 MB -> 209.7 MB (-31%), the id still 25 characters. The names, the degrees and the manifest's format are unchanged:
   the worker's scan casts the position to DOUBLE, as it always did. The
   phone's footer reader (`parquetFooter.ts`) scales the integer statistics
   by the column's declared scale to prune row groups.
