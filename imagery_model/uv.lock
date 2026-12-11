@@ -2774,7 +2774,7 @@ requires-dist = [
     { name = "pyproj", specifier = ">=3.7" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "typer", specifier = ">=0.15" },
-    { name = "urban-tree-ml", git = "https://github.com/arborary-world/models.git?subdirectory=imagery_model&rev=dabbf1dd547556954c92d593235993b33012039f" },
+    { name = "urban-tree-ml", git = "https://github.com/arborary-world/models.git?subdirectory=imagery_model&rev=6028e323518ca66d4f917d718e30c1756c322521" },
 ]
 
 [package.metadata.requires-dev]
@@ -2869,7 +2869,7 @@ wheels = [
 [[package]]
 name = "urban-tree-ml"
 version = "0.1.0"
-source = { git = "https://github.com/arborary-world/models.git?subdirectory=imagery_model&rev=dabbf1dd547556954c92d593235993b33012039f#dabbf1dd547556954c92d593235993b33012039f" }
+source = { git = "https://github.com/arborary-world/models.git?subdirectory=imagery_model&rev=6028e323518ca66d4f917d718e30c1756c322521#6028e323518ca66d4f917d718e30c1756c322521" }
 dependencies = [
     { name = "duckdb" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },

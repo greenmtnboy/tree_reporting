@@ -61,7 +61,7 @@ url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.uv.sources]
-urban-tree-ml = { git = "https://github.com/arborary-world/models.git", rev = "dabbf1dd547556954c92d593235993b33012039f", subdirectory = "imagery_model" }
+urban-tree-ml = { git = "https://github.com/arborary-world/models.git", rev = "6028e323518ca66d4f917d718e30c1756c322521", subdirectory = "imagery_model" }
 torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
 torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
 

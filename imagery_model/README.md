@@ -2,7 +2,7 @@
 
 This project runs point and bulk inference with selected tree checkpoints and exports tile bundles for the [satellite reviewer](../reviewer/README.md). The model architecture, decoder, training recipes, and annotation studio are maintained in [arborary-world/models](https://github.com/arborary-world/models).
 
-From this directory, run `uv sync --locked --group imagery --group train` using a GitHub identity with read access to the models repository. The runtime revision is pinned in `pyproject.toml` and `uv.lock`. When adopting a new runtime, update the revision, run `uv lock`, and run the prediction tests. The checkpoint used for inference is selected independently via the run ID.
+From this directory, run `uv sync --locked --group imagery --group train` using a GitHub identity with read access to the models repository. The runtime revision is pinned in `pyproject.toml` and `uv.lock`. When adopting a new runtime, update the revision, run `uv lock`, and run the prediction tests. Select a model independently by its immutable release ID.
 
 - Point prediction: `uv run --group imagery --group train python -m tree_predictions.point_predict --help`.
 - Regional coverage, prediction and assembly: `uv run --group imagery --group train python -m tree_predictions.bulk_predict --help`. See [prediction masks](prediction_masks/README.md) and the [city runbook](../EXTENDING.md).
@@ -12,3 +12,18 @@ From this directory, run `uv sync --locked --group imagery --group train` using 
 The public prediction CI exercises the last public runtime when a private repository credential is unavailable. Set the Actions secret `MODELS_READ_TOKEN` to a read-only token for `arborary-world/models` to test the pinned version in reporting CI.
 
 The existing `urban_tree_ml` module paths for all three commands are also supported. Keep existing checkpoints, evaluation outputs, and bulk prediction sets under `imagery_model/artifacts/`. Start the training curator from the models checkout using the same artifact directory.
+
+## Install and select a release
+
+The models project publishes a manifest and inference weights to the private GCS registry. From this directory, use Google application default credentials with read access to the archive, then run:
+
+```sh
+uv run --group imagery urban-tree-release fetch "$RELEASE" --cache artifacts/releases
+uv run --group imagery --group train python -m tree_predictions.point_predict --release "$RELEASE" --point 39.2904,-76.6122 --out artifacts/point-result
+```
+
+Bulk `plan` accepts the same `--release` option. On each prediction worker, fetch the release before running `predict` on the plan. The plan pins the SHA-256 of the manifest, which includes the weights digest. A worker refuses to resume with a different manifest. An installed release also appears in the satellite reviewer's model list for point predictions. Exporting historical evaluation cohorts still requires those evaluation outputs.
+
+Existing `--run` commands keep their historical city configuration when the complete run is available, and use the installed release on a release-only host. Each release carries the canonical validation operating threshold. The explicit `--release` option requires an installed release. The default checkpoint selection policy is unchanged. Model promotion and the operating threshold remain decisions for reporting.
+
+The [inference contract](https://github.com/arborary-world/models/blob/main/imagery_model/MODEL_RELEASES.md) defines pixel coordinates, units, band order and taxonomy fields.

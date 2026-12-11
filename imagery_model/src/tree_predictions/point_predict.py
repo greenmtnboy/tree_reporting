@@ -860,6 +860,72 @@ class Predictor:
         return records
 
 
+def release_directory(artifacts: Path, name: str, *, required: bool = False) -> Path | None:
+    if not name or Path(name).name != name or name in {".", ".."}:
+        raise ValueError(f"invalid model name: {name!r}")
+    directory = artifacts / "releases" / name
+    if not required and directory.exists():
+        legacy = artifacts / "runs" / name
+        if (legacy / "COMPLETE").is_file() and any((legacy / "checkpoints").glob("*.ckpt")):
+            return None
+    if directory.exists():
+        return directory
+    if required:
+        raise ValueError(f"release {name} is not installed under {directory.parent}")
+    return None
+
+
+def release_config(release) -> dict[str, Any]:
+    return {
+        "imagery": {"chip_pixels": release.chip_pixels, "resolution_m": release.resolution_m},
+        "evaluation": {
+            "confidence_threshold": release.confidence_threshold,
+            "max_detections_per_chip": release.max_detections_per_chip,
+            "nms_kernel": release.nms_kernel,
+        },
+    }
+
+
+class ReleasePredictor(Predictor):
+    """The reporting grid and stitching applied to a self-contained inference release."""
+
+    def __init__(self, directory: Path, artifacts: Path, device_name: str):
+        from urban_tree_ml.inference import Inference
+        from urban_tree_ml.model_release import digest
+
+        self.device, adapter = resolve_device(device_name)
+        self.release_sha256 = digest(directory / "release.json")
+        self.runtime = Inference(directory, self.device)
+        release = self.runtime.release
+        self.config = release_config(release)
+        self.taxonomy = release.taxonomy.model_dump()
+        self.taxonomy_version = hashlib.sha256(
+            json.dumps(self.taxonomy, sort_keys=True).encode("utf-8")
+        ).hexdigest()[:12]
+        self.checkpoint_sha256 = release.checkpoint_sha256
+        self.chip_pixels = release.chip_pixels
+        self.resolution_m = release.resolution_m
+        self.stride = release.output_stride
+        self.bands = list(range(1, len(release.band_order) + 1))
+        self.onnx = None if adapter is None else OnnxNetwork(
+            self.runtime.network, artifacts / "onnx" / release.release_id, release.weights_sha256,
+            adapter=adapter,
+        )
+
+    def _forward(self, images, region=None):
+        return self.runtime.forward_maps(images, region, backend=self.onnx)
+
+    def _decode(self, output, chip_id, *, limit=None, min_score=None):
+        return self.runtime.decode_maps(output, chip_id, limit=limit, min_score=min_score)
+
+
+def open_predictor(artifacts: Path, name: str, city_hint: str | None, device_name: str, *, released=False):
+    directory = release_directory(artifacts, name, required=released)
+    if directory is not None:
+        return ReleasePredictor(directory, artifacts, device_name)
+    return Predictor(artifacts, name, city_hint, device_name)
+
+
 @dataclass
 class TileImagery:
     """A grid tile's imagery and where it sits."""
@@ -995,6 +1061,8 @@ def tile_result(predictor: "Predictor", tile: TileImagery, detections: list[dict
         image_url=f"{tid}.png",
         cohort="point",
     )
+    if release_digest := getattr(predictor, "release_sha256", None):
+        bundle["predictionLayer"]["modelReleaseSha256"] = release_digest
     return {"bundle": bundle, "records": records, "tileId": tid, "city": city, "png": png, "inventory": inventory}
 
 
@@ -1134,9 +1202,9 @@ def parse_point(value: str) -> tuple[float, float]:
 
 
 def latest_complete_run(artifacts: Path) -> str:
-    runs = [p for p in (artifacts / "runs").iterdir() if (p / "COMPLETE").exists()]
+    runs = [p.parent for p in (artifacts / "runs").glob("*/COMPLETE")]
     if not runs:
-        raise SystemExit("no complete run under artifacts/runs; pass --run")
+        raise SystemExit("no complete run under artifacts/runs; select an installed model with --release")
     return max(runs, key=lambda p: (p / "COMPLETE").stat().st_mtime).name
 
 
@@ -1144,7 +1212,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--point", type=parse_point, action="append", required=True, help="LAT,LON; repeat for several tiles")
     parser.add_argument("--artifacts", default="artifacts", help="artifacts root (default: ./artifacts)")
-    parser.add_argument("--run", default=None, help="training run id (default: the newest complete run)")
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument("--release", help="installed immutable model release ID")
+    model.add_argument("--run", default=None, help="training run id (default: the newest complete run)")
     parser.add_argument("--year", type=int, default=None, help="NAIP acquisition year (default: the newest covering the point)")
     parser.add_argument("--city", default=None, help="bundle city code, when the point is in no city's territory")
     parser.add_argument("--min-score", type=float, default=0.1, help="export candidates scoring at least this (default 0.1)")
@@ -1157,10 +1227,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     artifacts = Path(args.artifacts)
-    run = args.run or latest_complete_run(artifacts)
+    run = args.release or args.run or latest_complete_run(artifacts)
     envelopes, territory = city_boxes()
     first_city = args.city or owning_city(*args.point[0], envelopes, territory)
-    predictor = Predictor(artifacts, run, first_city, args.device)
+    predictor = open_predictor(artifacts, run, first_city, args.device, released=bool(args.release))
     stac_url = str(predictor.config["imagery"].get("stac_url") or "https://planetarycomputer.microsoft.com/api/stac/v1")
     threshold = args.threshold if args.threshold is not None else float(predictor.config["evaluation"]["confidence_threshold"])
     coefficient_path = REPO_ROOT / "data" / "raw" / "crown_width_coefficients.csv"

@@ -792,8 +792,13 @@ def run_config(artifacts: Path, run: str, city: str) -> dict[str, Any]:
     config for, only evaluated (Baltimore's `validation-usbal-naip-2023`, a
     review cohort scored by the run), takes that cohort's config, the one the
     Predictor itself loads (`point_predict.city_cohort`)."""
-    from tree_predictions.point_predict import city_cohort, own_cohorts
+    from tree_predictions.point_predict import city_cohort, own_cohorts, release_config, release_directory
 
+    directory = release_directory(artifacts, run)
+    if directory is not None:
+        from urban_tree_ml.model_release import read_release
+
+        return release_config(read_release(directory, verify_weights=False))
     try:
         return json.loads(run_config_path(artifacts, run, city).read_text(encoding="utf-8"))
     except SystemExit:
@@ -843,8 +848,21 @@ def plan(args: argparse.Namespace) -> int:
 
     city = args.city.upper()
     artifacts = Path(args.artifacts)
-    tile_m, run_threshold = run_geometry(artifacts, args.run, city)
-    block = block_tiles(run_chip_pixels(artifacts, args.run, city), args.margin)
+    from tree_predictions.point_predict import release_directory
+
+    if getattr(args, "release", None):
+        args.run = args.release
+    directory = release_directory(artifacts, args.run, required=bool(getattr(args, "release", None)))
+    if directory is not None:
+        from urban_tree_ml.model_release import read_release
+
+        release = read_release(directory, verify_weights=False)
+        pixels = release.chip_pixels
+        tile_m, run_threshold = pixels * release.resolution_m, release.confidence_threshold
+    else:
+        tile_m, run_threshold = run_geometry(artifacts, args.run, city)
+        pixels = run_chip_pixels(artifacts, args.run, city)
+    block = block_tiles(pixels, args.margin)
     if block > MAX_BLOCK_TILES:
         raise SystemExit(f"--margin {args.margin} needs blocks of {block} x {block} tiles; "
                          "pick a margin whose windows tile a few tiles (64 or 128 px of 512)")
@@ -890,6 +908,17 @@ def plan(args: argparse.Namespace) -> int:
         "contextMarginPx": args.margin, "blockTiles": block,
         "skipPlans": [str(path) for path in args.skip_plan or []], "tiles": tiles,
     }
+    if directory is not None:
+        from urban_tree_ml.model_release import digest
+
+        manifest["modelReleaseSha256"] = digest(directory / "release.json")
+    plan_path = out / "plan.json"
+    if plan_path.exists() and (out / "tiles").exists():
+        previous = json.loads(plan_path.read_bytes())
+        if (previous["run"], previous.get("modelReleaseSha256")) != (
+            args.run, manifest.get("modelReleaseSha256")
+        ):
+            raise ValueError("existing prediction tiles belong to a different model; use a new output directory")
     (out / "plan.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     area_km2 = len(tiles) * tile_m * tile_m / 1e6
     print(f"{city}: {len(tiles)} tiles (~{area_km2:.0f} km2) around {len(points)} published trees; "
@@ -1024,6 +1053,8 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
         "imageryVersion": bundle["imageryVersion"],
         "predictionLayer": {
             "runId": bundle["predictionLayer"]["runId"],
+            **{k: bundle["predictionLayer"][k] for k in ("modelReleaseSha256", "checkpointSha256", "taxonomyVersion")
+               if k in bundle["predictionLayer"]},
             "predictions": [
                 {k: p.get(k) for k in (
                     "predictionId", "latitude", "longitude", "genus", "species",
@@ -1037,7 +1068,7 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
 
 
 def predict(args: argparse.Namespace) -> int:
-    from tree_predictions.point_predict import Predictor, predict_block, predict_tile
+    from tree_predictions.point_predict import open_predictor, predict_block, predict_tile, release_directory
 
     out = Path(args.out)
     if args.sync:
@@ -1045,6 +1076,12 @@ def predict(args: argparse.Namespace) -> int:
     manifest = json.loads((out / "plan.json").read_text(encoding="utf-8"))
     city, run = manifest["city"], manifest["run"]
     artifacts = Path(args.artifacts)
+    if expected := manifest.get("modelReleaseSha256"):
+        from urban_tree_ml.model_release import digest
+
+        directory = release_directory(artifacts, run, required=True)
+        if digest(directory / "release.json") != expected:
+            raise ValueError("installed model release differs from plan.json")
     (out / "tiles").mkdir(parents=True, exist_ok=True)
     margin, block = (0, 1) if args.no_context else plan_blocks(manifest)
 
@@ -1073,7 +1110,7 @@ def predict(args: argparse.Namespace) -> int:
         import torch
 
         torch.set_num_threads(args.threads)
-    predictor = Predictor(artifacts, run, city, args.device)
+    predictor = open_predictor(artifacts, run, city, args.device, released=bool(manifest.get("modelReleaseSha256")))
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
@@ -1432,7 +1469,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("plan", help="choose the city's tiles")
     p.add_argument("--city", required=True)
-    p.add_argument("--run", required=True, help="training run id")
+    model = p.add_mutually_exclusive_group(required=True)
+    model.add_argument("--release", help="installed immutable release ID")
+    model.add_argument("--run", help="training run id or installed release ID")
     p.add_argument("--rings", type=int, default=1, help="tiles of margin around the published trees (default 1)")
     p.add_argument("--boundary", default=None, help="GeoJSON polygon(s); keep only tiles centred inside")
     p.add_argument("--fill", action="store_true", help="plan every tile inside --boundary, not only those near published trees")

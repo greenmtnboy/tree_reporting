@@ -134,3 +134,23 @@ test('an area plan skips chips the run already has and refuses a zoomed-out view
   assert.throws(() => planArea(many, new Set(), request), /zoom in/)
   assert.equal(areaSetName('USNYC', 'odd-run'), 'usnyc-odd-run-areas')
 })
+
+test('release-only model is available for prediction without inventing evaluation cohorts', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'imagery-release-'))
+  try {
+    const dir = path.join(root, 'artifacts/releases/test-release')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'release.json'), JSON.stringify({
+      inference_api: 1, release_id: 'test-release', confidence_threshold: 0.12,
+    }))
+    assert.deepEqual(listRuns(root), [])
+    writeFileSync(path.join(dir, 'weights.pt'), '')
+    const [model] = listRuns(root)
+    assert.equal(model.runId, 'test-release')
+    assert.equal(model.checkpoint, true)
+    assert.equal(model.confidenceThreshold, 0.12)
+    assert.deepEqual(model.cohorts, [])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
