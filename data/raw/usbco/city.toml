@@ -1,0 +1,65 @@
+# Baltimore County's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USBCO"
+name = "Baltimore County, MD"
+slug = "baltimore_county"
+center = [-76.6166, 39.4432]
+osm_name = "Baltimore County"
+ecoregion = 339
+ecoregion_name = "Northeast US Coastal forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "nearctic"
+bounds = [39.152, 39.726, -76.901, -76.283]
+territory_note = """
+Baltimore County's own line (boundaries/usbco.json), the Census county layer
+(GEOID 24005): in Maryland the county is the local government for land no
+incorporated place covers, so the Baltimore-metro cities are counties, as
+around DC, and their towns stay inside them. Baltimore city, an independent city, is a hole in it.
+"""
+territory = [[39.1566, 39.7214, -76.8956, -76.2876]]
+municipal_sources = []
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+predicted_staged_with = "USBAL"
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the Baltimore aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+"""
+
+[jobs.osm]
+schedule = "0 30 17 * * SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+memory_mb_note = """
+A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+extract (as USNVA).
+"""
+
+[jobs.landmarks]
+schedule = "0 5 3 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

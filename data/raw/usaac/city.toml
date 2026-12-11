@@ -1,0 +1,65 @@
+# Anne Arundel County's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USAAC"
+name = "Anne Arundel County, MD"
+slug = "anne_arundel_county"
+center = [-76.5609, 38.9917]
+osm_name = "Anne Arundel County"
+ecoregion = 399
+ecoregion_name = "Southeast US conifer savannas"
+usda_zone = 7
+biome = "Temperate Grasslands, Savannas & Shrublands"
+realm = "nearctic"
+bounds = [38.706, 39.242, -76.845, -76.344]
+territory_note = """
+Anne Arundel County's own line (boundaries/usaac.json), the Census county layer
+(GEOID 24003): in Maryland the county is the local government for land no
+incorporated place covers, so the Baltimore-metro cities are counties, as
+around DC, and their towns stay inside them.
+"""
+territory = [[38.711, 39.2374, -76.8404, -76.3494]]
+municipal_sources = []
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+predicted_staged_with = "USBAL"
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the Baltimore aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
+"""
+
+[jobs.osm]
+schedule = "0 0 22 * * SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+memory_mb_note = """
+A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+extract (as USNVA).
+"""
+
+[jobs.landmarks]
+schedule = "0 7 3 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 05:00
+union (tests/test_cloud_jobs.py).
+"""

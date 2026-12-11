@@ -515,6 +515,12 @@ root partial datasource taipei_tree_info extends app_city_trees (
 complete where city = 'TWTPE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/twtpe_tree_info_v{data_version}.parquet`;
 
+root partial datasource anne_arundel_county_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'USAAC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaac_tree_info_v{data_version}.parquet`;
+
 root partial datasource auroraco_tree_info extends app_city_trees ()
 complete where city = 'USACO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaco_tree_info_v{data_version}.parquet`;
@@ -554,6 +560,12 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaus_t
 root partial datasource baltimore_tree_info extends app_city_trees ()
 complete where city = 'USBAL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbal_tree_info_v{data_version}.parquet`;
+
+root partial datasource baltimore_county_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'USBCO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_v{data_version}.parquet`;
 
 root partial datasource belmont_tree_info extends app_city_trees (
     species: ?species,
@@ -760,6 +772,12 @@ root partial datasource hull_tree_info extends app_city_trees (
 )
 complete where city = 'USHUL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushul_tree_info_v{data_version}.parquet`;
+
+root partial datasource howard_county_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'USHWC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushwc_tree_info_v{data_version}.parquet`;
 
 root partial datasource lansing_tree_info extends app_city_trees ()
 complete where city = 'USLAN'
