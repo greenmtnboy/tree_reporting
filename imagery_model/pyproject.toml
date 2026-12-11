@@ -3,12 +3,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "urban-tree-ml"
+name = "tree-reporting-predictions"
 version = "0.1.0"
-description = "Raw overhead imagery to urban tree location, DBH, and taxonomy"
+description = "Apply versioned aerial tree models to reporting inventories"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
+  "urban-tree-ml",
   "duckdb>=1.5.3",
   "numpy>=2.0",
   "pandas>=2.2",
@@ -20,8 +21,6 @@ dependencies = [
   "typer>=0.15",
 ]
 
-[project.scripts]
-urban-tree-ml = "urban_tree_ml.cli:app"
 
 [dependency-groups]
 imagery = [
@@ -53,7 +52,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/urban_tree_ml"]
+packages = ["src/tree_predictions", "src/urban_tree_ml"]
 
 # Lambda A10 hosts currently ship R570 drivers: use CUDA 12.8, not PyPI CUDA 13.
 [[tool.uv.index]]
@@ -62,13 +61,12 @@ url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.uv.sources]
+urban-tree-ml = { git = "https://github.com/arborary-world/models.git", rev = "6028e323518ca66d4f917d718e30c1756c322521", subdirectory = "imagery_model" }
 torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
 torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Tests import the lambda entrypoint scripts (prepare_*.py) directly.
-pythonpath = ["lambda"]
 addopts = "-q"
 
 [tool.ruff]

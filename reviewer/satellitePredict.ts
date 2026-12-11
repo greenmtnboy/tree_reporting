@@ -2,7 +2,7 @@
  * Predict a tile on demand: fetch the NAIP imagery around a latitude/longitude,
  * run the imagery model on it and write its bundle into the tile directory.
  *
- * The work is imagery_model/src/urban_tree_ml/point_predict.py, run through uv;
+ * The work is imagery_model/src/tree_predictions/point_predict.py, run through uv;
  * this only validates the point, runs one prediction at a time (each one loads
  * the model), and reads the JSON summary the script prints last.
  */

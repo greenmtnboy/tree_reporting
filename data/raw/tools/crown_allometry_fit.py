@@ -129,7 +129,6 @@ RAW = HERE.parent
 COEFFICIENTS_CSV = RAW / "crown_width_coefficients.csv"
 # The imagery model's packaged copy: its training labels (crown_size.py) run
 # where data/raw is not shipped. The columns it reads, rewritten with the CSV.
-TRAINING_COPY = RAW.parent.parent / "imagery_model" / "src" / "urban_tree_ml" / "crown_width_coefficients.csv"
 TRAINING_COLUMNS = ["level", "taxon", "family", "scale", "b", "dbh_max_cm", "fit_level", "fit_taxon",
                     "tail_b", "tail_dbh_max_cm"]
 
@@ -342,13 +341,15 @@ def format_row(row: dict) -> dict[str, str]:
     return out
 
 
-def write_csv(rows: list[dict]) -> None:
+def write_csv(rows: list[dict], training_copy: Path | None = None) -> None:
     with COEFFICIENTS_CSV.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow(format_row(row))
-    with TRAINING_COPY.open("w", newline="", encoding="utf-8") as handle:
+    if training_copy is None:
+        return
+    with training_copy.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=TRAINING_COLUMNS, lineterminator="\n", extrasaction="ignore")
         writer.writeheader()
         for row in rows:
@@ -449,6 +450,7 @@ def publish() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--training-copy", type=Path, help="also write the compact training CSV to this explicit path")
     parser.add_argument("--write", action="store_true", help="refit from Tallo and rewrite the CSV")
     parser.add_argument("--tallo", help="path to Tallo.csv (downloaded and cached when omitted)")
     parser.add_argument("--coverage", action="store_true", help="also report coverage against the published rollup (network)")
@@ -465,7 +467,7 @@ def main() -> int:
     conn = duckdb.connect()
     load(conn, tallo_path(args.tallo))
     rows = build_rows(conn)
-    write_csv(rows)
+    write_csv(rows, args.training_copy)
     print(f"wrote {len(rows)} rows to {COEFFICIENTS_CSV.name}", file=sys.stderr)
     report(conn, rows, args.coverage)
     return 0

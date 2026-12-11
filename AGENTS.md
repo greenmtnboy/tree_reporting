@@ -13,7 +13,7 @@ species enrichment, analytics dashboards and an agent chat over the same data.
 | `src/` | The web app: Vite, Vue 3, TypeScript. DuckDB-WASM reads published parquets in the browser; the dashboards and chat compile PreQL through a hosted Trilogy resolver. |
 | `data/` | The Trilogy models and ingest scripts that build those parquets, and `trilogy.toml`, the job table trilogy-cloud runs them from. `website/` publishes the arborary.world feeds (homepage, species, contributors), `world/` the map's geo blocks and `context/` the heat and water sources. `data/raw/` holds the core model, one directory per city (its manifest `city.toml`, ingest, probes and models), `boundaries/` (the cities' real outlines), the shared ingest library and the tests; `osm_staging/`, `overture_staging/`, `canopy_staging/` and `landmark_staging/` the staging jobs. |
 | `reviewer/` | The local reviewer for community submissions and aerial-imagery detections; the only path that publishes a submission. |
-| `imagery_model/` | The tree-detection model over NAIP imagery: training, its export into the reviewer, and the bulk prediction runs (`urban_tree_ml.bulk_predict`) staged as a city's `PREDICTED_{code}` partition. |
+| `imagery_model/` | Consumes the [versioned models package](https://github.com/arborary-world/models) for reviewer exports and bulk prediction runs (`urban_tree_ml.bulk_predict`) staged as a city's `PREDICTED_{code}` partition. |
 | `terraform/` | Infrastructure. |
 | `docs/` | Reference docs (listed under "Where to read next"), plus source surveys, calibration notes and dated handoffs (`*_HANDOFF.md`: history, not reference). |
 

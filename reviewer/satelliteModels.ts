@@ -4,7 +4,7 @@
  *
  * A run is a directory under imagery_model/artifacts/runs with a COMPLETE
  * marker; its cohorts are evaluation/<cohort>/evaluation-metadata.json.  The
- * export is imagery_model/src/urban_tree_ml/tile_bundle_export.py run through
+ * export is imagery_model/src/tree_predictions/tile_bundle_export.py run through
  * uv; this resolves the mosaic it reads and reports the script's progress.
  */
 import { spawn } from 'node:child_process'
@@ -39,9 +39,8 @@ function runsDir(modelDir: string): string {
 /** Complete runs, newest first (the order point_predict's default uses). */
 export function listRuns(modelDir: string): ModelRun[] {
   const dir = runsDir(modelDir)
-  if (!existsSync(dir)) return []
   const runs: (ModelRun & { mtimeMs: number })[] = []
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue
     const runDir = path.join(dir, entry.name)
     const marker = path.join(runDir, 'COMPLETE')
@@ -81,7 +80,30 @@ export function listRuns(modelDir: string): ModelRun[] {
     const mtimeMs = statSync(marker).mtimeMs
     runs.push({ runId: entry.name, completedAt: new Date(mtimeMs).toISOString(), checkpoint, confidenceThreshold: threshold, cohorts, mtimeMs })
   }
-  return runs.sort((a, b) => b.mtimeMs - a.mtimeMs).map(({ mtimeMs: _, ...run }) => run)
+  const listed = runs.sort((a, b) => b.mtimeMs - a.mtimeMs).map(({ mtimeMs: _, ...run }) => run)
+  // Installing a historical or experimental release must preserve the current default.
+  const releases = path.join(modelDir, 'artifacts', 'releases')
+  if (!existsSync(releases)) return listed
+  for (const entry of readdirSync(releases, { withFileTypes: true })) {
+    const folder = path.join(releases, entry.name)
+    const manifest = path.join(folder, 'release.json')
+    if (!entry.isDirectory() || !existsSync(manifest) || !existsSync(path.join(folder, 'weights.pt'))) continue
+    try {
+      const release = readJson(manifest)
+      if (release.inference_api !== 1 || release.release_id !== entry.name) continue
+      const existing = listed.find(run => run.runId === entry.name)
+      if (existing) {
+        existing.checkpoint = true
+        existing.confidenceThreshold ??= release.confidence_threshold
+      } else {
+        listed.push({ runId: entry.name, checkpoint: true, cohorts: [],
+          confidenceThreshold: release.confidence_threshold, completedAt: statSync(manifest).mtime.toISOString() })
+      }
+    } catch {
+      // Incomplete installations cannot be selected.
+    }
+  }
+  return listed
 }
 
 /**
