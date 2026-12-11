@@ -5,9 +5,9 @@
 # ///
 """Freshness probe for Baltimore's tree inventory.
 
-The ingest reads `Foresty/TreeInventory_Public/MapServer/0`, which publishes
+The ingest reads `Forestry/TreeInventory_Public/MapServer/0`, which publishes
 no `editingInfo` and no date column.  The same feature class is served as
-Forestry's editing service, `Foresty/Trees/FeatureServer/0` (same row count,
+Forestry's editing service, `Forestry/Trees/FeatureServer/0` (same row count,
 same OBJECTIDs, 193,007 rows on 2026-11-16), whose layer declares
 `editFieldsInfo` -- `created_date` and `last_edited_date`, stamped by the
 geodatabase on every insert and update.  The probe is the later of the two
@@ -28,7 +28,7 @@ from shared.platforms.arcgis import FeatureLayer, field_max
 from shared.ingest import emit_freshness
 
 EDIT_LAYER = FeatureLayer(
-    "https://gis.baltimorecity.gov/egis/rest/services/Foresty/Trees/FeatureServer/0",
+    "https://baltegis.baltimorecity.gov/mapping/rest/services/Forestry/Trees/FeatureServer/0",
     timeout=60,
 )
 

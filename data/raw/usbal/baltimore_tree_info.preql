@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto usbal_published_data_updated_through <- greatest(usbal_data_updated_through, usbal_community_data_updated_through, usbal_osm_data_updated_through);
+auto usbal_published_data_updated_through <- greatest(usbal_data_updated_through, usbal_community_data_updated_through, usbal_osm_data_updated_through, usbal_satellite_data_updated_through, usbal_predicted_data_updated_through);
 
-key usbal_source enum<string>['BALTIMORE_OPENDATA', 'COMMUNITY_USBAL', 'OSM_USBAL']; # originating dataset for the row
+key usbal_source enum<string>['BALTIMORE_OPENDATA', 'COMMUNITY_USBAL', 'OSM_USBAL', 'SATELLITE_USBAL', 'PREDICTED_USBAL']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,19 @@ root datasource usbal_community_update_time (
     usbal_community_data_updated_through: usbal_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usbal_satellite_update_time (
+    usbal_satellite_data_updated_through: usbal_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# Bulk imagery predictions: the GCS publication time of this city's staged
+# run file (../predicted_update_time.py).
+root datasource usbal_predicted_update_time (
+    usbal_predicted_data_updated_through: usbal_predicted_data_updated_through
+)
+file `../predicted_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -66,9 +80,37 @@ file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbal_
 where (raw_latitude >= 39.1972 and raw_latitude < 39.3723 and raw_longitude >= -76.7116 and raw_longitude < -76.5294);
 
 
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection linked to an inventory tree is absorbed by the shared merge; an
+# unlinked one publishes as its own tree.
+root partial datasource usbal_satellite_tree_info extends tree_partition (
+    data_source: usbal_source,
+    species: ?raw_species,
+)
+complete where city = 'USBAL' and usbal_source = 'SATELLITE_USBAL'
+file `../satellite_tree_info.py`
+where city = 'USBAL';
+
+
+# Bulk aerial-imagery predictions, published without per-tree review (see
+# ../predicted_tree_info.py).  The weakest class in the shared merge: any tree
+# another source has absorbs the prediction and takes none of its values, so
+# these rows only show where nothing else has a tree.  No `source_kept` guard:
+# a new run at a stricter threshold may rightly shed a quarter of them.  Until
+# a run is staged the file is absent and this partition is empty.
+root partial datasource usbal_predicted_tree_info extends tree_partition (
+    data_source: usbal_source,
+    species: ?raw_species,
+)
+complete where city = 'USBAL' and usbal_source = 'PREDICTED_USBAL'
+file `../predicted_tree_info.py`
+where city = 'USBAL';
+
+
 # --- Cross-source dedup and attribute merge --------------------------------
 #
-# Shared: ../tree_dedup.preql groups the three partitions into one cluster per
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
 # tree and picks each canonical attribute across the cluster; this city's grid
 # cell size and its calibration live in DEDUP_CELL_METRES in shared/ingest.py.
 # The per-city lines are the dbh merge, because Boston imputes it, and the

@@ -286,7 +286,7 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Pittsburgh, PA | City of Pittsburgh, Department of Public Works Forestry Division - City of Pittsburgh Trees (WPRDC, CC BY) | https://data.wprdc.org/dataset/city-trees |
 | San Jose, CA | City of San José - Street Tree (ArcGIS, CC BY) | https://data.sanjoseca.gov/dataset/street-tree |
 | Sacramento, CA | City of Sacramento Public Works, Urban Forestry - City Maintained Trees (ArcGIS, City of Sacramento Open Data Terms of Use) | https://www.arcgis.com/home/item.html?id=b9b716e09b5048179ab648bb4518452b |
-| Baltimore, MD | Baltimore City Recreation & Parks, Forestry - Street Tree Inventory (ArcGIS) | https://gis.baltimorecity.gov/egis/rest/services/Foresty/TreeInventory_Public/MapServer/0 |
+| Baltimore, MD | Baltimore City Recreation & Parks, Forestry - Street Tree Inventory (ArcGIS) | https://baltegis.baltimorecity.gov/mapping/rest/services/Forestry/TreeInventory_Public/MapServer/0 |
 | Stoughton | City of Stoughton - Public Tree Inventory (ArcGIS) | https://experience.arcgis.com/experience/f9b95eddac104c708619ccaf4c2c9de0 |
 | Austin, TX | City of Austin - Tree Inventory (Socrata, public domain) | https://data.austintexas.gov/d/wrik-xasw |
 | Houston, TX | City of Houston Parks & Recreation, Urban Forestry - street-tree inventory (ArcGIS) | https://geohwp.houstontx.gov/arcgis/rest/services/03_BaseData_External/Land_Base/FeatureServer/0 |

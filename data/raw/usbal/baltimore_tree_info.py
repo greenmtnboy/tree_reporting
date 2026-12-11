@@ -5,14 +5,16 @@
 # ///
 """Baltimore's street and park tree inventory, from Baltimore City Recreation & Parks Forestry.
 
-Source: `Foresty/TreeInventory_Public/MapServer/0` ("Trees") on the City's
-own ArcGIS Server, gis.baltimorecity.gov -- the service description reads
+Source: `Forestry/TreeInventory_Public/MapServer/0` ("Trees") on the City's
+own ArcGIS Server, baltegis.baltimorecity.gov/mapping (moved there from
+gis.baltimorecity.gov/egis `Foresty/...` by December 2026, when the old
+folder went empty) -- the service description reads
 "Baltimore Street Tree Inventory for map service publishing and data
 sharing".  It is the layer behind Forestry's "Baltimore Tree Inventory" web
 map (ArcGIS item d2cfbbe9a24b4d988de127852e6c26c8, owner
 `baltimore_forestry`), 193,007 rows on 2026-11-16, stored in Maryland State
 Plane feet (wkid 2893) and reprojected to WGS84 by the server.  The same
-feature class is also served as the editing service `Foresty/Trees/
+feature class is also served as the editing service `Forestry/Trees/
 FeatureServer/0` (same row count, same OBJECTIDs); the public layer is read
 because it is the one published for sharing, and the extra editing columns
 (`CONDITION`, 800 `CULTIVAR`s) are not worth depending on an editing
@@ -76,7 +78,7 @@ from shared.ingest import (
 )
 
 LAYER = FeatureLayer(
-    "https://gis.baltimorecity.gov/egis/rest/services/Foresty/TreeInventory_Public/MapServer/0",
+    "https://baltegis.baltimorecity.gov/mapping/rest/services/Forestry/TreeInventory_Public/MapServer/0",
     timeout=180,
 )
 OUT_FIELDS = "OBJECTID,UniqueID,SPP,DBH"

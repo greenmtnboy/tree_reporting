@@ -20,13 +20,15 @@ Marginal table: 6->8 removes 136 duplicates for 115 hidden trees (1.18),
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 BALTIMORE_OPENDATA = "Baltimore Open Data"
 
 [[tree_sources]]
 label = "Baltimore City Recreation & Parks, Forestry - Street Tree Inventory (ArcGIS)"
-url = "https://gis.baltimorecity.gov/egis/rest/services/Foresty/TreeInventory_Public/MapServer/0"
+url = "https://baltegis.baltimorecity.gov/mapping/rest/services/Forestry/TreeInventory_Public/MapServer/0"
 
 [[landmark_sources]]
 label = "Baltimore City Landmark List (CHAP, Open Baltimore); National Park Service - National Register of Historic Places"
