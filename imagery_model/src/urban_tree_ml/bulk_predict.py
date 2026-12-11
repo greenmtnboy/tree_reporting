@@ -67,8 +67,8 @@ dies loses at most the tile it was on:
     Keeps the detections at or above ``--threshold``, drops the second of two
     detections from *different* tiles within ``--seam-radius-m`` (a crown on
     a tile seam is seen from both sides; the merge never joins two
-    predictions, so this is the only place that can), mints stable ``pred-``
-    ids and writes ``<out>/{code}_predicted_staging.parquet`` in the contract
+    predictions, so this is the only place that can), mints each row's ``pred-``
+    id from its model, imagery and position (``prediction_id``) and writes ``<out>/{code}_predicted_staging.parquet`` in the contract
     the ingest documents.  ``--from-bundles DIR`` assembles reviewer tile
     bundles instead, for a pilot over tiles already exported.
 
@@ -99,6 +99,12 @@ Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
     back.  ``mask --city CODE --out DIR`` applies the masks to the published
     staged file as it is (``--staged`` for another), for a mask added after
     the city was published; ``upload --out DIR --city CODE`` then stages it.
+
+``remint``
+    Rewrites a staged file (``--staged``, default the published one) with
+    every id minted from its row in the current format, nothing else changed
+    but the masks applied; ``upload`` then stages it.  For moving a city off
+    the old hashed ids without predicting again.
 
 ``overview``
     Writes ``<out>/overview.json`` for the reviewer's map: every planned
@@ -155,6 +161,7 @@ import itertools
 import json
 import math
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -241,9 +248,163 @@ def dilate(indices: Iterable[tuple[int, int]], rings: int = 1) -> set[tuple[int,
     return out
 
 
-def prediction_id(run_id: str, imagery_version: str, chip_id: str, prediction: str) -> str:
-    digest = hashlib.sha1(f"{run_id}|{imagery_version}|{chip_id}|{prediction}".encode("utf-8")).hexdigest()
-    return f"{ID_PREFIX}{digest[:20]}"
+# ---------------------------------------------------------------------------
+# Prediction ids
+# ---------------------------------------------------------------------------
+#
+# A prediction's id names what made it and where it is:
+#
+#     pred-{model}{imagery}-{cell}     e.g. pred-4ab2n22-0744zky4dx9z
+#
+# ``model`` is the first four hex digits of sha1(run_id); ``imagery`` the
+# imagery family's initial and two-digit year (``naip2022-...`` -> ``n22``);
+# ``cell`` the Web Mercator z28 cell of the detection's own position (the staged
+# latitude/longitude, before any position correction), as its Morton (z-order)
+# code in twelve lower-case Crockford base32 digits.  So the same model on the
+# same imagery mints the same id for the same detection on every run, and two
+# detections near each other share a long id prefix.
+#
+# Why: the published blocks and projections are mostly tree_id, and the old
+# ``pred-`` + 20 hex digits of sha1(run|imagery|chip|prediction) were 80 bits
+# of noise a row that no encoding can shrink.  Measured on the 22 world blocks
+# around San Francisco and Baltimore (2026-12-10, 1.65M predictions of 1.91M
+# rows): tree_id 20.6 MB -> 8.8 MB, the blocks 39.9 MB -> 28.2 MB (-29%).
+# The id stays 25 characters, so the worker's string heap does not grow.
+#
+# Unique: a z28 cell is 15 cm a side at the equator (11 cm in Boston), and
+# detections of one run on one year's imagery are never closer than 0.6 m
+# (peak suppression within a tile, seam dedup across tiles; 14M staged rows of
+# four cities, 2026-12-10).  mint_ids refuses a file where two rows share an
+# id rather than publishing either.
+
+#: The Web Mercator zoom of the cell a prediction id names.
+ID_ZOOM = 28
+#: Base32 digits of the cell's 2 * ID_ZOOM-bit Morton code.
+ID_CELL_DIGITS = (2 * ID_ZOOM + 4) // 5
+CROCKFORD = "0123456789abcdefghjkmnpqrstvwxyz"
+MODEL_CODE_DIGITS = 4
+_IMAGERY = re.compile(r"^([a-z]+)(\d{4})(?:-|$)")
+_MERCATOR_MAX_LAT = 85.05112878
+
+
+def model_code(run_id: str) -> str:
+    """The run's four-hex-digit code in its predictions' ids."""
+    return hashlib.sha1(str(run_id).encode("utf-8")).hexdigest()[:MODEL_CODE_DIGITS]
+
+
+def imagery_code(imagery_version: str) -> str:
+    """``naip2022-ada3b894f962`` -> ``n22``: the family's initial and the year.
+    The scene hash is left out: one year's tiles of a place come from one
+    scene, and a re-cut of the same flight should keep its detections' ids."""
+    match = _IMAGERY.match(str(imagery_version))
+    if not match:
+        raise ValueError(f"imagery version {imagery_version!r} is not <family><year>[-...]")
+    return f"{match.group(1)[0]}{match.group(2)[2:]}"
+
+
+def _spread_bits(v):
+    """Each of the low 32 bits of *v* (uint64) moved to an even position."""
+    import numpy as np
+
+    v = v & np.uint64(0x00000000FFFFFFFF)
+    for shift, mask in ((16, 0x0000FFFF0000FFFF), (8, 0x00FF00FF00FF00FF), (4, 0x0F0F0F0F0F0F0F0F),
+                        (2, 0x3333333333333333), (1, 0x5555555555555555)):
+        v = (v | (v << np.uint64(shift))) & np.uint64(mask)
+    return v
+
+
+def _compact_bits(v):
+    """The inverse of _spread_bits: the even bits of *v*, packed."""
+    import numpy as np
+
+    v = v & np.uint64(0x5555555555555555)
+    for shift, mask in ((1, 0x3333333333333333), (2, 0x0F0F0F0F0F0F0F0F), (4, 0x00FF00FF00FF00FF),
+                        (8, 0x0000FFFF0000FFFF), (16, 0x00000000FFFFFFFF)):
+        v = (v | (v >> np.uint64(shift))) & np.uint64(mask)
+    return v
+
+
+def cell_codes(latitudes, longitudes, zoom: int = ID_ZOOM) -> list[str]:
+    """The z-order code of each position's Web Mercator cell at *zoom*."""
+    import numpy as np
+
+    lat = np.clip(np.asarray(latitudes, dtype=np.float64), -_MERCATOR_MAX_LAT, _MERCATOR_MAX_LAT)
+    lon = np.asarray(longitudes, dtype=np.float64)
+    if not (np.isfinite(lat).all() and np.isfinite(lon).all()):
+        raise ValueError("a prediction without a finite position has no id")
+    n = float(2 ** zoom)
+    x = np.clip(np.floor((lon + 180.0) / 360.0 * n), 0, n - 1).astype(np.uint64)
+    s = np.sin(np.radians(lat))
+    y = np.clip(np.floor((0.5 - np.log((1 + s) / (1 - s)) / (4 * np.pi)) * n), 0, n - 1).astype(np.uint64)
+    z = (_spread_bits(x) << np.uint64(1)) | _spread_bits(y)
+    digits = (2 * zoom + 4) // 5
+    idx = np.stack([(z >> np.uint64(5 * k)) & np.uint64(31) for k in range(digits - 1, -1, -1)], axis=1)
+    chars = np.array(list(CROCKFORD))[idx.astype(np.intp)]
+    return chars.view(f"<U{digits}").ravel().tolist() if len(chars) else []
+
+
+def decode_cell(code: str, zoom: int = ID_ZOOM) -> tuple[float, float]:
+    """(latitude, longitude) of the centre of the cell *code* names: for reading an id."""
+    import numpy as np
+
+    z = 0
+    for ch in code:
+        z = z * 32 + CROCKFORD.index(ch)
+    x = int(_compact_bits(np.uint64(z) >> np.uint64(1)))
+    y = int(_compact_bits(np.uint64(z)))
+    n = 2 ** zoom
+    lon = (x + 0.5) / n * 360.0 - 180.0
+    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + 0.5) / n))))
+    return lat, lon
+
+
+def prediction_ids(run_ids, imagery_versions, latitudes, longitudes) -> list[str]:
+    """The id of each (run, imagery, position)."""
+    prefixes: dict[tuple[str, str], str] = {}
+    out = []
+    for run, imagery, cell in zip(run_ids, imagery_versions, cell_codes(latitudes, longitudes)):
+        key = (run, imagery)
+        if key not in prefixes:
+            prefixes[key] = f"{ID_PREFIX}{model_code(run)}{imagery_code(imagery)}-"
+        out.append(prefixes[key] + cell)
+    return out
+
+
+def prediction_id(run_id: str, imagery_version: str, latitude: float, longitude: float) -> str:
+    return prediction_ids([run_id], [imagery_version], [latitude], [longitude])[0]
+
+
+def parse_prediction_id(tree_id: str) -> dict[str, Any]:
+    """What an id says: its model code, imagery code and cell centre."""
+    head, _, cell = tree_id.removeprefix(ID_PREFIX).partition("-")
+    lat, lon = decode_cell(cell)
+    return {"model": head[:MODEL_CODE_DIGITS], "imagery": head[MODEL_CODE_DIGITS:],
+            "latitude": lat, "longitude": lon}
+
+
+class DuplicatePredictionIds(ValueError):
+    pass
+
+
+def mint_ids(table):
+    """*table* (staged) with every tree_id minted from its own row, refusing two
+    rows that share one."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
+    ids = pa.array(prediction_ids(
+        table.column("run_id").to_pylist(), table.column("imagery_version").to_pylist(),
+        table.column("latitude").to_numpy(zero_copy_only=False),
+        table.column("longitude").to_numpy(zero_copy_only=False),
+    ), type=pa.string())
+    counts = pc.value_counts(ids)
+    repeated = counts.filter(pc.greater(counts.field("counts"), 1))
+    if len(repeated):
+        shown = ", ".join(str(v["values"]) for v in repeated.to_pylist()[:5])
+        raise DuplicatePredictionIds(
+            f"{len(repeated)} prediction ids name more than one row ({shown}): two detections of one "
+            f"run and imagery within one z{ID_ZOOM} cell; drop the duplicates before writing")
+    return table.set_column(table.schema.get_field_index("tree_id"), "tree_id", ids)
 
 
 def rows_from_bundle(bundle: dict[str, Any]) -> list[dict[str, Any]]:
@@ -254,7 +415,7 @@ def rows_from_bundle(bundle: dict[str, Any]) -> list[dict[str, Any]]:
     for p in layer.get("predictions") or []:
         crown = p.get("modelCrownWidthM") if p.get("modelCrownWidthMethod") == MODEL_CROWN_METHOD else None
         rows.append({
-            "tree_id": prediction_id(run_id, version, chip, str(p["predictionId"])),
+            "tree_id": prediction_id(run_id, version, float(p["latitude"]), float(p["longitude"])),
             "city": str(bundle["city"]).upper(),
             "latitude": float(p["latitude"]),
             "longitude": float(p["longitude"]),
@@ -578,10 +739,16 @@ def apply_masks(table, masks: list[dict[str, Any]]):
 
 
 def write_masked(table, target: Path, masks: list[dict[str, Any]], out: Path) -> int:
-    """Write *table* minus the masked rows to *target*; the counts go to <out>/mask.json."""
+    """Write *table* minus the masked rows to *target*, every id minted from its
+    row (mint_ids: a base from before the current id format is re-minted, and a
+    collision refuses the file); the counts go to <out>/mask.json."""
     import pyarrow.parquet as pq
 
     table, dropped = apply_masks(table, masks)
+    try:
+        table = mint_ids(table)
+    except DuplicatePredictionIds as error:
+        raise SystemExit(str(error)) from error
     pq.write_table(table, target)
     (out / "mask.json").write_text(json.dumps({"dropped": dropped, "rows": len(table)}, indent=1) + "\n",
                                    encoding="utf-8")
@@ -1043,16 +1210,28 @@ def assemble(args: argparse.Namespace) -> int:
 def mask(args: argparse.Namespace) -> int:
     """Apply the masks to a staged file as it is, without predicting or assembling:
     for a mask added after the city's file was published."""
+    return restage(args, require_masks=True, base_name="mask-base.parquet")
+
+
+def remint(args: argparse.Namespace) -> int:
+    """Rewrite a staged file as it is, every id minted from its row: moves a file
+    from an older id format to the current one without predicting again.  The
+    masks apply as on every write.  ``upload`` then freezes confirmed
+    predictions (their old ids retire) and stages it."""
+    return restage(args, require_masks=False, base_name="remint-base.parquet")
+
+
+def restage(args: argparse.Namespace, *, require_masks: bool, base_name: str) -> int:
     import pyarrow.parquet as pq
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     city = args.city.upper()
     masks = load_masks(city, args.masks)
-    if not masks:
+    if require_masks and not masks:
         raise SystemExit(f"no masks for {city} under {args.masks}")
     source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.staged == "published" else args.staged
-    base_path = out / "mask-base.parquet"
+    base_path = out / base_name
     fetch_base(source, base_path)
     base = conform_staged(pq.read_table(base_path))
     target = out / f"{city.lower()}_predicted_staging.parquet"
@@ -1310,6 +1489,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="the staged parquet to mask: a path, a URL, or 'published' (default)")
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
+    p = sub.add_parser("remint", help="rewrite a staged file with every id in the current format")
+    p.add_argument("--out", required=True)
+    p.add_argument("--city", required=True)
+    p.add_argument("--staged", default="published", metavar="BASE",
+                   help="the staged parquet to rewrite: a path, a URL, or 'published' (default)")
+    p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
+
     p = sub.add_parser("overview", help="write overview.json for the reviewer's map")
     p.add_argument("--out", required=True)
 
@@ -1332,7 +1518,8 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     return {
-        "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "overview": overview,
+        "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "remint": remint,
+        "overview": overview,
         "sync": sync, "run-bundle": run_bundle, "upload": upload,
     }[args.step](args)
 
