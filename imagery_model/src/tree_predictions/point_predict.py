@@ -525,8 +525,29 @@ def read_pool():
     if _READ_POOL is None:
         from concurrent.futures import ThreadPoolExecutor
 
-        _READ_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="imagery-read")
+        _READ_POOL = ThreadPoolExecutor(max_workers=READ_THREADS, thread_name_prefix="imagery-read")
     return _READ_POOL
+
+
+#: Imagery reads in flight at once, across every block being fetched (more
+#: and Planetary Computer rate-limits the STAC searches).  A read
+#: is a STAC search and COG range requests (or a cached tile's decode), and
+#: GDAL releases the interpreter for both, so this is network concurrency.
+READ_THREADS = 8
+_FETCH_POOL = None
+
+
+def fetch_pool(workers: int):
+    """Threads that fetch whole blocks ahead of the GPU (``fetch_block``); one
+    pool for the process, never shut down, for read_pool's reason.  Separate
+    from read_pool: a fetch waits on reads, and sharing one pool would let
+    fetches fill it and wait on reads that can never start."""
+    global _FETCH_POOL
+    if _FETCH_POOL is None or _FETCH_POOL._max_workers < workers:
+        from concurrent.futures import ThreadPoolExecutor
+
+        _FETCH_POOL = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="block-fetch")
+    return _FETCH_POOL
 
 
 def context_image(image, cache_dir: Path, *, crs: str, west: float, north: float, pixels: int,
@@ -1124,6 +1145,59 @@ def predict_tile(
     )
 
 
+@dataclass(frozen=True)
+class FetchedBlock:
+    """A block's imagery, read and ready for the model (``fetch_block``)."""
+    loaded: dict[tuple[int, int], TileImagery]
+    cities: dict[tuple[int, int], str | None]
+    image: Any  # block_image's array, or None when no tile of the block is live
+
+
+def fetch_block(
+    predictor: "Predictor",
+    wanted: dict[tuple[int, int], tuple[float, float]],
+    *,
+    tiles: int,
+    margin: int,
+    artifacts: Path,
+    year: int | None,
+    stac_url: str,
+    city: str | None,
+    envelopes: dict[str, Box],
+    territory: dict[str, tuple[Box, ...]],
+    epsg_hint: int | None = None,
+) -> FetchedBlock:
+    """Everything ``predict_block`` reads for a block: each wanted tile (all at
+    once, on read_pool), the city each belongs to, and the block's image with
+    its ring of neighbours.  No model: a caller runs this ahead of the GPU.
+
+    Call it from any thread but read_pool's own: it waits on read_pool."""
+    positions = list(wanted)
+
+    def load(position: tuple[int, int]) -> TileImagery:
+        lat, lon = wanted[position]
+        return load_tile(predictor, lat, lon, artifacts=artifacts, year=year, stac_url=stac_url,
+                         epsg_hint=epsg_hint)
+
+    loaded = dict(zip(positions, read_pool().map(load, positions)))
+    cities = {
+        position: tile_city(loaded[position], *wanted[position], city, envelopes, territory)
+        for position in positions
+    }
+    live = [position for position in positions if cities[position] is not None]
+    if not live:
+        return FetchedBlock(loaded, cities, None)
+    (column, row), first = live[0], loaded[live[0]]
+    tile_m = predictor.chip_pixels * predictor.resolution_m
+    image = block_image(
+        {position: tile.image for position, tile in loaded.items()}, first.cache_dir, crs=first.crs,
+        west=first.west - column * tile_m, north=first.north + row * tile_m, tiles=tiles,
+        pixels=predictor.chip_pixels, margin=margin, resolution_m=predictor.resolution_m,
+        bands=predictor.bands, stac_url=stac_url,
+    )
+    return FetchedBlock(loaded, cities, image)
+
+
 def predict_block(
     predictor: "Predictor",
     wanted: dict[tuple[int, int], tuple[float, float]],
@@ -1143,6 +1217,7 @@ def predict_block(
     readers: "dict[str, InventoryReader] | None",
     epsg_hint: int | None = None,
     render: bool = True,
+    fetched: "FetchedBlock | None" = None,
 ) -> dict[tuple[int, int], dict[str, Any] | None]:
     """``predict_tile`` in context for several tiles of one block at once.
 
@@ -1152,28 +1227,20 @@ def predict_block(
     cores tile it (``block_tiles``), so its tiles share windows instead of
     each running four of their own.  Each tile's result is what
     ``predict_tile`` returns, None included.
+
+    *fetched* is the block's imagery from ``fetch_block``, read ahead by a
+    caller that keeps the GPU busy while the next blocks download; without it
+    the block is fetched here.
     """
-    loaded = {
-        position: load_tile(predictor, lat, lon, artifacts=artifacts, year=year, stac_url=stac_url,
-                            epsg_hint=epsg_hint)
-        for position, (lat, lon) in wanted.items()
-    }
-    cities = {
-        position: tile_city(loaded[position], *wanted[position], city, envelopes, territory)
-        for position in wanted
-    }
+    if fetched is None:
+        fetched = fetch_block(predictor, wanted, tiles=tiles, margin=margin, artifacts=artifacts, year=year,
+                              stac_url=stac_url, city=city, envelopes=envelopes, territory=territory,
+                              epsg_hint=epsg_hint)
+    loaded, cities, image = fetched.loaded, fetched.cities, fetched.image
     results: dict[tuple[int, int], dict[str, Any] | None] = {position: None for position in wanted}
     live = [position for position in wanted if cities[position] is not None]
     if not live:
         return results
-    (column, row), first = live[0], loaded[live[0]]
-    tile_m = predictor.chip_pixels * predictor.resolution_m
-    image = block_image(
-        {position: tile.image for position, tile in loaded.items()}, first.cache_dir, crs=first.crs,
-        west=first.west - column * tile_m, north=first.north + row * tile_m, tiles=tiles,
-        pixels=predictor.chip_pixels, margin=margin, resolution_m=predictor.resolution_m,
-        bands=predictor.bands, stac_url=stac_url,
-    )
     detections = predictor.predict_block(
         image, margin, {position: loaded[position].chip_id for position in live}, min_score,
     )

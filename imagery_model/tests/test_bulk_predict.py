@@ -108,6 +108,20 @@ def test_predict_waits_out_a_network_failure_and_predicts_the_same_tile(tmp_path
     assert record["status"] == "ok" and record["context"] is True
 
 
+@pytest.mark.parametrize("message", [
+    "Request rate limited or blocked. Slow down, or contact planetarycomputer@microsoft.com",
+    "HREF: 'https://planetarycomputer.microsoft.com/api/stac/v1/' does not resolve to a STAC object",
+])
+def test_predict_waits_out_a_throttled_imagery_service(tmp_path, monkeypatch, message):
+    _plan(tmp_path, 1)
+    calls = _fake_predict(monkeypatch, [RuntimeError(message), None])
+    sleeps = []
+    monkeypatch.setattr(bulk_predict.time, "sleep", sleeps.append)
+    assert bulk_predict.main(["predict", "--out", str(tmp_path)]) == 0
+    assert len(calls) == 2 and sleeps == [bulk_predict.NETWORK_RETRY_S]
+    assert json.loads((tmp_path / "tiles" / "0_1.json").read_text())["status"] == "ok"
+
+
 def test_predict_ends_the_batch_without_records_when_the_network_outlasts_it(tmp_path, monkeypatch):
     _plan(tmp_path, 2)
     _fake_predict(monkeypatch, [OSError("getaddrinfo failed")])
@@ -695,13 +709,22 @@ def test_predict_works_a_planned_block_at_a_time(tmp_path, monkeypatch):
     monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({}, {}))
     calls = []
 
-    def predict_block(predictor, wanted, *, tiles, margin, **kwargs):
+    def predict_block(predictor, wanted, *, tiles, margin, fetched=None, **kwargs):
         calls.append((dict(wanted), tiles, margin, kwargs["render"]))
+        fetches.append(fetched)
         if len(wanted) == 1:
             raise ValueError("bad block")
         return {position: (None if position == (0, 0) else {"bundle": bundle()}) for position in wanted}
 
+    fetches = []
+
+    def fetch_block(predictor, wanted, **kwargs):
+        if len(wanted) == 1:
+            raise OSError("read failed")  # the block is fetched again, synchronously, by predict_block
+        return ("fetched", tuple(sorted(wanted)))
+
     monkeypatch.setattr(point_predict, "predict_block", predict_block)
+    monkeypatch.setattr(point_predict, "fetch_block", fetch_block)
     monkeypatch.setattr(point_predict, "predict_tile", lambda *a, **k: pytest.fail("predicted a tile alone"))
 
     assert bulk_predict.main(["predict", "--out", str(tmp_path)]) == 0
@@ -716,6 +739,32 @@ def test_predict_works_a_planned_block_at_a_time(tmp_path, monkeypatch):
     assert read("0_2.json")["status"] == "skipped"           # position (0, 0): no imagery
     assert read("1_1.json") == {"status": "ok"}
     assert read("3_0.json") == {"status": "error", "error": "ValueError: bad block"}
+    # The first block's imagery was read ahead; the second's read failed and
+    # predict_block was left to fetch it itself.
+    assert fetches == [("fetched", tuple(sorted(first))), None]
+
+
+def test_predict_without_prefetch_fetches_in_predict_block(tmp_path, monkeypatch):
+    from tree_predictions import point_predict
+
+    tiles = [{"i": i, "j": j, "lat": 42.0 + j, "lon": -71.0 + i} for i in range(3) for j in range(3)]
+    (tmp_path / "plan.json").write_text(json.dumps({
+        "city": "USBOS", "run": "run", "epsg": 26919, "tileM": 153.6, "runThreshold": 0.35,
+        "contextMarginPx": 64, "blockTiles": 3, "tiles": tiles,
+    }))
+    predictor = type("P", (), {"config": {"imagery": {}}, "chip_pixels": 512})
+    monkeypatch.setattr(point_predict, "Predictor", lambda *a, **k: predictor())
+    monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({}, {}))
+    monkeypatch.setattr(point_predict, "fetch_block", lambda *a, **k: pytest.fail("read ahead with --prefetch 0"))
+    seen = []
+
+    def predict_block(predictor, wanted, *, fetched=None, **kwargs):
+        seen.append(fetched)
+        return {position: {"bundle": bundle()} for position in wanted}
+
+    monkeypatch.setattr(point_predict, "predict_block", predict_block)
+    assert bulk_predict.main(["predict", "--out", str(tmp_path), "--prefetch", "0"]) == 0
+    assert seen == [None]
 
 
 def test_a_plan_records_its_margin_and_refuses_one_that_tiles_nothing_small(tmp_path, monkeypatch):
