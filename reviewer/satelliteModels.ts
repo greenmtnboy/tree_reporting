@@ -4,7 +4,7 @@
  *
  * A run is a directory under imagery_model/artifacts/runs with a COMPLETE
  * marker; its cohorts are evaluation/<cohort>/evaluation-metadata.json.  The
- * export is imagery_model/src/urban_tree_ml/tile_bundle_export.py run through
+ * export is imagery_model/src/tree_predictions/tile_bundle_export.py run through
  * uv; this resolves the mosaic it reads and reports the script's progress.
  */
 import { spawn } from 'node:child_process'

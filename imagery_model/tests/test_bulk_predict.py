@@ -4,8 +4,8 @@ from pathlib import Path
 import pyarrow.parquet as pq
 import pytest
 
-from urban_tree_ml import bulk_predict
-from urban_tree_ml.bulk_predict import (
+from tree_predictions import bulk_predict
+from tree_predictions.bulk_predict import (
     STAGED_COLUMNS,
     dilate,
     drop_seam_duplicates,
@@ -15,11 +15,11 @@ from urban_tree_ml.bulk_predict import (
     tile_index,
     utm_epsg,
 )
-from urban_tree_ml.point_predict import grid_tile_origin
+from tree_predictions.point_predict import grid_tile_origin
 
 
 def test_refresh_imagery_is_explicit_and_resumable(tmp_path):
-    from urban_tree_ml.point_predict import IMAGERY_CACHE_VERSION
+    from tree_predictions.point_predict import IMAGERY_CACHE_VERSION
 
     path = tmp_path / "tile.json"
     assert bulk_predict.prediction_pending(path)
@@ -73,7 +73,7 @@ def _plan(out: Path, tiles: int) -> None:
 
 
 def _fake_predict(monkeypatch, outcomes):
-    from urban_tree_ml import point_predict
+    from tree_predictions import point_predict
 
     class Predictor:
         config = {"imagery": {}}
@@ -502,7 +502,7 @@ def test_assemble_patches_onto_a_base_file(tmp_path):
 def test_a_city_trained_on_named_flights_takes_its_own_cohort_and_config(tmp_path):
     """DC's cohorts are named by flight (validation-uswas-naip-2025); a suffix
     match missed them and predicted with the run's first cohort, Boston's."""
-    from urban_tree_ml.point_predict import city_cohort
+    from tree_predictions.point_predict import city_cohort
 
     names = ["train-usbos-naip-2021-review-4d8f", "train-uswas-naip-2025-review-ff66",
              "validation-usbos", "validation-usbos-naip-2025", "validation-uswas-naip-2023",
@@ -549,7 +549,7 @@ def test_a_fine_tune_predicts_with_its_own_checkpoint_not_its_parents(tmp_path):
     """v19 evaluates its parent too (parent-validation-usbos names v17's
     checkpoint) and that cohort sorts first; neither predict nor the run bundle
     may pick it."""
-    from urban_tree_ml.point_predict import own_cohorts
+    from tree_predictions.point_predict import own_cohorts
 
     run = tmp_path / "runs" / "r19"
     for cohort, owner, ckpt in (("parent-validation-usbos", "r17", "000-0000282.ckpt"),
@@ -585,7 +585,7 @@ def test_a_shard_is_k_of_n():
 
 
 def test_predict_takes_only_its_shards_tiles(tmp_path, monkeypatch):
-    from urban_tree_ml import point_predict
+    from tree_predictions import point_predict
 
     tiles = [{"i": i, "j": 0, "lat": 42.3, "lon": -71.0 + i * 0.001} for i in range(8)]
     (tmp_path / "plan.json").write_text(json.dumps({
@@ -628,7 +628,7 @@ def test_a_shard_never_splits_a_block():
 
 
 def test_predict_works_a_planned_block_at_a_time(tmp_path, monkeypatch):
-    from urban_tree_ml import point_predict
+    from tree_predictions import point_predict
 
     tiles = [{"i": i, "j": j, "lat": 42.0 + j, "lon": -71.0 + i} for i in range(3) for j in range(3)]
     tiles.append({"i": 3, "j": 0, "lat": 42.0, "lon": -68.0})
@@ -688,7 +688,7 @@ def test_a_plan_records_its_margin_and_refuses_one_that_tiles_nothing_small(tmp_
 
 
 def test_a_city_stages_the_towns_carved_out_of_it(tmp_path):
-    from urban_tree_ml.point_predict import staged_family
+    from tree_predictions.point_predict import staged_family
 
     ingest = tmp_path / "ingest.py"
     ingest.write_text('PREDICTED_STAGED_WITH: dict[str, str] = {"USNWT": "USBOS", "USCAN": "USBOS"}\n')

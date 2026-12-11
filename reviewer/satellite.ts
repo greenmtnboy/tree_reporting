@@ -10,7 +10,7 @@
  * (`satellite/published_trees.ndjson` + `satellite/manifest.json`), exactly
  * as approval is for photo submissions in server.ts.
  *
- * Bundles are produced by `imagery_model/src/urban_tree_ml/tile_bundle_export.py`
+ * Bundles are produced by `imagery_model/src/tree_predictions/tile_bundle_export.py`
  * and read from `SATELLITE_TILE_DIR` (default: reviewer/fixtures/tiles) and
  * every directory below it, one tile set per subdirectory.
  * The contract is `TilePredictionBundle` below; `assertBundle` refuses what

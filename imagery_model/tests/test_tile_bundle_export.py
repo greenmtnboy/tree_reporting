@@ -3,11 +3,12 @@ contract the reviewer refuses."""
 
 from __future__ import annotations
 
+import json
 import math
 
 import pytest
 
-from urban_tree_ml import tile_bundle_export as export
+from tree_predictions import tile_bundle_export as export
 
 # SF's 2022 NAIP mosaic: EPSG:26910, 0.6 m pixels, origin at (538308, 4185438).
 RASTER_AFFINE = (0.6, 0.0, 538308.0, 0.0, -0.6, 4185438.0)
@@ -214,3 +215,21 @@ def test_validate_bundle_refuses_what_the_reviewer_refuses():
     bundle["schemaVersion"] = 2
     with pytest.raises(ValueError, match="schema version"):
         export.validate_bundle(bundle)
+
+
+@pytest.mark.parametrize('override',[False,True])
+def test_export_never_substitutes_latest_mosaic_for_missing_evaluation(tmp_path,override):
+    from tree_predictions.tile_bundle_export import main
+    evaluation=tmp_path/'runs/v20/evaluation/train-usbos'
+    evaluation.mkdir(parents=True)
+    (tmp_path/'chips/fixture').mkdir(parents=True)
+    config=dict(inventory=dict(city='USBOS'),dataset='fixture',imagery=dict(local_raster='/remote/imagery/usbos/2021/imagery.vrt'))
+    (evaluation/'evaluation-metadata.json').write_text(json.dumps(dict(config=config)))
+    (evaluation/'taxonomy.json').write_text('{}')
+    latest=tmp_path/'imagery/usbos/2025/imagery.vrt'
+    latest.parent.mkdir(parents=True);latest.write_text('different year')
+    args=['--artifacts',str(tmp_path),'--run','v20','--cohort','train-usbos','--out',str(tmp_path/'out')]
+    if override:args+=['--raster',str(latest)]
+    with pytest.raises(SystemExit,match='Exact evaluation imagery unavailable'):
+        main(args)
+    assert not (tmp_path/'out').exists()

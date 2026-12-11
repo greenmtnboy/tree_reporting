@@ -193,7 +193,7 @@ the slider starts (the run's `confidence_threshold` otherwise).
 
 **Predict at** on the tile list fetches the newest NAIP imagery around any
 latitude/longitude, runs the model on it and adds the tile to the list
-(`imagery_model/src/urban_tree_ml/point_predict.py`, about 20 s, one at a
+(`imagery_model/src/tree_predictions/point_predict.py`, about 20 s, one at a
 time) with the selected run, writing to a `points-<run>` set. Tiles sit on a
 half-tile grid, so nearby points reuse a tile, and they carry current trees
 from every city whose envelope they meet. `SATELLITE_THRESHOLD` and

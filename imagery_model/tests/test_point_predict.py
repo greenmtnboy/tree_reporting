@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from urban_tree_ml import point_predict
-from urban_tree_ml.point_predict import (
+from tree_predictions import point_predict
+from tree_predictions.point_predict import (
     MultiInventory,
     cities_meeting,
     city_boxes,

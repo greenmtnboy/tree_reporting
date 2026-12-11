@@ -35,7 +35,7 @@ const storageBucket = process.env.FIREBASE_STORAGE_BUCKET ?? 'sf-tree-reporting-
 const publishedBucketName = process.env.PUBLISHED_BUCKET ?? 'sf-tree-reporting-published'
 const port = Number(process.env.REVIEWER_PORT ?? 4174)
 // Tile bundles for the satellite page, written by
-// imagery_model/src/urban_tree_ml/tile_bundle_export.py.  The committed
+// imagery_model/src/tree_predictions/tile_bundle_export.py.  The committed
 // fixtures are two real tiles, one per wired city, so the page works on a
 // fresh clone; point this at an export directory for a review session.
 const tileDir = process.env.SATELLITE_TILE_DIR ?? path.join(import.meta.dirname, 'fixtures', 'tiles')

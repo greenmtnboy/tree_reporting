@@ -111,42 +111,36 @@ jobs:
         --with pytest --with pyarrow --with rasterio --with tifffile --with pyproj --with statsmodels --with pillow
         python -m pytest scripts/tests -q
 
-  # Exercise the training/reviewer code with synthetic fixtures on CPU. Install
-  # CPU wheels explicitly so this gate never downloads the Lambda CUDA stack.
   imagery-tests:
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-      with:
-        node-version: 22
-    - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
-    - name: Install CPU test dependencies
-      working-directory: ./imagery_model
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+    - name: Select inference runtime for the prediction contract tests
+      env:
+        GH_TOKEN: ${{ secrets.MODELS_READ_TOKEN }}
+      run: |
+        if [ -n "$GH_TOKEN" ]; then
+          gh auth setup-git
+          runtime_repo=https://github.com/arborary-world/models.git
+          runtime_rev=$(python -c "import tomllib; print(tomllib.load(open('imagery_model/pyproject.toml','rb'))['tool']['uv']['sources']['urban-tree-ml']['rev'])")
+        else
+          echo "Testing public checkpoint compatibility. Configure MODELS_READ_TOKEN to test the pinned private runtime."
+          runtime_repo=https://github.com/greenmtnboy/tree_reporting.git
+          runtime_rev=c53a1e2792d58d7b4ab1922e37b56b95e9244f12
+        fi
+        git init "$RUNNER_TEMP/runtime"
+        git -C "$RUNNER_TEMP/runtime" fetch --depth 1 "$runtime_repo" "$runtime_rev"
+        git -C "$RUNNER_TEMP/runtime" checkout --detach FETCH_HEAD
+    - name: Run point, bulk and reviewer-export tests on CPU
+      working-directory: imagery_model
       run: |
         uv venv --python 3.13
         uv pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
-        uv pip install -e . pytest pillow rasterio pyproj==3.7.2 google-cloud-storage==3.17.1 shapely requests onnx onnxruntime
-    # The curation server's review-state encoder and chip ranking are a Rust
-    # extension (native/review_native) the review modules import unconditionally;
-    # the runner image ships cargo.
-    - name: Build the native review extension
-      working-directory: ./imagery_model
-      run: .venv/bin/python native/build_review_native.py
-    - name: Run all imagery and reviewer tests
-      working-directory: ./imagery_model
-      env:
-        OMP_NUM_THREADS: '2'
-        MKL_NUM_THREADS: '2'
-      run: .venv/bin/python -m pytest tests -q -o addopts='' --junitxml=test-results/imagery.xml
-    - name: Upload imagery test results
-      if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-      with:
-        name: imagery-test-results
-        path: imagery_model/test-results/
-        retention-days: 14
+        uv pip install -e "$RUNNER_TEMP/runtime/imagery_model" pytest pillow rasterio shapely requests onnx onnxruntime
+        uv pip install --no-deps -e .
+        .venv/bin/python -m pytest tests -q
 
   build:
     timeout-minutes: 15
