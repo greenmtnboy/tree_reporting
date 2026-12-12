@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Zandvoort (GM0473) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlzdv.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlzdv_published_data_updated_through <- greatest(nlzdv_community_data_updated_through, nlzdv_osm_data_updated_through);
+
+key nlzdv_source enum<string>['COMMUNITY_NLZDV', 'OSM_NLZDV']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlzdv_source_label <- concat(nlzdv_source, '');
+merge nlzdv_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLZDV's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlzdv_community_update_time (
+    nlzdv_community_data_updated_through: nlzdv_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlzdv_osm_update_time (
+    data_updated_through: nlzdv_osm_data_updated_through
+)
+file `../osm_probe.py`('NLZDV');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLZDV and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlzdv_community_tree_info extends tree_partition (
+    data_source: nlzdv_source,
+    species: ?raw_species,
+)
+complete where city = 'NLZDV' and nlzdv_source = 'COMMUNITY_NLZDV'
+file `../community_tree_info.py`
+where city = 'NLZDV';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlzdv_osm_tree_info extends tree_partition (
+    data_source: nlzdv_source,
+    species: ?raw_species,
+)
+complete where city = 'NLZDV' and nlzdv_source = 'OSM_NLZDV'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlzdv_osm_staging.parquet`
+where (raw_latitude >= 52.3139 and raw_latitude < 52.4052 and raw_longitude >= 4.4776 and raw_longitude < 4.5917);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource zandvoort_tree_info extends published_tree_info (
+    data_source: nlzdv_source,
+    ?species,
+    nlzdv_published_data_updated_through,
+)
+complete where city = 'NLZDV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzdv_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzdv_tree_info_v{data_version}.parquet`
+freshness by nlzdv_published_data_updated_through
+assert @source_kept(tree_id, nlzdv_source, 'OSM_NLZDV', 0.75);

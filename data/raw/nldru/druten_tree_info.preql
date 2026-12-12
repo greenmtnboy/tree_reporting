@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Druten (GM0225) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nldru.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nldru_published_data_updated_through <- greatest(nldru_community_data_updated_through, nldru_osm_data_updated_through);
+
+key nldru_source enum<string>['COMMUNITY_NLDRU', 'OSM_NLDRU']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nldru_source_label <- concat(nldru_source, '');
+merge nldru_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLDRU's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nldru_community_update_time (
+    nldru_community_data_updated_through: nldru_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nldru_osm_update_time (
+    data_updated_through: nldru_osm_data_updated_through
+)
+file `../osm_probe.py`('NLDRU');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLDRU and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nldru_community_tree_info extends tree_partition (
+    data_source: nldru_source,
+    species: ?raw_species,
+)
+complete where city = 'NLDRU' and nldru_source = 'COMMUNITY_NLDRU'
+file `../community_tree_info.py`
+where city = 'NLDRU';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nldru_osm_tree_info extends tree_partition (
+    data_source: nldru_source,
+    species: ?raw_species,
+)
+complete where city = 'NLDRU' and nldru_source = 'OSM_NLDRU'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nldru_osm_staging.parquet`
+where (raw_latitude >= 51.8362 and raw_latitude < 51.9019 and raw_longitude >= 5.5309 and raw_longitude < 5.6851);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource druten_tree_info extends published_tree_info (
+    data_source: nldru_source,
+    ?species,
+    nldru_published_data_updated_through,
+)
+complete where city = 'NLDRU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldru_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nldru_tree_info_v{data_version}.parquet`
+freshness by nldru_published_data_updated_through
+assert @source_kept(tree_id, nldru_source, 'OSM_NLDRU', 0.75);

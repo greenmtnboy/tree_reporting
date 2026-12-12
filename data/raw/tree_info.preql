@@ -445,49 +445,2035 @@ root partial datasource seoul_tree_info extends app_city_trees (
 complete where city = 'KRSEL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krsel_tree_info_v{data_version}.parquet`;
 
+root partial datasource alphen_chaam_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAAC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaac_tree_info_v{data_version}.parquet`;
+
+root partial datasource aa_en_hunze_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAAH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaah_tree_info_v{data_version}.parquet`;
+
+root partial datasource aalsmeer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAAM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaam_tree_info_v{data_version}.parquet`;
+
+root partial datasource alblasserdam_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLABL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlabl_tree_info_v{data_version}.parquet`;
+
+root partial datasource achtkarspelen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLACK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlack_tree_info_v{data_version}.parquet`;
+
+root partial datasource almere_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAER'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaer_tree_info_v{data_version}.parquet`;
+
+root partial datasource alkmaar_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLALK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalk_tree_info_v{data_version}.parquet`;
+
+root partial datasource almelo_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLALM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalm_tree_info_v{data_version}.parquet`;
+
+root partial datasource altena_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLALT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalt_tree_info_v{data_version}.parquet`;
+
+root partial datasource amersfoort_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAME'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlame_tree_info_v{data_version}.parquet`;
+
+root partial datasource ameland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAML'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaml_tree_info_v{data_version}.parquet`;
+
 root partial datasource amsterdam_tree_info extends app_city_trees ()
 complete where city = 'NLAMS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlams_tree_info_v{data_version}.parquet`;
+
+root partial datasource amstelveen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAMV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlamv_tree_info_v{data_version}.parquet`;
+
+root partial datasource apeldoorn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAPE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlape_tree_info_v{data_version}.parquet`;
+
+root partial datasource alphen_aan_den_rijn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAPN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlapn_tree_info_v{data_version}.parquet`;
 
 root partial datasource arnhem_tree_info extends app_city_trees ()
 complete where city = 'NLARN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlarn_tree_info_v{data_version}.parquet`;
 
+root partial datasource assen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLASS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlass_tree_info_v{data_version}.parquet`;
+
+root partial datasource asten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAST'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlast_tree_info_v{data_version}.parquet`;
+
+root partial datasource albrandswaard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLAWD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlawd_tree_info_v{data_version}.parquet`;
+
+root partial datasource baarn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource barneveld_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBAR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbar_tree_info_v{data_version}.parquet`;
+
+root partial datasource bronckhorst_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBCK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbck_tree_info_v{data_version}.parquet`;
+
+root partial datasource beekdaelen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBEE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbee_tree_info_v{data_version}.parquet`;
+
+root partial datasource boekel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbel_tree_info_v{data_version}.parquet`;
+
+root partial datasource beek_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBEQ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbeq_tree_info_v{data_version}.parquet`;
+
+root partial datasource berg_en_dal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBER'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlber_tree_info_v{data_version}.parquet`;
+
+root partial datasource beverwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBEV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbev_tree_info_v{data_version}.parquet`;
+
+root partial datasource bergeijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBEY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbey_tree_info_v{data_version}.parquet`;
+
+root partial datasource bergen_nh_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBGN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbgn_tree_info_v{data_version}.parquet`;
+
+root partial datasource blaricum_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBLA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbla_tree_info_v{data_version}.parquet`;
+
+root partial datasource bladel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBLL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbll_tree_info_v{data_version}.parquet`;
+
+root partial datasource bloemendaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBMD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbmd_tree_info_v{data_version}.parquet`;
+
+root partial datasource beuningen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBNN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbnn_tree_info_v{data_version}.parquet`;
+
+root partial datasource baarle_nassau_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBNS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbns_tree_info_v{data_version}.parquet`;
+
+root partial datasource borger_odoorn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBOO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlboo_tree_info_v{data_version}.parquet`;
+
+root partial datasource borsele_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbor_tree_info_v{data_version}.parquet`;
+
 root partial datasource breda_tree_info extends app_city_trees ()
 complete where city = 'NLBRD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrd_tree_info_v{data_version}.parquet`;
+
+root partial datasource borne_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBRE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbre_tree_info_v{data_version}.parquet`;
+
+root partial datasource brummen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBRM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrm_tree_info_v{data_version}.parquet`;
+
+root partial datasource brunssum_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrn_tree_info_v{data_version}.parquet`;
+
+root partial datasource barendrecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBRR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrr_tree_info_v{data_version}.parquet`;
+
+root partial datasource bodegraven_reeuwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBRW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrw_tree_info_v{data_version}.parquet`;
+
+root partial datasource bergen_l_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBRX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrx_tree_info_v{data_version}.parquet`;
+
+root partial datasource beesel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBSL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbsl_tree_info_v{data_version}.parquet`;
+
+root partial datasource best_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBST'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbst_tree_info_v{data_version}.parquet`;
+
+root partial datasource bunnik_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBUK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbuk_tree_info_v{data_version}.parquet`;
+
+root partial datasource bunschoten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBUN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbun_tree_info_v{data_version}.parquet`;
+
+root partial datasource buren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBUR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbur_tree_info_v{data_version}.parquet`;
+
+root partial datasource boxtel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBXT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbxt_tree_info_v{data_version}.parquet`;
+
+root partial datasource bergen_op_zoom_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLBZM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbzm_tree_info_v{data_version}.parquet`;
+
+root partial datasource castricum_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLCAS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlcas_tree_info_v{data_version}.parquet`;
+
+root partial datasource coevorden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLCOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlcoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource capelle_aan_den_ijssel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLCPI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlcpi_tree_info_v{data_version}.parquet`;
+
+root partial datasource cranendonck_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLCRK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlcrk_tree_info_v{data_version}.parquet`;
+
+root partial datasource culemborg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLCUB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlcub_tree_info_v{data_version}.parquet`;
+
+root partial datasource dalfsen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDAL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldal_tree_info_v{data_version}.parquet`;
+
+root partial datasource dantumadiel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDAN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldan_tree_info_v{data_version}.parquet`;
+
+root partial datasource de_bilt_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDBI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldbi_tree_info_v{data_version}.parquet`;
+
+root partial datasource deurne_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDEU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldeu_tree_info_v{data_version}.parquet`;
+
+root partial datasource deventer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDEV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldev_tree_info_v{data_version}.parquet`;
+
+root partial datasource de_fryske_marren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDFM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldfm_tree_info_v{data_version}.parquet`;
+
+root partial datasource den_helder_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDHR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldhr_tree_info_v{data_version}.parquet`;
+
+root partial datasource dijk_en_waard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDIJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldij_tree_info_v{data_version}.parquet`;
+
+root partial datasource diemen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDIM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldim_tree_info_v{data_version}.parquet`;
 
 root partial datasource delft_tree_info extends app_city_trees ()
 complete where city = 'NLDLF'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldlf_tree_info_v{data_version}.parquet`;
 
+root partial datasource doesburg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource doetinchem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDOI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldoi_tree_info_v{data_version}.parquet`;
+
+root partial datasource dongen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDON'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldon_tree_info_v{data_version}.parquet`;
+
+root partial datasource dordrecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldor_tree_info_v{data_version}.parquet`;
+
+root partial datasource drechterland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDRE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldre_tree_info_v{data_version}.parquet`;
+
+root partial datasource drimmelen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDRM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldrm_tree_info_v{data_version}.parquet`;
+
+root partial datasource dronten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDRO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldro_tree_info_v{data_version}.parquet`;
+
+root partial datasource druten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDRU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldru_tree_info_v{data_version}.parquet`;
+
+root partial datasource duiven_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLDUI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldui_tree_info_v{data_version}.parquet`;
+
+root partial datasource ede_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEDE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlede_tree_info_v{data_version}.parquet`;
+
+root partial datasource eemsdelta_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEEM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nleem_tree_info_v{data_version}.parquet`;
+
+root partial datasource eemnes_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlees_tree_info_v{data_version}.parquet`;
+
+root partial datasource bernheze_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEEZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nleez_tree_info_v{data_version}.parquet`;
+
+root partial datasource eijsden_margraten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEIJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nleij_tree_info_v{data_version}.parquet`;
+
 root partial datasource eindhoven_tree_info extends app_city_trees ()
 complete where city = 'NLEIN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlein_tree_info_v{data_version}.parquet`;
+
+root partial datasource elburg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLELB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlelb_tree_info_v{data_version}.parquet`;
+
+root partial datasource emmen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEMM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlemm_tree_info_v{data_version}.parquet`;
+
+root partial datasource enkhuizen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLENK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlenk_tree_info_v{data_version}.parquet`;
+
+root partial datasource enschede_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLENS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlens_tree_info_v{data_version}.parquet`;
+
+root partial datasource epe_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEPE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlepe_tree_info_v{data_version}.parquet`;
+
+root partial datasource ermelo_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLERM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlerm_tree_info_v{data_version}.parquet`;
+
+root partial datasource echt_susteren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLESU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlesu_tree_info_v{data_version}.parquet`;
+
+root partial datasource etten_leur_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLETT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlett_tree_info_v{data_version}.parquet`;
+
+root partial datasource edam_volendam_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLEVO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlevo_tree_info_v{data_version}.parquet`;
+
+root partial datasource gemert_bakel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGBA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgba_tree_info_v{data_version}.parquet`;
+
+root partial datasource gennep_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGEN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgen_tree_info_v{data_version}.parquet`;
+
+root partial datasource gilze_en_rijen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGIZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgiz_tree_info_v{data_version}.parquet`;
+
+root partial datasource goes_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource goeree_overflakkee_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgof_tree_info_v{data_version}.parquet`;
+
+root partial datasource goirle_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgoi_tree_info_v{data_version}.parquet`;
+
+root partial datasource geldrop_mierlo_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgom_tree_info_v{data_version}.parquet`;
+
+root partial datasource gooise_meren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgoo_tree_info_v{data_version}.parquet`;
+
+root partial datasource gorinchem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgor_tree_info_v{data_version}.parquet`;
+
+root partial datasource gouda_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgou_tree_info_v{data_version}.parquet`;
 
 root partial datasource groningen_tree_info extends app_city_trees ()
 complete where city = 'NLGRQ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgrq_tree_info_v{data_version}.parquet`;
 
+root partial datasource geertruidenberg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGTB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgtb_tree_info_v{data_version}.parquet`;
+
+root partial datasource gulpen_wittem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLGUL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgul_tree_info_v{data_version}.parquet`;
+
 root partial datasource haarlem_tree_info extends app_city_trees ()
 complete where city = 'NLHAA'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource s_gravenhage_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHAG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhag_tree_info_v{data_version}.parquet`;
+
+root partial datasource harlingen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHAR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhar_tree_info_v{data_version}.parquet`;
+
+root partial datasource hardenberg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHBG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhbg_tree_info_v{data_version}.parquet`;
+
+root partial datasource halderberge_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHDB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhdb_tree_info_v{data_version}.parquet`;
+
+root partial datasource heerde_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHDE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhde_tree_info_v{data_version}.parquet`;
+
+root partial datasource hellendoorn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhel_tree_info_v{data_version}.parquet`;
+
+root partial datasource heerlen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHEN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhen_tree_info_v{data_version}.parquet`;
+
+root partial datasource heusden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhes_tree_info_v{data_version}.parquet`;
+
+root partial datasource heeze_leende_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHEZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhez_tree_info_v{data_version}.parquet`;
+
+root partial datasource hengelo_o_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHGL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhgl_tree_info_v{data_version}.parquet`;
+
+root partial datasource hendrik_ido_ambacht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHIA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhia_tree_info_v{data_version}.parquet`;
+
+root partial datasource hillegom_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHIL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhil_tree_info_v{data_version}.parquet`;
+
+root partial datasource heemskerk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHKE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhke_tree_info_v{data_version}.parquet`;
+
+root partial datasource haaksbergen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHKH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhkh_tree_info_v{data_version}.parquet`;
+
+root partial datasource hollands_kroon_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHKN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhkn_tree_info_v{data_version}.parquet`;
+
+root partial datasource helmond_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHLM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhlm_tree_info_v{data_version}.parquet`;
+
+root partial datasource heiloo_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHLO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhlo_tree_info_v{data_version}.parquet`;
+
+root partial datasource heemstede_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHMS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhms_tree_info_v{data_version}.parquet`;
+
+root partial datasource hoeksche_waard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource het_hogeland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHOG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhog_tree_info_v{data_version}.parquet`;
+
+root partial datasource houten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhou_tree_info_v{data_version}.parquet`;
+
+root partial datasource hoogeveen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHOV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhov_tree_info_v{data_version}.parquet`;
+
+root partial datasource harderwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHRD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrd_tree_info_v{data_version}.parquet`;
+
+root partial datasource haarlemmermeer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHRL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrl_tree_info_v{data_version}.parquet`;
+
+root partial datasource hoorn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrn_tree_info_v{data_version}.parquet`;
+
+root partial datasource heerenveen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHRV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrv_tree_info_v{data_version}.parquet`;
+
+root partial datasource horst_aan_de_maas_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHSA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhsa_tree_info_v{data_version}.parquet`;
+
+root partial datasource s_hertogenbosch_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHTB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhtb_tree_info_v{data_version}.parquet`;
+
+root partial datasource hattem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHTM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhtm_tree_info_v{data_version}.parquet`;
+
+root partial datasource hof_van_twente_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHTW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhtw_tree_info_v{data_version}.parquet`;
+
+root partial datasource huizen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHUI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhui_tree_info_v{data_version}.parquet`;
+
+root partial datasource hulst_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHUL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhul_tree_info_v{data_version}.parquet`;
+
+root partial datasource heumen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHUM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhum_tree_info_v{data_version}.parquet`;
+
+root partial datasource hilvarenbeek_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHVK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhvk_tree_info_v{data_version}.parquet`;
+
+root partial datasource hilversum_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHVS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhvs_tree_info_v{data_version}.parquet`;
+
+root partial datasource hardinxveld_giessendam_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLHXG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhxg_tree_info_v{data_version}.parquet`;
+
+root partial datasource ijsselstein_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLIJI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nliji_tree_info_v{data_version}.parquet`;
+
+root partial datasource dinkelland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLIKL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlikl_tree_info_v{data_version}.parquet`;
+
+root partial datasource kaag_en_braassem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource krimpen_aan_den_ijssel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKAI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkai_tree_info_v{data_version}.parquet`;
+
+root partial datasource kampen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKAM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkam_tree_info_v{data_version}.parquet`;
+
+root partial datasource kerkrade_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKER'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlker_tree_info_v{data_version}.parquet`;
+
+root partial datasource berkelland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKLL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkll_tree_info_v{data_version}.parquet`;
+
+root partial datasource koggenland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkol_tree_info_v{data_version}.parquet`;
+
+root partial datasource kapelle_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKPL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkpl_tree_info_v{data_version}.parquet`;
+
+root partial datasource krimpenerwaard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKRI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkri_tree_info_v{data_version}.parquet`;
+
+root partial datasource katwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLKWK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkwk_tree_info_v{data_version}.parquet`;
+
+root partial datasource laarbeek_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource landgraaf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLAF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllaf_tree_info_v{data_version}.parquet`;
+
+root partial datasource landsmeer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLAM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllam_tree_info_v{data_version}.parquet`;
+
+root partial datasource land_van_cuijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLAN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllan_tree_info_v{data_version}.parquet`;
+
+root partial datasource laren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLAR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllar_tree_info_v{data_version}.parquet`;
+
+root partial datasource lochem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllch_tree_info_v{data_version}.parquet`;
+
+root partial datasource leiderdorp_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLDD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlldd_tree_info_v{data_version}.parquet`;
+
+root partial datasource leudal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLDL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlldl_tree_info_v{data_version}.parquet`;
+
+root partial datasource leusden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLEU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlleu_tree_info_v{data_version}.parquet`;
+
+root partial datasource lelystad_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLEY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlley_tree_info_v{data_version}.parquet`;
+
+root partial datasource leiden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLID'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllid_tree_info_v{data_version}.parquet`;
+
+root partial datasource lingewaard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLIR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllir_tree_info_v{data_version}.parquet`;
+
+root partial datasource losser_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLOS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllos_tree_info_v{data_version}.parquet`;
+
+root partial datasource loon_op_zand_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLOZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlloz_tree_info_v{data_version}.parquet`;
+
+root partial datasource lopik_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLPK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllpk_tree_info_v{data_version}.parquet`;
+
+root partial datasource lansingerland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLSG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllsg_tree_info_v{data_version}.parquet`;
+
+root partial datasource leidschendam_voorburg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLSV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllsv_tree_info_v{data_version}.parquet`;
+
+root partial datasource aalten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLTE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllte_tree_info_v{data_version}.parquet`;
+
+root partial datasource leeuwarden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLLWR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllwr_tree_info_v{data_version}.parquet`;
+
+root partial datasource maashorst_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource midden_drenthe_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMDD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdd_tree_info_v{data_version}.parquet`;
+
+root partial datasource midden_delfland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMDF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdf_tree_info_v{data_version}.parquet`;
+
+root partial datasource middelburg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMDL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdl_tree_info_v{data_version}.parquet`;
+
+root partial datasource medemblik_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdm_tree_info_v{data_version}.parquet`;
+
+root partial datasource maasdriel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMDR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdr_tree_info_v{data_version}.parquet`;
+
+root partial datasource meierijstad_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMEI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmei_tree_info_v{data_version}.parquet`;
+
+root partial datasource meppel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMEP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmep_tree_info_v{data_version}.parquet`;
+
+root partial datasource maasgouw_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMGW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmgw_tree_info_v{data_version}.parquet`;
+
+root partial datasource midden_groningen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMID'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmid_tree_info_v{data_version}.parquet`;
+
+root partial datasource montfoort_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMNT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmnt_tree_info_v{data_version}.parquet`;
+
+root partial datasource moerdijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource molenlanden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmol_tree_info_v{data_version}.parquet`;
+
+root partial datasource mook_en_middelaar_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMOO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmoo_tree_info_v{data_version}.parquet`;
+
+root partial datasource meerssen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmrn_tree_info_v{data_version}.parquet`;
+
+root partial datasource maassluis_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMSL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmsl_tree_info_v{data_version}.parquet`;
+
+root partial datasource maastricht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMST'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmst_tree_info_v{data_version}.parquet`;
+
+root partial datasource montferland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLMTL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmtl_tree_info_v{data_version}.parquet`;
+
+root partial datasource nissewaard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNBN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnbn_tree_info_v{data_version}.parquet`;
+
+root partial datasource neder_betuwe_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNBW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnbw_tree_info_v{data_version}.parquet`;
 
 root partial datasource nijmegen_tree_info extends app_city_trees ()
 complete where city = 'NLNIJ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnij_tree_info_v{data_version}.parquet`;
 
+root partial datasource nijkerk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNKK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnkk_tree_info_v{data_version}.parquet`;
+
+root partial datasource noardeast_fryslan_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNOA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnoa_tree_info_v{data_version}.parquet`;
+
+root partial datasource noordwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNOO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnoo_tree_info_v{data_version}.parquet`;
+
+root partial datasource noordoostpolder_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNOP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnop_tree_info_v{data_version}.parquet`;
+
+root partial datasource noord_beveland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNOQ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnoq_tree_info_v{data_version}.parquet`;
+
+root partial datasource noordenveld_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNOV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnov_tree_info_v{data_version}.parquet`;
+
+root partial datasource nederweert_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNRW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnrw_tree_info_v{data_version}.parquet`;
+
+root partial datasource nuenen_gerwen_en_nederwetten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNUE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnue_tree_info_v{data_version}.parquet`;
+
+root partial datasource nunspeet_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNUN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnun_tree_info_v{data_version}.parquet`;
+
+root partial datasource nieuwegein_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNWG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnwg_tree_info_v{data_version}.parquet`;
+
+root partial datasource nieuwkoop_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLNWK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnwk_tree_info_v{data_version}.parquet`;
+
+root partial datasource oude_ijsselstreek_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOAT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloat_tree_info_v{data_version}.parquet`;
+
+root partial datasource olst_wijhe_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOBK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlobk_tree_info_v{data_version}.parquet`;
+
+root partial datasource oudewater_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLODW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlodw_tree_info_v{data_version}.parquet`;
+
+root partial datasource oegstgeest_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOGE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloge_tree_info_v{data_version}.parquet`;
+
+root partial datasource oirschot_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOIH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloih_tree_info_v{data_version}.parquet`;
+
+root partial datasource oisterwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOIW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloiw_tree_info_v{data_version}.parquet`;
+
+root partial datasource oldebroek_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlolb_tree_info_v{data_version}.parquet`;
+
+root partial datasource oldenzaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOLZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlolz_tree_info_v{data_version}.parquet`;
+
+root partial datasource roermond_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOMD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlomd_tree_info_v{data_version}.parquet`;
+
+root partial datasource ommen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOMM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlomm_tree_info_v{data_version}.parquet`;
+
+root partial datasource ooststellingwerf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlool_tree_info_v{data_version}.parquet`;
+
+root partial datasource oosterhout_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOOS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloos_tree_info_v{data_version}.parquet`;
+
+root partial datasource oost_gelre_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOPT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlopt_tree_info_v{data_version}.parquet`;
+
+root partial datasource oss_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOSS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloss_tree_info_v{data_version}.parquet`;
+
+root partial datasource oostzaan_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOSZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlosz_tree_info_v{data_version}.parquet`;
+
+root partial datasource ouder_amstel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOUD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloud_tree_info_v{data_version}.parquet`;
+
+root partial datasource opsterland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOUT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlout_tree_info_v{data_version}.parquet`;
+
+root partial datasource overbetuwe_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOVE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlove_tree_info_v{data_version}.parquet`;
+
+root partial datasource oldambt_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLOWI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlowi_tree_info_v{data_version}.parquet`;
+
+root partial datasource papendrecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLPAP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlpap_tree_info_v{data_version}.parquet`;
+
+root partial datasource peel_en_maas_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLPEE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlpee_tree_info_v{data_version}.parquet`;
+
+root partial datasource pekela_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLPEK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlpek_tree_info_v{data_version}.parquet`;
+
+root partial datasource pijnacker_nootdorp_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLPIN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlpin_tree_info_v{data_version}.parquet`;
+
+root partial datasource putten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLPTN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlptn_tree_info_v{data_version}.parquet`;
+
+root partial datasource purmerend_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLPUM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlpum_tree_info_v{data_version}.parquet`;
+
+root partial datasource eersel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLQCT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlqct_tree_info_v{data_version}.parquet`;
+
+root partial datasource lisse_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLQDG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlqdg_tree_info_v{data_version}.parquet`;
+
+root partial datasource raalte_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLQDS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlqds_tree_info_v{data_version}.parquet`;
+
+root partial datasource rucphen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRCP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrcp_tree_info_v{data_version}.parquet`;
+
+root partial datasource reusel_de_mierden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrdm_tree_info_v{data_version}.parquet`;
+
+root partial datasource reimerswaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLREW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrew_tree_info_v{data_version}.parquet`;
+
+root partial datasource rheden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRHD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrhd_tree_info_v{data_version}.parquet`;
+
+root partial datasource rhenen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRHE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrhe_tree_info_v{data_version}.parquet`;
+
+root partial datasource ridderkerk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRID'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrid_tree_info_v{data_version}.parquet`;
+
+root partial datasource rijssen_holten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRIH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrih_tree_info_v{data_version}.parquet`;
+
+root partial datasource renkum_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRNK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrnk_tree_info_v{data_version}.parquet`;
+
+root partial datasource roerdalen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLROE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlroe_tree_info_v{data_version}.parquet`;
+
+root partial datasource roosendaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLROO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlroo_tree_info_v{data_version}.parquet`;
+
 root partial datasource rotterdam_tree_info extends app_city_trees ()
 complete where city = 'NLRTM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrtm_tree_info_v{data_version}.parquet`;
+
+root partial datasource de_ronde_venen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRVE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrve_tree_info_v{data_version}.parquet`;
+
+root partial datasource renswoude_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRWD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrwd_tree_info_v{data_version}.parquet`;
+
+root partial datasource rijswijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRYS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrys_tree_info_v{data_version}.parquet`;
+
+root partial datasource rozendaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLRZD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrzd_tree_info_v{data_version}.parquet`;
+
+root partial datasource stede_broec_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSBC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsbc_tree_info_v{data_version}.parquet`;
+
+root partial datasource son_en_breugel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSBR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsbr_tree_info_v{data_version}.parquet`;
+
+root partial datasource schagen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsch_tree_info_v{data_version}.parquet`;
+
+root partial datasource schiedam_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSCI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsci_tree_info_v{data_version}.parquet`;
+
+root partial datasource steenwijkerland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSEW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsew_tree_info_v{data_version}.parquet`;
+
+root partial datasource sittard_geleen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSIG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsig_tree_info_v{data_version}.parquet`;
+
+root partial datasource simpelveld_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSIM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsim_tree_info_v{data_version}.parquet`;
+
+root partial datasource sint_michielsgestel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSIN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsin_tree_info_v{data_version}.parquet`;
+
+root partial datasource sliedrecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSLD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsld_tree_info_v{data_version}.parquet`;
+
+root partial datasource sluis_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSLS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsls_tree_info_v{data_version}.parquet`;
+
+root partial datasource smallingerland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSML'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsml_tree_info_v{data_version}.parquet`;
+
+root partial datasource schiermonnikoog_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSMO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsmo_tree_info_v{data_version}.parquet`;
+
+root partial datasource soest_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource someren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSOM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsom_tree_info_v{data_version}.parquet`;
+
+root partial datasource scherpenzeel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSRP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsrp_tree_info_v{data_version}.parquet`;
+
+root partial datasource steenbergen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSTE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlste_tree_info_v{data_version}.parquet`;
+
+root partial datasource staphorst_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSTH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsth_tree_info_v{data_version}.parquet`;
+
+root partial datasource stein_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSTI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsti_tree_info_v{data_version}.parquet`;
+
+root partial datasource stadskanaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSTK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlstk_tree_info_v{data_version}.parquet`;
+
+root partial datasource sudwest_fryslan_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSUD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsud_tree_info_v{data_version}.parquet`;
+
+root partial datasource stichtse_vecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSVT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsvt_tree_info_v{data_version}.parquet`;
+
+root partial datasource schouwen_duiveland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLSWD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlswd_tree_info_v{data_version}.parquet`;
+
+root partial datasource tubbergen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTBB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltbb_tree_info_v{data_version}.parquet`;
+
+root partial datasource texel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTEX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltex_tree_info_v{data_version}.parquet`;
+
+root partial datasource teylingen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTEY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltey_tree_info_v{data_version}.parquet`;
+
+root partial datasource tholen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTHO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltho_tree_info_v{data_version}.parquet`;
+
+root partial datasource tiel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTIE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltie_tree_info_v{data_version}.parquet`;
+
+root partial datasource tilburg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltlb_tree_info_v{data_version}.parquet`;
+
+root partial datasource tynaarlo_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTNO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltno_tree_info_v{data_version}.parquet`;
+
+root partial datasource terneuzen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTNZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltnz_tree_info_v{data_version}.parquet`;
+
+root partial datasource terschelling_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTSL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltsl_tree_info_v{data_version}.parquet`;
+
+root partial datasource twenterand_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTWT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltwt_tree_info_v{data_version}.parquet`;
+
+root partial datasource tytsjerksteradiel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLTYT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltyt_tree_info_v{data_version}.parquet`;
+
+root partial datasource uithoorn_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLUIT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nluit_tree_info_v{data_version}.parquet`;
+
+root partial datasource urk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLURK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlurk_tree_info_v{data_version}.parquet`;
 
 root partial datasource utrecht_tree_info extends app_city_trees ()
 complete where city = 'NLUTC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlutc_tree_info_v{data_version}.parquet`;
 
+root partial datasource uitgeest_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLUTG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlutg_tree_info_v{data_version}.parquet`;
+
+root partial datasource utrechtse_heuvelrug_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLUTR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlutr_tree_info_v{data_version}.parquet`;
+
+root partial datasource valkenswaard_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVAL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlval_tree_info_v{data_version}.parquet`;
+
+root partial datasource veldhoven_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVDH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdh_tree_info_v{data_version}.parquet`;
+
+root partial datasource voerendaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVDL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdl_tree_info_v{data_version}.parquet`;
+
+root partial datasource veendam_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdm_tree_info_v{data_version}.parquet`;
+
+root partial datasource veenendaal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVEE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvee_tree_info_v{data_version}.parquet`;
+
+root partial datasource velsen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvel_tree_info_v{data_version}.parquet`;
+
+root partial datasource venlo_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVEN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlven_tree_info_v{data_version}.parquet`;
+
+root partial datasource veere_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVER'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlver_tree_info_v{data_version}.parquet`;
+
+root partial datasource vught_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVGT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvgt_tree_info_v{data_version}.parquet`;
+
+root partial datasource vijfheerenlanden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVIJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvij_tree_info_v{data_version}.parquet`;
+
+root partial datasource vlaardingen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVLA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvla_tree_info_v{data_version}.parquet`;
+
+root partial datasource vlissingen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVLI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvli_tree_info_v{data_version}.parquet`;
+
+root partial datasource valkenburg_aan_de_geul_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVLK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvlk_tree_info_v{data_version}.parquet`;
+
+root partial datasource vlieland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVLL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvll_tree_info_v{data_version}.parquet`;
+
+root partial datasource vaals_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVLS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvls_tree_info_v{data_version}.parquet`;
+
+root partial datasource venray_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVNR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvnr_tree_info_v{data_version}.parquet`;
+
+root partial datasource voorne_aan_zee_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVOO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvoo_tree_info_v{data_version}.parquet`;
+
+root partial datasource voorschoten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVOS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvos_tree_info_v{data_version}.parquet`;
+
+root partial datasource voorst_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLVRS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvrs_tree_info_v{data_version}.parquet`;
+
+root partial datasource waalre_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwaa_tree_info_v{data_version}.parquet`;
+
+root partial datasource waddinxveen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWAD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwad_tree_info_v{data_version}.parquet`;
+
+root partial datasource wijk_bij_duurstede_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWBD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwbd_tree_info_v{data_version}.parquet`;
+
+root partial datasource wijchen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwch_tree_info_v{data_version}.parquet`;
+
+root partial datasource woudenberg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWDB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwdb_tree_info_v{data_version}.parquet`;
+
+root partial datasource waadhoeke_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWDH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwdh_tree_info_v{data_version}.parquet`;
+
+root partial datasource westerwolde_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwes_tree_info_v{data_version}.parquet`;
+
+root partial datasource westland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWET'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwet_tree_info_v{data_version}.parquet`;
+
+root partial datasource westervoort_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWEV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwev_tree_info_v{data_version}.parquet`;
+
+root partial datasource wageningen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWGW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwgw_tree_info_v{data_version}.parquet`;
+
+root partial datasource wierden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWID'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwid_tree_info_v{data_version}.parquet`;
+
+root partial datasource wijdemeren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWIM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwim_tree_info_v{data_version}.parquet`;
+
+root partial datasource waalwijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWLK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwlk_tree_info_v{data_version}.parquet`;
+
+root partial datasource west_maas_en_waal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWMW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwmw_tree_info_v{data_version}.parquet`;
+
+root partial datasource de_wolden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWOD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwod_tree_info_v{data_version}.parquet`;
+
+root partial datasource woensdrecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWOE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwoe_tree_info_v{data_version}.parquet`;
+
+root partial datasource wormerland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWOM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwom_tree_info_v{data_version}.parquet`;
+
+root partial datasource woerden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwor_tree_info_v{data_version}.parquet`;
+
+root partial datasource weert_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWRT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwrt_tree_info_v{data_version}.parquet`;
+
+root partial datasource west_betuwe_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWSB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwsb_tree_info_v{data_version}.parquet`;
+
+root partial datasource wassenaar_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWSS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwss_tree_info_v{data_version}.parquet`;
+
+root partial datasource westerkwartier_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWST'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwst_tree_info_v{data_version}.parquet`;
+
+root partial datasource weststellingwerf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWSW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwsw_tree_info_v{data_version}.parquet`;
+
+root partial datasource waterland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWTL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwtl_tree_info_v{data_version}.parquet`;
+
+root partial datasource westerveld_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWTV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwtv_tree_info_v{data_version}.parquet`;
+
+root partial datasource winterswijk_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLWTW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwtw_tree_info_v{data_version}.parquet`;
+
+root partial datasource opmeer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZBQ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzbq_tree_info_v{data_version}.parquet`;
+
+root partial datasource zuidplas_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZDP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzdp_tree_info_v{data_version}.parquet`;
+
+root partial datasource zandvoort_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZDV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzdv_tree_info_v{data_version}.parquet`;
+
+root partial datasource zevenaar_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZEV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzev_tree_info_v{data_version}.parquet`;
+
+root partial datasource zeewolde_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZEW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzew_tree_info_v{data_version}.parquet`;
+
+root partial datasource zeist_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZIT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzit_tree_info_v{data_version}.parquet`;
+
+root partial datasource zaltbommel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzlb_tree_info_v{data_version}.parquet`;
+
+root partial datasource zoeterwoude_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzou_tree_info_v{data_version}.parquet`;
+
+root partial datasource zaanstad_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZST'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzst_tree_info_v{data_version}.parquet`;
+
 root partial datasource zoetermeer_tree_info extends app_city_trees ()
 complete where city = 'NLZTM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlztm_tree_info_v{data_version}.parquet`;
+
+root partial datasource zundert_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZUD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzud_tree_info_v{data_version}.parquet`;
+
+root partial datasource zutphen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZUT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzut_tree_info_v{data_version}.parquet`;
+
+root partial datasource zwartewaterland_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZWA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzwa_tree_info_v{data_version}.parquet`;
+
+root partial datasource zwijndrecht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZWI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzwi_tree_info_v{data_version}.parquet`;
+
+root partial datasource zwolle_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'NLZWO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`;
 
 root partial datasource christchurch_tree_info extends app_city_trees ()
 complete where city = 'NZCHC'

@@ -29,20 +29,28 @@ loops of their own, merged with their municipal registers.
 
 from __future__ import annotations
 
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 import pyarrow as pa
 
-from shared.ingest import CITY_BOUNDS, get_json_with_retry
+from shared.ingest import CITY_BOUNDS, get_json_with_retry, get_with_retry
 from shared.platforms.wfs import geojson_to_wkt
 
 RCE_WFS = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0"
 RCE_LAYERS = ("ps-ch:rce_inspire_polygons", "ps-ch:rce_inspire_points")
 RCE_NAMESPACE = "nlps-rijksmonumenten"
 BOUNDARY_WFS = "https://service.pdok.nl/kadaster/bestuurlijkegebieden/wfs/v1_0"
-PAGE = 10000
+# The service answers at most 1,000 features a request, whatever `count` asks
+# for (a `count=10000` read of Amsterdam's box returned exactly 1,000 of its
+# 7,967 points), refuses a `startIndex` past 50,000, and can return a page a
+# feature or two short of `count` in the middle of a box.  So a box is read by
+# `startIndex` until the `resultType=hits` total is covered, never until a
+# short page.
+PAGE = 1000
+MAX_START = 50_000
 
 NATIONAL_CATEGORY = "Rijksmonument"
 # A label that only says what kind of building it is.
@@ -133,30 +141,70 @@ def municipality_polygons(gm_code: str) -> list:
 
 def _bbox(city_code: str) -> str:
     lat0, lat1, lon0, lon1 = CITY_BOUNDS[city_code]
+    return box_param((lat0, lon0, lat1, lon1))
+
+
+def box_param(box: tuple[float, float, float, float]) -> str:
+    """(lat0, lon0, lat1, lon1) as the WFS `bbox` parameter."""
+    lat0, lon0, lat1, lon1 = box
     return f"{lat0},{lon0},{lat1},{lon1},urn:ogc:def:crs:EPSG::4326"
 
 
-def rce_features(city_code: str, layer: str) -> list[dict]:
-    payload = get_json_with_retry(
+def _number_matched(bbox: str, layer: str) -> int:
+    response = get_with_retry(
         RCE_WFS,
         params={
             "service": "WFS",
             "version": "2.0.0",
             "request": "GetFeature",
             "typeNames": layer,
-            "outputFormat": "application/json",
-            "srsName": "EPSG:4326",
-            "count": PAGE,
-            "bbox": _bbox(city_code),
+            "resultType": "hits",
+            "bbox": bbox,
         },
-        timeout=180,
+        timeout=60,
     )
-    features = payload.get("features")
-    if not isinstance(features, list):
-        raise RuntimeError(f"PDOK RCE {layer}: no features array")
-    if len(features) >= PAGE:
-        raise RuntimeError(f"PDOK RCE {layer}: {len(features)} features fill a page; page the read")
-    return features
+    match = re.search(r'numberMatched="(\d+)"', response.text)
+    if match is None:
+        raise RuntimeError(f"PDOK RCE {layer}: no numberMatched in the hits answer")
+    return int(match.group(1))
+
+
+def rce_features(city_code: str, layer: str) -> list[dict]:
+    """Every feature of *layer* inside the city's box."""
+    lat0, lat1, lon0, lon1 = CITY_BOUNDS[city_code]
+    return rce_box_features(layer, (lat0, lon0, lat1, lon1))
+
+
+def rce_box_features(layer: str, box: tuple[float, float, float, float]) -> list[dict]:
+    """Every feature of *layer* inside (lat0, lon0, lat1, lon1), a page at a time."""
+    bbox = box_param(box)
+    total = _number_matched(bbox, layer)
+    if total > MAX_START:
+        raise RuntimeError(f"PDOK RCE {layer}: {total} features in {box}; split the read")
+    features: dict[str, dict] = {}
+    for start in range(0, total, PAGE):
+        payload = get_json_with_retry(
+            RCE_WFS,
+            params={
+                "service": "WFS",
+                "version": "2.0.0",
+                "request": "GetFeature",
+                "typeNames": layer,
+                "outputFormat": "application/json",
+                "srsName": "EPSG:4326",
+                "count": PAGE,
+                "startIndex": start,
+                "sortBy": "localId",
+                "bbox": bbox,
+            },
+            timeout=180,
+        )
+        page = payload.get("features")
+        if not isinstance(page, list):
+            raise RuntimeError(f"PDOK RCE {layer}: no features array")
+        for feature in page:
+            features[str(feature.get("id"))] = feature
+    return list(features.values())
 
 
 def monument_number(props: dict) -> str | None:
@@ -225,15 +273,19 @@ def rijksmonumenten(city_code: str, gm_code: str, prefix: str, counts: Counter) 
     return records
 
 
-def rijksmonumenten_table(city_code: str, gm_code: str, prefix: str) -> pa.Table:
-    """The city's landmark table: named rijksmonumenten, one name per label."""
+def rijksmonumenten_table(city_code: str, gm_code: str, prefix: str, *, required: bool = True) -> pa.Table:
+    """The city's landmark table: named rijksmonumenten, one name per label.
+
+    *required* False is for a municipality the register names no monument in
+    (Almere, Zeewolde: its monuments there are all unnamed farmhouses and
+    dykes), whose table is published empty rather than failing the job."""
     counts: Counter = Counter()
     records = rijksmonumenten(city_code, gm_code, prefix, counts)
     print(
         f"{city_code} rijksmonumenten: " + ", ".join(f"{k} {v}" for k, v in counts.items()),
         file=sys.stderr,
     )
-    if not records:
+    if not records and required:
         raise RuntimeError(f"{city_code}: no named rijksmonument in {gm_code}")
     repeats = Counter(r["name"] for r in records)
     for r in records:

@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Den Helder (GM0400) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nldhr.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nldhr_published_data_updated_through <- greatest(nldhr_community_data_updated_through, nldhr_osm_data_updated_through);
+
+key nldhr_source enum<string>['COMMUNITY_NLDHR', 'OSM_NLDHR']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nldhr_source_label <- concat(nldhr_source, '');
+merge nldhr_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLDHR's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nldhr_community_update_time (
+    nldhr_community_data_updated_through: nldhr_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nldhr_osm_update_time (
+    data_updated_through: nldhr_osm_data_updated_through
+)
+file `../osm_probe.py`('NLDHR');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLDHR and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nldhr_community_tree_info extends tree_partition (
+    data_source: nldhr_source,
+    species: ?raw_species,
+)
+complete where city = 'NLDHR' and nldhr_source = 'COMMUNITY_NLDHR'
+file `../community_tree_info.py`
+where city = 'NLDHR';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nldhr_osm_tree_info extends tree_partition (
+    data_source: nldhr_source,
+    species: ?raw_species,
+)
+complete where city = 'NLDHR' and nldhr_source = 'OSM_NLDHR'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nldhr_osm_staging.parquet`
+where (raw_latitude >= 52.8786 and raw_latitude < 53.022 and raw_longitude >= 4.6294 and raw_longitude < 4.9259);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource den_helder_tree_info extends published_tree_info (
+    data_source: nldhr_source,
+    ?species,
+    nldhr_published_data_updated_through,
+)
+complete where city = 'NLDHR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldhr_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nldhr_tree_info_v{data_version}.parquet`
+freshness by nldhr_published_data_updated_through
+assert @source_kept(tree_id, nldhr_source, 'OSM_NLDHR', 0.75);

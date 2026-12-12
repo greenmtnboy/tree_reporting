@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Best (GM0753) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlbst.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlbst_published_data_updated_through <- greatest(nlbst_community_data_updated_through, nlbst_osm_data_updated_through);
+
+key nlbst_source enum<string>['COMMUNITY_NLBST', 'OSM_NLBST']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlbst_source_label <- concat(nlbst_source, '');
+merge nlbst_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLBST's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlbst_community_update_time (
+    nlbst_community_data_updated_through: nlbst_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlbst_osm_update_time (
+    data_updated_through: nlbst_osm_data_updated_through
+)
+file `../osm_probe.py`('NLBST');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLBST and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlbst_community_tree_info extends tree_partition (
+    data_source: nlbst_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBST' and nlbst_source = 'COMMUNITY_NLBST'
+file `../community_tree_info.py`
+where city = 'NLBST';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlbst_osm_tree_info extends tree_partition (
+    data_source: nlbst_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBST' and nlbst_source = 'OSM_NLBST'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlbst_osm_staging.parquet`
+where (raw_latitude >= 51.4838 and raw_latitude < 51.5484 and raw_longitude >= 5.3493 and raw_longitude < 5.4476);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource best_tree_info extends published_tree_info (
+    data_source: nlbst_source,
+    ?species,
+    nlbst_published_data_updated_through,
+)
+complete where city = 'NLBST'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbst_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbst_tree_info_v{data_version}.parquet`
+freshness by nlbst_published_data_updated_through
+assert @source_kept(tree_id, nlbst_source, 'OSM_NLBST', 0.75);

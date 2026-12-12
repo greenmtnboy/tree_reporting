@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Westerwolde (GM1950) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlwes.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlwes_published_data_updated_through <- greatest(nlwes_community_data_updated_through, nlwes_osm_data_updated_through);
+
+key nlwes_source enum<string>['COMMUNITY_NLWES', 'OSM_NLWES']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlwes_source_label <- concat(nlwes_source, '');
+merge nlwes_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLWES's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlwes_community_update_time (
+    nlwes_community_data_updated_through: nlwes_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlwes_osm_update_time (
+    data_updated_through: nlwes_osm_data_updated_through
+)
+file `../osm_probe.py`('NLWES');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLWES and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlwes_community_tree_info extends tree_partition (
+    data_source: nlwes_source,
+    species: ?raw_species,
+)
+complete where city = 'NLWES' and nlwes_source = 'COMMUNITY_NLWES'
+file `../community_tree_info.py`
+where city = 'NLWES';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlwes_osm_tree_info extends tree_partition (
+    data_source: nlwes_source,
+    species: ?raw_species,
+)
+complete where city = 'NLWES' and nlwes_source = 'OSM_NLWES'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlwes_osm_staging.parquet`
+where (raw_latitude >= 52.8381 and raw_latitude < 53.1608 and raw_longitude >= 7.0147 and raw_longitude < 7.2175);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource westerwolde_tree_info extends published_tree_info (
+    data_source: nlwes_source,
+    ?species,
+    nlwes_published_data_updated_through,
+)
+complete where city = 'NLWES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwes_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlwes_tree_info_v{data_version}.parquet`
+freshness by nlwes_published_data_updated_through
+assert @source_kept(tree_id, nlwes_source, 'OSM_NLWES', 0.75);

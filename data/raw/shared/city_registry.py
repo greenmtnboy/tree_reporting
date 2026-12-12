@@ -113,17 +113,1010 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRSEL": ("SEOUL_OPENDATA",),
+    # No tree inventory for Alphen-Chaam on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAAC": (),
+    # No tree inventory for Aa en Hunze on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAAH": (),
+    # No tree inventory for Aalsmeer on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAAM": (),
+    # No tree inventory for Alblasserdam on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLABL": (),
+    # No tree inventory for Achtkarspelen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLACK": (),
+    # No tree inventory for Almere on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAER": (),
+    # No tree inventory for Alkmaar on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLALK": (),
+    # No tree inventory for Almelo on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLALM": (),
+    # No tree inventory for Altena on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLALT": (),
+    # No tree inventory for Amersfoort on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAME": (),
+    # No tree inventory for Ameland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAML": (),
     "NLAMS": ("AMSTERDAM_OPENDATA",),
+    # No tree inventory for Amstelveen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAMV": (),
+    # No tree inventory for Apeldoorn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAPE": (),
+    # No tree inventory for Alphen aan den Rijn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAPN": (),
     "NLARN": ("ARNHEM_OPENDATA",),
+    # No tree inventory for Assen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLASS": (),
+    # No tree inventory for Asten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAST": (),
+    # No tree inventory for Albrandswaard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLAWD": (),
+    # No tree inventory for Baarn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBAA": (),
+    # No tree inventory for Barneveld on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBAR": (),
+    # No tree inventory for Bronckhorst on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBCK": (),
+    # No tree inventory for Beekdaelen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBEE": (),
+    # No tree inventory for Boekel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBEL": (),
+    # No tree inventory for Beek on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBEQ": (),
+    # No tree inventory for Berg en Dal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBER": (),
+    # No tree inventory for Beverwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBEV": (),
+    # No tree inventory for Bergeijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBEY": (),
+    # No tree inventory for Bergen (NH) on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBGN": (),
+    # No tree inventory for Blaricum on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBLA": (),
+    # No tree inventory for Bladel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBLL": (),
+    # No tree inventory for Bloemendaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBMD": (),
+    # No tree inventory for Beuningen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBNN": (),
+    # No tree inventory for Baarle-Nassau on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBNS": (),
+    # No tree inventory for Borger-Odoorn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBOO": (),
+    # No tree inventory for Borsele on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBOR": (),
     "NLBRD": ("BREDA_OPENDATA",),
+    # No tree inventory for Borne on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBRE": (),
+    # No tree inventory for Brummen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBRM": (),
+    # No tree inventory for Brunssum on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBRN": (),
+    # No tree inventory for Barendrecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBRR": (),
+    # No tree inventory for Bodegraven-Reeuwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBRW": (),
+    # No tree inventory for Bergen (L) on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBRX": (),
+    # No tree inventory for Beesel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBSL": (),
+    # No tree inventory for Best on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBST": (),
+    # No tree inventory for Bunnik on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBUK": (),
+    # No tree inventory for Bunschoten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBUN": (),
+    # No tree inventory for Buren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBUR": (),
+    # No tree inventory for Boxtel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBXT": (),
+    # No tree inventory for Bergen op Zoom on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLBZM": (),
+    # No tree inventory for Castricum on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLCAS": (),
+    # No tree inventory for Coevorden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLCOE": (),
+    # No tree inventory for Capelle aan den IJssel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLCPI": (),
+    # No tree inventory for Cranendonck on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLCRK": (),
+    # No tree inventory for Culemborg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLCUB": (),
+    # No tree inventory for Dalfsen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDAL": (),
+    # No tree inventory for Dantumadiel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDAN": (),
+    # No tree inventory for De Bilt on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDBI": (),
+    # No tree inventory for Deurne on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDEU": (),
+    # No tree inventory for Deventer on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDEV": (),
+    # No tree inventory for De Fryske Marren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDFM": (),
+    # No tree inventory for Den Helder on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDHR": (),
+    # No tree inventory for Dijk en Waard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDIJ": (),
+    # No tree inventory for Diemen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDIM": (),
     "NLDLF": ("DELFT_OPENDATA",),
+    # No tree inventory for Doesburg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDOE": (),
+    # No tree inventory for Doetinchem on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDOI": (),
+    # No tree inventory for Dongen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDON": (),
+    # No tree inventory for Dordrecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDOR": (),
+    # No tree inventory for Drechterland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDRE": (),
+    # No tree inventory for Drimmelen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDRM": (),
+    # No tree inventory for Dronten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDRO": (),
+    # No tree inventory for Druten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDRU": (),
+    # No tree inventory for Duiven on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLDUI": (),
+    # No tree inventory for Ede on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEDE": (),
+    # No tree inventory for Eemsdelta on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEEM": (),
+    # No tree inventory for Eemnes on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEES": (),
+    # No tree inventory for Bernheze on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEEZ": (),
+    # No tree inventory for Eijsden-Margraten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEIJ": (),
     "NLEIN": ("EINDHOVEN_OPENDATA",),
+    # No tree inventory for Elburg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLELB": (),
+    # No tree inventory for Emmen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEMM": (),
+    # No tree inventory for Enkhuizen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLENK": (),
+    # No tree inventory for Enschede on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLENS": (),
+    # No tree inventory for Epe on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEPE": (),
+    # No tree inventory for Ermelo on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLERM": (),
+    # No tree inventory for Echt-Susteren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLESU": (),
+    # No tree inventory for Etten-Leur on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLETT": (),
+    # No tree inventory for Edam-Volendam on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLEVO": (),
+    # No tree inventory for Gemert-Bakel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGBA": (),
+    # No tree inventory for Gennep on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGEN": (),
+    # No tree inventory for Gilze en Rijen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGIZ": (),
+    # No tree inventory for Goes on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOE": (),
+    # No tree inventory for Goeree-Overflakkee on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOF": (),
+    # No tree inventory for Goirle on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOI": (),
+    # No tree inventory for Geldrop-Mierlo on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOM": (),
+    # No tree inventory for Gooise Meren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOO": (),
+    # No tree inventory for Gorinchem on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOR": (),
+    # No tree inventory for Gouda on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGOU": (),
     "NLGRQ": ("GRONINGEN_OPENDATA",),
+    # No tree inventory for Geertruidenberg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGTB": (),
+    # No tree inventory for Gulpen-Wittem on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLGUL": (),
     "NLHAA": ("HAARLEM_OPENDATA",),
+    # No tree inventory for The Hague on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHAG": (),
+    # No tree inventory for Harlingen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHAR": (),
+    # No tree inventory for Hardenberg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHBG": (),
+    # No tree inventory for Halderberge on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHDB": (),
+    # No tree inventory for Heerde on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHDE": (),
+    # No tree inventory for Hellendoorn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHEL": (),
+    # No tree inventory for Heerlen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHEN": (),
+    # No tree inventory for Heusden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHES": (),
+    # No tree inventory for Heeze-Leende on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHEZ": (),
+    # No tree inventory for Hengelo (O) on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHGL": (),
+    # No tree inventory for Hendrik-Ido-Ambacht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHIA": (),
+    # No tree inventory for Hillegom on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHIL": (),
+    # No tree inventory for Heemskerk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHKE": (),
+    # No tree inventory for Haaksbergen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHKH": (),
+    # No tree inventory for Hollands Kroon on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHKN": (),
+    # No tree inventory for Helmond on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHLM": (),
+    # No tree inventory for Heiloo on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHLO": (),
+    # No tree inventory for Heemstede on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHMS": (),
+    # No tree inventory for Hoeksche Waard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHOE": (),
+    # No tree inventory for Het Hogeland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHOG": (),
+    # No tree inventory for Houten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHOU": (),
+    # No tree inventory for Hoogeveen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHOV": (),
+    # No tree inventory for Harderwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHRD": (),
+    # No tree inventory for Haarlemmermeer on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHRL": (),
+    # No tree inventory for Hoorn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHRN": (),
+    # No tree inventory for Heerenveen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHRV": (),
+    # No tree inventory for Horst aan de Maas on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHSA": (),
+    # No tree inventory for 's-Hertogenbosch on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHTB": (),
+    # No tree inventory for Hattem on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHTM": (),
+    # No tree inventory for Hof van Twente on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHTW": (),
+    # No tree inventory for Huizen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHUI": (),
+    # No tree inventory for Hulst on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHUL": (),
+    # No tree inventory for Heumen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHUM": (),
+    # No tree inventory for Hilvarenbeek on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHVK": (),
+    # No tree inventory for Hilversum on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHVS": (),
+    # No tree inventory for Hardinxveld-Giessendam on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLHXG": (),
+    # No tree inventory for IJsselstein on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLIJI": (),
+    # No tree inventory for Dinkelland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLIKL": (),
+    # No tree inventory for Kaag en Braassem on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKAA": (),
+    # No tree inventory for Krimpen aan den IJssel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKAI": (),
+    # No tree inventory for Kampen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKAM": (),
+    # No tree inventory for Kerkrade on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKER": (),
+    # No tree inventory for Berkelland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKLL": (),
+    # No tree inventory for Koggenland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKOL": (),
+    # No tree inventory for Kapelle on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKPL": (),
+    # No tree inventory for Krimpenerwaard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKRI": (),
+    # No tree inventory for Katwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLKWK": (),
+    # No tree inventory for Laarbeek on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLAA": (),
+    # No tree inventory for Landgraaf on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLAF": (),
+    # No tree inventory for Landsmeer on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLAM": (),
+    # No tree inventory for Land van Cuijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLAN": (),
+    # No tree inventory for Laren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLAR": (),
+    # No tree inventory for Lochem on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLCH": (),
+    # No tree inventory for Leiderdorp on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLDD": (),
+    # No tree inventory for Leudal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLDL": (),
+    # No tree inventory for Leusden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLEU": (),
+    # No tree inventory for Lelystad on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLEY": (),
+    # No tree inventory for Leiden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLID": (),
+    # No tree inventory for Lingewaard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLIR": (),
+    # No tree inventory for Losser on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLOS": (),
+    # No tree inventory for Loon op Zand on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLOZ": (),
+    # No tree inventory for Lopik on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLPK": (),
+    # No tree inventory for Lansingerland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLSG": (),
+    # No tree inventory for Leidschendam-Voorburg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLSV": (),
+    # No tree inventory for Aalten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLTE": (),
+    # No tree inventory for Leeuwarden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLLWR": (),
+    # No tree inventory for Maashorst on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMAA": (),
+    # No tree inventory for Midden-Drenthe on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMDD": (),
+    # No tree inventory for Midden-Delfland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMDF": (),
+    # No tree inventory for Middelburg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMDL": (),
+    # No tree inventory for Medemblik on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMDM": (),
+    # No tree inventory for Maasdriel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMDR": (),
+    # No tree inventory for Meierijstad on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMEI": (),
+    # No tree inventory for Meppel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMEP": (),
+    # No tree inventory for Maasgouw on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMGW": (),
+    # No tree inventory for Midden-Groningen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMID": (),
+    # No tree inventory for Montfoort on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMNT": (),
+    # No tree inventory for Moerdijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMOE": (),
+    # No tree inventory for Molenlanden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMOL": (),
+    # No tree inventory for Mook en Middelaar on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMOO": (),
+    # No tree inventory for Meerssen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMRN": (),
+    # No tree inventory for Maassluis on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMSL": (),
+    # No tree inventory for Maastricht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMST": (),
+    # No tree inventory for Montferland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLMTL": (),
+    # No tree inventory for Nissewaard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNBN": (),
+    # No tree inventory for Neder-Betuwe on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNBW": (),
     "NLNIJ": ("NIJMEGEN_OPENDATA",),
+    # No tree inventory for Nijkerk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNKK": (),
+    # No tree inventory for Noardeast-Fryslân on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNOA": (),
+    # No tree inventory for Noordwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNOO": (),
+    # No tree inventory for Noordoostpolder on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNOP": (),
+    # No tree inventory for Noord-Beveland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNOQ": (),
+    # No tree inventory for Noordenveld on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNOV": (),
+    # No tree inventory for Nederweert on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNRW": (),
+    # No tree inventory for Nuenen, Gerwen en Nederwetten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNUE": (),
+    # No tree inventory for Nunspeet on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNUN": (),
+    # No tree inventory for Nieuwegein on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNWG": (),
+    # No tree inventory for Nieuwkoop on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLNWK": (),
+    # No tree inventory for Oude IJsselstreek on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOAT": (),
+    # No tree inventory for Olst-Wijhe on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOBK": (),
+    # No tree inventory for Oudewater on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLODW": (),
+    # No tree inventory for Oegstgeest on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOGE": (),
+    # No tree inventory for Oirschot on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOIH": (),
+    # No tree inventory for Oisterwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOIW": (),
+    # No tree inventory for Oldebroek on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOLB": (),
+    # No tree inventory for Oldenzaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOLZ": (),
+    # No tree inventory for Roermond on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOMD": (),
+    # No tree inventory for Ommen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOMM": (),
+    # No tree inventory for Ooststellingwerf on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOOL": (),
+    # No tree inventory for Oosterhout on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOOS": (),
+    # No tree inventory for Oost Gelre on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOPT": (),
+    # No tree inventory for Oss on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOSS": (),
+    # No tree inventory for Oostzaan on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOSZ": (),
+    # No tree inventory for Ouder-Amstel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOUD": (),
+    # No tree inventory for Opsterland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOUT": (),
+    # No tree inventory for Overbetuwe on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOVE": (),
+    # No tree inventory for Oldambt on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLOWI": (),
+    # No tree inventory for Papendrecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLPAP": (),
+    # No tree inventory for Peel en Maas on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLPEE": (),
+    # No tree inventory for Pekela on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLPEK": (),
+    # No tree inventory for Pijnacker-Nootdorp on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLPIN": (),
+    # No tree inventory for Putten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLPTN": (),
+    # No tree inventory for Purmerend on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLPUM": (),
+    # No tree inventory for Eersel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLQCT": (),
+    # No tree inventory for Lisse on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLQDG": (),
+    # No tree inventory for Raalte on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLQDS": (),
+    # No tree inventory for Rucphen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRCP": (),
+    # No tree inventory for Reusel-De Mierden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRDM": (),
+    # No tree inventory for Reimerswaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLREW": (),
+    # No tree inventory for Rheden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRHD": (),
+    # No tree inventory for Rhenen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRHE": (),
+    # No tree inventory for Ridderkerk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRID": (),
+    # No tree inventory for Rijssen-Holten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRIH": (),
+    # No tree inventory for Renkum on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRNK": (),
+    # No tree inventory for Roerdalen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLROE": (),
+    # No tree inventory for Roosendaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLROO": (),
     "NLRTM": ("ROTTERDAM_OPENDATA",),
+    # No tree inventory for De Ronde Venen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRVE": (),
+    # No tree inventory for Renswoude on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRWD": (),
+    # No tree inventory for Rijswijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRYS": (),
+    # No tree inventory for Rozendaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLRZD": (),
+    # No tree inventory for Stede Broec on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSBC": (),
+    # No tree inventory for Son en Breugel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSBR": (),
+    # No tree inventory for Schagen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSCH": (),
+    # No tree inventory for Schiedam on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSCI": (),
+    # No tree inventory for Steenwijkerland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSEW": (),
+    # No tree inventory for Sittard-Geleen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSIG": (),
+    # No tree inventory for Simpelveld on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSIM": (),
+    # No tree inventory for Sint-Michielsgestel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSIN": (),
+    # No tree inventory for Sliedrecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSLD": (),
+    # No tree inventory for Sluis on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSLS": (),
+    # No tree inventory for Smallingerland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSML": (),
+    # No tree inventory for Schiermonnikoog on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSMO": (),
+    # No tree inventory for Soest on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSOE": (),
+    # No tree inventory for Someren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSOM": (),
+    # No tree inventory for Scherpenzeel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSRP": (),
+    # No tree inventory for Steenbergen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSTE": (),
+    # No tree inventory for Staphorst on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSTH": (),
+    # No tree inventory for Stein on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSTI": (),
+    # No tree inventory for Stadskanaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSTK": (),
+    # No tree inventory for Súdwest-Fryslân on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSUD": (),
+    # No tree inventory for Stichtse Vecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSVT": (),
+    # No tree inventory for Schouwen-Duiveland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLSWD": (),
+    # No tree inventory for Tubbergen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTBB": (),
+    # No tree inventory for Texel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTEX": (),
+    # No tree inventory for Teylingen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTEY": (),
+    # No tree inventory for Tholen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTHO": (),
+    # No tree inventory for Tiel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTIE": (),
+    # No tree inventory for Tilburg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTLB": (),
+    # No tree inventory for Tynaarlo on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTNO": (),
+    # No tree inventory for Terneuzen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTNZ": (),
+    # No tree inventory for Terschelling on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTSL": (),
+    # No tree inventory for Twenterand on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTWT": (),
+    # No tree inventory for Tytsjerksteradiel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLTYT": (),
+    # No tree inventory for Uithoorn on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLUIT": (),
+    # No tree inventory for Urk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLURK": (),
     "NLUTC": ("UTRECHT_OPENDATA",),
+    # No tree inventory for Uitgeest on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLUTG": (),
+    # No tree inventory for Utrechtse Heuvelrug on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLUTR": (),
+    # No tree inventory for Valkenswaard on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVAL": (),
+    # No tree inventory for Veldhoven on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVDH": (),
+    # No tree inventory for Voerendaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVDL": (),
+    # No tree inventory for Veendam on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVDM": (),
+    # No tree inventory for Veenendaal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVEE": (),
+    # No tree inventory for Velsen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVEL": (),
+    # No tree inventory for Venlo on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVEN": (),
+    # No tree inventory for Veere on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVER": (),
+    # No tree inventory for Vught on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVGT": (),
+    # No tree inventory for Vijfheerenlanden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVIJ": (),
+    # No tree inventory for Vlaardingen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVLA": (),
+    # No tree inventory for Vlissingen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVLI": (),
+    # No tree inventory for Valkenburg aan de Geul on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVLK": (),
+    # No tree inventory for Vlieland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVLL": (),
+    # No tree inventory for Vaals on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVLS": (),
+    # No tree inventory for Venray on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVNR": (),
+    # No tree inventory for Voorne aan Zee on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVOO": (),
+    # No tree inventory for Voorschoten on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVOS": (),
+    # No tree inventory for Voorst on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLVRS": (),
+    # No tree inventory for Waalre on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWAA": (),
+    # No tree inventory for Waddinxveen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWAD": (),
+    # No tree inventory for Wijk bij Duurstede on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWBD": (),
+    # No tree inventory for Wijchen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWCH": (),
+    # No tree inventory for Woudenberg on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWDB": (),
+    # No tree inventory for Waadhoeke on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWDH": (),
+    # No tree inventory for Westerwolde on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWES": (),
+    # No tree inventory for Westland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWET": (),
+    # No tree inventory for Westervoort on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWEV": (),
+    # No tree inventory for Wageningen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWGW": (),
+    # No tree inventory for Wierden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWID": (),
+    # No tree inventory for Wijdemeren on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWIM": (),
+    # No tree inventory for Waalwijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWLK": (),
+    # No tree inventory for West Maas en Waal on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWMW": (),
+    # No tree inventory for De Wolden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWOD": (),
+    # No tree inventory for Woensdrecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWOE": (),
+    # No tree inventory for Wormerland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWOM": (),
+    # No tree inventory for Woerden on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWOR": (),
+    # No tree inventory for Weert on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWRT": (),
+    # No tree inventory for West Betuwe on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWSB": (),
+    # No tree inventory for Wassenaar on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWSS": (),
+    # No tree inventory for Westerkwartier on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWST": (),
+    # No tree inventory for Weststellingwerf on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWSW": (),
+    # No tree inventory for Waterland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWTL": (),
+    # No tree inventory for Westerveld on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWTV": (),
+    # No tree inventory for Winterswijk on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLWTW": (),
+    # No tree inventory for Opmeer on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZBQ": (),
+    # No tree inventory for Zuidplas on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZDP": (),
+    # No tree inventory for Zandvoort on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZDV": (),
+    # No tree inventory for Zevenaar on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZEV": (),
+    # No tree inventory for Zeewolde on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZEW": (),
+    # No tree inventory for Zeist on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZIT": (),
+    # No tree inventory for Zaltbommel on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZLB": (),
+    # No tree inventory for Zoeterwoude on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZOU": (),
+    # No tree inventory for Zaanstad on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZST": (),
     "NLZTM": ("ZOETERMEER_OPENDATA",),
+    # No tree inventory for Zundert on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZUD": (),
+    # No tree inventory for Zutphen on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZUT": (),
+    # No tree inventory for Zwartewaterland on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZWA": (),
+    # No tree inventory for Zwijndrecht on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZWI": (),
+    # No tree inventory for Zwolle on an open portal (searched 2026-12-12 with the
+    # rest of the country); a city so the whole of the Netherlands is cities.
+    "NLZWO": (),
     "NZCHC": ("CHRISTCHURCH_OPENDATA",),
     "NZHAS": ("HASTINGS_OPENDATA",),
     "NZWLG": ("WELLINGTON_OPENDATA",),
@@ -359,17 +1352,348 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "ITMIL": "OSM_ITMIL",
     "JPTYO": "OSM_JPTYO",
     "KRSEL": "OSM_KRSEL",
+    "NLAAC": "OSM_NLAAC",
+    "NLAAH": "OSM_NLAAH",
+    "NLAAM": "OSM_NLAAM",
+    "NLABL": "OSM_NLABL",
+    "NLACK": "OSM_NLACK",
+    "NLAER": "OSM_NLAER",
+    "NLALK": "OSM_NLALK",
+    "NLALM": "OSM_NLALM",
+    "NLALT": "OSM_NLALT",
+    "NLAME": "OSM_NLAME",
+    "NLAML": "OSM_NLAML",
     "NLAMS": "OSM_NLAMS",
+    "NLAMV": "OSM_NLAMV",
+    "NLAPE": "OSM_NLAPE",
+    "NLAPN": "OSM_NLAPN",
     "NLARN": "OSM_NLARN",
+    "NLASS": "OSM_NLASS",
+    "NLAST": "OSM_NLAST",
+    "NLAWD": "OSM_NLAWD",
+    "NLBAA": "OSM_NLBAA",
+    "NLBAR": "OSM_NLBAR",
+    "NLBCK": "OSM_NLBCK",
+    "NLBEE": "OSM_NLBEE",
+    "NLBEL": "OSM_NLBEL",
+    "NLBEQ": "OSM_NLBEQ",
+    "NLBER": "OSM_NLBER",
+    "NLBEV": "OSM_NLBEV",
+    "NLBEY": "OSM_NLBEY",
+    "NLBGN": "OSM_NLBGN",
+    "NLBLA": "OSM_NLBLA",
+    "NLBLL": "OSM_NLBLL",
+    "NLBMD": "OSM_NLBMD",
+    "NLBNN": "OSM_NLBNN",
+    "NLBNS": "OSM_NLBNS",
+    "NLBOO": "OSM_NLBOO",
+    "NLBOR": "OSM_NLBOR",
     "NLBRD": "OSM_NLBRD",
+    "NLBRE": "OSM_NLBRE",
+    "NLBRM": "OSM_NLBRM",
+    "NLBRN": "OSM_NLBRN",
+    "NLBRR": "OSM_NLBRR",
+    "NLBRW": "OSM_NLBRW",
+    "NLBRX": "OSM_NLBRX",
+    "NLBSL": "OSM_NLBSL",
+    "NLBST": "OSM_NLBST",
+    "NLBUK": "OSM_NLBUK",
+    "NLBUN": "OSM_NLBUN",
+    "NLBUR": "OSM_NLBUR",
+    "NLBXT": "OSM_NLBXT",
+    "NLBZM": "OSM_NLBZM",
+    "NLCAS": "OSM_NLCAS",
+    "NLCOE": "OSM_NLCOE",
+    "NLCPI": "OSM_NLCPI",
+    "NLCRK": "OSM_NLCRK",
+    "NLCUB": "OSM_NLCUB",
+    "NLDAL": "OSM_NLDAL",
+    "NLDAN": "OSM_NLDAN",
+    "NLDBI": "OSM_NLDBI",
+    "NLDEU": "OSM_NLDEU",
+    "NLDEV": "OSM_NLDEV",
+    "NLDFM": "OSM_NLDFM",
+    "NLDHR": "OSM_NLDHR",
+    "NLDIJ": "OSM_NLDIJ",
+    "NLDIM": "OSM_NLDIM",
     "NLDLF": "OSM_NLDLF",
+    "NLDOE": "OSM_NLDOE",
+    "NLDOI": "OSM_NLDOI",
+    "NLDON": "OSM_NLDON",
+    "NLDOR": "OSM_NLDOR",
+    "NLDRE": "OSM_NLDRE",
+    "NLDRM": "OSM_NLDRM",
+    "NLDRO": "OSM_NLDRO",
+    "NLDRU": "OSM_NLDRU",
+    "NLDUI": "OSM_NLDUI",
+    "NLEDE": "OSM_NLEDE",
+    "NLEEM": "OSM_NLEEM",
+    "NLEES": "OSM_NLEES",
+    "NLEEZ": "OSM_NLEEZ",
+    "NLEIJ": "OSM_NLEIJ",
     "NLEIN": "OSM_NLEIN",
+    "NLELB": "OSM_NLELB",
+    "NLEMM": "OSM_NLEMM",
+    "NLENK": "OSM_NLENK",
+    "NLENS": "OSM_NLENS",
+    "NLEPE": "OSM_NLEPE",
+    "NLERM": "OSM_NLERM",
+    "NLESU": "OSM_NLESU",
+    "NLETT": "OSM_NLETT",
+    "NLEVO": "OSM_NLEVO",
+    "NLGBA": "OSM_NLGBA",
+    "NLGEN": "OSM_NLGEN",
+    "NLGIZ": "OSM_NLGIZ",
+    "NLGOE": "OSM_NLGOE",
+    "NLGOF": "OSM_NLGOF",
+    "NLGOI": "OSM_NLGOI",
+    "NLGOM": "OSM_NLGOM",
+    "NLGOO": "OSM_NLGOO",
+    "NLGOR": "OSM_NLGOR",
+    "NLGOU": "OSM_NLGOU",
     "NLGRQ": "OSM_NLGRQ",
+    "NLGTB": "OSM_NLGTB",
+    "NLGUL": "OSM_NLGUL",
     "NLHAA": "OSM_NLHAA",
+    "NLHAG": "OSM_NLHAG",
+    "NLHAR": "OSM_NLHAR",
+    "NLHBG": "OSM_NLHBG",
+    "NLHDB": "OSM_NLHDB",
+    "NLHDE": "OSM_NLHDE",
+    "NLHEL": "OSM_NLHEL",
+    "NLHEN": "OSM_NLHEN",
+    "NLHES": "OSM_NLHES",
+    "NLHEZ": "OSM_NLHEZ",
+    "NLHGL": "OSM_NLHGL",
+    "NLHIA": "OSM_NLHIA",
+    "NLHIL": "OSM_NLHIL",
+    "NLHKE": "OSM_NLHKE",
+    "NLHKH": "OSM_NLHKH",
+    "NLHKN": "OSM_NLHKN",
+    "NLHLM": "OSM_NLHLM",
+    "NLHLO": "OSM_NLHLO",
+    "NLHMS": "OSM_NLHMS",
+    "NLHOE": "OSM_NLHOE",
+    "NLHOG": "OSM_NLHOG",
+    "NLHOU": "OSM_NLHOU",
+    "NLHOV": "OSM_NLHOV",
+    "NLHRD": "OSM_NLHRD",
+    "NLHRL": "OSM_NLHRL",
+    "NLHRN": "OSM_NLHRN",
+    "NLHRV": "OSM_NLHRV",
+    "NLHSA": "OSM_NLHSA",
+    "NLHTB": "OSM_NLHTB",
+    "NLHTM": "OSM_NLHTM",
+    "NLHTW": "OSM_NLHTW",
+    "NLHUI": "OSM_NLHUI",
+    "NLHUL": "OSM_NLHUL",
+    "NLHUM": "OSM_NLHUM",
+    "NLHVK": "OSM_NLHVK",
+    "NLHVS": "OSM_NLHVS",
+    "NLHXG": "OSM_NLHXG",
+    "NLIJI": "OSM_NLIJI",
+    "NLIKL": "OSM_NLIKL",
+    "NLKAA": "OSM_NLKAA",
+    "NLKAI": "OSM_NLKAI",
+    "NLKAM": "OSM_NLKAM",
+    "NLKER": "OSM_NLKER",
+    "NLKLL": "OSM_NLKLL",
+    "NLKOL": "OSM_NLKOL",
+    "NLKPL": "OSM_NLKPL",
+    "NLKRI": "OSM_NLKRI",
+    "NLKWK": "OSM_NLKWK",
+    "NLLAA": "OSM_NLLAA",
+    "NLLAF": "OSM_NLLAF",
+    "NLLAM": "OSM_NLLAM",
+    "NLLAN": "OSM_NLLAN",
+    "NLLAR": "OSM_NLLAR",
+    "NLLCH": "OSM_NLLCH",
+    "NLLDD": "OSM_NLLDD",
+    "NLLDL": "OSM_NLLDL",
+    "NLLEU": "OSM_NLLEU",
+    "NLLEY": "OSM_NLLEY",
+    "NLLID": "OSM_NLLID",
+    "NLLIR": "OSM_NLLIR",
+    "NLLOS": "OSM_NLLOS",
+    "NLLOZ": "OSM_NLLOZ",
+    "NLLPK": "OSM_NLLPK",
+    "NLLSG": "OSM_NLLSG",
+    "NLLSV": "OSM_NLLSV",
+    "NLLTE": "OSM_NLLTE",
+    "NLLWR": "OSM_NLLWR",
+    "NLMAA": "OSM_NLMAA",
+    "NLMDD": "OSM_NLMDD",
+    "NLMDF": "OSM_NLMDF",
+    "NLMDL": "OSM_NLMDL",
+    "NLMDM": "OSM_NLMDM",
+    "NLMDR": "OSM_NLMDR",
+    "NLMEI": "OSM_NLMEI",
+    "NLMEP": "OSM_NLMEP",
+    "NLMGW": "OSM_NLMGW",
+    "NLMID": "OSM_NLMID",
+    "NLMNT": "OSM_NLMNT",
+    "NLMOE": "OSM_NLMOE",
+    "NLMOL": "OSM_NLMOL",
+    "NLMOO": "OSM_NLMOO",
+    "NLMRN": "OSM_NLMRN",
+    "NLMSL": "OSM_NLMSL",
+    "NLMST": "OSM_NLMST",
+    "NLMTL": "OSM_NLMTL",
+    "NLNBN": "OSM_NLNBN",
+    "NLNBW": "OSM_NLNBW",
     "NLNIJ": "OSM_NLNIJ",
+    "NLNKK": "OSM_NLNKK",
+    "NLNOA": "OSM_NLNOA",
+    "NLNOO": "OSM_NLNOO",
+    "NLNOP": "OSM_NLNOP",
+    "NLNOQ": "OSM_NLNOQ",
+    "NLNOV": "OSM_NLNOV",
+    "NLNRW": "OSM_NLNRW",
+    "NLNUE": "OSM_NLNUE",
+    "NLNUN": "OSM_NLNUN",
+    "NLNWG": "OSM_NLNWG",
+    "NLNWK": "OSM_NLNWK",
+    "NLOAT": "OSM_NLOAT",
+    "NLOBK": "OSM_NLOBK",
+    "NLODW": "OSM_NLODW",
+    "NLOGE": "OSM_NLOGE",
+    "NLOIH": "OSM_NLOIH",
+    "NLOIW": "OSM_NLOIW",
+    "NLOLB": "OSM_NLOLB",
+    "NLOLZ": "OSM_NLOLZ",
+    "NLOMD": "OSM_NLOMD",
+    "NLOMM": "OSM_NLOMM",
+    "NLOOL": "OSM_NLOOL",
+    "NLOOS": "OSM_NLOOS",
+    "NLOPT": "OSM_NLOPT",
+    "NLOSS": "OSM_NLOSS",
+    "NLOSZ": "OSM_NLOSZ",
+    "NLOUD": "OSM_NLOUD",
+    "NLOUT": "OSM_NLOUT",
+    "NLOVE": "OSM_NLOVE",
+    "NLOWI": "OSM_NLOWI",
+    "NLPAP": "OSM_NLPAP",
+    "NLPEE": "OSM_NLPEE",
+    "NLPEK": "OSM_NLPEK",
+    "NLPIN": "OSM_NLPIN",
+    "NLPTN": "OSM_NLPTN",
+    "NLPUM": "OSM_NLPUM",
+    "NLQCT": "OSM_NLQCT",
+    "NLQDG": "OSM_NLQDG",
+    "NLQDS": "OSM_NLQDS",
+    "NLRCP": "OSM_NLRCP",
+    "NLRDM": "OSM_NLRDM",
+    "NLREW": "OSM_NLREW",
+    "NLRHD": "OSM_NLRHD",
+    "NLRHE": "OSM_NLRHE",
+    "NLRID": "OSM_NLRID",
+    "NLRIH": "OSM_NLRIH",
+    "NLRNK": "OSM_NLRNK",
+    "NLROE": "OSM_NLROE",
+    "NLROO": "OSM_NLROO",
     "NLRTM": "OSM_NLRTM",
+    "NLRVE": "OSM_NLRVE",
+    "NLRWD": "OSM_NLRWD",
+    "NLRYS": "OSM_NLRYS",
+    "NLRZD": "OSM_NLRZD",
+    "NLSBC": "OSM_NLSBC",
+    "NLSBR": "OSM_NLSBR",
+    "NLSCH": "OSM_NLSCH",
+    "NLSCI": "OSM_NLSCI",
+    "NLSEW": "OSM_NLSEW",
+    "NLSIG": "OSM_NLSIG",
+    "NLSIM": "OSM_NLSIM",
+    "NLSIN": "OSM_NLSIN",
+    "NLSLD": "OSM_NLSLD",
+    "NLSLS": "OSM_NLSLS",
+    "NLSML": "OSM_NLSML",
+    "NLSMO": "OSM_NLSMO",
+    "NLSOE": "OSM_NLSOE",
+    "NLSOM": "OSM_NLSOM",
+    "NLSRP": "OSM_NLSRP",
+    "NLSTE": "OSM_NLSTE",
+    "NLSTH": "OSM_NLSTH",
+    "NLSTI": "OSM_NLSTI",
+    "NLSTK": "OSM_NLSTK",
+    "NLSUD": "OSM_NLSUD",
+    "NLSVT": "OSM_NLSVT",
+    "NLSWD": "OSM_NLSWD",
+    "NLTBB": "OSM_NLTBB",
+    "NLTEX": "OSM_NLTEX",
+    "NLTEY": "OSM_NLTEY",
+    "NLTHO": "OSM_NLTHO",
+    "NLTIE": "OSM_NLTIE",
+    "NLTLB": "OSM_NLTLB",
+    "NLTNO": "OSM_NLTNO",
+    "NLTNZ": "OSM_NLTNZ",
+    "NLTSL": "OSM_NLTSL",
+    "NLTWT": "OSM_NLTWT",
+    "NLTYT": "OSM_NLTYT",
+    "NLUIT": "OSM_NLUIT",
+    "NLURK": "OSM_NLURK",
     "NLUTC": "OSM_NLUTC",
+    "NLUTG": "OSM_NLUTG",
+    "NLUTR": "OSM_NLUTR",
+    "NLVAL": "OSM_NLVAL",
+    "NLVDH": "OSM_NLVDH",
+    "NLVDL": "OSM_NLVDL",
+    "NLVDM": "OSM_NLVDM",
+    "NLVEE": "OSM_NLVEE",
+    "NLVEL": "OSM_NLVEL",
+    "NLVEN": "OSM_NLVEN",
+    "NLVER": "OSM_NLVER",
+    "NLVGT": "OSM_NLVGT",
+    "NLVIJ": "OSM_NLVIJ",
+    "NLVLA": "OSM_NLVLA",
+    "NLVLI": "OSM_NLVLI",
+    "NLVLK": "OSM_NLVLK",
+    "NLVLL": "OSM_NLVLL",
+    "NLVLS": "OSM_NLVLS",
+    "NLVNR": "OSM_NLVNR",
+    "NLVOO": "OSM_NLVOO",
+    "NLVOS": "OSM_NLVOS",
+    "NLVRS": "OSM_NLVRS",
+    "NLWAA": "OSM_NLWAA",
+    "NLWAD": "OSM_NLWAD",
+    "NLWBD": "OSM_NLWBD",
+    "NLWCH": "OSM_NLWCH",
+    "NLWDB": "OSM_NLWDB",
+    "NLWDH": "OSM_NLWDH",
+    "NLWES": "OSM_NLWES",
+    "NLWET": "OSM_NLWET",
+    "NLWEV": "OSM_NLWEV",
+    "NLWGW": "OSM_NLWGW",
+    "NLWID": "OSM_NLWID",
+    "NLWIM": "OSM_NLWIM",
+    "NLWLK": "OSM_NLWLK",
+    "NLWMW": "OSM_NLWMW",
+    "NLWOD": "OSM_NLWOD",
+    "NLWOE": "OSM_NLWOE",
+    "NLWOM": "OSM_NLWOM",
+    "NLWOR": "OSM_NLWOR",
+    "NLWRT": "OSM_NLWRT",
+    "NLWSB": "OSM_NLWSB",
+    "NLWSS": "OSM_NLWSS",
+    "NLWST": "OSM_NLWST",
+    "NLWSW": "OSM_NLWSW",
+    "NLWTL": "OSM_NLWTL",
+    "NLWTV": "OSM_NLWTV",
+    "NLWTW": "OSM_NLWTW",
+    "NLZBQ": "OSM_NLZBQ",
+    "NLZDP": "OSM_NLZDP",
+    "NLZDV": "OSM_NLZDV",
+    "NLZEV": "OSM_NLZEV",
+    "NLZEW": "OSM_NLZEW",
+    "NLZIT": "OSM_NLZIT",
+    "NLZLB": "OSM_NLZLB",
+    "NLZOU": "OSM_NLZOU",
+    "NLZST": "OSM_NLZST",
     "NLZTM": "OSM_NLZTM",
+    "NLZUD": "OSM_NLZUD",
+    "NLZUT": "OSM_NLZUT",
+    "NLZWA": "OSM_NLZWA",
+    "NLZWI": "OSM_NLZWI",
+    "NLZWO": "OSM_NLZWO",
     "NZCHC": "OSM_NZCHC",
     "NZHAS": "OSM_NZHAS",
     "NZWLG": "OSM_NZWLG",
@@ -609,17 +1933,348 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRSEL": (37.42, 37.71, 126.76, 127.19),
+    "NLAAC": (51.4567, 51.5573, 4.7469, 5.0167),
+    "NLAAH": (52.8681, 53.0948, 6.5615, 6.9357),
+    "NLAAM": (52.2163, 52.3058, 4.6702, 4.8239),
+    "NLABL": (51.8386, 51.8813, 4.6263, 4.7003),
+    "NLACK": (53.1449, 53.2701, 6.0197, 6.2352),
+    "NLAER": (52.3023, 52.5837, 5.0604, 5.3793),
+    "NLALK": (52.5191, 52.6825, 4.7082, 4.927),
+    "NLALM": (52.2899, 52.3992, 6.5977, 6.7212),
+    "NLALT": (51.7108, 51.8286, 4.6763, 5.1428),
+    "NLAME": (52.1083, 52.2192, 5.3064, 5.4844),
+    "NLAML": (53.3187, 53.494, 5.5528, 6.005),
     "NLAMS": (52.25, 52.45, 4.7, 5.11),
+    "NLAMV": (52.2418, 52.3306, 4.7945, 4.9092),
+    "NLAPE": (52.0733, 52.2857, 5.7263, 6.0785),
+    "NLAPN": (52.0585, 52.1676, 4.5301, 4.7601),
     "NLARN": (51.92, 52.088, 5.792, 6.001),
+    "NLASS": (52.9325, 53.062, 6.4839, 6.6327),
+    "NLAST": (51.3338, 51.4401, 5.6939, 5.8704),
+    "NLAWD": (51.8316, 51.8732, 4.3832, 4.4923),
+    "NLBAA": (52.1653, 52.2329, 5.212, 5.3359),
+    "NLBAR": (52.1004, 52.2426, 5.4724, 5.812),
+    "NLBCK": (51.9679, 52.1378, 6.1108, 6.4758),
+    "NLBEE": (50.8806, 50.9885, 5.7965, 6.0269),
+    "NLBEL": (51.5823, 51.6291, 5.6265, 5.7587),
+    "NLBEQ": (50.8985, 50.9552, 5.7548, 5.857),
+    "NLBER": (51.741, 51.8817, 5.879, 6.0635),
+    "NLBEV": (52.4555, 52.5021, 4.5663, 4.708),
+    "NLBEY": (51.2613, 51.384, 5.2259, 5.434),
+    "NLBGN": (52.5737, 52.7584, 4.594, 4.7525),
+    "NLBLA": (52.2546, 52.3077, 5.2038, 5.3355),
+    "NLBLL": (51.3056, 51.4365, 5.1832, 5.3137),
+    "NLBMD": (52.3092, 52.4394, 4.526, 4.6317),
+    "NLBNN": (51.8322, 51.8957, 5.6678, 5.8257),
+    "NLBNS": (51.3936, 51.481, 4.7665, 5.011),
+    "NLBOO": (52.8046, 52.9934, 6.7241, 7.0456),
+    "NLBOR": (51.3557, 51.5025, 3.6956, 3.9633),
     "NLBRD": (51.475, 51.654, 4.647, 4.882),
+    "NLBRE": (52.2831, 52.3413, 6.6894, 6.8022),
+    "NLBRM": (52.0591, 52.1621, 6.006, 6.2184),
+    "NLBRN": (50.9264, 50.9626, 5.9284, 6.0182),
+    "NLBRR": (51.8298, 51.8741, 4.4798, 4.5715),
+    "NLBRW": (52.0132, 52.1223, 4.6599, 4.8733),
+    "NLBRX": (51.503, 51.6762, 5.9766, 6.2134),
+    "NLBSL": (51.2425, 51.2975, 6.0052, 6.1248),
+    "NLBST": (51.4838, 51.5484, 5.3493, 5.4476),
+    "NLBUK": (51.9977, 52.0806, 5.153, 5.2802),
+    "NLBUN": (52.2055, 52.2878, 5.3104, 5.4047),
+    "NLBUR": (51.8733, 51.986, 5.2419, 5.5867),
+    "NLBXT": (51.5434, 51.6347, 5.2461, 5.4052),
+    "NLBZM": (51.4396, 51.5707, 4.2187, 4.3728),
+    "NLCAS": (52.5267, 52.5926, 4.5833, 4.7817),
+    "NLCOE": (52.6267, 52.8787, 6.5764, 6.8619),
+    "NLCPI": (51.9062, 51.9656, 4.5371, 4.6195),
+    "NLCRK": (51.2209, 51.3539, 5.5157, 5.6722),
+    "NLCUB": (51.9196, 51.979, 5.1424, 5.2704),
+    "NLDAL": (52.4244, 52.5992, 6.1624, 6.3842),
+    "NLDAN": (53.2276, 53.3257, 5.8822, 6.0778),
+    "NLDBI": (52.0848, 52.2043, 5.0948, 5.231),
+    "NLDEU": (51.3525, 51.5042, 5.7171, 5.9313),
+    "NLDEV": (52.2174, 52.3212, 6.1013, 6.382),
+    "NLDFM": (52.7648, 53.0589, 5.3378, 5.9379),
+    "NLDHR": (52.8786, 53.022, 4.6294, 4.9259),
+    "NLDIJ": (52.6326, 52.7314, 4.7288, 4.8999),
+    "NLDIM": (52.3139, 52.3562, 4.9426, 5.04),
     "NLDLF": (51.956, 52.043, 4.31, 4.418),
+    "NLDOE": (51.9955, 52.0422, 6.1095, 6.1773),
+    "NLDOI": (51.9227, 51.9943, 6.1446, 6.4161),
+    "NLDON": (51.607, 51.679, 4.9042, 5.0045),
+    "NLDOR": (51.7141, 51.8234, 4.6204, 4.8847),
+    "NLDRE": (52.6039, 52.7075, 5.0917, 5.2623),
+    "NLDRM": (51.6288, 51.7666, 4.6451, 4.8532),
+    "NLDRO": (52.3641, 52.6636, 5.5112, 5.8646),
+    "NLDRU": (51.8362, 51.9019, 5.5309, 5.6851),
+    "NLDUI": (51.9123, 51.9819, 5.9657, 6.0689),
+    "NLEDE": (51.9909, 52.1523, 5.5467, 5.9515),
+    "NLEEM": (53.2369, 53.4595, 6.5925, 7.1349),
+    "NLEES": (52.2192, 52.2903, 5.2229, 5.3396),
+    "NLEEZ": (51.6266, 51.7405, 5.4233, 5.6007),
+    "NLEIJ": (50.7547, 50.8553, 5.6819, 5.8642),
     "NLEIN": (51.37, 51.51, 5.35, 5.58),
+    "NLELB": (52.3578, 52.4735, 5.7562, 5.9244),
+    "NLEMM": (52.6327, 52.8731, 6.8263, 7.0928),
+    "NLENK": (52.6757, 52.8407, 5.2113, 5.3773),
+    "NLENS": (52.1612, 52.2856, 6.7558, 6.9812),
+    "NLEPE": (52.2558, 52.3985, 5.8408, 6.0949),
+    "NLERM": (52.2393, 52.3324, 5.5451, 5.7615),
+    "NLESU": (51.0283, 51.136, 5.7951, 6.0365),
+    "NLETT": (51.5172, 51.6348, 4.5904, 4.6947),
+    "NLEVO": (52.4845, 52.6127, 4.9493, 5.113),
+    "NLGBA": (51.484, 51.5983, 5.6513, 5.8526),
+    "NLGEN": (51.6437, 51.7481, 5.9194, 6.045),
+    "NLGIZ": (51.51, 51.6163, 4.829, 4.9796),
+    "NLGOE": (51.4791, 51.5535, 3.7055, 3.9715),
+    "NLGOF": (51.6437, 51.8586, 3.7736, 4.4236),
+    "NLGOI": (51.4711, 51.5402, 4.9625, 5.1107),
+    "NLGOM": (51.4031, 51.4606, 5.5251, 5.6566),
+    "NLGOO": (52.2557, 52.3887, 5.0127, 5.2304),
+    "NLGOR": (51.8188, 51.8637, 4.9216, 5.0315),
+    "NLGOU": (51.9962, 52.0402, 4.6594, 4.7574),
     "NLGRQ": (53.1, 53.32, 6.45, 6.8),
+    "NLGTB": (51.6718, 51.7202, 4.8236, 4.9332),
+    "NLGUL": (50.7503, 50.8489, 5.8194, 5.9836),
     "NLHAA": (52.328, 52.44, 4.51, 4.7),
+    "NLHAG": (52.0148, 52.1351, 4.1849, 4.4225),
+    "NLHAR": (53.001, 53.2514, 5.0957, 5.4964),
+    "NLHBG": (52.4656, 52.6741, 6.303, 6.7667),
+    "NLHDB": (51.5492, 51.6305, 4.4266, 4.6139),
+    "NLHDE": (52.3565, 52.4549, 5.951, 6.1306),
+    "NLHEL": (52.3182, 52.4618, 6.3335, 6.5982),
+    "NLHEN": (50.8184, 50.9367, 5.8954, 6.0264),
+    "NLHES": (51.6353, 51.7431, 5.0817, 5.2517),
+    "NLHEZ": (51.2952, 51.4225, 5.4736, 5.6548),
+    "NLHGL": (52.191, 52.3136, 6.702, 6.8526),
+    "NLHIA": (51.8235, 51.8699, 4.6001, 4.6728),
+    "NLHIL": (52.2712, 52.3184, 4.5422, 4.6118),
+    "NLHKE": (52.4863, 52.5339, 4.5714, 4.7204),
+    "NLHKH": (52.118, 52.2064, 6.6243, 6.8898),
+    "NLHKN": (52.7068, 53.0443, 4.7588, 5.2151),
+    "NLHLM": (51.438, 51.5093, 5.5701, 5.7361),
+    "NLHLO": (52.5787, 52.6251, 4.6706, 4.7522),
+    "NLHMS": (52.3222, 52.3635, 4.5901, 4.6411),
+    "NLHOE": (51.6924, 51.8371, 4.2132, 4.6317),
+    "NLHOG": (53.2494, 53.5765, 6.1674, 6.9118),
+    "NLHOU": (51.9594, 52.0568, 5.1195, 5.2715),
+    "NLHOV": (52.6545, 52.8006, 6.4035, 6.6325),
+    "NLHRD": (52.3014, 52.3789, 5.5658, 5.7129),
+    "NLHRL": (52.2144, 52.4334, 4.5504, 4.8192),
+    "NLHRN": (52.5789, 52.6844, 5.0135, 5.1354),
+    "NLHRV": (52.9117, 53.0853, 5.7955, 6.2055),
+    "NLHSA": (51.378, 51.5248, 5.8749, 6.179),
+    "NLHTB": (51.6639, 51.7651, 5.2064, 5.4997),
+    "NLHTM": (52.4437, 52.5097, 6.0007, 6.1036),
+    "NLHTW": (52.1631, 52.3087, 6.4163, 6.753),
+    "NLHUI": (52.2671, 52.3258, 5.1847, 5.3055),
+    "NLHUL": (51.2411, 51.4221, 3.9243, 4.2369),
+    "NLHUM": (51.7521, 51.8101, 5.7297, 5.8935),
+    "NLHVK": (51.4282, 51.546, 5.0487, 5.2513),
+    "NLHVS": (52.1776, 52.2856, 5.102, 5.219),
+    "NLHXG": (51.8164, 51.8608, 4.8033, 4.927),
+    "NLIJI": (51.9912, 52.0612, 4.9783, 5.0778),
+    "NLIKL": (52.2729, 52.4698, 6.759, 7.0723),
+    "NLKAA": (52.1522, 52.2339, 4.5381, 4.7298),
+    "NLKAI": (51.9023, 51.9311, 4.5492, 4.6431),
+    "NLKAM": (52.474, 52.6284, 5.7777, 6.0331),
+    "NLKER": (50.8436, 50.9058, 6.0005, 6.0882),
+    "NLKLL": (52.0206, 52.1825, 6.4005, 6.7606),
+    "NLKOL": (52.5952, 52.7, 4.8626, 5.0391),
+    "NLKPL": (51.447, 51.5515, 3.9077, 4.0174),
+    "NLKRI": (51.8893, 52.0223, 4.5763, 4.8778),
+    "NLKWK": (52.1556, 52.2253, 4.36, 4.4666),
+    "NLLAA": (51.4948, 51.5697, 5.533, 5.6861),
+    "NLLAF": (50.8702, 50.9348, 5.9906, 6.0942),
+    "NLLAM": (52.4116, 52.4905, 4.893, 4.9509),
+    "NLLAN": (51.552, 51.7751, 5.6908, 6.0482),
+    "NLLAR": (52.2121, 52.273, 5.1888, 5.2451),
+    "NLLCH": (52.0969, 52.2462, 6.156, 6.4944),
+    "NLLDD": (52.1319, 52.1822, 4.5146, 4.5715),
+    "NLLDL": (51.1513, 51.3166, 5.7456, 6.0111),
+    "NLLEU": (52.0893, 52.1616, 5.3109, 5.5141),
+    "NLLEY": (52.3843, 52.6929, 5.0746, 5.6059),
+    "NLLID": (52.1189, 52.1847, 4.4388, 4.5241),
+    "NLLIR": (51.8544, 51.9605, 5.8568, 6.0463),
+    "NLLOS": (52.2207, 52.3799, 6.9343, 7.0728),
+    "NLLOZ": (51.6056, 51.6769, 4.9872, 5.1062),
+    "NLLPK": (51.938, 52.0257, 4.8341, 5.0627),
+    "NLLSG": (51.9602, 52.0618, 4.4242, 4.5653),
+    "NLLSV": (52.0562, 52.129, 4.3352, 4.4931),
+    "NLLTE": (51.8538, 51.9744, 6.4643, 6.6688),
+    "NLLWR": (53.0458, 53.2948, 5.6319, 5.9497),
+    "NLMAA": (51.6224, 51.7681, 5.5619, 5.7505),
+    "NLMDD": (52.7356, 53.0055, 6.3595, 6.7287),
+    "NLMDF": (51.9212, 52.02, 4.2335, 4.4031),
+    "NLMDL": (51.4681, 51.5354, 3.5752, 3.747),
+    "NLMDM": (52.6644, 52.9162, 4.9718, 5.2812),
+    "NLMDR": (51.7335, 51.8377, 5.1736, 5.4163),
+    "NLMEI": (51.5212, 51.6558, 5.3709, 5.6566),
+    "NLMEP": (52.6679, 52.7731, 6.12, 6.2867),
+    "NLMGW": (51.0994, 51.2161, 5.8076, 5.9555),
+    "NLMID": (53.0709, 53.2984, 6.6394, 6.9659),
+    "NLMNT": (52.01, 52.08, 4.8682, 5.0181),
+    "NLMOE": (51.6067, 51.7191, 4.3618, 4.7099),
+    "NLMOL": (51.8319, 51.951, 4.6192, 5.0276),
+    "NLMOO": (51.7176, 51.7787, 5.8644, 5.9383),
+    "NLMRN": (50.8659, 50.9435, 5.7124, 5.8035),
+    "NLMSL": (51.9053, 51.948, 4.2127, 4.2927),
+    "NLMST": (50.8038, 50.9121, 5.6388, 5.763),
+    "NLMTL": (51.8676, 51.9806, 6.0895, 6.3323),
+    "NLNBN": (51.7827, 51.873, 4.1852, 4.4325),
+    "NLNBW": (51.889, 51.9541, 5.4533, 5.7111),
     "NLNIJ": (51.78, 51.905, 5.74, 5.92),
+    "NLNKK": (52.1657, 52.264, 5.3932, 5.6349),
+    "NLNOA": (53.2435, 53.4926, 5.7026, 6.2944),
+    "NLNOO": (52.2073, 52.3326, 4.3909, 4.5638),
+    "NLNOP": (52.6073, 52.844, 5.3772, 6.0174),
+    "NLNOQ": (51.5223, 51.6079, 3.6301, 3.961),
+    "NLNOV": (52.9855, 53.2039, 6.3052, 6.5401),
+    "NLNRW": (51.2369, 51.3469, 5.6439, 5.8779),
+    "NLNUE": (51.4339, 51.5381, 5.5054, 5.6053),
+    "NLNUN": (52.2671, 52.4075, 5.6789, 5.881),
+    "NLNWG": (51.9974, 52.0623, 5.0625, 5.131),
+    "NLNWK": (52.1064, 52.2288, 4.6812, 4.8923),
+    "NLOAT": (51.8272, 51.9783, 6.2896, 6.5329),
+    "NLOBK": (52.2976, 52.4536, 6.066, 6.2359),
+    "NLODW": (51.9861, 52.0635, 4.7987, 4.9267),
+    "NLOGE": (52.162, 52.2048, 4.4349, 4.4976),
+    "NLOIH": (51.425, 51.5529, 5.191, 5.3912),
+    "NLOIW": (51.5074, 51.625, 5.1301, 5.2788),
+    "NLOLB": (52.3913, 52.5221, 5.8402, 6.037),
+    "NLOLZ": (52.2821, 52.3335, 6.8597, 6.9504),
+    "NLOMD": (51.1587, 51.2587, 5.9166, 6.0861),
+    "NLOMM": (52.4281, 52.5926, 6.3234, 6.6097),
+    "NLOOL": (52.9063, 53.0753, 6.0848, 6.4277),
+    "NLOOS": (51.5784, 51.6861, 4.781, 4.9345),
+    "NLOPT": (51.9625, 52.0681, 6.4591, 6.688),
+    "NLOSS": (51.7258, 51.8308, 5.3535, 5.7113),
+    "NLOSZ": (52.4244, 52.4799, 4.8429, 4.9065),
+    "NLOUD": (52.2507, 52.3387, 4.8701, 4.9553),
+    "NLOUT": (52.9643, 53.1293, 5.9275, 6.3321),
+    "NLOVE": (51.8702, 51.9737, 5.6463, 5.8981),
+    "NLOWI": (53.1108, 53.3333, 6.9033, 7.2275),
+    "NLPAP": (51.8203, 51.8491, 4.6691, 4.7436),
+    "NLPEE": (51.2657, 51.3958, 5.832, 6.1233),
+    "NLPEK": (53.0138, 53.1192, 6.9054, 7.0427),
+    "NLPIN": (51.9681, 52.0541, 4.3726, 4.4768),
+    "NLPTN": (52.2023, 52.2934, 5.4741, 5.6837),
+    "NLPUM": (52.4703, 52.6142, 4.8339, 5.0247),
+    "NLQCT": (51.3182, 51.4686, 5.2375, 5.389),
+    "NLQDG": (52.2222, 52.2867, 4.5135, 4.5728),
+    "NLQDS": (52.3005, 52.4744, 6.1441, 6.4052),
+    "NLRCP": (51.4733, 51.5686, 4.4853, 4.6402),
+    "NLRDM": (51.3103, 51.4322, 5.0711, 5.2047),
+    "NLREW": (51.3497, 51.5383, 3.9353, 4.2775),
+    "NLRHD": (51.9744, 52.0883, 5.9515, 6.1375),
+    "NLRHE": (51.9431, 52.0186, 5.4776, 5.6274),
+    "NLRID": (51.8387, 51.9031, 4.5492, 4.6474),
+    "NLRIH": (52.2421, 52.3265, 6.3265, 6.5541),
+    "NLRNK": (51.9589, 52.0241, 5.7136, 5.8709),
+    "NLROE": (51.0965, 51.1945, 5.9137, 6.1808),
+    "NLROO": (51.4514, 51.5693, 4.3068, 4.5232),
     "NLRTM": (51.83, 52.01, 3.94, 4.62),
+    "NLRVE": (52.1614, 52.3037, 4.7944, 5.022),
+    "NLRWD": (52.0394, 52.1055, 5.4955, 5.5628),
+    "NLRYS": (52.0127, 52.062, 4.2909, 4.3579),
+    "NLRZD": (51.9996, 52.0792, 5.937, 6.009),
+    "NLSBC": (52.6768, 52.7177, 5.1853, 5.269),
+    "NLSBR": (51.4939, 51.5419, 5.4237, 5.5463),
+    "NLSCH": (52.6914, 52.8845, 4.6344, 4.8504),
+    "NLSCI": (51.8966, 51.9635, 4.3506, 4.4178),
+    "NLSEW": (52.6413, 52.8543, 5.7951, 6.2018),
+    "NLSIG": (50.9463, 51.0727, 5.758, 5.9056),
+    "NLSIM": (50.8014, 50.8603, 5.9532, 6.0251),
+    "NLSIN": (51.6002, 51.7015, 5.3037, 5.4569),
+    "NLSLD": (51.8151, 51.8467, 4.7296, 4.8115),
+    "NLSLS": (51.2414, 51.4091, 3.3583, 3.7125),
+    "NLSML": (53.0707, 53.1596, 5.8703, 6.1858),
+    "NLSMO": (53.4132, 53.5398, 6.0501, 6.4187),
+    "NLSOE": (52.1102, 52.2046, 5.2431, 5.35),
+    "NLSOM": (51.315, 51.4579, 5.6378, 5.7705),
+    "NLSRP": (52.0696, 52.1111, 5.4592, 5.5392),
+    "NLSTE": (51.5437, 51.663, 4.1901, 4.444),
+    "NLSTH": (52.5812, 52.6922, 6.0959, 6.3293),
+    "NLSTI": (50.9279, 51.0192, 5.7196, 5.7893),
+    "NLSTK": (52.919, 53.0738, 6.8612, 7.1001),
+    "NLSUD": (52.7959, 53.1539, 5.1642, 5.7883),
+    "NLSVT": (52.1167, 52.2894, 4.9096, 5.1206),
+    "NLSWD": (51.5936, 51.7816, 3.6113, 4.2028),
+    "NLTBB": (52.3296, 52.4782, 6.6696, 6.9493),
+    "NLTEX": (52.941, 53.2143, 4.613, 5.1443),
+    "NLTEY": (52.1796, 52.2551, 4.4556, 4.5618),
+    "NLTHO": (51.4795, 51.6608, 3.9247, 4.2428),
+    "NLTIE": (51.8518, 51.9228, 5.328, 5.4725),
+    "NLTLB": (51.5295, 51.6417, 4.9478, 5.2108),
+    "NLTNO": (53.0257, 53.1984, 6.4803, 6.7766),
+    "NLTNZ": (51.2001, 51.3977, 3.6441, 4.0057),
+    "NLTSL": (53.2156, 53.4716, 5.087, 5.6129),
+    "NLTWT": (52.3836, 52.495, 6.4474, 6.7178),
+    "NLTYT": (53.1216, 53.2887, 5.8296, 6.1146),
+    "NLUIT": (52.2065, 52.2611, 4.7236, 4.8522),
+    "NLURK": (52.6347, 52.7649, 5.3611, 5.6554),
     "NLUTC": (52.02, 52.15, 4.96, 5.2),
+    "NLUTG": (52.4949, 52.5517, 4.6904, 4.7825),
+    "NLUTR": (51.9707, 52.0866, 5.2469, 5.5294),
+    "NLVAL": (51.2622, 51.3784, 5.3878, 5.5272),
+    "NLVDH": (51.3764, 51.439, 5.3158, 5.4299),
+    "NLVDL": (50.8396, 50.9049, 5.8614, 5.9694),
+    "NLVDM": (53.0324, 53.1289, 6.8016, 6.962),
+    "NLVEE": (51.9969, 52.0494, 5.5125, 5.5903),
+    "NLVEL": (52.4108, 52.4928, 4.5175, 4.722),
+    "NLVEN": (51.277, 51.5079, 6.0717, 6.2268),
+    "NLVER": (51.4622, 51.6504, 3.432, 3.7489),
+    "NLVGT": (51.6125, 51.6901, 5.1544, 5.3212),
+    "NLVIJ": (51.8573, 52.0031, 4.9263, 5.1803),
+    "NLVLA": (51.894, 51.9516, 4.2675, 4.3707),
+    "NLVLI": (51.3728, 51.6165, 3.3079, 3.7381),
+    "NLVLK": (50.8295, 50.8923, 5.7492, 5.8881),
+    "NLVLL": (53.0871, 53.3231, 4.8183, 5.1633),
+    "NLVLS": (50.7527, 50.8035, 5.9205, 6.028),
+    "NLVNR": (51.4465, 51.5703, 5.8382, 6.1411),
+    "NLVOO": (51.7911, 51.9362, 3.9555, 4.2394),
+    "NLVOS": (52.1014, 52.1499, 4.4011, 4.4693),
+    "NLVRS": (52.1439, 52.331, 6.0248, 6.1944),
+    "NLWAA": (51.366, 51.4054, 5.4174, 5.5165),
+    "NLWAD": (52.0116, 52.0771, 4.591, 4.7061),
+    "NLWBD": (51.9549, 52.0271, 5.2423, 5.4153),
+    "NLWCH": (51.7728, 51.8675, 5.5979, 5.801),
+    "NLWDB": (52.0431, 52.1175, 5.2983, 5.4979),
+    "NLWDH": (53.1241, 53.368, 5.4321, 5.7494),
+    "NLWES": (52.8381, 53.1608, 7.0147, 7.2175),
+    "NLWET": (51.9413, 52.0615, 4.1101, 4.3099),
+    "NLWEV": (51.9386, 51.9807, 5.9492, 6.0032),
+    "NLWGW": (51.9364, 52.0008, 5.6058, 5.7244),
+    "NLWID": (52.2691, 52.4176, 6.4681, 6.6318),
+    "NLWIM": (52.1659, 52.2853, 5.0212, 5.1458),
+    "NLWLK": (51.6515, 51.7231, 4.9179, 5.1116),
+    "NLWMW": (51.8095, 51.8948, 5.4006, 5.6099),
+    "NLWOD": (52.6121, 52.799, 6.2163, 6.5306),
+    "NLWOE": (51.3543, 51.4669, 4.2637, 4.4317),
+    "NLWOM": (52.4684, 52.5427, 4.7886, 4.9348),
+    "NLWOR": (52.0649, 52.1621, 4.792, 5.0051),
+    "NLWRT": (51.1804, 51.2906, 5.566, 5.7918),
+    "NLWSB": (51.8039, 51.9355, 4.9938, 5.4153),
+    "NLWSS": (52.0947, 52.1927, 4.29, 4.444),
+    "NLWST": (53.0871, 53.3414, 6.1752, 6.5115),
+    "NLWSW": (52.8007, 52.9431, 5.8181, 6.2473),
+    "NLWTL": (52.3886, 52.4979, 4.9468, 5.1855),
+    "NLWTV": (52.7293, 52.9277, 6.1198, 6.4801),
+    "NLWTW": (51.896, 52.0401, 6.629, 6.8329),
+    "NLZBQ": (52.6717, 52.7553, 4.8986, 5.0112),
+    "NLZDP": (51.9334, 52.0656, 4.5463, 4.6887),
+    "NLZDV": (52.3139, 52.4052, 4.4776, 4.5917),
+    "NLZEV": (51.8407, 52.0151, 5.987, 6.168),
+    "NLZEW": (52.2495, 52.4427, 5.3012, 5.6231),
+    "NLZIT": (52.0584, 52.1713, 5.1927, 5.3327),
+    "NLZLB": (51.7376, 51.8269, 5.0003, 5.2885),
+    "NLZOU": (52.0805, 52.1474, 4.4708, 4.5508),
+    "NLZST": (52.4166, 52.5213, 4.6748, 4.8629),
     "NLZTM": (52.02, 52.104, 4.4, 4.57),
+    "NLZUD": (51.422, 51.5498, 4.5298, 4.7441),
+    "NLZUT": (52.0887, 52.1699, 6.1403, 6.3284),
+    "NLZWA": (52.5518, 52.668, 5.9713, 6.1669),
+    "NLZWI": (51.8007, 51.8472, 4.5536, 4.6718),
+    "NLZWO": (52.4405, 52.588, 6.0036, 6.2109),
     "NZCHC": (-43.9, -43.35, 172.4, 173.15),
     "NZHAS": (-39.85, -39.1, 176.5, 177.05),
     "NZWLG": (-41.37, -41.13, 174.6, 174.9),
@@ -1321,39 +2976,1032 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "ITMIL": ((45.38, 45.54, 9.03, 9.29),),
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
     "KRSEL": ((37.42, 37.71, 126.76, 127.19),),
+    # The municipality's polygon (GM1723, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlaac.json); this rectangle is its envelope.
+    "NLAAC": ((51.4567, 51.5573, 4.7469, 5.0167),),
+    # The municipality's polygon (GM1680, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlaah.json); this rectangle is its envelope.
+    "NLAAH": ((52.8681, 53.0948, 6.5615, 6.9357),),
+    # The municipality's polygon (GM0358, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlaam.json); this rectangle is its envelope.
+    "NLAAM": ((52.2163, 52.3058, 4.6702, 4.8239),),
+    # The municipality's polygon (GM0482, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlabl.json); this rectangle is its envelope.
+    "NLABL": ((51.8386, 51.8813, 4.6263, 4.7003),),
+    # The municipality's polygon (GM0059, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlack.json); this rectangle is its envelope.
+    "NLACK": ((53.1449, 53.2701, 6.0197, 6.2352),),
+    # The municipality's polygon (GM0034, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlaer.json); this rectangle is its envelope.
+    "NLAER": ((52.3023, 52.5837, 5.0604, 5.3793),),
+    # The municipality's polygon (GM0361, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlalk.json); this rectangle is its envelope.
+    "NLALK": ((52.5191, 52.6825, 4.7082, 4.927),),
+    # The municipality's polygon (GM0141, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlalm.json); this rectangle is its envelope.
+    "NLALM": ((52.2899, 52.3992, 6.5977, 6.7212),),
+    # The municipality's polygon (GM1959, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlalt.json); this rectangle is its envelope.
+    "NLALT": ((51.7108, 51.8286, 4.6763, 5.1428),),
+    # The municipality's polygon (GM0307, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlame.json); this rectangle is its envelope.
+    "NLAME": ((52.1083, 52.2192, 5.3064, 5.4844),),
+    # The municipality's polygon (GM0060, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlaml.json); this rectangle is its envelope.
+    "NLAML": ((53.3187, 53.494, 5.5528, 6.005),),
     # The municipality's polygon (GM0363, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlams.json); this rectangle is its envelope.
     "NLAMS": ((52.2779, 52.4311, 4.7287, 5.1077),),
+    # The municipality's polygon (GM0362, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlamv.json); this rectangle is its envelope.
+    "NLAMV": ((52.2418, 52.3306, 4.7945, 4.9092),),
+    # The municipality's polygon (GM0200, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlape.json); this rectangle is its envelope.
+    "NLAPE": ((52.0733, 52.2857, 5.7263, 6.0785),),
+    # The municipality's polygon (GM0484, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlapn.json); this rectangle is its envelope.
+    "NLAPN": ((52.0585, 52.1676, 4.5301, 4.7601),),
     # The municipality's polygon (GM0202, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlarn.json); this rectangle is its envelope.
     "NLARN": ((51.9334, 52.0779, 5.8029, 5.9904),),
+    # The municipality's polygon (GM0106, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlass.json); this rectangle is its envelope.
+    "NLASS": ((52.9325, 53.062, 6.4839, 6.6327),),
+    # The municipality's polygon (GM0743, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlast.json); this rectangle is its envelope.
+    "NLAST": ((51.3338, 51.4401, 5.6939, 5.8704),),
+    # The municipality's polygon (GM0613, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlawd.json); this rectangle is its envelope.
+    "NLAWD": ((51.8316, 51.8732, 4.3832, 4.4923),),
+    # The municipality's polygon (GM0308, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbaa.json); this rectangle is its envelope.
+    "NLBAA": ((52.1653, 52.2329, 5.212, 5.3359),),
+    # The municipality's polygon (GM0203, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbar.json); this rectangle is its envelope.
+    "NLBAR": ((52.1004, 52.2426, 5.4724, 5.812),),
+    # The municipality's polygon (GM1876, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbck.json); this rectangle is its envelope.
+    "NLBCK": ((51.9679, 52.1378, 6.1108, 6.4758),),
+    # The municipality's polygon (GM1954, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbee.json); this rectangle is its envelope.
+    "NLBEE": ((50.8806, 50.9885, 5.7965, 6.0269),),
+    # The municipality's polygon (GM0755, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbel.json); this rectangle is its envelope.
+    "NLBEL": ((51.5823, 51.6291, 5.6265, 5.7587),),
+    # The municipality's polygon (GM0888, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbeq.json); this rectangle is its envelope.
+    "NLBEQ": ((50.8985, 50.9552, 5.7548, 5.857),),
+    # The municipality's polygon (GM1945, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlber.json); this rectangle is its envelope.
+    "NLBER": ((51.741, 51.8817, 5.879, 6.0635),),
+    # The municipality's polygon (GM0375, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbev.json); this rectangle is its envelope.
+    "NLBEV": ((52.4555, 52.5021, 4.5663, 4.708),),
+    # The municipality's polygon (GM1724, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbey.json); this rectangle is its envelope.
+    "NLBEY": ((51.2613, 51.384, 5.2259, 5.434),),
+    # The municipality's polygon (GM0373, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbgn.json); this rectangle is its envelope.
+    "NLBGN": ((52.5737, 52.7584, 4.594, 4.7525),),
+    # The municipality's polygon (GM0376, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbla.json); this rectangle is its envelope.
+    "NLBLA": ((52.2546, 52.3077, 5.2038, 5.3355),),
+    # The municipality's polygon (GM1728, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbll.json); this rectangle is its envelope.
+    "NLBLL": ((51.3056, 51.4365, 5.1832, 5.3137),),
+    # The municipality's polygon (GM0377, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbmd.json); this rectangle is its envelope.
+    "NLBMD": ((52.3092, 52.4394, 4.526, 4.6317),),
+    # The municipality's polygon (GM0209, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbnn.json); this rectangle is its envelope.
+    "NLBNN": ((51.8322, 51.8957, 5.6678, 5.8257),),
+    # The municipality's polygon (GM0744, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbns.json); this rectangle is its envelope.
+    "NLBNS": ((51.3936, 51.481, 4.7665, 5.011),),
+    # The municipality's polygon (GM1681, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlboo.json); this rectangle is its envelope.
+    "NLBOO": ((52.8046, 52.9934, 6.7241, 7.0456),),
+    # The municipality's polygon (GM0654, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbor.json); this rectangle is its envelope.
+    "NLBOR": ((51.3557, 51.5025, 3.6956, 3.9633),),
     # The municipality's polygon (GM0758, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlbrd.json); this rectangle is its envelope.
     "NLBRD": ((51.4855, 51.6432, 4.6579, 4.8717),),
+    # The municipality's polygon (GM0147, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbre.json); this rectangle is its envelope.
+    "NLBRE": ((52.2831, 52.3413, 6.6894, 6.8022),),
+    # The municipality's polygon (GM0213, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbrm.json); this rectangle is its envelope.
+    "NLBRM": ((52.0591, 52.1621, 6.006, 6.2184),),
+    # The municipality's polygon (GM0899, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbrn.json); this rectangle is its envelope.
+    "NLBRN": ((50.9264, 50.9626, 5.9284, 6.0182),),
+    # The municipality's polygon (GM0489, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbrr.json); this rectangle is its envelope.
+    "NLBRR": ((51.8298, 51.8741, 4.4798, 4.5715),),
+    # The municipality's polygon (GM1901, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbrw.json); this rectangle is its envelope.
+    "NLBRW": ((52.0132, 52.1223, 4.6599, 4.8733),),
+    # The municipality's polygon (GM0893, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbrx.json); this rectangle is its envelope.
+    "NLBRX": ((51.503, 51.6762, 5.9766, 6.2134),),
+    # The municipality's polygon (GM0889, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbsl.json); this rectangle is its envelope.
+    "NLBSL": ((51.2425, 51.2975, 6.0052, 6.1248),),
+    # The municipality's polygon (GM0753, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbst.json); this rectangle is its envelope.
+    "NLBST": ((51.4838, 51.5484, 5.3493, 5.4476),),
+    # The municipality's polygon (GM0312, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbuk.json); this rectangle is its envelope.
+    "NLBUK": ((51.9977, 52.0806, 5.153, 5.2802),),
+    # The municipality's polygon (GM0313, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbun.json); this rectangle is its envelope.
+    "NLBUN": ((52.2055, 52.2878, 5.3104, 5.4047),),
+    # The municipality's polygon (GM0214, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbur.json); this rectangle is its envelope.
+    "NLBUR": ((51.8733, 51.986, 5.2419, 5.5867),),
+    # The municipality's polygon (GM0757, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbxt.json); this rectangle is its envelope.
+    "NLBXT": ((51.5434, 51.6347, 5.2461, 5.4052),),
+    # The municipality's polygon (GM0748, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlbzm.json); this rectangle is its envelope.
+    "NLBZM": ((51.4396, 51.5707, 4.2187, 4.3728),),
+    # The municipality's polygon (GM0383, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlcas.json); this rectangle is its envelope.
+    "NLCAS": ((52.5267, 52.5926, 4.5833, 4.7817),),
+    # The municipality's polygon (GM0109, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlcoe.json); this rectangle is its envelope.
+    "NLCOE": ((52.6267, 52.8787, 6.5764, 6.8619),),
+    # The municipality's polygon (GM0502, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlcpi.json); this rectangle is its envelope.
+    "NLCPI": ((51.9062, 51.9656, 4.5371, 4.6195),),
+    # The municipality's polygon (GM1706, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlcrk.json); this rectangle is its envelope.
+    "NLCRK": ((51.2209, 51.3539, 5.5157, 5.6722),),
+    # The municipality's polygon (GM0216, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlcub.json); this rectangle is its envelope.
+    "NLCUB": ((51.9196, 51.979, 5.1424, 5.2704),),
+    # The municipality's polygon (GM0148, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldal.json); this rectangle is its envelope.
+    "NLDAL": ((52.4244, 52.5992, 6.1624, 6.3842),),
+    # The municipality's polygon (GM1891, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldan.json); this rectangle is its envelope.
+    "NLDAN": ((53.2276, 53.3257, 5.8822, 6.0778),),
+    # The municipality's polygon (GM0310, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldbi.json); this rectangle is its envelope.
+    "NLDBI": ((52.0848, 52.2043, 5.0948, 5.231),),
+    # The municipality's polygon (GM0762, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldeu.json); this rectangle is its envelope.
+    "NLDEU": ((51.3525, 51.5042, 5.7171, 5.9313),),
+    # The municipality's polygon (GM0150, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldev.json); this rectangle is its envelope.
+    "NLDEV": ((52.2174, 52.3212, 6.1013, 6.382),),
+    # The municipality's polygon (GM1940, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldfm.json); this rectangle is its envelope.
+    "NLDFM": ((52.7648, 53.0589, 5.3378, 5.9379),),
+    # The municipality's polygon (GM0400, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldhr.json); this rectangle is its envelope.
+    "NLDHR": ((52.8786, 53.022, 4.6294, 4.9259),),
+    # The municipality's polygon (GM1980, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldij.json); this rectangle is its envelope.
+    "NLDIJ": ((52.6326, 52.7314, 4.7288, 4.8999),),
+    # The municipality's polygon (GM0384, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldim.json); this rectangle is its envelope.
+    "NLDIM": ((52.3139, 52.3562, 4.9426, 5.04),),
     # The municipality's polygon (GM0503, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nldlf.json); this rectangle is its envelope.
     "NLDLF": ((51.9663, 52.0326, 4.3202, 4.408),),
+    # The municipality's polygon (GM0221, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldoe.json); this rectangle is its envelope.
+    "NLDOE": ((51.9955, 52.0422, 6.1095, 6.1773),),
+    # The municipality's polygon (GM0222, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldoi.json); this rectangle is its envelope.
+    "NLDOI": ((51.9227, 51.9943, 6.1446, 6.4161),),
+    # The municipality's polygon (GM0766, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldon.json); this rectangle is its envelope.
+    "NLDON": ((51.607, 51.679, 4.9042, 5.0045),),
+    # The municipality's polygon (GM0505, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldor.json); this rectangle is its envelope.
+    "NLDOR": ((51.7141, 51.8234, 4.6204, 4.8847),),
+    # The municipality's polygon (GM0498, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldre.json); this rectangle is its envelope.
+    "NLDRE": ((52.6039, 52.7075, 5.0917, 5.2623),),
+    # The municipality's polygon (GM1719, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldrm.json); this rectangle is its envelope.
+    "NLDRM": ((51.6288, 51.7666, 4.6451, 4.8532),),
+    # The municipality's polygon (GM0303, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldro.json); this rectangle is its envelope.
+    "NLDRO": ((52.3641, 52.6636, 5.5112, 5.8646),),
+    # The municipality's polygon (GM0225, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldru.json); this rectangle is its envelope.
+    "NLDRU": ((51.8362, 51.9019, 5.5309, 5.6851),),
+    # The municipality's polygon (GM0226, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nldui.json); this rectangle is its envelope.
+    "NLDUI": ((51.9123, 51.9819, 5.9657, 6.0689),),
+    # The municipality's polygon (GM0228, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlede.json); this rectangle is its envelope.
+    "NLEDE": ((51.9909, 52.1523, 5.5467, 5.9515),),
+    # The municipality's polygon (GM1979, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nleem.json); this rectangle is its envelope.
+    "NLEEM": ((53.2369, 53.4595, 6.5925, 7.1349),),
+    # The municipality's polygon (GM0317, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlees.json); this rectangle is its envelope.
+    "NLEES": ((52.2192, 52.2903, 5.2229, 5.3396),),
+    # The municipality's polygon (GM1721, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nleez.json); this rectangle is its envelope.
+    "NLEEZ": ((51.6266, 51.7405, 5.4233, 5.6007),),
+    # The municipality's polygon (GM1903, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nleij.json); this rectangle is its envelope.
+    "NLEIJ": ((50.7547, 50.8553, 5.6819, 5.8642),),
     # The municipality's polygon (GM0772, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlein.json); this rectangle is its envelope.
     "NLEIN": ((51.4, 51.4971, 5.3567, 5.5489),),
+    # The municipality's polygon (GM0230, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlelb.json); this rectangle is its envelope.
+    "NLELB": ((52.3578, 52.4735, 5.7562, 5.9244),),
+    # The municipality's polygon (GM0114, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlemm.json); this rectangle is its envelope.
+    "NLEMM": ((52.6327, 52.8731, 6.8263, 7.0928),),
+    # The municipality's polygon (GM0388, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlenk.json); this rectangle is its envelope.
+    "NLENK": ((52.6757, 52.8407, 5.2113, 5.3773),),
+    # The municipality's polygon (GM0153, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlens.json); this rectangle is its envelope.
+    "NLENS": ((52.1612, 52.2856, 6.7558, 6.9812),),
+    # The municipality's polygon (GM0232, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlepe.json); this rectangle is its envelope.
+    "NLEPE": ((52.2558, 52.3985, 5.8408, 6.0949),),
+    # The municipality's polygon (GM0233, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlerm.json); this rectangle is its envelope.
+    "NLERM": ((52.2393, 52.3324, 5.5451, 5.7615),),
+    # The municipality's polygon (GM1711, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlesu.json); this rectangle is its envelope.
+    "NLESU": ((51.0283, 51.136, 5.7951, 6.0365),),
+    # The municipality's polygon (GM0777, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlett.json); this rectangle is its envelope.
+    "NLETT": ((51.5172, 51.6348, 4.5904, 4.6947),),
+    # The municipality's polygon (GM0385, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlevo.json); this rectangle is its envelope.
+    "NLEVO": ((52.4845, 52.6127, 4.9493, 5.113),),
+    # The municipality's polygon (GM1652, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgba.json); this rectangle is its envelope.
+    "NLGBA": ((51.484, 51.5983, 5.6513, 5.8526),),
+    # The municipality's polygon (GM0907, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgen.json); this rectangle is its envelope.
+    "NLGEN": ((51.6437, 51.7481, 5.9194, 6.045),),
+    # The municipality's polygon (GM0784, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgiz.json); this rectangle is its envelope.
+    "NLGIZ": ((51.51, 51.6163, 4.829, 4.9796),),
+    # The municipality's polygon (GM0664, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgoe.json); this rectangle is its envelope.
+    "NLGOE": ((51.4791, 51.5535, 3.7055, 3.9715),),
+    # The municipality's polygon (GM1924, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgof.json); this rectangle is its envelope.
+    "NLGOF": ((51.6437, 51.8586, 3.7736, 4.4236),),
+    # The municipality's polygon (GM0785, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgoi.json); this rectangle is its envelope.
+    "NLGOI": ((51.4711, 51.5402, 4.9625, 5.1107),),
+    # The municipality's polygon (GM1771, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgom.json); this rectangle is its envelope.
+    "NLGOM": ((51.4031, 51.4606, 5.5251, 5.6566),),
+    # The municipality's polygon (GM1942, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgoo.json); this rectangle is its envelope.
+    "NLGOO": ((52.2557, 52.3887, 5.0127, 5.2304),),
+    # The municipality's polygon (GM0512, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgor.json); this rectangle is its envelope.
+    "NLGOR": ((51.8188, 51.8637, 4.9216, 5.0315),),
+    # The municipality's polygon (GM0513, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgou.json); this rectangle is its envelope.
+    "NLGOU": ((51.9962, 52.0402, 4.6594, 4.7574),),
     # The municipality's polygon (GM0014, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlgrq.json); this rectangle is its envelope.
     "NLGRQ": ((53.1062, 53.313, 6.4627, 6.7726),),
+    # The municipality's polygon (GM0779, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgtb.json); this rectangle is its envelope.
+    "NLGTB": ((51.6718, 51.7202, 4.8236, 4.9332),),
+    # The municipality's polygon (GM1729, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlgul.json); this rectangle is its envelope.
+    "NLGUL": ((50.7503, 50.8489, 5.8194, 5.9836),),
     # The municipality's polygon (GM0392, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlhaa.json); this rectangle is its envelope.
     "NLHAA": ((52.3389, 52.4286, 4.5995, 4.687),),
+    # The municipality's polygon (GM0518, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhag.json); this rectangle is its envelope.
+    "NLHAG": ((52.0148, 52.1351, 4.1849, 4.4225),),
+    # The municipality's polygon (GM0072, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhar.json); this rectangle is its envelope.
+    "NLHAR": ((53.001, 53.2514, 5.0957, 5.4964),),
+    # The municipality's polygon (GM0160, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhbg.json); this rectangle is its envelope.
+    "NLHBG": ((52.4656, 52.6741, 6.303, 6.7667),),
+    # The municipality's polygon (GM1655, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhdb.json); this rectangle is its envelope.
+    "NLHDB": ((51.5492, 51.6305, 4.4266, 4.6139),),
+    # The municipality's polygon (GM0246, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhde.json); this rectangle is its envelope.
+    "NLHDE": ((52.3565, 52.4549, 5.951, 6.1306),),
+    # The municipality's polygon (GM0163, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhel.json); this rectangle is its envelope.
+    "NLHEL": ((52.3182, 52.4618, 6.3335, 6.5982),),
+    # The municipality's polygon (GM0917, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhen.json); this rectangle is its envelope.
+    "NLHEN": ((50.8184, 50.9367, 5.8954, 6.0264),),
+    # The municipality's polygon (GM0797, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhes.json); this rectangle is its envelope.
+    "NLHES": ((51.6353, 51.7431, 5.0817, 5.2517),),
+    # The municipality's polygon (GM1658, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhez.json); this rectangle is its envelope.
+    "NLHEZ": ((51.2952, 51.4225, 5.4736, 5.6548),),
+    # The municipality's polygon (GM0164, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhgl.json); this rectangle is its envelope.
+    "NLHGL": ((52.191, 52.3136, 6.702, 6.8526),),
+    # The municipality's polygon (GM0531, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhia.json); this rectangle is its envelope.
+    "NLHIA": ((51.8235, 51.8699, 4.6001, 4.6728),),
+    # The municipality's polygon (GM0534, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhil.json); this rectangle is its envelope.
+    "NLHIL": ((52.2712, 52.3184, 4.5422, 4.6118),),
+    # The municipality's polygon (GM0396, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhke.json); this rectangle is its envelope.
+    "NLHKE": ((52.4863, 52.5339, 4.5714, 4.7204),),
+    # The municipality's polygon (GM0158, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhkh.json); this rectangle is its envelope.
+    "NLHKH": ((52.118, 52.2064, 6.6243, 6.8898),),
+    # The municipality's polygon (GM1911, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhkn.json); this rectangle is its envelope.
+    "NLHKN": ((52.7068, 53.0443, 4.7588, 5.2151),),
+    # The municipality's polygon (GM0794, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhlm.json); this rectangle is its envelope.
+    "NLHLM": ((51.438, 51.5093, 5.5701, 5.7361),),
+    # The municipality's polygon (GM0399, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhlo.json); this rectangle is its envelope.
+    "NLHLO": ((52.5787, 52.6251, 4.6706, 4.7522),),
+    # The municipality's polygon (GM0397, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhms.json); this rectangle is its envelope.
+    "NLHMS": ((52.3222, 52.3635, 4.5901, 4.6411),),
+    # The municipality's polygon (GM1963, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhoe.json); this rectangle is its envelope.
+    "NLHOE": ((51.6924, 51.8371, 4.2132, 4.6317),),
+    # The municipality's polygon (GM1966, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhog.json); this rectangle is its envelope.
+    "NLHOG": ((53.2494, 53.5765, 6.1674, 6.9118),),
+    # The municipality's polygon (GM0321, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhou.json); this rectangle is its envelope.
+    "NLHOU": ((51.9594, 52.0568, 5.1195, 5.2715),),
+    # The municipality's polygon (GM0118, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhov.json); this rectangle is its envelope.
+    "NLHOV": ((52.6545, 52.8006, 6.4035, 6.6325),),
+    # The municipality's polygon (GM0243, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhrd.json); this rectangle is its envelope.
+    "NLHRD": ((52.3014, 52.3789, 5.5658, 5.7129),),
+    # The municipality's polygon (GM0394, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhrl.json); this rectangle is its envelope.
+    "NLHRL": ((52.2144, 52.4334, 4.5504, 4.8192),),
+    # The municipality's polygon (GM0405, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhrn.json); this rectangle is its envelope.
+    "NLHRN": ((52.5789, 52.6844, 5.0135, 5.1354),),
+    # The municipality's polygon (GM0074, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhrv.json); this rectangle is its envelope.
+    "NLHRV": ((52.9117, 53.0853, 5.7955, 6.2055),),
+    # The municipality's polygon (GM1507, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhsa.json); this rectangle is its envelope.
+    "NLHSA": ((51.378, 51.5248, 5.8749, 6.179),),
+    # The municipality's polygon (GM0796, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhtb.json); this rectangle is its envelope.
+    "NLHTB": ((51.6639, 51.7651, 5.2064, 5.4997),),
+    # The municipality's polygon (GM0244, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhtm.json); this rectangle is its envelope.
+    "NLHTM": ((52.4437, 52.5097, 6.0007, 6.1036),),
+    # The municipality's polygon (GM1735, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhtw.json); this rectangle is its envelope.
+    "NLHTW": ((52.1631, 52.3087, 6.4163, 6.753),),
+    # The municipality's polygon (GM0406, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhui.json); this rectangle is its envelope.
+    "NLHUI": ((52.2671, 52.3258, 5.1847, 5.3055),),
+    # The municipality's polygon (GM0677, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhul.json); this rectangle is its envelope.
+    "NLHUL": ((51.2411, 51.4221, 3.9243, 4.2369),),
+    # The municipality's polygon (GM0252, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhum.json); this rectangle is its envelope.
+    "NLHUM": ((51.7521, 51.8101, 5.7297, 5.8935),),
+    # The municipality's polygon (GM0798, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhvk.json); this rectangle is its envelope.
+    "NLHVK": ((51.4282, 51.546, 5.0487, 5.2513),),
+    # The municipality's polygon (GM0402, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhvs.json); this rectangle is its envelope.
+    "NLHVS": ((52.1776, 52.2856, 5.102, 5.219),),
+    # The municipality's polygon (GM0523, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlhxg.json); this rectangle is its envelope.
+    "NLHXG": ((51.8164, 51.8608, 4.8033, 4.927),),
+    # The municipality's polygon (GM0353, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nliji.json); this rectangle is its envelope.
+    "NLIJI": ((51.9912, 52.0612, 4.9783, 5.0778),),
+    # The municipality's polygon (GM1774, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlikl.json); this rectangle is its envelope.
+    "NLIKL": ((52.2729, 52.4698, 6.759, 7.0723),),
+    # The municipality's polygon (GM1884, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkaa.json); this rectangle is its envelope.
+    "NLKAA": ((52.1522, 52.2339, 4.5381, 4.7298),),
+    # The municipality's polygon (GM0542, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkai.json); this rectangle is its envelope.
+    "NLKAI": ((51.9023, 51.9311, 4.5492, 4.6431),),
+    # The municipality's polygon (GM0166, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkam.json); this rectangle is its envelope.
+    "NLKAM": ((52.474, 52.6284, 5.7777, 6.0331),),
+    # The municipality's polygon (GM0928, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlker.json); this rectangle is its envelope.
+    "NLKER": ((50.8436, 50.9058, 6.0005, 6.0882),),
+    # The municipality's polygon (GM1859, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkll.json); this rectangle is its envelope.
+    "NLKLL": ((52.0206, 52.1825, 6.4005, 6.7606),),
+    # The municipality's polygon (GM1598, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkol.json); this rectangle is its envelope.
+    "NLKOL": ((52.5952, 52.7, 4.8626, 5.0391),),
+    # The municipality's polygon (GM0678, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkpl.json); this rectangle is its envelope.
+    "NLKPL": ((51.447, 51.5515, 3.9077, 4.0174),),
+    # The municipality's polygon (GM1931, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkri.json); this rectangle is its envelope.
+    "NLKRI": ((51.8893, 52.0223, 4.5763, 4.8778),),
+    # The municipality's polygon (GM0537, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlkwk.json); this rectangle is its envelope.
+    "NLKWK": ((52.1556, 52.2253, 4.36, 4.4666),),
+    # The municipality's polygon (GM1659, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllaa.json); this rectangle is its envelope.
+    "NLLAA": ((51.4948, 51.5697, 5.533, 5.6861),),
+    # The municipality's polygon (GM0882, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllaf.json); this rectangle is its envelope.
+    "NLLAF": ((50.8702, 50.9348, 5.9906, 6.0942),),
+    # The municipality's polygon (GM0415, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllam.json); this rectangle is its envelope.
+    "NLLAM": ((52.4116, 52.4905, 4.893, 4.9509),),
+    # The municipality's polygon (GM1982, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllan.json); this rectangle is its envelope.
+    "NLLAN": ((51.552, 51.7751, 5.6908, 6.0482),),
+    # The municipality's polygon (GM0417, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllar.json); this rectangle is its envelope.
+    "NLLAR": ((52.2121, 52.273, 5.1888, 5.2451),),
+    # The municipality's polygon (GM0262, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllch.json); this rectangle is its envelope.
+    "NLLCH": ((52.0969, 52.2462, 6.156, 6.4944),),
+    # The municipality's polygon (GM0547, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlldd.json); this rectangle is its envelope.
+    "NLLDD": ((52.1319, 52.1822, 4.5146, 4.5715),),
+    # The municipality's polygon (GM1640, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlldl.json); this rectangle is its envelope.
+    "NLLDL": ((51.1513, 51.3166, 5.7456, 6.0111),),
+    # The municipality's polygon (GM0327, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlleu.json); this rectangle is its envelope.
+    "NLLEU": ((52.0893, 52.1616, 5.3109, 5.5141),),
+    # The municipality's polygon (GM0995, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlley.json); this rectangle is its envelope.
+    "NLLEY": ((52.3843, 52.6929, 5.0746, 5.6059),),
+    # The municipality's polygon (GM0546, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllid.json); this rectangle is its envelope.
+    "NLLID": ((52.1189, 52.1847, 4.4388, 4.5241),),
+    # The municipality's polygon (GM1705, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllir.json); this rectangle is its envelope.
+    "NLLIR": ((51.8544, 51.9605, 5.8568, 6.0463),),
+    # The municipality's polygon (GM0168, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllos.json); this rectangle is its envelope.
+    "NLLOS": ((52.2207, 52.3799, 6.9343, 7.0728),),
+    # The municipality's polygon (GM0809, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlloz.json); this rectangle is its envelope.
+    "NLLOZ": ((51.6056, 51.6769, 4.9872, 5.1062),),
+    # The municipality's polygon (GM0331, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllpk.json); this rectangle is its envelope.
+    "NLLPK": ((51.938, 52.0257, 4.8341, 5.0627),),
+    # The municipality's polygon (GM1621, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllsg.json); this rectangle is its envelope.
+    "NLLSG": ((51.9602, 52.0618, 4.4242, 4.5653),),
+    # The municipality's polygon (GM1916, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllsv.json); this rectangle is its envelope.
+    "NLLSV": ((52.0562, 52.129, 4.3352, 4.4931),),
+    # The municipality's polygon (GM0197, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllte.json); this rectangle is its envelope.
+    "NLLTE": ((51.8538, 51.9744, 6.4643, 6.6688),),
+    # The municipality's polygon (GM0080, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nllwr.json); this rectangle is its envelope.
+    "NLLWR": ((53.0458, 53.2948, 5.6319, 5.9497),),
+    # The municipality's polygon (GM1991, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmaa.json); this rectangle is its envelope.
+    "NLMAA": ((51.6224, 51.7681, 5.5619, 5.7505),),
+    # The municipality's polygon (GM1731, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmdd.json); this rectangle is its envelope.
+    "NLMDD": ((52.7356, 53.0055, 6.3595, 6.7287),),
+    # The municipality's polygon (GM1842, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmdf.json); this rectangle is its envelope.
+    "NLMDF": ((51.9212, 52.02, 4.2335, 4.4031),),
+    # The municipality's polygon (GM0687, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmdl.json); this rectangle is its envelope.
+    "NLMDL": ((51.4681, 51.5354, 3.5752, 3.747),),
+    # The municipality's polygon (GM0420, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmdm.json); this rectangle is its envelope.
+    "NLMDM": ((52.6644, 52.9162, 4.9718, 5.2812),),
+    # The municipality's polygon (GM0263, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmdr.json); this rectangle is its envelope.
+    "NLMDR": ((51.7335, 51.8377, 5.1736, 5.4163),),
+    # The municipality's polygon (GM1948, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmei.json); this rectangle is its envelope.
+    "NLMEI": ((51.5212, 51.6558, 5.3709, 5.6566),),
+    # The municipality's polygon (GM0119, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmep.json); this rectangle is its envelope.
+    "NLMEP": ((52.6679, 52.7731, 6.12, 6.2867),),
+    # The municipality's polygon (GM1641, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmgw.json); this rectangle is its envelope.
+    "NLMGW": ((51.0994, 51.2161, 5.8076, 5.9555),),
+    # The municipality's polygon (GM1952, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmid.json); this rectangle is its envelope.
+    "NLMID": ((53.0709, 53.2984, 6.6394, 6.9659),),
+    # The municipality's polygon (GM0335, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmnt.json); this rectangle is its envelope.
+    "NLMNT": ((52.01, 52.08, 4.8682, 5.0181),),
+    # The municipality's polygon (GM1709, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmoe.json); this rectangle is its envelope.
+    "NLMOE": ((51.6067, 51.7191, 4.3618, 4.7099),),
+    # The municipality's polygon (GM1978, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmol.json); this rectangle is its envelope.
+    "NLMOL": ((51.8319, 51.951, 4.6192, 5.0276),),
+    # The municipality's polygon (GM0944, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmoo.json); this rectangle is its envelope.
+    "NLMOO": ((51.7176, 51.7787, 5.8644, 5.9383),),
+    # The municipality's polygon (GM0938, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmrn.json); this rectangle is its envelope.
+    "NLMRN": ((50.8659, 50.9435, 5.7124, 5.8035),),
+    # The municipality's polygon (GM0556, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmsl.json); this rectangle is its envelope.
+    "NLMSL": ((51.9053, 51.948, 4.2127, 4.2927),),
+    # The municipality's polygon (GM0935, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmst.json); this rectangle is its envelope.
+    "NLMST": ((50.8038, 50.9121, 5.6388, 5.763),),
+    # The municipality's polygon (GM1955, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlmtl.json); this rectangle is its envelope.
+    "NLMTL": ((51.8676, 51.9806, 6.0895, 6.3323),),
+    # The municipality's polygon (GM1930, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnbn.json); this rectangle is its envelope.
+    "NLNBN": ((51.7827, 51.873, 4.1852, 4.4325),),
+    # The municipality's polygon (GM1740, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnbw.json); this rectangle is its envelope.
+    "NLNBW": ((51.889, 51.9541, 5.4533, 5.7111),),
     # The municipality's polygon (GM0268, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlnij.json); this rectangle is its envelope.
     "NLNIJ": ((51.7905, 51.8947, 5.7576, 5.9084),),
+    # The municipality's polygon (GM0267, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnkk.json); this rectangle is its envelope.
+    "NLNKK": ((52.1657, 52.264, 5.3932, 5.6349),),
+    # The municipality's polygon (GM1970, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnoa.json); this rectangle is its envelope.
+    "NLNOA": ((53.2435, 53.4926, 5.7026, 6.2944),),
+    # The municipality's polygon (GM0575, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnoo.json); this rectangle is its envelope.
+    "NLNOO": ((52.2073, 52.3326, 4.3909, 4.5638),),
+    # The municipality's polygon (GM0171, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnop.json); this rectangle is its envelope.
+    "NLNOP": ((52.6073, 52.844, 5.3772, 6.0174),),
+    # The municipality's polygon (GM1695, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnoq.json); this rectangle is its envelope.
+    "NLNOQ": ((51.5223, 51.6079, 3.6301, 3.961),),
+    # The municipality's polygon (GM1699, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnov.json); this rectangle is its envelope.
+    "NLNOV": ((52.9855, 53.2039, 6.3052, 6.5401),),
+    # The municipality's polygon (GM0946, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnrw.json); this rectangle is its envelope.
+    "NLNRW": ((51.2369, 51.3469, 5.6439, 5.8779),),
+    # The municipality's polygon (GM0820, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnue.json); this rectangle is its envelope.
+    "NLNUE": ((51.4339, 51.5381, 5.5054, 5.6053),),
+    # The municipality's polygon (GM0302, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnun.json); this rectangle is its envelope.
+    "NLNUN": ((52.2671, 52.4075, 5.6789, 5.881),),
+    # The municipality's polygon (GM0356, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnwg.json); this rectangle is its envelope.
+    "NLNWG": ((51.9974, 52.0623, 5.0625, 5.131),),
+    # The municipality's polygon (GM0569, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlnwk.json); this rectangle is its envelope.
+    "NLNWK": ((52.1064, 52.2288, 4.6812, 4.8923),),
+    # The municipality's polygon (GM1509, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloat.json); this rectangle is its envelope.
+    "NLOAT": ((51.8272, 51.9783, 6.2896, 6.5329),),
+    # The municipality's polygon (GM1773, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlobk.json); this rectangle is its envelope.
+    "NLOBK": ((52.2976, 52.4536, 6.066, 6.2359),),
+    # The municipality's polygon (GM0589, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlodw.json); this rectangle is its envelope.
+    "NLODW": ((51.9861, 52.0635, 4.7987, 4.9267),),
+    # The municipality's polygon (GM0579, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloge.json); this rectangle is its envelope.
+    "NLOGE": ((52.162, 52.2048, 4.4349, 4.4976),),
+    # The municipality's polygon (GM0823, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloih.json); this rectangle is its envelope.
+    "NLOIH": ((51.425, 51.5529, 5.191, 5.3912),),
+    # The municipality's polygon (GM0824, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloiw.json); this rectangle is its envelope.
+    "NLOIW": ((51.5074, 51.625, 5.1301, 5.2788),),
+    # The municipality's polygon (GM0269, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlolb.json); this rectangle is its envelope.
+    "NLOLB": ((52.3913, 52.5221, 5.8402, 6.037),),
+    # The municipality's polygon (GM0173, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlolz.json); this rectangle is its envelope.
+    "NLOLZ": ((52.2821, 52.3335, 6.8597, 6.9504),),
+    # The municipality's polygon (GM0957, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlomd.json); this rectangle is its envelope.
+    "NLOMD": ((51.1587, 51.2587, 5.9166, 6.0861),),
+    # The municipality's polygon (GM0175, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlomm.json); this rectangle is its envelope.
+    "NLOMM": ((52.4281, 52.5926, 6.3234, 6.6097),),
+    # The municipality's polygon (GM0085, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlool.json); this rectangle is its envelope.
+    "NLOOL": ((52.9063, 53.0753, 6.0848, 6.4277),),
+    # The municipality's polygon (GM0826, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloos.json); this rectangle is its envelope.
+    "NLOOS": ((51.5784, 51.6861, 4.781, 4.9345),),
+    # The municipality's polygon (GM1586, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlopt.json); this rectangle is its envelope.
+    "NLOPT": ((51.9625, 52.0681, 6.4591, 6.688),),
+    # The municipality's polygon (GM0828, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloss.json); this rectangle is its envelope.
+    "NLOSS": ((51.7258, 51.8308, 5.3535, 5.7113),),
+    # The municipality's polygon (GM0431, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlosz.json); this rectangle is its envelope.
+    "NLOSZ": ((52.4244, 52.4799, 4.8429, 4.9065),),
+    # The municipality's polygon (GM0437, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nloud.json); this rectangle is its envelope.
+    "NLOUD": ((52.2507, 52.3387, 4.8701, 4.9553),),
+    # The municipality's polygon (GM0086, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlout.json); this rectangle is its envelope.
+    "NLOUT": ((52.9643, 53.1293, 5.9275, 6.3321),),
+    # The municipality's polygon (GM1734, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlove.json); this rectangle is its envelope.
+    "NLOVE": ((51.8702, 51.9737, 5.6463, 5.8981),),
+    # The municipality's polygon (GM1895, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlowi.json); this rectangle is its envelope.
+    "NLOWI": ((53.1108, 53.3333, 6.9033, 7.2275),),
+    # The municipality's polygon (GM0590, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlpap.json); this rectangle is its envelope.
+    "NLPAP": ((51.8203, 51.8491, 4.6691, 4.7436),),
+    # The municipality's polygon (GM1894, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlpee.json); this rectangle is its envelope.
+    "NLPEE": ((51.2657, 51.3958, 5.832, 6.1233),),
+    # The municipality's polygon (GM0765, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlpek.json); this rectangle is its envelope.
+    "NLPEK": ((53.0138, 53.1192, 6.9054, 7.0427),),
+    # The municipality's polygon (GM1926, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlpin.json); this rectangle is its envelope.
+    "NLPIN": ((51.9681, 52.0541, 4.3726, 4.4768),),
+    # The municipality's polygon (GM0273, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlptn.json); this rectangle is its envelope.
+    "NLPTN": ((52.2023, 52.2934, 5.4741, 5.6837),),
+    # The municipality's polygon (GM0439, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlpum.json); this rectangle is its envelope.
+    "NLPUM": ((52.4703, 52.6142, 4.8339, 5.0247),),
+    # The municipality's polygon (GM0770, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlqct.json); this rectangle is its envelope.
+    "NLQCT": ((51.3182, 51.4686, 5.2375, 5.389),),
+    # The municipality's polygon (GM0553, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlqdg.json); this rectangle is its envelope.
+    "NLQDG": ((52.2222, 52.2867, 4.5135, 4.5728),),
+    # The municipality's polygon (GM0177, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlqds.json); this rectangle is its envelope.
+    "NLQDS": ((52.3005, 52.4744, 6.1441, 6.4052),),
+    # The municipality's polygon (GM0840, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrcp.json); this rectangle is its envelope.
+    "NLRCP": ((51.4733, 51.5686, 4.4853, 4.6402),),
+    # The municipality's polygon (GM1667, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrdm.json); this rectangle is its envelope.
+    "NLRDM": ((51.3103, 51.4322, 5.0711, 5.2047),),
+    # The municipality's polygon (GM0703, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrew.json); this rectangle is its envelope.
+    "NLREW": ((51.3497, 51.5383, 3.9353, 4.2775),),
+    # The municipality's polygon (GM0275, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrhd.json); this rectangle is its envelope.
+    "NLRHD": ((51.9744, 52.0883, 5.9515, 6.1375),),
+    # The municipality's polygon (GM0340, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrhe.json); this rectangle is its envelope.
+    "NLRHE": ((51.9431, 52.0186, 5.4776, 5.6274),),
+    # The municipality's polygon (GM0597, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrid.json); this rectangle is its envelope.
+    "NLRID": ((51.8387, 51.9031, 4.5492, 4.6474),),
+    # The municipality's polygon (GM1742, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrih.json); this rectangle is its envelope.
+    "NLRIH": ((52.2421, 52.3265, 6.3265, 6.5541),),
+    # The municipality's polygon (GM0274, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrnk.json); this rectangle is its envelope.
+    "NLRNK": ((51.9589, 52.0241, 5.7136, 5.8709),),
+    # The municipality's polygon (GM1669, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlroe.json); this rectangle is its envelope.
+    "NLROE": ((51.0965, 51.1945, 5.9137, 6.1808),),
+    # The municipality's polygon (GM1674, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlroo.json); this rectangle is its envelope.
+    "NLROO": ((51.4514, 51.5693, 4.3068, 4.5232),),
     # The municipality's polygon (GM0599, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlrtm.json); this rectangle is its envelope.
     "NLRTM": ((51.8421, 52.0046, 3.9407, 4.6019),),
+    # The municipality's polygon (GM0736, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrve.json); this rectangle is its envelope.
+    "NLRVE": ((52.1614, 52.3037, 4.7944, 5.022),),
+    # The municipality's polygon (GM0339, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrwd.json); this rectangle is its envelope.
+    "NLRWD": ((52.0394, 52.1055, 5.4955, 5.5628),),
+    # The municipality's polygon (GM0603, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrys.json); this rectangle is its envelope.
+    "NLRYS": ((52.0127, 52.062, 4.2909, 4.3579),),
+    # The municipality's polygon (GM0277, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlrzd.json); this rectangle is its envelope.
+    "NLRZD": ((51.9996, 52.0792, 5.937, 6.009),),
+    # The municipality's polygon (GM0532, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsbc.json); this rectangle is its envelope.
+    "NLSBC": ((52.6768, 52.7177, 5.1853, 5.269),),
+    # The municipality's polygon (GM0848, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsbr.json); this rectangle is its envelope.
+    "NLSBR": ((51.4939, 51.5419, 5.4237, 5.5463),),
+    # The municipality's polygon (GM0441, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsch.json); this rectangle is its envelope.
+    "NLSCH": ((52.6914, 52.8845, 4.6344, 4.8504),),
+    # The municipality's polygon (GM0606, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsci.json); this rectangle is its envelope.
+    "NLSCI": ((51.8966, 51.9635, 4.3506, 4.4178),),
+    # The municipality's polygon (GM1708, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsew.json); this rectangle is its envelope.
+    "NLSEW": ((52.6413, 52.8543, 5.7951, 6.2018),),
+    # The municipality's polygon (GM1883, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsig.json); this rectangle is its envelope.
+    "NLSIG": ((50.9463, 51.0727, 5.758, 5.9056),),
+    # The municipality's polygon (GM0965, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsim.json); this rectangle is its envelope.
+    "NLSIM": ((50.8014, 50.8603, 5.9532, 6.0251),),
+    # The municipality's polygon (GM0845, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsin.json); this rectangle is its envelope.
+    "NLSIN": ((51.6002, 51.7015, 5.3037, 5.4569),),
+    # The municipality's polygon (GM0610, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsld.json); this rectangle is its envelope.
+    "NLSLD": ((51.8151, 51.8467, 4.7296, 4.8115),),
+    # The municipality's polygon (GM1714, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsls.json); this rectangle is its envelope.
+    "NLSLS": ((51.2414, 51.4091, 3.3583, 3.7125),),
+    # The municipality's polygon (GM0090, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsml.json); this rectangle is its envelope.
+    "NLSML": ((53.0707, 53.1596, 5.8703, 6.1858),),
+    # The municipality's polygon (GM0088, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsmo.json); this rectangle is its envelope.
+    "NLSMO": ((53.4132, 53.5398, 6.0501, 6.4187),),
+    # The municipality's polygon (GM0342, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsoe.json); this rectangle is its envelope.
+    "NLSOE": ((52.1102, 52.2046, 5.2431, 5.35),),
+    # The municipality's polygon (GM0847, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsom.json); this rectangle is its envelope.
+    "NLSOM": ((51.315, 51.4579, 5.6378, 5.7705),),
+    # The municipality's polygon (GM0279, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsrp.json); this rectangle is its envelope.
+    "NLSRP": ((52.0696, 52.1111, 5.4592, 5.5392),),
+    # The municipality's polygon (GM0851, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlste.json); this rectangle is its envelope.
+    "NLSTE": ((51.5437, 51.663, 4.1901, 4.444),),
+    # The municipality's polygon (GM0180, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsth.json); this rectangle is its envelope.
+    "NLSTH": ((52.5812, 52.6922, 6.0959, 6.3293),),
+    # The municipality's polygon (GM0971, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsti.json); this rectangle is its envelope.
+    "NLSTI": ((50.9279, 51.0192, 5.7196, 5.7893),),
+    # The municipality's polygon (GM0037, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlstk.json); this rectangle is its envelope.
+    "NLSTK": ((52.919, 53.0738, 6.8612, 7.1001),),
+    # The municipality's polygon (GM1900, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsud.json); this rectangle is its envelope.
+    "NLSUD": ((52.7959, 53.1539, 5.1642, 5.7883),),
+    # The municipality's polygon (GM1904, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlsvt.json); this rectangle is its envelope.
+    "NLSVT": ((52.1167, 52.2894, 4.9096, 5.1206),),
+    # The municipality's polygon (GM1676, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlswd.json); this rectangle is its envelope.
+    "NLSWD": ((51.5936, 51.7816, 3.6113, 4.2028),),
+    # The municipality's polygon (GM0183, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltbb.json); this rectangle is its envelope.
+    "NLTBB": ((52.3296, 52.4782, 6.6696, 6.9493),),
+    # The municipality's polygon (GM0448, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltex.json); this rectangle is its envelope.
+    "NLTEX": ((52.941, 53.2143, 4.613, 5.1443),),
+    # The municipality's polygon (GM1525, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltey.json); this rectangle is its envelope.
+    "NLTEY": ((52.1796, 52.2551, 4.4556, 4.5618),),
+    # The municipality's polygon (GM0716, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltho.json); this rectangle is its envelope.
+    "NLTHO": ((51.4795, 51.6608, 3.9247, 4.2428),),
+    # The municipality's polygon (GM0281, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltie.json); this rectangle is its envelope.
+    "NLTIE": ((51.8518, 51.9228, 5.328, 5.4725),),
+    # The municipality's polygon (GM0855, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltlb.json); this rectangle is its envelope.
+    "NLTLB": ((51.5295, 51.6417, 4.9478, 5.2108),),
+    # The municipality's polygon (GM1730, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltno.json); this rectangle is its envelope.
+    "NLTNO": ((53.0257, 53.1984, 6.4803, 6.7766),),
+    # The municipality's polygon (GM0715, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltnz.json); this rectangle is its envelope.
+    "NLTNZ": ((51.2001, 51.3977, 3.6441, 4.0057),),
+    # The municipality's polygon (GM0093, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltsl.json); this rectangle is its envelope.
+    "NLTSL": ((53.2156, 53.4716, 5.087, 5.6129),),
+    # The municipality's polygon (GM1700, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltwt.json); this rectangle is its envelope.
+    "NLTWT": ((52.3836, 52.495, 6.4474, 6.7178),),
+    # The municipality's polygon (GM0737, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nltyt.json); this rectangle is its envelope.
+    "NLTYT": ((53.1216, 53.2887, 5.8296, 6.1146),),
+    # The municipality's polygon (GM0451, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nluit.json); this rectangle is its envelope.
+    "NLUIT": ((52.2065, 52.2611, 4.7236, 4.8522),),
+    # The municipality's polygon (GM0184, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlurk.json); this rectangle is its envelope.
+    "NLURK": ((52.6347, 52.7649, 5.3611, 5.6554),),
     # The municipality's polygon (GM0344, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlutc.json); this rectangle is its envelope.
     "NLUTC": ((52.0262, 52.1421, 4.97, 5.1952),),
+    # The municipality's polygon (GM0450, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlutg.json); this rectangle is its envelope.
+    "NLUTG": ((52.4949, 52.5517, 4.6904, 4.7825),),
+    # The municipality's polygon (GM1581, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlutr.json); this rectangle is its envelope.
+    "NLUTR": ((51.9707, 52.0866, 5.2469, 5.5294),),
+    # The municipality's polygon (GM0858, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlval.json); this rectangle is its envelope.
+    "NLVAL": ((51.2622, 51.3784, 5.3878, 5.5272),),
+    # The municipality's polygon (GM0861, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvdh.json); this rectangle is its envelope.
+    "NLVDH": ((51.3764, 51.439, 5.3158, 5.4299),),
+    # The municipality's polygon (GM0986, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvdl.json); this rectangle is its envelope.
+    "NLVDL": ((50.8396, 50.9049, 5.8614, 5.9694),),
+    # The municipality's polygon (GM0047, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvdm.json); this rectangle is its envelope.
+    "NLVDM": ((53.0324, 53.1289, 6.8016, 6.962),),
+    # The municipality's polygon (GM0345, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvee.json); this rectangle is its envelope.
+    "NLVEE": ((51.9969, 52.0494, 5.5125, 5.5903),),
+    # The municipality's polygon (GM0453, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvel.json); this rectangle is its envelope.
+    "NLVEL": ((52.4108, 52.4928, 4.5175, 4.722),),
+    # The municipality's polygon (GM0983, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlven.json); this rectangle is its envelope.
+    "NLVEN": ((51.277, 51.5079, 6.0717, 6.2268),),
+    # The municipality's polygon (GM0717, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlver.json); this rectangle is its envelope.
+    "NLVER": ((51.4622, 51.6504, 3.432, 3.7489),),
+    # The municipality's polygon (GM0865, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvgt.json); this rectangle is its envelope.
+    "NLVGT": ((51.6125, 51.6901, 5.1544, 5.3212),),
+    # The municipality's polygon (GM1961, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvij.json); this rectangle is its envelope.
+    "NLVIJ": ((51.8573, 52.0031, 4.9263, 5.1803),),
+    # The municipality's polygon (GM0622, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvla.json); this rectangle is its envelope.
+    "NLVLA": ((51.894, 51.9516, 4.2675, 4.3707),),
+    # The municipality's polygon (GM0718, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvli.json); this rectangle is its envelope.
+    "NLVLI": ((51.3728, 51.6165, 3.3079, 3.7381),),
+    # The municipality's polygon (GM0994, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvlk.json); this rectangle is its envelope.
+    "NLVLK": ((50.8295, 50.8923, 5.7492, 5.8881),),
+    # The municipality's polygon (GM0096, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvll.json); this rectangle is its envelope.
+    "NLVLL": ((53.0871, 53.3231, 4.8183, 5.1633),),
+    # The municipality's polygon (GM0981, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvls.json); this rectangle is its envelope.
+    "NLVLS": ((50.7527, 50.8035, 5.9205, 6.028),),
+    # The municipality's polygon (GM0984, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvnr.json); this rectangle is its envelope.
+    "NLVNR": ((51.4465, 51.5703, 5.8382, 6.1411),),
+    # The municipality's polygon (GM1992, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvoo.json); this rectangle is its envelope.
+    "NLVOO": ((51.7911, 51.9362, 3.9555, 4.2394),),
+    # The municipality's polygon (GM0626, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvos.json); this rectangle is its envelope.
+    "NLVOS": ((52.1014, 52.1499, 4.4011, 4.4693),),
+    # The municipality's polygon (GM0285, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlvrs.json); this rectangle is its envelope.
+    "NLVRS": ((52.1439, 52.331, 6.0248, 6.1944),),
+    # The municipality's polygon (GM0866, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwaa.json); this rectangle is its envelope.
+    "NLWAA": ((51.366, 51.4054, 5.4174, 5.5165),),
+    # The municipality's polygon (GM0627, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwad.json); this rectangle is its envelope.
+    "NLWAD": ((52.0116, 52.0771, 4.591, 4.7061),),
+    # The municipality's polygon (GM0352, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwbd.json); this rectangle is its envelope.
+    "NLWBD": ((51.9549, 52.0271, 5.2423, 5.4153),),
+    # The municipality's polygon (GM0296, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwch.json); this rectangle is its envelope.
+    "NLWCH": ((51.7728, 51.8675, 5.5979, 5.801),),
+    # The municipality's polygon (GM0351, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwdb.json); this rectangle is its envelope.
+    "NLWDB": ((52.0431, 52.1175, 5.2983, 5.4979),),
+    # The municipality's polygon (GM1949, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwdh.json); this rectangle is its envelope.
+    "NLWDH": ((53.1241, 53.368, 5.4321, 5.7494),),
+    # The municipality's polygon (GM1950, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwes.json); this rectangle is its envelope.
+    "NLWES": ((52.8381, 53.1608, 7.0147, 7.2175),),
+    # The municipality's polygon (GM1783, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwet.json); this rectangle is its envelope.
+    "NLWET": ((51.9413, 52.0615, 4.1101, 4.3099),),
+    # The municipality's polygon (GM0293, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwev.json); this rectangle is its envelope.
+    "NLWEV": ((51.9386, 51.9807, 5.9492, 6.0032),),
+    # The municipality's polygon (GM0289, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwgw.json); this rectangle is its envelope.
+    "NLWGW": ((51.9364, 52.0008, 5.6058, 5.7244),),
+    # The municipality's polygon (GM0189, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwid.json); this rectangle is its envelope.
+    "NLWID": ((52.2691, 52.4176, 6.4681, 6.6318),),
+    # The municipality's polygon (GM1696, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwim.json); this rectangle is its envelope.
+    "NLWIM": ((52.1659, 52.2853, 5.0212, 5.1458),),
+    # The municipality's polygon (GM0867, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwlk.json); this rectangle is its envelope.
+    "NLWLK": ((51.6515, 51.7231, 4.9179, 5.1116),),
+    # The municipality's polygon (GM0668, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwmw.json); this rectangle is its envelope.
+    "NLWMW": ((51.8095, 51.8948, 5.4006, 5.6099),),
+    # The municipality's polygon (GM1690, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwod.json); this rectangle is its envelope.
+    "NLWOD": ((52.6121, 52.799, 6.2163, 6.5306),),
+    # The municipality's polygon (GM0873, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwoe.json); this rectangle is its envelope.
+    "NLWOE": ((51.3543, 51.4669, 4.2637, 4.4317),),
+    # The municipality's polygon (GM0880, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwom.json); this rectangle is its envelope.
+    "NLWOM": ((52.4684, 52.5427, 4.7886, 4.9348),),
+    # The municipality's polygon (GM0632, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwor.json); this rectangle is its envelope.
+    "NLWOR": ((52.0649, 52.1621, 4.792, 5.0051),),
+    # The municipality's polygon (GM0988, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwrt.json); this rectangle is its envelope.
+    "NLWRT": ((51.1804, 51.2906, 5.566, 5.7918),),
+    # The municipality's polygon (GM1960, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwsb.json); this rectangle is its envelope.
+    "NLWSB": ((51.8039, 51.9355, 4.9938, 5.4153),),
+    # The municipality's polygon (GM0629, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwss.json); this rectangle is its envelope.
+    "NLWSS": ((52.0947, 52.1927, 4.29, 4.444),),
+    # The municipality's polygon (GM1969, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwst.json); this rectangle is its envelope.
+    "NLWST": ((53.0871, 53.3414, 6.1752, 6.5115),),
+    # The municipality's polygon (GM0098, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwsw.json); this rectangle is its envelope.
+    "NLWSW": ((52.8007, 52.9431, 5.8181, 6.2473),),
+    # The municipality's polygon (GM0852, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwtl.json); this rectangle is its envelope.
+    "NLWTL": ((52.3886, 52.4979, 4.9468, 5.1855),),
+    # The municipality's polygon (GM1701, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwtv.json); this rectangle is its envelope.
+    "NLWTV": ((52.7293, 52.9277, 6.1198, 6.4801),),
+    # The municipality's polygon (GM0294, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlwtw.json); this rectangle is its envelope.
+    "NLWTW": ((51.896, 52.0401, 6.629, 6.8329),),
+    # The municipality's polygon (GM0432, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzbq.json); this rectangle is its envelope.
+    "NLZBQ": ((52.6717, 52.7553, 4.8986, 5.0112),),
+    # The municipality's polygon (GM1892, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzdp.json); this rectangle is its envelope.
+    "NLZDP": ((51.9334, 52.0656, 4.5463, 4.6887),),
+    # The municipality's polygon (GM0473, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzdv.json); this rectangle is its envelope.
+    "NLZDV": ((52.3139, 52.4052, 4.4776, 4.5917),),
+    # The municipality's polygon (GM0299, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzev.json); this rectangle is its envelope.
+    "NLZEV": ((51.8407, 52.0151, 5.987, 6.168),),
+    # The municipality's polygon (GM0050, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzew.json); this rectangle is its envelope.
+    "NLZEW": ((52.2495, 52.4427, 5.3012, 5.6231),),
+    # The municipality's polygon (GM0355, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzit.json); this rectangle is its envelope.
+    "NLZIT": ((52.0584, 52.1713, 5.1927, 5.3327),),
+    # The municipality's polygon (GM0297, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzlb.json); this rectangle is its envelope.
+    "NLZLB": ((51.7376, 51.8269, 5.0003, 5.2885),),
+    # The municipality's polygon (GM0638, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzou.json); this rectangle is its envelope.
+    "NLZOU": ((52.0805, 52.1474, 4.4708, 4.5508),),
+    # The municipality's polygon (GM0479, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzst.json); this rectangle is its envelope.
+    "NLZST": ((52.4166, 52.5213, 4.6748, 4.8629),),
     # The municipality's polygon (GM0637, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlztm.json); this rectangle is its envelope.
     "NLZTM": ((52.0312, 52.0933, 4.4152, 4.5577),),
+    # The municipality's polygon (GM0879, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzud.json); this rectangle is its envelope.
+    "NLZUD": ((51.422, 51.5498, 4.5298, 4.7441),),
+    # The municipality's polygon (GM0301, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzut.json); this rectangle is its envelope.
+    "NLZUT": ((52.0887, 52.1699, 6.1403, 6.3284),),
+    # The municipality's polygon (GM1896, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzwa.json); this rectangle is its envelope.
+    "NLZWA": ((52.5518, 52.668, 5.9713, 6.1669),),
+    # The municipality's polygon (GM0642, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzwi.json); this rectangle is its envelope.
+    "NLZWI": ((51.8007, 51.8472, 4.5536, 4.6718),),
+    # The municipality's polygon (GM0193, Kadaster Bestuurlijke Gebieden via PDOK,
+    # boundaries/nlzwo.json); this rectangle is its envelope.
+    "NLZWO": ((52.4405, 52.588, 6.0036, 6.2109),),
     "NZCHC": ((-43.9, -43.35, 172.4, 173.15),),
     # Hastings District with Napier City cut out (no HDC tree or landmark
     # falls in the hole), so Napier's OSM trees are not labelled Hastings.
@@ -2002,8 +4650,50 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation 2026-11-23: dense street rows; 4 m flags 594,
     # 123 false (20.7%); 6 m adds 180 true for 163 false.
     "KRSEL": 4,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAAC": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAAH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAAM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLABL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLACK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAER": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLALK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLALM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLALT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAME": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAML": 10,
     # 29.9% over n=2,508.
     "NLAMS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAMV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAPE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAPN": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract:
     # 6,774 OSM nodes, 47,023 anchors.  Mutual-NN 96.2% in 2-5 m, 46.2% in
@@ -2011,6 +4701,66 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 49 duplicates for 22 hidden trees (2.23), 8->10 removes 13 for 18
     # (0.72), so 8 m.
     "NLARN": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLASS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAST": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLAWD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBAA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBAR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBCK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBEE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBEQ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBER": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBEV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBEY": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBGN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBLA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBLL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBMD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBNN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBNS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBOO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBOR": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract:
     # 6,927 OSM nodes, 117,020 anchors.  Mutual-NN 83.9% in 2-5 m, 32.4% in
@@ -2018,6 +4768,87 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 129 duplicates for 48 hidden trees (2.69), 6->8 removes 32 for 47
     # (0.68), so 6 m.
     "NLBRD": 6,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBRE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBRM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBRN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBRR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBRW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBRX": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBSL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBST": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBUK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBUN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBUR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBXT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLBZM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLCAS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLCOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLCPI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLCRK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLCUB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDAL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDAN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDBI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDEU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDEV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDFM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDHR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDIJ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDIM": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract:
     # 4,476 OSM nodes, 36,617 anchors.  Mutual-NN 93.0% in 2-5 m, 43.0% in
@@ -2025,10 +4856,115 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 52 duplicates for 28 hidden trees (1.86), 8->10 removes 25 for 31
     # (0.81), so 8 m.
     "NLDLF": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDOI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDON": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDOR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDRE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDRM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDRO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDRU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLDUI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEDE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEEM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEES": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEEZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEIJ": 10,
     # Calibrated 2026-11-18: 8m cell: recall 97.0%, 2.4% false; 10m adds +44 true / +142 false.
     "NLEIN": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLELB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEMM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLENK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLENS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEPE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLERM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLESU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLETT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLEVO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGBA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGEN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGIZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGOU": 10,
     # osm_dedup_validation 2026-11-20: 6m 3170/46 (1.4%), marginal 5.0; 8m 1.6.
     "NLGRQ": 6,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGTB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLGUL": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract:
     # 4,241 OSM nodes, 66,136 anchors.  Mutual-NN 92.1% in 2-5 m, 56.0% in
@@ -2036,6 +4972,264 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 163 duplicates for 65 hidden trees (2.51), 8->10 breaks even
     # (52 for 52), so 8 m.
     "NLHAA": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHAG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHAR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHBG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHDB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHDE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHEN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHES": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHEZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHGL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHIA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHIL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHKE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHKH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHKN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHLM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHLO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHMS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHOG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHOU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHOV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHRD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHRL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHRN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHRV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHSA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHTB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHTM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHTW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHUI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHUL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHUM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHVK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHVS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLHXG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLIJI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLIKL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKAA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKAI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKAM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKER": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKLL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKOL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKPL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKRI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLKWK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLAA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLAF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLAM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLAN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLAR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLCH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLDD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLDL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLEU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLEY": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLID": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLIR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLOS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLOZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLPK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLSG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLSV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLTE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLLWR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMAA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMDD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMDF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMDL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMDM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMDR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMEI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMEP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMGW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMID": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMNT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMOL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMOO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMRN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMSL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMST": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLMTL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNBN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNBW": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract:
     # 2,942 OSM nodes, 70,544 anchors.  Mutual-NN 92.0% in 2-5 m, 36.8% in
@@ -2043,6 +5237,153 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 37 duplicates for 30 hidden trees (1.23), 8->10 removes 9 for 16
     # (0.56), so 8 m.
     "NLNIJ": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNKK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNOA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNOO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNOP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNOQ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNOV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNRW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNUE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNUN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNWG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLNWK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOAT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOBK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLODW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOGE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOIH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOIW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOLB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOLZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOMD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOMM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOOL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOOS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOPT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOSS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOSZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOUD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOUT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOVE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLOWI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLPAP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLPEE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLPEK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLPIN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLPTN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLPUM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLQCT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLQDG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLQDS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRCP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRDM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLREW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRHD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRHE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRID": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRIH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRNK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLROE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLROO": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract
     # (78,754 OSM nodes, 199,314 anchors).  Mutual-NN 91.6% in 2-5 m, 34.3% in
@@ -2050,12 +5391,297 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 421 duplicates for 366 hidden trees (1.15), 8->10 removes 139 for
     # 334 (0.42), so 8 m.
     "NLRTM": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRVE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRWD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRYS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLRZD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSBC": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSBR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSCH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSCI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSEW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSIG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSIM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSIN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSLD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSLS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSML": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSMO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSOM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSRP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSTE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSTH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSTI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSTK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSUD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSVT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLSWD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTBB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTEX": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTEY": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTHO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTIE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTLB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTNO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTNZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTSL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTWT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLTYT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLUIT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLURK": 10,
     # Calibrated 2026-11-17 (osm_dedup_validation.py, local inventory parquet)
     # against the staged extract. Mutual-NN 84.8% in 2-5 m, 22.0% in 5-10 m
     # (n=946): a 5 m guarantee caps it at 10. Marginal table: 4->6 removes 463
     # duplicates for 209 hidden trees (2.22), 6->8 removes 157 for 279 (0.56),
     # so 6 m.
     "NLUTC": 6,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLUTG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLUTR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVAL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVDH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVDL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVDM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVEE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVEN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVER": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVGT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVIJ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVLA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVLI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVLK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVLL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVLS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVNR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVOO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVOS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLVRS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWAA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWAD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWBD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWCH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWDB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWDH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWES": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWET": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWEV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWGW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWID": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWIM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWLK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWMW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWOD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWOE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWOM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWOR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWRT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWSB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWSS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWST": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWSW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWTL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWTV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLWTW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZBQ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZDP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZDV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZEV": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZEW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZIT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZLB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZOU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZST": 10,
     # Calibrated 2026-12-09 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run) against the staged extract:
     # 6,799 OSM nodes, 47,123 anchors.  Mutual-NN 83.3% in 2-5 m, 26.0% in
@@ -2063,6 +5689,21 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 48 duplicates for 32 hidden trees (1.50), 6->8 removes 27 for 41
     # (0.66), so 6 m.
     "NLZTM": 6,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZUD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZUT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZWA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZWI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "NLZWO": 10,
     # Christchurch: calibrated 2026-11-17 with --inventory-parquet (132,548 anchors)
     # against the staged extract. Mutual-NN 91.5% in 2-5 m, 50.6% in 5-10 m
     # (n=2,527): a 5 m guarantee caps it at 10. Marginal table: 6->8 removes
@@ -2582,17 +6223,348 @@ OSM_CITY_NAMES: dict[str, str] = {
     "ITMIL": "Milan",
     "JPTYO": "Tokyo",
     "KRSEL": "Seoul",
+    "NLAAC": "Alphen-Chaam",
+    "NLAAH": "Aa en Hunze",
+    "NLAAM": "Aalsmeer",
+    "NLABL": "Alblasserdam",
+    "NLACK": "Achtkarspelen",
+    "NLAER": "Almere",
+    "NLALK": "Alkmaar",
+    "NLALM": "Almelo",
+    "NLALT": "Altena",
+    "NLAME": "Amersfoort",
+    "NLAML": "Ameland",
     "NLAMS": "Amsterdam",
+    "NLAMV": "Amstelveen",
+    "NLAPE": "Apeldoorn",
+    "NLAPN": "Alphen aan den Rijn",
     "NLARN": "Arnhem",
+    "NLASS": "Assen",
+    "NLAST": "Asten",
+    "NLAWD": "Albrandswaard",
+    "NLBAA": "Baarn",
+    "NLBAR": "Barneveld",
+    "NLBCK": "Bronckhorst",
+    "NLBEE": "Beekdaelen",
+    "NLBEL": "Boekel",
+    "NLBEQ": "Beek",
+    "NLBER": "Berg en Dal",
+    "NLBEV": "Beverwijk",
+    "NLBEY": "Bergeijk",
+    "NLBGN": "Bergen (NH)",
+    "NLBLA": "Blaricum",
+    "NLBLL": "Bladel",
+    "NLBMD": "Bloemendaal",
+    "NLBNN": "Beuningen",
+    "NLBNS": "Baarle-Nassau",
+    "NLBOO": "Borger-Odoorn",
+    "NLBOR": "Borsele",
     "NLBRD": "Breda",
+    "NLBRE": "Borne",
+    "NLBRM": "Brummen",
+    "NLBRN": "Brunssum",
+    "NLBRR": "Barendrecht",
+    "NLBRW": "Bodegraven-Reeuwijk",
+    "NLBRX": "Bergen (L)",
+    "NLBSL": "Beesel",
+    "NLBST": "Best",
+    "NLBUK": "Bunnik",
+    "NLBUN": "Bunschoten",
+    "NLBUR": "Buren",
+    "NLBXT": "Boxtel",
+    "NLBZM": "Bergen op Zoom",
+    "NLCAS": "Castricum",
+    "NLCOE": "Coevorden",
+    "NLCPI": "Capelle aan den IJssel",
+    "NLCRK": "Cranendonck",
+    "NLCUB": "Culemborg",
+    "NLDAL": "Dalfsen",
+    "NLDAN": "Dantumadiel",
+    "NLDBI": "De Bilt",
+    "NLDEU": "Deurne",
+    "NLDEV": "Deventer",
+    "NLDFM": "De Fryske Marren",
+    "NLDHR": "Den Helder",
+    "NLDIJ": "Dijk en Waard",
+    "NLDIM": "Diemen",
     "NLDLF": "Delft",
+    "NLDOE": "Doesburg",
+    "NLDOI": "Doetinchem",
+    "NLDON": "Dongen",
+    "NLDOR": "Dordrecht",
+    "NLDRE": "Drechterland",
+    "NLDRM": "Drimmelen",
+    "NLDRO": "Dronten",
+    "NLDRU": "Druten",
+    "NLDUI": "Duiven",
+    "NLEDE": "Ede",
+    "NLEEM": "Eemsdelta",
+    "NLEES": "Eemnes",
+    "NLEEZ": "Bernheze",
+    "NLEIJ": "Eijsden-Margraten",
     "NLEIN": "Eindhoven",
+    "NLELB": "Elburg",
+    "NLEMM": "Emmen",
+    "NLENK": "Enkhuizen",
+    "NLENS": "Enschede",
+    "NLEPE": "Epe",
+    "NLERM": "Ermelo",
+    "NLESU": "Echt-Susteren",
+    "NLETT": "Etten-Leur",
+    "NLEVO": "Edam-Volendam",
+    "NLGBA": "Gemert-Bakel",
+    "NLGEN": "Gennep",
+    "NLGIZ": "Gilze en Rijen",
+    "NLGOE": "Goes",
+    "NLGOF": "Goeree-Overflakkee",
+    "NLGOI": "Goirle",
+    "NLGOM": "Geldrop-Mierlo",
+    "NLGOO": "Gooise Meren",
+    "NLGOR": "Gorinchem",
+    "NLGOU": "Gouda",
     "NLGRQ": "Groningen",
+    "NLGTB": "Geertruidenberg",
+    "NLGUL": "Gulpen-Wittem",
     "NLHAA": "Haarlem",
+    "NLHAG": "The Hague",
+    "NLHAR": "Harlingen",
+    "NLHBG": "Hardenberg",
+    "NLHDB": "Halderberge",
+    "NLHDE": "Heerde",
+    "NLHEL": "Hellendoorn",
+    "NLHEN": "Heerlen",
+    "NLHES": "Heusden",
+    "NLHEZ": "Heeze-Leende",
+    "NLHGL": "Hengelo (O)",
+    "NLHIA": "Hendrik-Ido-Ambacht",
+    "NLHIL": "Hillegom",
+    "NLHKE": "Heemskerk",
+    "NLHKH": "Haaksbergen",
+    "NLHKN": "Hollands Kroon",
+    "NLHLM": "Helmond",
+    "NLHLO": "Heiloo",
+    "NLHMS": "Heemstede",
+    "NLHOE": "Hoeksche Waard",
+    "NLHOG": "Het Hogeland",
+    "NLHOU": "Houten",
+    "NLHOV": "Hoogeveen",
+    "NLHRD": "Harderwijk",
+    "NLHRL": "Haarlemmermeer",
+    "NLHRN": "Hoorn",
+    "NLHRV": "Heerenveen",
+    "NLHSA": "Horst aan de Maas",
+    "NLHTB": "'s-Hertogenbosch",
+    "NLHTM": "Hattem",
+    "NLHTW": "Hof van Twente",
+    "NLHUI": "Huizen",
+    "NLHUL": "Hulst",
+    "NLHUM": "Heumen",
+    "NLHVK": "Hilvarenbeek",
+    "NLHVS": "Hilversum",
+    "NLHXG": "Hardinxveld-Giessendam",
+    "NLIJI": "IJsselstein",
+    "NLIKL": "Dinkelland",
+    "NLKAA": "Kaag en Braassem",
+    "NLKAI": "Krimpen aan den IJssel",
+    "NLKAM": "Kampen",
+    "NLKER": "Kerkrade",
+    "NLKLL": "Berkelland",
+    "NLKOL": "Koggenland",
+    "NLKPL": "Kapelle",
+    "NLKRI": "Krimpenerwaard",
+    "NLKWK": "Katwijk",
+    "NLLAA": "Laarbeek",
+    "NLLAF": "Landgraaf",
+    "NLLAM": "Landsmeer",
+    "NLLAN": "Land van Cuijk",
+    "NLLAR": "Laren",
+    "NLLCH": "Lochem",
+    "NLLDD": "Leiderdorp",
+    "NLLDL": "Leudal",
+    "NLLEU": "Leusden",
+    "NLLEY": "Lelystad",
+    "NLLID": "Leiden",
+    "NLLIR": "Lingewaard",
+    "NLLOS": "Losser",
+    "NLLOZ": "Loon op Zand",
+    "NLLPK": "Lopik",
+    "NLLSG": "Lansingerland",
+    "NLLSV": "Leidschendam-Voorburg",
+    "NLLTE": "Aalten",
+    "NLLWR": "Leeuwarden",
+    "NLMAA": "Maashorst",
+    "NLMDD": "Midden-Drenthe",
+    "NLMDF": "Midden-Delfland",
+    "NLMDL": "Middelburg",
+    "NLMDM": "Medemblik",
+    "NLMDR": "Maasdriel",
+    "NLMEI": "Meierijstad",
+    "NLMEP": "Meppel",
+    "NLMGW": "Maasgouw",
+    "NLMID": "Midden-Groningen",
+    "NLMNT": "Montfoort",
+    "NLMOE": "Moerdijk",
+    "NLMOL": "Molenlanden",
+    "NLMOO": "Mook en Middelaar",
+    "NLMRN": "Meerssen",
+    "NLMSL": "Maassluis",
+    "NLMST": "Maastricht",
+    "NLMTL": "Montferland",
+    "NLNBN": "Nissewaard",
+    "NLNBW": "Neder-Betuwe",
     "NLNIJ": "Nijmegen",
+    "NLNKK": "Nijkerk",
+    "NLNOA": "Noardeast-Fryslân",
+    "NLNOO": "Noordwijk",
+    "NLNOP": "Noordoostpolder",
+    "NLNOQ": "Noord-Beveland",
+    "NLNOV": "Noordenveld",
+    "NLNRW": "Nederweert",
+    "NLNUE": "Nuenen, Gerwen en Nederwetten",
+    "NLNUN": "Nunspeet",
+    "NLNWG": "Nieuwegein",
+    "NLNWK": "Nieuwkoop",
+    "NLOAT": "Oude IJsselstreek",
+    "NLOBK": "Olst-Wijhe",
+    "NLODW": "Oudewater",
+    "NLOGE": "Oegstgeest",
+    "NLOIH": "Oirschot",
+    "NLOIW": "Oisterwijk",
+    "NLOLB": "Oldebroek",
+    "NLOLZ": "Oldenzaal",
+    "NLOMD": "Roermond",
+    "NLOMM": "Ommen",
+    "NLOOL": "Ooststellingwerf",
+    "NLOOS": "Oosterhout",
+    "NLOPT": "Oost Gelre",
+    "NLOSS": "Oss",
+    "NLOSZ": "Oostzaan",
+    "NLOUD": "Ouder-Amstel",
+    "NLOUT": "Opsterland",
+    "NLOVE": "Overbetuwe",
+    "NLOWI": "Oldambt",
+    "NLPAP": "Papendrecht",
+    "NLPEE": "Peel en Maas",
+    "NLPEK": "Pekela",
+    "NLPIN": "Pijnacker-Nootdorp",
+    "NLPTN": "Putten",
+    "NLPUM": "Purmerend",
+    "NLQCT": "Eersel",
+    "NLQDG": "Lisse",
+    "NLQDS": "Raalte",
+    "NLRCP": "Rucphen",
+    "NLRDM": "Reusel-De Mierden",
+    "NLREW": "Reimerswaal",
+    "NLRHD": "Rheden",
+    "NLRHE": "Rhenen",
+    "NLRID": "Ridderkerk",
+    "NLRIH": "Rijssen-Holten",
+    "NLRNK": "Renkum",
+    "NLROE": "Roerdalen",
+    "NLROO": "Roosendaal",
     "NLRTM": "Rotterdam",
+    "NLRVE": "De Ronde Venen",
+    "NLRWD": "Renswoude",
+    "NLRYS": "Rijswijk",
+    "NLRZD": "Rozendaal",
+    "NLSBC": "Stede Broec",
+    "NLSBR": "Son en Breugel",
+    "NLSCH": "Schagen",
+    "NLSCI": "Schiedam",
+    "NLSEW": "Steenwijkerland",
+    "NLSIG": "Sittard-Geleen",
+    "NLSIM": "Simpelveld",
+    "NLSIN": "Sint-Michielsgestel",
+    "NLSLD": "Sliedrecht",
+    "NLSLS": "Sluis",
+    "NLSML": "Smallingerland",
+    "NLSMO": "Schiermonnikoog",
+    "NLSOE": "Soest",
+    "NLSOM": "Someren",
+    "NLSRP": "Scherpenzeel",
+    "NLSTE": "Steenbergen",
+    "NLSTH": "Staphorst",
+    "NLSTI": "Stein",
+    "NLSTK": "Stadskanaal",
+    "NLSUD": "Súdwest-Fryslân",
+    "NLSVT": "Stichtse Vecht",
+    "NLSWD": "Schouwen-Duiveland",
+    "NLTBB": "Tubbergen",
+    "NLTEX": "Texel",
+    "NLTEY": "Teylingen",
+    "NLTHO": "Tholen",
+    "NLTIE": "Tiel",
+    "NLTLB": "Tilburg",
+    "NLTNO": "Tynaarlo",
+    "NLTNZ": "Terneuzen",
+    "NLTSL": "Terschelling",
+    "NLTWT": "Twenterand",
+    "NLTYT": "Tytsjerksteradiel",
+    "NLUIT": "Uithoorn",
+    "NLURK": "Urk",
     "NLUTC": "Utrecht",
+    "NLUTG": "Uitgeest",
+    "NLUTR": "Utrechtse Heuvelrug",
+    "NLVAL": "Valkenswaard",
+    "NLVDH": "Veldhoven",
+    "NLVDL": "Voerendaal",
+    "NLVDM": "Veendam",
+    "NLVEE": "Veenendaal",
+    "NLVEL": "Velsen",
+    "NLVEN": "Venlo",
+    "NLVER": "Veere",
+    "NLVGT": "Vught",
+    "NLVIJ": "Vijfheerenlanden",
+    "NLVLA": "Vlaardingen",
+    "NLVLI": "Vlissingen",
+    "NLVLK": "Valkenburg aan de Geul",
+    "NLVLL": "Vlieland",
+    "NLVLS": "Vaals",
+    "NLVNR": "Venray",
+    "NLVOO": "Voorne aan Zee",
+    "NLVOS": "Voorschoten",
+    "NLVRS": "Voorst",
+    "NLWAA": "Waalre",
+    "NLWAD": "Waddinxveen",
+    "NLWBD": "Wijk bij Duurstede",
+    "NLWCH": "Wijchen",
+    "NLWDB": "Woudenberg",
+    "NLWDH": "Waadhoeke",
+    "NLWES": "Westerwolde",
+    "NLWET": "Westland",
+    "NLWEV": "Westervoort",
+    "NLWGW": "Wageningen",
+    "NLWID": "Wierden",
+    "NLWIM": "Wijdemeren",
+    "NLWLK": "Waalwijk",
+    "NLWMW": "West Maas en Waal",
+    "NLWOD": "De Wolden",
+    "NLWOE": "Woensdrecht",
+    "NLWOM": "Wormerland",
+    "NLWOR": "Woerden",
+    "NLWRT": "Weert",
+    "NLWSB": "West Betuwe",
+    "NLWSS": "Wassenaar",
+    "NLWST": "Westerkwartier",
+    "NLWSW": "Weststellingwerf",
+    "NLWTL": "Waterland",
+    "NLWTV": "Westerveld",
+    "NLWTW": "Winterswijk",
+    "NLZBQ": "Opmeer",
+    "NLZDP": "Zuidplas",
+    "NLZDV": "Zandvoort",
+    "NLZEV": "Zevenaar",
+    "NLZEW": "Zeewolde",
+    "NLZIT": "Zeist",
+    "NLZLB": "Zaltbommel",
+    "NLZOU": "Zoeterwoude",
+    "NLZST": "Zaanstad",
     "NLZTM": "Zoetermeer",
+    "NLZUD": "Zundert",
+    "NLZUT": "Zutphen",
+    "NLZWA": "Zwartewaterland",
+    "NLZWI": "Zwijndrecht",
+    "NLZWO": "Zwolle",
     "NZCHC": "Christchurch",
     "NZHAS": "Hastings",
     "NZWLG": "Wellington",
