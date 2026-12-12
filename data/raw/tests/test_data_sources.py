@@ -36,8 +36,12 @@ ENUM_RE = re.compile(r"key (\w+_source) enum<string>\[(.*?)\];", re.S)
 COMPLETE_RE = re.compile(r"complete where city = '(\w+)' and (\w+_source) = '(\w+)'")
 
 
+@cache
 def city_models() -> dict[str, Path]:
-    """City code -> its tree model, discovered from the `complete where` clauses."""
+    """City code -> its tree model, discovered from the `complete where` clauses.
+
+    Cached: every per-city test asks, and reading all the models each time made
+    the suite quadratic in the city count."""
     models: dict[str, Path] = {}
     for path in sorted(RAW_DIR.glob("*/[a-z]*_tree_info.preql")):
         text = path.read_text(encoding="utf-8")

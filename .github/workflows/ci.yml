@@ -74,10 +74,11 @@ jobs:
   # The ingest models and the job table these deploy from have no other gate.
   # `data/raw/tests` asserts things whose failure mode is silence rather than an
   # error: a data_source value with no partition emits zero rows, a city with no
-  # [[cloud.job]] simply stops updating. Offline, so it runs on every PR; most
-  # tests are per city, so its time grows with the city count (573 cities: ~20 min).
+  # [[cloud.job]] simply stops updating. Offline, so it runs on every PR. Most
+  # tests are per city: a helper that rereads every model or the job table on
+  # each call makes the suite quadratic in the city count, so cache it.
   data-tests:
-    timeout-minutes: 30
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
