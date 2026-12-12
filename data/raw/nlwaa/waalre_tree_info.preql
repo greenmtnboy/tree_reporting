@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Waalre (GM0866) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlwaa.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlwaa_published_data_updated_through <- greatest(nlwaa_community_data_updated_through, nlwaa_osm_data_updated_through);
+
+key nlwaa_source enum<string>['COMMUNITY_NLWAA', 'OSM_NLWAA']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlwaa_source_label <- concat(nlwaa_source, '');
+merge nlwaa_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLWAA's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlwaa_community_update_time (
+    nlwaa_community_data_updated_through: nlwaa_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlwaa_osm_update_time (
+    data_updated_through: nlwaa_osm_data_updated_through
+)
+file `../osm_probe.py`('NLWAA');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLWAA and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlwaa_community_tree_info extends tree_partition (
+    data_source: nlwaa_source,
+    species: ?raw_species,
+)
+complete where city = 'NLWAA' and nlwaa_source = 'COMMUNITY_NLWAA'
+file `../community_tree_info.py`
+where city = 'NLWAA';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlwaa_osm_tree_info extends tree_partition (
+    data_source: nlwaa_source,
+    species: ?raw_species,
+)
+complete where city = 'NLWAA' and nlwaa_source = 'OSM_NLWAA'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlwaa_osm_staging.parquet`
+where (raw_latitude >= 51.366 and raw_latitude < 51.4054 and raw_longitude >= 5.4174 and raw_longitude < 5.5165);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource waalre_tree_info extends published_tree_info (
+    data_source: nlwaa_source,
+    ?species,
+    nlwaa_published_data_updated_through,
+)
+complete where city = 'NLWAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwaa_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlwaa_tree_info_v{data_version}.parquet`
+freshness by nlwaa_published_data_updated_through
+assert @source_kept(tree_id, nlwaa_source, 'OSM_NLWAA', 0.75);

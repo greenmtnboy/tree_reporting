@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Tytsjerksteradiel (GM0737) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nltyt.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nltyt_published_data_updated_through <- greatest(nltyt_community_data_updated_through, nltyt_osm_data_updated_through);
+
+key nltyt_source enum<string>['COMMUNITY_NLTYT', 'OSM_NLTYT']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nltyt_source_label <- concat(nltyt_source, '');
+merge nltyt_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLTYT's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nltyt_community_update_time (
+    nltyt_community_data_updated_through: nltyt_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nltyt_osm_update_time (
+    data_updated_through: nltyt_osm_data_updated_through
+)
+file `../osm_probe.py`('NLTYT');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLTYT and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nltyt_community_tree_info extends tree_partition (
+    data_source: nltyt_source,
+    species: ?raw_species,
+)
+complete where city = 'NLTYT' and nltyt_source = 'COMMUNITY_NLTYT'
+file `../community_tree_info.py`
+where city = 'NLTYT';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nltyt_osm_tree_info extends tree_partition (
+    data_source: nltyt_source,
+    species: ?raw_species,
+)
+complete where city = 'NLTYT' and nltyt_source = 'OSM_NLTYT'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nltyt_osm_staging.parquet`
+where (raw_latitude >= 53.1216 and raw_latitude < 53.2887 and raw_longitude >= 5.8296 and raw_longitude < 6.1146);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource tytsjerksteradiel_tree_info extends published_tree_info (
+    data_source: nltyt_source,
+    ?species,
+    nltyt_published_data_updated_through,
+)
+complete where city = 'NLTYT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltyt_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nltyt_tree_info_v{data_version}.parquet`
+freshness by nltyt_published_data_updated_through
+assert @source_kept(tree_id, nltyt_source, 'OSM_NLTYT', 0.75);

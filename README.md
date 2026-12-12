@@ -453,6 +453,7 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Milos | Community submissions (no municipal inventory published) | (contributed via the app) |
 | Santorini | Community submissions (no municipal inventory published) | (contributed via the app) |
 | Newton, Milton, Peabody, Lynn, Medford, Quincy, Saugus, Needham, Swampscott, Waltham, Marblehead, Revere, Malden, Everett, Chelsea, Winthrop, Beverly, Lynnfield, Melrose, Wellesley, Nahant, Danvers, Winchester, Canton, Weymouth, Braintree, Hingham, Hull (MA) | Community submissions, OpenStreetMap and the Boston metro's aerial-imagery predictions (no municipal inventory published) | (contributed via the app) |
+| The other 331 Dutch municipalities (every gemeente not listed above, each drawn by its Kadaster boundary) | Community submissions and OpenStreetMap (no municipal inventory wired yet) | (contributed via the app); https://www.openstreetmap.org/ |
 | Chapel Hill (NC), Aurora (IL), Oswego (IL), Louisville (CO), Chula Vista (CA) | Community submissions and OpenStreetMap (no municipal inventory published) | (contributed via the app) |
 | All cities (supplemental) | © OpenStreetMap contributors (ODbL) | https://www.openstreetmap.org/copyright |
 | All cities | Community submissions, reviewed and approved before publication | (contributed via the app) |
@@ -685,6 +686,7 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Zoetermeer | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | Delft | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | Breda | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| The other 331 Dutch municipalities | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 
 ### Species enrichment
 

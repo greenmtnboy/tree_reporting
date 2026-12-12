@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource harlingen_landmarks_update_time (
+    data_updated_through: nlhar_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLHAR', timeout := 60);
+
+# Harlingen's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0072; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_harlingen_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLHAR'
+file `./harlingen_landmarks.py`;
+
+partial datasource harlingen_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlhar_landmark_data_updated_through,
+)
+complete where city = 'NLHAR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlhar_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlhar_landmark_info_v{data_version}.parquet`
+freshness by nlhar_landmark_data_updated_through;

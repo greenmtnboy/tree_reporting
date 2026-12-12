@@ -2,7 +2,7 @@
 
 Urban Tree Reporting: an interactive map of municipal, community-submitted,
 OpenStreetMap and aerial-imagery trees (reviewed detections, and bulk
-predictions published unreviewed) for more than two hundred cities, with
+predictions published unreviewed) for more than five hundred cities (every Dutch municipality among them), with
 species enrichment, analytics dashboards and an agent chat over the same data.
 `README.md` is the public description; this file is the working guide.
 
