@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["requests"]
+# dependencies = ["requests", "shapely"]
 # ///
 """Download a city's boundary into data/raw/boundaries/{code}.json.
 
@@ -37,6 +37,10 @@ city, read from Overpass (ODbL, the licence the OSM trees already carry):
   that is wider (a French metropole, `boundary=local_authority`).  The id is
   written into the file, so a refetch reads the same line.  Within a country
   OSM's municipalities are one tessellation, so neighbours share their edge.
+- `--minus CODE,...` takes other cities' committed boundaries out of this one:
+  a county around a city that keeps its own inventory (San Mateo County
+  without the City of San Mateo), since the two layers overlap.  Fetch the
+  county again after refetching the city.
 - `--within LAT0,LAT1,LON0,LON1` keeps only the relation's parts that reach
   into the box, for a city whose relation carries a far exclave nobody
   inventories (Hamburg's Neuwerk, out in the North Sea).  It works on a
@@ -68,7 +72,7 @@ import requests
 RAW = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAW))
 
-from shared.boundary import Boundary, boundary_path, rings_of  # noqa: E402
+from shared.boundary import Boundary, boundary_feature, boundary_path, rings_of  # noqa: E402
 
 SERVICE_URL = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer"
 LAYER_URL = f"{SERVICE_URL}/1/query"
@@ -213,6 +217,20 @@ def geometry_within(geometry: dict, within: tuple[float, float, float, float]) -
     return {"type": "MultiPolygon", "coordinates": polygons_within(polygons, within)}
 
 
+def geometry_minus(geometry: dict, others: list[dict]) -> dict:
+    """*geometry* without the ground of *others*, as a MultiPolygon.  The two
+    TIGER layers share their vertices, so a clean cut leaves no slivers; a
+    part under about 100 square metres is one, and is dropped."""
+    from shapely.geometry import mapping, shape
+    from shapely.ops import unary_union
+
+    left = shape(geometry).difference(unary_union([shape(other) for other in others]))
+    parts = [part for part in getattr(left, "geoms", [left]) if part.geom_type == "Polygon" and part.area > 1e-8]
+    if not parts:
+        raise SystemExit("--minus leaves nothing")
+    return {"type": "MultiPolygon", "coordinates": [mapping(part)["coordinates"] for part in parts]}
+
+
 def osm_geometry(outer_ways: list[list[Point]], inner_ways: list[list[Point]], within=None) -> dict:
     """A MultiPolygon from a relation's outer and inner ways: each hole goes to
     the outer ring that contains it; `within` (lat0, lat1, lon0, lon1) keeps
@@ -292,6 +310,7 @@ def main() -> None:
     ap.add_argument("--county", help="Five-digit county GEOID, for a city that is a county, e.g. 24031")
     ap.add_argument("--osm-relation", type=int, help="OpenStreetMap relation id of the city's ground, outside the US")
     ap.add_argument("--within", help="LAT0,LAT1,LON0,LON1: keep only the parts reaching into this box")
+    ap.add_argument("--minus", help="CODE,...: cities whose committed boundary is cut out of this one")
     args = ap.parse_args()
 
     within = tuple(float(v) for v in args.within.split(",")) if args.within else None
@@ -308,6 +327,10 @@ def main() -> None:
         raise SystemExit("pass --osm-relation ID, --at LON,LAT, --county GEOID, or --state and --name")
     if within and not args.osm_relation:
         feature["geometry"] = geometry_within(feature["geometry"], within)
+    minus = [code.strip().upper() for code in args.minus.split(",")] if args.minus else []
+    if minus:
+        others = [boundary_feature(boundary_path(code))["geometry"] for code in minus]
+        feature["geometry"] = geometry_minus(feature["geometry"], others)
     boundary = Boundary(rings_of(feature["geometry"]))
     if args.osm_relation:
         source = "OpenStreetMap contributors, administrative boundary (ODbL 1.0)"
@@ -318,6 +341,8 @@ def main() -> None:
         extra = {}
     if args.within:
         extra["within"] = args.within
+    if minus:
+        extra["minus"] = ",".join(minus)
     document = {
         "type": "FeatureCollection",
         "features": [

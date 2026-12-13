@@ -15,7 +15,7 @@ The City and County of San Francisco's Census TIGER place, without the
 Farallon Islands (boundaries/ussfo.json, fetched with `--within`);
 this rectangle is its envelope.
 The bulk prediction run covers a poster circle that reaches into Marin and
-San Mateo counties: those rows stay staged, unpublished.
+San Mateo counties: those rows publish there (USMRN, USSMT).
 """
 territory = [[37.7067, 37.9299, -122.6123, -122.2817]]
 municipal_sources = ["SF_OPENDATA"]

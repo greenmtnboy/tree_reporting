@@ -706,6 +706,7 @@ property <*>.usmhd_data_updated_through datetime; # when Moorhead data is throug
 property <*>.usmhd_osm_data_updated_through datetime; # GCS publication time of Moorhead's staged OSM parquet
 property <*>.usmil_osm_data_updated_through datetime; # GCS publication time of Milton's staged OSM parquet
 property <*>.usmld_osm_data_updated_through datetime; # GCS publication time of Malden's staged OSM parquet
+property <*>.usmrn_osm_data_updated_through datetime; # GCS publication time of Marin County, CA's staged OSM parquet
 property <*>.usmrs_osm_data_updated_through datetime; # GCS publication time of Melrose's staged OSM parquet
 property <*>.usmsn_data_updated_through datetime; # when Madison data is through
 property <*>.usmsn_osm_data_updated_through datetime; # GCS publication time of Madison's staged OSM parquet
@@ -786,6 +787,7 @@ property <*>.ussmo_data_updated_through datetime; # when Santa Monica data is th
 property <*>.ussmo_osm_data_updated_through datetime; # GCS publication time of Santa Monica's staged OSM parquet
 property <*>.ussmq_data_updated_through datetime; # when San Mateo data is through
 property <*>.ussmq_osm_data_updated_through datetime; # GCS publication time of San Mateo's staged OSM parquet
+property <*>.ussmt_osm_data_updated_through datetime; # GCS publication time of San Mateo County, CA's staged OSM parquet
 property <*>.ussom_data_updated_through datetime; # when Somerville data is through
 property <*>.ussom_osm_data_updated_through datetime; # GCS publication time of Somerville's staged OSM parquet
 property <*>.usspf_data_updated_through datetime; # when Springfield data is through
@@ -845,6 +847,7 @@ property <*>.usmed_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.usmgc_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Montgomery County, MD reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmil_predicted_data_updated_through datetime; # GCS publication time of the Boston run Milton reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmld_predicted_data_updated_through datetime; # GCS publication time of the Boston run Malden reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usmrn_predicted_data_updated_through datetime; # GCS publication time of the San Francisco run Marin County, CA reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usmrs_predicted_data_updated_through datetime; # GCS publication time of the Boston run Melrose reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usnah_predicted_data_updated_through datetime; # GCS publication time of the Boston run Nahant reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usnee_predicted_data_updated_through datetime; # GCS publication time of the Boston run Needham reads its predictions from (PREDICTED_STAGED_WITH)
@@ -856,6 +859,7 @@ property <*>.usrev_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.ussal_predicted_data_updated_through datetime; # GCS publication time of the Boston run Salem, MA reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussau_predicted_data_updated_through datetime; # GCS publication time of the Boston run Saugus reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussfo_predicted_data_updated_through datetime; # GCS publication time of San Francisco's staged bulk imagery predictions (predicted_update_time.py)
+property <*>.ussmt_predicted_data_updated_through datetime; # GCS publication time of the San Francisco run San Mateo County, CA reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussom_predicted_data_updated_through datetime; # GCS publication time of the Boston run Somerville reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usswa_predicted_data_updated_through datetime; # GCS publication time of the Boston run Swampscott reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.uswas_predicted_data_updated_through datetime; # GCS publication time of Washington, DC's staged bulk imagery predictions (predicted_update_time.py)

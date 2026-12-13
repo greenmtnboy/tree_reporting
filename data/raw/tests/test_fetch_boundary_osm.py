@@ -62,6 +62,21 @@ def test_within_drops_a_tiger_polygons_far_part():
         fetch_boundary.geometry_within({"type": "Polygon", "coordinates": farallones}, box)
 
 
+def test_minus_cuts_a_city_out_of_its_county():
+    pytest.importorskip("shapely")
+    from shared.boundary import Boundary, rings_of
+
+    def box(x0, y0, x1, y1):
+        return {"type": "Polygon", "coordinates": [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]}
+
+    cut = fetch_boundary.geometry_minus(box(0, 0, 10, 10), [box(2, 2, 4, 4), box(8, 0, 12, 10)])
+    county = Boundary(rings_of(cut))
+    assert county.contains(1, 1)
+    assert not county.contains(3, 3) and not county.contains(5, 9)
+    with pytest.raises(SystemExit, match="nothing"):
+        fetch_boundary.geometry_minus(box(2, 2, 4, 4), [box(0, 0, 10, 10)])
+
+
 def test_a_gap_in_the_relation_is_refused():
     broken = square(0, 0, 1, 1)[:3]
     with pytest.raises(SystemExit, match="broken"):
