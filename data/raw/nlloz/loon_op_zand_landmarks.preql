@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource loon_op_zand_landmarks_update_time (
+    data_updated_through: nlloz_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLLOZ', timeout := 60);
+
+# Loon op Zand's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0809; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_loon_op_zand_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLLOZ'
+file `./loon_op_zand_landmarks.py`;
+
+partial datasource loon_op_zand_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlloz_landmark_data_updated_through,
+)
+complete where city = 'NLLOZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlloz_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlloz_landmark_info_v{data_version}.parquet`
+freshness by nlloz_landmark_data_updated_through;

@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Krimpenerwaard (GM1931) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlkri.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlkri_published_data_updated_through <- greatest(nlkri_community_data_updated_through, nlkri_osm_data_updated_through);
+
+key nlkri_source enum<string>['COMMUNITY_NLKRI', 'OSM_NLKRI']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlkri_source_label <- concat(nlkri_source, '');
+merge nlkri_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLKRI's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlkri_community_update_time (
+    nlkri_community_data_updated_through: nlkri_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlkri_osm_update_time (
+    data_updated_through: nlkri_osm_data_updated_through
+)
+file `../osm_probe.py`('NLKRI');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLKRI and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlkri_community_tree_info extends tree_partition (
+    data_source: nlkri_source,
+    species: ?raw_species,
+)
+complete where city = 'NLKRI' and nlkri_source = 'COMMUNITY_NLKRI'
+file `../community_tree_info.py`
+where city = 'NLKRI';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlkri_osm_tree_info extends tree_partition (
+    data_source: nlkri_source,
+    species: ?raw_species,
+)
+complete where city = 'NLKRI' and nlkri_source = 'OSM_NLKRI'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlkri_osm_staging.parquet`
+where (raw_latitude >= 51.8893 and raw_latitude < 52.0223 and raw_longitude >= 4.5763 and raw_longitude < 4.8778);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource krimpenerwaard_tree_info extends published_tree_info (
+    data_source: nlkri_source,
+    ?species,
+    nlkri_published_data_updated_through,
+)
+complete where city = 'NLKRI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkri_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlkri_tree_info_v{data_version}.parquet`
+freshness by nlkri_published_data_updated_through
+assert @source_kept(tree_id, nlkri_source, 'OSM_NLKRI', 0.75);

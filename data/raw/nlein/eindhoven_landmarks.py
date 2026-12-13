@@ -62,6 +62,7 @@ import pyarrow as pa
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import emit, get_json_with_retry
+from shared.rce import rce_box_features
 from shared.platforms.wfs import geojson_to_wkt
 
 CITY_EXPORT_URL = (
@@ -74,7 +75,6 @@ BOUNDARY_WFS = "https://service.pdok.nl/kadaster/bestuurlijkegebieden/wfs/v1_0"
 MUNICIPALITY_CODE = "GM0772"
 # lat_min, lon_min, lat_max, lon_max: the municipality's envelope, padded.
 BBOX = (51.39, 5.35, 51.51, 5.56)
-PAGE = 10000
 
 MUNICIPAL_CATEGORY = "Gemeentelijk monument"
 NATIONAL_CATEGORY = "Rijksmonument"
@@ -236,27 +236,7 @@ def municipality_polygons() -> list:
 
 
 def rce_features(layer: str) -> list[dict]:
-    lat0, lon0, lat1, lon1 = BBOX
-    payload = get_json_with_retry(
-        RCE_WFS,
-        params={
-            "service": "WFS",
-            "version": "2.0.0",
-            "request": "GetFeature",
-            "typeNames": layer,
-            "outputFormat": "application/json",
-            "srsName": "EPSG:4326",
-            "count": PAGE,
-            "bbox": f"{lat0},{lon0},{lat1},{lon1},urn:ogc:def:crs:EPSG::4326",
-        },
-        timeout=180,
-    )
-    features = payload.get("features")
-    if not isinstance(features, list):
-        raise RuntimeError(f"PDOK RCE {layer}: no features array")
-    if len(features) >= PAGE:
-        raise RuntimeError(f"PDOK RCE {layer}: {len(features)} features fill a page; page the read")
-    return features
+    return rce_box_features(layer, BBOX)
 
 
 def monument_number(props: dict) -> str | None:

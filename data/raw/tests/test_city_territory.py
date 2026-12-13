@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+from functools import cache
 from itertools import combinations
 from pathlib import Path
 
@@ -120,8 +121,20 @@ def test_a_point_in_a_carved_family_belongs_to_exactly_one_member():
         family = territory_family(code)
         if family == (code,):
             continue  # a city alone on the map: its territory is its polygon by definition
-        for lat, lon in _grid(city_territory(code)[0]):
-            owners = [member for member in family if in_city_territory(member, lat, lon)]
+        box = city_territory(code)[0]
+        # A member none of whose rectangles meets this box holds none of its
+        # points (in_city_territory starts from the rectangles), so asking it
+        # only costs time: with every Dutch municipality one family, it was
+        # most of the suite.
+        near = [
+            member for member in family
+            if any(
+                lat_min <= box[1] and box[0] <= lat_max and lon_min <= box[3] and box[2] <= lon_max
+                for lat_min, lat_max, lon_min, lon_max in CITY_TERRITORY[member]
+            )
+        ]
+        for lat, lon in _grid(box):
+            owners = [member for member in near if in_city_territory(member, lat, lon)]
             # Ground no member's polygon holds (Lexington, the harbour) is no
             # one's; ground inside this town's polygon is this town's alone.
             assert len(owners) <= 1, (code, lat, lon, owners)
@@ -313,6 +326,7 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
 # read, so a territory change takes effect on the next city build.
 
 
+@cache
 def _osm_models() -> dict[str, Path]:
     from test_data_sources import city_models
 

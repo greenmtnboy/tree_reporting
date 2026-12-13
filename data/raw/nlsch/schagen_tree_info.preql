@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Schagen (GM0441) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlsch.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlsch_published_data_updated_through <- greatest(nlsch_community_data_updated_through, nlsch_osm_data_updated_through);
+
+key nlsch_source enum<string>['COMMUNITY_NLSCH', 'OSM_NLSCH']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlsch_source_label <- concat(nlsch_source, '');
+merge nlsch_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLSCH's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlsch_community_update_time (
+    nlsch_community_data_updated_through: nlsch_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlsch_osm_update_time (
+    data_updated_through: nlsch_osm_data_updated_through
+)
+file `../osm_probe.py`('NLSCH');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLSCH and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlsch_community_tree_info extends tree_partition (
+    data_source: nlsch_source,
+    species: ?raw_species,
+)
+complete where city = 'NLSCH' and nlsch_source = 'COMMUNITY_NLSCH'
+file `../community_tree_info.py`
+where city = 'NLSCH';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlsch_osm_tree_info extends tree_partition (
+    data_source: nlsch_source,
+    species: ?raw_species,
+)
+complete where city = 'NLSCH' and nlsch_source = 'OSM_NLSCH'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlsch_osm_staging.parquet`
+where (raw_latitude >= 52.6914 and raw_latitude < 52.8845 and raw_longitude >= 4.6344 and raw_longitude < 4.8504);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource schagen_tree_info extends published_tree_info (
+    data_source: nlsch_source,
+    ?species,
+    nlsch_published_data_updated_through,
+)
+complete where city = 'NLSCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsch_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlsch_tree_info_v{data_version}.parquet`
+freshness by nlsch_published_data_updated_through
+assert @source_kept(tree_id, nlsch_source, 'OSM_NLSCH', 0.75);

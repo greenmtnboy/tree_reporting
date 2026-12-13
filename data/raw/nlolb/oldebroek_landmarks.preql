@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource oldebroek_landmarks_update_time (
+    data_updated_through: nlolb_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLOLB', timeout := 60);
+
+# Oldebroek's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0269; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_oldebroek_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLOLB'
+file `./oldebroek_landmarks.py`;
+
+partial datasource oldebroek_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlolb_landmark_data_updated_through,
+)
+complete where city = 'NLOLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlolb_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlolb_landmark_info_v{data_version}.parquet`
+freshness by nlolb_landmark_data_updated_through;

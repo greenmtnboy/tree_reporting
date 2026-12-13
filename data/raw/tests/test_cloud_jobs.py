@@ -22,6 +22,7 @@ import re
 import sys
 import tomllib
 from collections import defaultdict
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -35,6 +36,7 @@ sys.path.insert(0, str(RAW_DIR))
 from shared.ingest import MUNICIPAL_DATA_SOURCES, OSM_DATA_SOURCES  # noqa: E402
 
 
+@cache
 def jobs() -> list[dict]:
     parsed = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
     return parsed["cloud"]["job"]
@@ -54,6 +56,7 @@ def statements(path: Path) -> str:
     )
 
 
+@cache
 def jobs_by_key() -> dict[str, dict]:
     return {job["key"]: job for job in jobs()}
 
@@ -614,6 +617,7 @@ BUNDLE_BUDGET_BYTES = int(BUNDLE_LIMIT_BYTES * HEADROOM)
 BUNDLE_DECOMPRESSED_BUDGET_BYTES = int(BUNDLE_DECOMPRESSED_LIMIT_BYTES * HEADROOM)
 
 
+@cache
 def cloud_exclude() -> tuple[str, ...]:
     parsed = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
     return tuple(parsed["cloud"].get("exclude", ()))
@@ -664,12 +668,13 @@ def test_excluded_files_are_not_reachable():
     lines rather than a substring search."""
     import fnmatch
 
-    excluded = [
+    patterns = cloud_exclude()
+    excluded = {
         p for p in DATA_DIR.rglob("*")
         if p.is_file() and any(
-            fnmatch.fnmatch(p.relative_to(DATA_DIR).as_posix(), pat) for pat in cloud_exclude()
+            fnmatch.fnmatch(p.relative_to(DATA_DIR).as_posix(), pat) for pat in patterns
         )
-    ]
+    }
     assert excluded, "the exclude list matched no files at all"
     stems = {p.stem for p in excluded}
     names = {p.name for p in excluded}
@@ -678,8 +683,9 @@ def test_excluded_files_are_not_reachable():
     for preql in DATA_DIR.rglob("*.preql"):
         if preql in excluded:
             continue
+        text = statements(preql)
         for name in names:
-            if name in statements(preql):
+            if name in text:
                 offenders.append(f"{preql.relative_to(DATA_DIR)} names {name}")
     for script in DATA_DIR.rglob("*.py"):
         if script in excluded or "tests" in script.parts:

@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Katwijk (GM0537) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlkwk.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlkwk_published_data_updated_through <- greatest(nlkwk_community_data_updated_through, nlkwk_osm_data_updated_through);
+
+key nlkwk_source enum<string>['COMMUNITY_NLKWK', 'OSM_NLKWK']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlkwk_source_label <- concat(nlkwk_source, '');
+merge nlkwk_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLKWK's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlkwk_community_update_time (
+    nlkwk_community_data_updated_through: nlkwk_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlkwk_osm_update_time (
+    data_updated_through: nlkwk_osm_data_updated_through
+)
+file `../osm_probe.py`('NLKWK');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLKWK and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlkwk_community_tree_info extends tree_partition (
+    data_source: nlkwk_source,
+    species: ?raw_species,
+)
+complete where city = 'NLKWK' and nlkwk_source = 'COMMUNITY_NLKWK'
+file `../community_tree_info.py`
+where city = 'NLKWK';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlkwk_osm_tree_info extends tree_partition (
+    data_source: nlkwk_source,
+    species: ?raw_species,
+)
+complete where city = 'NLKWK' and nlkwk_source = 'OSM_NLKWK'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlkwk_osm_staging.parquet`
+where (raw_latitude >= 52.1556 and raw_latitude < 52.2253 and raw_longitude >= 4.36 and raw_longitude < 4.4666);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource katwijk_tree_info extends published_tree_info (
+    data_source: nlkwk_source,
+    ?species,
+    nlkwk_published_data_updated_through,
+)
+complete where city = 'NLKWK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkwk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlkwk_tree_info_v{data_version}.parquet`
+freshness by nlkwk_published_data_updated_through
+assert @source_kept(tree_id, nlkwk_source, 'OSM_NLKWK', 0.75);

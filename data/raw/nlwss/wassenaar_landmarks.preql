@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource wassenaar_landmarks_update_time (
+    data_updated_through: nlwss_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLWSS', timeout := 60);
+
+# Wassenaar's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0629; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_wassenaar_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLWSS'
+file `./wassenaar_landmarks.py`;
+
+partial datasource wassenaar_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlwss_landmark_data_updated_through,
+)
+complete where city = 'NLWSS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlwss_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlwss_landmark_info_v{data_version}.parquet`
+freshness by nlwss_landmark_data_updated_through;

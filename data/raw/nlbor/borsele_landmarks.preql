@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource borsele_landmarks_update_time (
+    data_updated_through: nlbor_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLBOR', timeout := 60);
+
+# Borsele's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0654; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_borsele_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLBOR'
+file `./borsele_landmarks.py`;
+
+partial datasource borsele_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlbor_landmark_data_updated_through,
+)
+complete where city = 'NLBOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlbor_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlbor_landmark_info_v{data_version}.parquet`
+freshness by nlbor_landmark_data_updated_through;

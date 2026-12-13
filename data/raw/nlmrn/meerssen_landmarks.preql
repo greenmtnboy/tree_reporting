@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource meerssen_landmarks_update_time (
+    data_updated_through: nlmrn_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLMRN', timeout := 60);
+
+# Meerssen's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0938; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_meerssen_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLMRN'
+file `./meerssen_landmarks.py`;
+
+partial datasource meerssen_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlmrn_landmark_data_updated_through,
+)
+complete where city = 'NLMRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlmrn_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlmrn_landmark_info_v{data_version}.parquet`
+freshness by nlmrn_landmark_data_updated_through;

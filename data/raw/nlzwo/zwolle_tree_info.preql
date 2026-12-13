@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Zwolle (GM0193) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlzwo.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlzwo_published_data_updated_through <- greatest(nlzwo_community_data_updated_through, nlzwo_osm_data_updated_through);
+
+key nlzwo_source enum<string>['COMMUNITY_NLZWO', 'OSM_NLZWO']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlzwo_source_label <- concat(nlzwo_source, '');
+merge nlzwo_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLZWO's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlzwo_community_update_time (
+    nlzwo_community_data_updated_through: nlzwo_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlzwo_osm_update_time (
+    data_updated_through: nlzwo_osm_data_updated_through
+)
+file `../osm_probe.py`('NLZWO');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLZWO and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlzwo_community_tree_info extends tree_partition (
+    data_source: nlzwo_source,
+    species: ?raw_species,
+)
+complete where city = 'NLZWO' and nlzwo_source = 'COMMUNITY_NLZWO'
+file `../community_tree_info.py`
+where city = 'NLZWO';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlzwo_osm_tree_info extends tree_partition (
+    data_source: nlzwo_source,
+    species: ?raw_species,
+)
+complete where city = 'NLZWO' and nlzwo_source = 'OSM_NLZWO'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlzwo_osm_staging.parquet`
+where (raw_latitude >= 52.4405 and raw_latitude < 52.588 and raw_longitude >= 6.0036 and raw_longitude < 6.2109);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource zwolle_tree_info extends published_tree_info (
+    data_source: nlzwo_source,
+    ?species,
+    nlzwo_published_data_updated_through,
+)
+complete where city = 'NLZWO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`
+freshness by nlzwo_published_data_updated_through
+assert @source_kept(tree_id, nlzwo_source, 'OSM_NLZWO', 0.75);

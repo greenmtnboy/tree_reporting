@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Midden-Delfland (GM1842) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlmdf.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlmdf_published_data_updated_through <- greatest(nlmdf_community_data_updated_through, nlmdf_osm_data_updated_through);
+
+key nlmdf_source enum<string>['COMMUNITY_NLMDF', 'OSM_NLMDF']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlmdf_source_label <- concat(nlmdf_source, '');
+merge nlmdf_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLMDF's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlmdf_community_update_time (
+    nlmdf_community_data_updated_through: nlmdf_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlmdf_osm_update_time (
+    data_updated_through: nlmdf_osm_data_updated_through
+)
+file `../osm_probe.py`('NLMDF');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLMDF and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlmdf_community_tree_info extends tree_partition (
+    data_source: nlmdf_source,
+    species: ?raw_species,
+)
+complete where city = 'NLMDF' and nlmdf_source = 'COMMUNITY_NLMDF'
+file `../community_tree_info.py`
+where city = 'NLMDF';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlmdf_osm_tree_info extends tree_partition (
+    data_source: nlmdf_source,
+    species: ?raw_species,
+)
+complete where city = 'NLMDF' and nlmdf_source = 'OSM_NLMDF'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlmdf_osm_staging.parquet`
+where (raw_latitude >= 51.9212 and raw_latitude < 52.02 and raw_longitude >= 4.2335 and raw_longitude < 4.4031);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource midden_delfland_tree_info extends published_tree_info (
+    data_source: nlmdf_source,
+    ?species,
+    nlmdf_published_data_updated_through,
+)
+complete where city = 'NLMDF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdf_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlmdf_tree_info_v{data_version}.parquet`
+freshness by nlmdf_published_data_updated_through
+assert @source_kept(tree_id, nlmdf_source, 'OSM_NLMDF', 0.75);

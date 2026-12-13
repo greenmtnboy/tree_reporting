@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Heiloo (GM0399) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlhlo.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlhlo_published_data_updated_through <- greatest(nlhlo_community_data_updated_through, nlhlo_osm_data_updated_through);
+
+key nlhlo_source enum<string>['COMMUNITY_NLHLO', 'OSM_NLHLO']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlhlo_source_label <- concat(nlhlo_source, '');
+merge nlhlo_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLHLO's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlhlo_community_update_time (
+    nlhlo_community_data_updated_through: nlhlo_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlhlo_osm_update_time (
+    data_updated_through: nlhlo_osm_data_updated_through
+)
+file `../osm_probe.py`('NLHLO');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLHLO and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlhlo_community_tree_info extends tree_partition (
+    data_source: nlhlo_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHLO' and nlhlo_source = 'COMMUNITY_NLHLO'
+file `../community_tree_info.py`
+where city = 'NLHLO';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlhlo_osm_tree_info extends tree_partition (
+    data_source: nlhlo_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHLO' and nlhlo_source = 'OSM_NLHLO'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlhlo_osm_staging.parquet`
+where (raw_latitude >= 52.5787 and raw_latitude < 52.6251 and raw_longitude >= 4.6706 and raw_longitude < 4.7522);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource heiloo_tree_info extends published_tree_info (
+    data_source: nlhlo_source,
+    ?species,
+    nlhlo_published_data_updated_through,
+)
+complete where city = 'NLHLO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhlo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhlo_tree_info_v{data_version}.parquet`
+freshness by nlhlo_published_data_updated_through
+assert @source_kept(tree_id, nlhlo_source, 'OSM_NLHLO', 0.75);

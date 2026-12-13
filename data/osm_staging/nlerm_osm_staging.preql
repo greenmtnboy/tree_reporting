@@ -1,0 +1,16 @@
+# Scheduled OSM extraction for Ermelo, run by the `osm-nlerm` [[cloud.job]] in
+# ../trilogy.toml. Everything shared with the other cities -- the canonical tree
+# concepts, the Overpass freshness probe, and why extraction is a separate job
+# at all -- lives in staging_common.preql; this file is just Ermelo's rows and
+# the staging object they land in.
+
+import staging_common;
+
+root datasource nlerm_osm_rows extends osm_rows (
+)
+file `./osm_rows.py`
+where city = 'NLERM';
+
+datasource nlerm_osm_staging extends osm_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlerm_osm_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/nlerm_osm_staging.parquet`;

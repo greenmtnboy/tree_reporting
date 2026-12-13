@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 import sys
 import tomllib
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -26,10 +27,12 @@ import sync_city_derived  # noqa: E402
 CODES = sorted(MUNICIPAL_DATA_SOURCES)
 
 
+@cache
 def config() -> dict:
     return tomllib.loads((DATA_DIR / "trilogy.toml").read_text(encoding="utf-8"))
 
 
+@cache
 def jobs_by_key() -> dict[str, dict]:
     return {job["key"]: job for job in config()["cloud"]["job"]}
 

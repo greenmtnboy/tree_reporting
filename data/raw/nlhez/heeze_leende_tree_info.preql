@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Heeze-Leende (GM1658) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlhez.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlhez_published_data_updated_through <- greatest(nlhez_community_data_updated_through, nlhez_osm_data_updated_through);
+
+key nlhez_source enum<string>['COMMUNITY_NLHEZ', 'OSM_NLHEZ']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlhez_source_label <- concat(nlhez_source, '');
+merge nlhez_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLHEZ's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlhez_community_update_time (
+    nlhez_community_data_updated_through: nlhez_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlhez_osm_update_time (
+    data_updated_through: nlhez_osm_data_updated_through
+)
+file `../osm_probe.py`('NLHEZ');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLHEZ and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlhez_community_tree_info extends tree_partition (
+    data_source: nlhez_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHEZ' and nlhez_source = 'COMMUNITY_NLHEZ'
+file `../community_tree_info.py`
+where city = 'NLHEZ';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlhez_osm_tree_info extends tree_partition (
+    data_source: nlhez_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHEZ' and nlhez_source = 'OSM_NLHEZ'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlhez_osm_staging.parquet`
+where (raw_latitude >= 51.2952 and raw_latitude < 51.4225 and raw_longitude >= 5.4736 and raw_longitude < 5.6548);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource heeze_leende_tree_info extends published_tree_info (
+    data_source: nlhez_source,
+    ?species,
+    nlhez_published_data_updated_through,
+)
+complete where city = 'NLHEZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhez_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhez_tree_info_v{data_version}.parquet`
+freshness by nlhez_published_data_updated_through
+assert @source_kept(tree_id, nlhez_source, 'OSM_NLHEZ', 0.75);

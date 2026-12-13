@@ -1,0 +1,29 @@
+import ..landmark_common;
+
+# The newest rijksmonument inside the city's box (shared/rce.py): the
+# national register changes daily, and the box keeps a change elsewhere in
+# the country from rebuilding this city.
+root datasource nuenen_gerwen_en_nederwetten_landmarks_update_time (
+    data_updated_through: nlnue_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rce`('NLNUE', timeout := 60);
+
+# Nuenen, Gerwen en Nederwetten's national monuments: RCE's rijksmonumenten (PDOK Protected Sites,
+# CC BY 4.0) inside municipality GM0820; only monuments the register names
+# publish.  The register and its number ride along in existing
+# landmark_common properties (category, register_number).
+root partial datasource raw_nuenen_gerwen_en_nederwetten_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'NLNUE'
+file `./nuenen_gerwen_en_nederwetten_landmarks.py`;
+
+partial datasource nuenen_gerwen_en_nederwetten_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    nlnue_landmark_data_updated_through,
+)
+complete where city = 'NLNUE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/nlnue_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/nlnue_landmark_info_v{data_version}.parquet`
+freshness by nlnue_landmark_data_updated_through;

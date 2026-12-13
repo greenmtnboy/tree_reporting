@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Gennep (GM0907) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlgen.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlgen_published_data_updated_through <- greatest(nlgen_community_data_updated_through, nlgen_osm_data_updated_through);
+
+key nlgen_source enum<string>['COMMUNITY_NLGEN', 'OSM_NLGEN']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlgen_source_label <- concat(nlgen_source, '');
+merge nlgen_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLGEN's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlgen_community_update_time (
+    nlgen_community_data_updated_through: nlgen_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlgen_osm_update_time (
+    data_updated_through: nlgen_osm_data_updated_through
+)
+file `../osm_probe.py`('NLGEN');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLGEN and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlgen_community_tree_info extends tree_partition (
+    data_source: nlgen_source,
+    species: ?raw_species,
+)
+complete where city = 'NLGEN' and nlgen_source = 'COMMUNITY_NLGEN'
+file `../community_tree_info.py`
+where city = 'NLGEN';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlgen_osm_tree_info extends tree_partition (
+    data_source: nlgen_source,
+    species: ?raw_species,
+)
+complete where city = 'NLGEN' and nlgen_source = 'OSM_NLGEN'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlgen_osm_staging.parquet`
+where (raw_latitude >= 51.6437 and raw_latitude < 51.7481 and raw_longitude >= 5.9194 and raw_longitude < 6.045);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource gennep_tree_info extends published_tree_info (
+    data_source: nlgen_source,
+    ?species,
+    nlgen_published_data_updated_through,
+)
+complete where city = 'NLGEN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgen_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlgen_tree_info_v{data_version}.parquet`
+freshness by nlgen_published_data_updated_through
+assert @source_kept(tree_id, nlgen_source, 'OSM_NLGEN', 0.75);

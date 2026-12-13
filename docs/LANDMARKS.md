@@ -79,9 +79,10 @@ cd data && trilogy refresh raw/{code}/{slug}_landmarks.preql -f {slug}_landmark_
 ```
 
 Each city's landmark parquet has its own weekly `refresh-landmarks-{code}`
-job running exactly that command's model, staggered two minutes apart from
-Sunday 03:00 so a VM left idle by one city takes the next; `publish-landmarks`
-unions the published parquets at 05:00. An outage fails one city's job, and a
+job running exactly that command's model, staggered a minute or two apart on
+Sunday from 00:00 so a VM left idle by one city takes the next; `publish-landmarks`
+unions the published parquets at 12:00 (05:00 until the Dutch municipalities
+filled the night, Dec 2026). An outage fails one city's job, and a
 city whose source did not move exits "up to date" after its probe.
 `raw/tools/new_city.py` adds the job for a new city in the next free slot.
 

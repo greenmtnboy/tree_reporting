@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Brunssum (GM0899) publishes no tree inventory on an open portal that this
+# project reads; it is a city so that the whole of the Netherlands is cities,
+# each drawn by its municipal line (boundaries/nlbrn.json, Kadaster via PDOK).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the council's register here when one is published.
+auto nlbrn_published_data_updated_through <- greatest(nlbrn_community_data_updated_through, nlbrn_osm_data_updated_through);
+
+key nlbrn_source enum<string>['COMMUNITY_NLBRN', 'OSM_NLBRN']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto nlbrn_source_label <- concat(nlbrn_source, '');
+merge nlbrn_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark NLBRN's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource nlbrn_community_update_time (
+    nlbrn_community_data_updated_through: nlbrn_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource nlbrn_osm_update_time (
+    data_updated_through: nlbrn_osm_data_updated_through
+)
+file `../osm_probe.py`('NLBRN');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to NLBRN and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource nlbrn_community_tree_info extends tree_partition (
+    data_source: nlbrn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBRN' and nlbrn_source = 'COMMUNITY_NLBRN'
+file `../community_tree_info.py`
+where city = 'NLBRN';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource nlbrn_osm_tree_info extends tree_partition (
+    data_source: nlbrn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBRN' and nlbrn_source = 'OSM_NLBRN'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlbrn_osm_staging.parquet`
+where (raw_latitude >= 50.9264 and raw_latitude < 50.9626 and raw_longitude >= 5.9284 and raw_longitude < 6.0182);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource brunssum_tree_info extends published_tree_info (
+    data_source: nlbrn_source,
+    ?species,
+    nlbrn_published_data_updated_through,
+)
+complete where city = 'NLBRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbrn_tree_info_v{data_version}.parquet`
+freshness by nlbrn_published_data_updated_through
+assert @source_kept(tree_id, nlbrn_source, 'OSM_NLBRN', 0.75);
