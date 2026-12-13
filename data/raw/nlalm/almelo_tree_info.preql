@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Almelo (GM0141) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlalm.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlalm_published_data_updated_through <- greatest(nlalm_community_data_updated_through, nlalm_osm_data_updated_through);
+# Three partitions: the municipal register (./almelo_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlalm_published_data_updated_through <- greatest(nlalm_data_updated_through, nlalm_community_data_updated_through, nlalm_osm_data_updated_through);
 
-key nlalm_source enum<string>['COMMUNITY_NLALM', 'OSM_NLALM']; # originating dataset for the row
+key nlalm_source enum<string>['ALMELO_OPENDATA', 'COMMUNITY_NLALM', 'OSM_NLALM']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlalm_source_label <- concat(nlalm_source, '');
 merge nlalm_source_label into source_label;
+
+root datasource almelo_update_time (
+    data_updated_through: nlalm_data_updated_through
+)
+file `./almelo_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLALM's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlalm_osm_update_time (
     data_updated_through: nlalm_osm_data_updated_through
 )
 file `../osm_probe.py`('NLALM');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource almelo_raw_tree_info extends tree_partition (
+    data_source: nlalm_source,
+    species: ?raw_species,
+)
+complete where city = 'NLALM' and nlalm_source = 'ALMELO_OPENDATA'
+file `./almelo_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLALM and the
@@ -73,4 +83,5 @@ partial datasource almelo_tree_info extends published_tree_info (
 complete where city = 'NLALM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlalm_tree_info_v{data_version}.parquet`
 freshness by nlalm_published_data_updated_through
+assert @source_kept(tree_id, nlalm_source, 'ALMELO_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlalm_source, 'OSM_NLALM', 0.75);

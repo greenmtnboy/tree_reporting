@@ -134,9 +134,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Alkmaar on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLALK": (),
-    # No tree inventory for Almelo on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLALM": (),
+    "NLALM": ("ALMELO_OPENDATA",),
     # No tree inventory for Altena on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLALT": (),
@@ -157,15 +155,11 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLAPN": (),
     "NLARN": ("ARNHEM_OPENDATA",),
-    # No tree inventory for Assen on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLASS": (),
+    "NLASS": ("ASSEN_OPENDATA",),
     # No tree inventory for Asten on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLAST": (),
-    # No tree inventory for Albrandswaard on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLAWD": (),
+    "NLAWD": ("ALBRANDSWAARD_OPENDATA",),
     # No tree inventory for Baarn on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLBAA": (),
@@ -227,9 +221,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Brunssum on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLBRN": (),
-    # No tree inventory for Barendrecht on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLBRR": (),
+    "NLBRR": ("BARENDRECHT_OPENDATA",),
     # No tree inventory for Bodegraven-Reeuwijk on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLBRW": (),
@@ -284,9 +276,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Deurne on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLDEU": (),
-    # No tree inventory for Deventer on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLDEV": (),
+    "NLDEV": ("DEVENTER_OPENDATA",),
     # No tree inventory for De Fryske Marren on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLDFM": (),
@@ -346,9 +336,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Elburg on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLELB": (),
-    # No tree inventory for Emmen on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLEMM": (),
+    "NLEMM": ("EMMEN_OPENDATA",),
     # No tree inventory for Enkhuizen on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLENK": (),
@@ -510,9 +498,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Hilvarenbeek on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLHVK": (),
-    # No tree inventory for Hilversum on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLHVS": (),
+    "NLHVS": ("HILVERSUM_OPENDATA",),
     # No tree inventory for Hardinxveld-Giessendam on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLHXG": (),
@@ -739,9 +725,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Oost Gelre on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLOPT": (),
-    # No tree inventory for Oss on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLOSS": (),
+    "NLOSS": ("OSS_OPENDATA",),
     # No tree inventory for Oostzaan on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLOSZ": (),
@@ -799,9 +783,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Rhenen on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLRHE": (),
-    # No tree inventory for Ridderkerk on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLRID": (),
+    "NLRID": ("RIDDERKERK_OPENDATA",),
     # No tree inventory for Rijssen-Holten on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLRIH": (),
@@ -954,9 +936,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Veenendaal on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLVEE": (),
-    # No tree inventory for Velsen on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLVEL": (),
+    "NLVEL": ("VELSEN_OPENDATA",),
     # No tree inventory for Venlo on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLVEN": (),
@@ -1114,9 +1094,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # No tree inventory for Zwijndrecht on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLZWI": (),
-    # No tree inventory for Zwolle on an open portal (searched 2026-12-12 with the
-    # rest of the country); a city so the whole of the Netherlands is cities.
-    "NLZWO": (),
+    "NLZWO": ("ZWOLLE_OPENDATA",),
     "NZCHC": ("CHRISTCHURCH_OPENDATA",),
     "NZHAS": ("HASTINGS_OPENDATA",),
     "NZWLG": ("WELLINGTON_OPENDATA",),
@@ -4715,9 +4693,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLALK": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLALM": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 1,664 OSM nodes, 41,959 anchors.  Mutual-NN
+    # 83.1% in 2-5 m, 27.2% in 5-10 m.  Marginal table: 4->6 removes 103
+    # duplicates for 28 hidden trees (3.68), 6->8 removes 33 for 45 (0.73), so 6
+    # m.
+    "NLALM": 6,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLALT": 10,
@@ -4745,15 +4727,22 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 49 duplicates for 22 hidden trees (2.23), 8->10 removes 13 for 18
     # (0.72), so 8 m.
     "NLARN": 8,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLASS": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 5,364 OSM nodes, 47,284 anchors.  Mutual-NN
+    # 89.3% in 2-5 m, 19.8% in 5-10 m.  Marginal table: 4->6 removes 147
+    # duplicates for 48 hidden trees (3.06), 6->8 removes 51 for 75 (0.68), so 6
+    # m.
+    "NLASS": 6,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLAST": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLAWD": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 1,147 OSM nodes, 13,852 anchors.  Mutual-NN
+    # 88.9% in 2-5 m, 14.3% in 5-10 m.  Marginal table: 4->6 removes 7 duplicates
+    # for 4 hidden trees (1.75), 6->8 removes 0 for 4 (0.00), so 6 m.
+    "NLAWD": 6,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLBAA": 10,
@@ -4821,9 +4810,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLBRN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLBRR": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 2,058 OSM nodes, 23,573 anchors.  Mutual-NN
+    # 93.4% in 2-5 m, 19.5% in 5-10 m.  Marginal table: 4->6 removes 32 duplicates
+    # for 5 hidden trees (6.40), 6->8 removes 2 for 13 (0.15), so 6 m.
+    "NLBRR": 6,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLBRW": 10,
@@ -4878,9 +4870,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLDEU": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLDEV": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 17,741 OSM nodes, 71,279 anchors.  Mutual-NN
+    # 83.8% in 2-5 m, 18.9% in 5-10 m.  Marginal table: 4->6 removes 192
+    # duplicates for 100 hidden trees (1.92), 6->8 removes 53 for 138 (0.38), so 6
+    # m.
+    "NLDEV": 6,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLDFM": 10,
@@ -4947,9 +4943,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLELB": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLEMM": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 19,947 OSM nodes, 57,964 anchors.  Mutual-NN
+    # 69.4% in 2-5 m, 15.0% in 5-10 m.  Marginal table: 4->6 removes 168
+    # duplicates for 153 hidden trees (1.10), 6->8 removes 61 for 134 (0.46), so 6
+    # m.
+    "NLEMM": 6,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLENK": 10,
@@ -5118,9 +5118,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLHVK": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLHVS": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 2,802 OSM nodes, 34,478 anchors.  Mutual-NN
+    # 83.3% in 2-5 m, 45.8% in 5-10 m.  Marginal table: 6->8 removes 6 duplicates
+    # for 4 hidden trees (1.50), 8->10 removes 2 for 9 (0.22), so 8 m.
+    "NLHVS": 8,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLHXG": 10,
@@ -5353,8 +5356,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLOPT": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 1,206 OSM nodes, 79,070 anchors.  Mutual-NN
+    # 94.3% in 2-5 m, 75.3% in 5-10 m.  Marginal table: 8->10 removes 18
+    # duplicates for 7 hidden trees (2.57), 10->14 removes 28 for 7 (4.00) but is
+    # outside the sizes the model supports below 20 m, so 10 m.
     "NLOSS": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
@@ -5413,9 +5420,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLRHE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLRID": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 637 OSM nodes, 19,700 anchors.  Mutual-NN 84.6%
+    # in 2-5 m, 52.6% in 5-10 m.  Marginal table: 6->8 removes 8 duplicates for 7
+    # hidden trees (1.14), 8->10 removes 5 for 6 (0.83), so 8 m.
+    "NLRID": 8,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLRIH": 10,
@@ -5579,9 +5589,12 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLVEE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLVEL": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 7,350 OSM nodes, 20,665 anchors.  Mutual-NN
+    # 87.2% in 2-5 m, 37.3% in 5-10 m.  Marginal table: 6->8 removes 86 duplicates
+    # for 67 hidden trees (1.28), 8->10 removes 42 for 77 (0.55), so 8 m.
+    "NLVEL": 8,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLVEN": 10,
@@ -5745,9 +5758,13 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLZWI": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "NLZWO": 10,
+    # Calibrated 2026-12-13 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 44,269 OSM nodes, 79,904 anchors.  Mutual-NN
+    # 55.3% in 2-5 m, 8.1% in 5-10 m.  Marginal table: 2->4 removes 1086
+    # duplicates for 277 hidden trees (3.92), 4->6 removes 356 for 646 (0.55), so
+    # 4 m.
+    "NLZWO": 4,
     # Christchurch: calibrated 2026-11-17 with --inventory-parquet (132,548 anchors)
     # against the staged extract. Mutual-NN 91.5% in 2-5 m, 50.6% in 5-10 m
     # (n=2,527): a 5 m guarantee caps it at 10. Marginal table: 6->8 removes

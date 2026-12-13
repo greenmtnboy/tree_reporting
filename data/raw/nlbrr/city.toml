@@ -15,20 +15,23 @@ The municipality's polygon (GM0489, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlbrr.json); this rectangle is its envelope.
 """
 territory = [[51.8298, 51.8741, 4.4798, 4.5715]]
-municipal_sources_note = """
-No tree inventory for Barendrecht on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["BARENDRECHT_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 2,058 OSM nodes, 23,573 anchors.  Mutual-NN
+93.4% in 2-5 m, 19.5% in 5-10 m.  Marginal table: 4->6 removes 32 duplicates
+for 5 hidden trees (6.40), 6->8 removes 2 for 13 (0.15), so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+BARENDRECHT_OPENDATA = "Barendrecht Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Barendrecht - Bomen (CC0 1.0)"
+url = "https://data.overheid.nl/dataset/5539-bomen-barendrecht"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

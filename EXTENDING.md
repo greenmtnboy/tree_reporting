@@ -280,6 +280,11 @@ of remarkable trees is never mapped into its inventory ingest; see
   the string `"NaN"` for a missing geometry). OpenDataSoft has no module.
   Write a shared module (platform or common-name table) when the third
   city needs it, not the first.
+- **A Dutch register uses `shared/dutch.py`**: names with their cultivars,
+  planting seasons, trunk-diameter classes, and ids that fall back to the
+  position where a number is missing or repeated. The city's script holds only
+  its layer, its columns and which rows are not trees (`nloss/` is the
+  shortest; `nldev/` uses the fallback).
 - **Types are enforced, not inferred.** `enforce_tree_schema` casts every
   canonical column and raises on a lossy cast. An all-null `plant_date` is
   still `date32`.
@@ -287,7 +292,7 @@ of remarkable trees is never mapped into its inventory ingest; see
   suffix; concatenate genus and epithet; leave a quoted cultivar in (the
   schema moves it to `cultivar`). A portal that publishes common names gets a
   `shared/species/{language}.py` table (English, Japanese, Spanish,
-  Chinese and Czech exist); curate it against POWO, never derive it from the
+  Chinese, Czech, Korean and Dutch exist); curate it against POWO, never derive it from the
   enrichment parquet.
 - **Null a portal's stamped default planting date** in the ingest
   (`PLACEHOLDER_PLANT_DATE`). `enforce_tree_schema` already nulls dates

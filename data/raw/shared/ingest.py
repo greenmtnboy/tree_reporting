@@ -2128,6 +2128,23 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Gleditsa triacanthos": "Gleditsia triacanthos",  # Whitby
     "Tilia american": "Tilia americana",  # Whitby
     "Plantus occidentalis": "Platanus occidentalis",  # Whitby
+    # Dutch registers, December 2026 (tools/species_audit.py).
+    "Acer griceum": "Acer griseum",
+    "Acer pseodoplatanus": "Acer pseudoplatanus",
+    "Albizia jullibrissin": "Albizia julibrissin",
+    "Betula aleghaniensis": "Betula alleghaniensis",
+    "Euonymus europaea": "Euonymus europaeus",
+    "Hamamelis virginia": "Hamamelis virginiana",
+    "Heptcotium miconioides": "Heptacodium miconioides",
+    "Liquidambar stryraciflua": "Liquidambar styraciflua",
+    "Liriodendron tulipiferum": "Liriodendron tulipifera",
+    "Magnolia tripetale": "Magnolia tripetala",
+    "Malus sylvetris": "Malus sylvestris",
+    "Prunus cericifera": "Prunus cerasifera",
+    "Pseudotsuga mensziesii": "Pseudotsuga menziesii",
+    "Rhus typhyna": "Rhus typhina",
+    "Sequoiadendron gigantemum": "Sequoiadendron giganteum",
+    "Sorbus decorus": "Sorbus decora",
 }
 
 

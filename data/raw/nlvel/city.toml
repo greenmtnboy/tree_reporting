@@ -15,20 +15,23 @@ The municipality's polygon (GM0453, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlvel.json); this rectangle is its envelope.
 """
 territory = [[52.4108, 52.4928, 4.5175, 4.722]]
-municipal_sources_note = """
-No tree inventory for Velsen on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["VELSEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 7,350 OSM nodes, 20,665 anchors.  Mutual-NN
+87.2% in 2-5 m, 37.3% in 5-10 m.  Marginal table: 6->8 removes 86 duplicates
+for 67 hidden trees (1.28), 8->10 removes 42 for 77 (0.55), so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+VELSEN_OPENDATA = "Velsen Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Velsen - Bomen (CC0 1.0)"
+url = "https://data.overheid.nl/dataset/bomen-gemeente-velsen"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
