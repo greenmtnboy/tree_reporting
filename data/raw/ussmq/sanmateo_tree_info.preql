@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto ussmq_published_data_updated_through <- greatest(ussmq_data_updated_through, ussmq_community_data_updated_through, ussmq_osm_data_updated_through);
+auto ussmq_published_data_updated_through <- greatest(ussmq_data_updated_through, ussmq_community_data_updated_through, ussmq_osm_data_updated_through, ussmq_satellite_data_updated_through, ussmq_predicted_data_updated_through);
 
-key ussmq_source enum<string>['SAN_MATEO_OPENDATA', 'COMMUNITY_USSMQ', 'OSM_USSMQ']; # originating dataset for the row
+key ussmq_source enum<string>['SAN_MATEO_OPENDATA', 'COMMUNITY_USSMQ', 'OSM_USSMQ', 'SATELLITE_USSMQ', 'PREDICTED_USSMQ']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,19 @@ root datasource ussmq_community_update_time (
 )
 file `../community_update_time.py`;
 
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource ussmq_satellite_update_time (
+    ussmq_satellite_data_updated_through: ussmq_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# Bulk imagery predictions: the publication time of the staged file this town
+# reads, which is the San Francisco run's (PREDICTED_STAGED_WITH).
+root datasource ussmq_predicted_update_time (
+    ussmq_predicted_data_updated_through: ussmq_predicted_data_updated_through
+)
+file `../predicted_update_time.py`;
+
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
 # it, so a committed staging file makes every fresh clone look like new data.
@@ -36,6 +50,7 @@ file `../osm_probe.py`('USSMQ');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource sanmateo_raw_tree_info extends tree_partition (
     data_source: ussmq_source,
+    species: ?raw_species,
 )
 complete where city = 'USSMQ' and ussmq_source = 'SAN_MATEO_OPENDATA'
 file `./sanmateo_tree_info.py`;
@@ -47,9 +62,38 @@ file `./sanmateo_tree_info.py`;
 # `complete where` asserts, it does not promise a predicate.
 root partial datasource ussmq_community_tree_info extends tree_partition (
     data_source: ussmq_source,
+    species: ?raw_species,
 )
 complete where city = 'USSMQ' and ussmq_source = 'COMMUNITY_USSMQ'
 file `../community_tree_info.py`
+where city = 'USSMQ';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection recorded under a neighbour that stands in San Mateo is
+# re-homed the same way.
+root partial datasource ussmq_satellite_tree_info extends tree_partition (
+    data_source: ussmq_source,
+    species: ?raw_species,
+)
+complete where city = 'USSMQ' and ussmq_source = 'SATELLITE_USSMQ'
+file `../satellite_tree_info.py`
+where city = 'USSMQ';
+
+
+# Bulk aerial-imagery predictions, published without per-tree review (see
+# ../predicted_tree_info.py): the rows of the San Francisco run that
+# fall inside San Mateo.  The weakest class in the shared merge: any tree another
+# source has absorbs the prediction and takes none of its values.  No
+# `source_kept` guard: a new run at a stricter threshold may rightly shed a
+# quarter of them.
+root partial datasource ussmq_predicted_tree_info extends tree_partition (
+    data_source: ussmq_source,
+    species: ?raw_species,
+)
+complete where city = 'USSMQ' and ussmq_source = 'PREDICTED_USSMQ'
+file `../predicted_tree_info.py`
 where city = 'USSMQ';
 
 
@@ -60,6 +104,7 @@ where city = 'USSMQ';
 # staged extract keeps the territory it was cut with until its next firing.
 root partial datasource ussmq_osm_tree_info extends tree_partition (
     data_source: ussmq_source,
+    species: ?raw_species,
 )
 complete where city = 'USSMQ' and ussmq_source = 'OSM_USSMQ'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/ussmq_osm_staging.parquet`
@@ -68,7 +113,7 @@ where (raw_latitude >= 37.5125 and raw_latitude < 37.6022 and raw_longitude >= -
 
 # --- Cross-source dedup and attribute merge --------------------------------
 #
-# Shared: ../tree_dedup.preql groups the three partitions into one cluster per
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
 # tree and picks each canonical attribute across the cluster; this city's grid
 # cell size and its calibration live in DEDUP_CELL_METRES in shared/ingest.py.
 # The per-city lines are the dbh merge, because Boston imputes it, and the
@@ -86,6 +131,7 @@ merge merged_longitude into longitude;
 # (`test_every_city_refuses_a_collapsed_build`).
 partial datasource sanmateo_tree_info extends published_tree_info (
     data_source: ussmq_source,
+    ?species,
     ussmq_published_data_updated_through,
 )
 complete where city = 'USSMQ'

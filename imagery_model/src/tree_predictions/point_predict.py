@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import importlib.util
 import io
 import json
 import math
@@ -49,7 +50,7 @@ from functools import lru_cache
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Iterable
 
 from tree_predictions.tile_bundle_export import (
     CrownCoefficients,
@@ -64,6 +65,7 @@ from tree_predictions.tile_bundle_export import (
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 INGEST_PATH = REPO_ROOT / "data" / "raw" / "shared" / "ingest.py"
+BOUNDARY_MODULE_PATH = INGEST_PATH.with_name("boundary.py")
 PARQUET_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees/{code}_tree_info_v2.parquet"
 # One predictions file per city (data/raw/city_derived.preql).
 PREDICTIONS_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees/{code}_tree_predictions_v2.parquet"
@@ -255,6 +257,34 @@ def staged_family(city: str, ingest_path: Path = INGEST_PATH) -> frozenset[str]:
     staged_with = ingest_literals(("PREDICTED_STAGED_WITH",), ingest_path).get("PREDICTED_STAGED_WITH", {})
     city = city.upper()
     return frozenset({city, *(code for code, host in staged_with.items() if host == city)})
+
+
+def boundary_module(path: Path = BOUNDARY_MODULE_PATH):
+    """data/raw/shared/boundary.py, loaded from its file: it needs only the
+    standard library, where importing the package would pull in pytrilogy."""
+    spec = importlib.util.spec_from_file_location("_shared_boundary", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def family_ground(
+    family: Iterable[str], envelopes: dict[str, Box], territory: dict[str, tuple[Box, ...]],
+) -> Callable[[float, float], bool]:
+    """Whether a point is ground one of *family* publishes.
+
+    A city with a boundary file is that polygon, and its rectangle is only an
+    envelope that reaches over its neighbours.  So a point inside a member's
+    polygon is the family's whatever other rectangle holds it too; elsewhere
+    the rectangles decide, and each city's ingest clips to its own line."""
+    family = frozenset(family)
+    boundaries = boundary_module()
+    polygons = [polygon for code in sorted(family) if (polygon := boundaries.city_boundary(code)) is not None]
+
+    def holds(lat: float, lon: float) -> bool:
+        return owning_city(lat, lon, envelopes, territory) in family or any(p.contains(lat, lon) for p in polygons)
+
+    return holds
 
 
 def box_meets(box: Box, bounds: dict[str, float]) -> bool:

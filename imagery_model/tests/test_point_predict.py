@@ -572,3 +572,14 @@ def test_the_onnx_network_is_the_torch_network(tmp_path, backbone):
     assert sorted(p.name for p in (tmp_path / "onnx").iterdir()) == [
         "abcdef012345-128px-full.onnx", "abcdef012345-128px-r14x36.onnx",
     ]
+
+
+def test_a_point_inside_a_members_polygon_is_the_familys_whatever_rectangle_holds_it():
+    from tree_predictions.point_predict import family_ground
+
+    envelopes, territory = city_boxes()
+    # Foster City: San Mateo County's polygon, the City of San Mateo's rectangle.
+    foster_city = (37.5585, -122.2711 - 0.005)
+    assert owning_city(*foster_city, envelopes, territory) == "USSMQ"
+    assert family_ground({"USSFO", "USSMT"}, envelopes, territory)(*foster_city)
+    assert not family_ground({"USSFO"}, envelopes, territory)(*foster_city)

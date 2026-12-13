@@ -859,6 +859,7 @@ property <*>.usrev_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.ussal_predicted_data_updated_through datetime; # GCS publication time of the Boston run Salem, MA reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussau_predicted_data_updated_through datetime; # GCS publication time of the Boston run Saugus reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussfo_predicted_data_updated_through datetime; # GCS publication time of San Francisco's staged bulk imagery predictions (predicted_update_time.py)
+property <*>.ussmq_predicted_data_updated_through datetime; # GCS publication time of the San Francisco run San Mateo reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussmt_predicted_data_updated_through datetime; # GCS publication time of the San Francisco run San Mateo County, CA reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ussom_predicted_data_updated_through datetime; # GCS publication time of the Boston run Somerville reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usswa_predicted_data_updated_through datetime; # GCS publication time of the Boston run Swampscott reads its predictions from (PREDICTED_STAGED_WITH)

@@ -56,6 +56,7 @@ property <*>.usrev_satellite_data_updated_through datetime; # when published sat
 property <*>.ussal_satellite_data_updated_through datetime; # when published satellite trees for USSAL are through
 property <*>.ussau_satellite_data_updated_through datetime; # when published satellite trees for USSAU are through
 property <*>.ussfo_satellite_data_updated_through datetime; # when published satellite trees for USSFO are through
+property <*>.ussmq_satellite_data_updated_through datetime; # when published satellite trees for USSMQ are through
 property <*>.ussmt_satellite_data_updated_through datetime; # when published satellite trees for USSMT are through
 property <*>.ussom_satellite_data_updated_through datetime; # when published satellite trees for USSOM are through
 property <*>.usswa_satellite_data_updated_through datetime; # when published satellite trees for USSWA are through
