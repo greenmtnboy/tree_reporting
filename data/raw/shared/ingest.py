@@ -3216,7 +3216,10 @@ def territory_family(city_code: str) -> tuple[str, ...]:
     return tuple(sorted(family))
 
 
-def _interlocked_with(city_code: str) -> set[str]:
+# Cached per city: `territory_family` walks these links for every member of every
+# family, which without it repeats the same comparison ~200 times a city.
+@lru_cache(maxsize=None)
+def _interlocked_with(city_code: str) -> frozenset[str]:
     neighbours = set(carved_out_of(city_code))
     neighbours.update(code for code in CITY_TERRITORY if city_code in carved_out_of(code))
     boundary = city_boundary(city_code)
@@ -3227,7 +3230,7 @@ def _interlocked_with(city_code: str) -> set[str]:
             if other != city_code and other in CITY_TERRITORY
             and boxes_intersect(boundary.box, city_boundary(other).box)
         )
-    return neighbours
+    return frozenset(neighbours)
 
 
 def _in_own_ground(city_code: str, latitude: float, longitude: float) -> bool:
