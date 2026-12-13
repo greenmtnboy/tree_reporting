@@ -15,20 +15,23 @@ The municipality's polygon (GM0597, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlrid.json); this rectangle is its envelope.
 """
 territory = [[51.8387, 51.9031, 4.5492, 4.6474]]
-municipal_sources_note = """
-No tree inventory for Ridderkerk on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["RIDDERKERK_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 637 OSM nodes, 19,700 anchors.  Mutual-NN 84.6%
+in 2-5 m, 52.6% in 5-10 m.  Marginal table: 6->8 removes 8 duplicates for 7
+hidden trees (1.14), 8->10 removes 5 for 6 (0.83), so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+RIDDERKERK_OPENDATA = "Ridderkerk Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Ridderkerk - Bomen (CC0 1.0)"
+url = "https://data.overheid.nl/dataset/10939-bomen-ridderkerk"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

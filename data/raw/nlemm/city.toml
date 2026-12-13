@@ -15,20 +15,24 @@ The municipality's polygon (GM0114, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlemm.json); this rectangle is its envelope.
 """
 territory = [[52.6327, 52.8731, 6.8263, 7.0928]]
-municipal_sources_note = """
-No tree inventory for Emmen on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["EMMEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 19,947 OSM nodes, 57,964 anchors.  Mutual-NN
+69.4% in 2-5 m, 15.0% in 5-10 m.  Marginal table: 4->6 removes 168
+duplicates for 153 hidden trees (1.10), 6->8 removes 61 for 134 (0.46), so 6
+m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+EMMEN_OPENDATA = "Emmen Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Emmen - Beschermde bomen (free use with the source named)"
+url = "https://www.arcgis.com/home/item.html?id=abf0448f2d924e708611d144a1f2a7f3"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

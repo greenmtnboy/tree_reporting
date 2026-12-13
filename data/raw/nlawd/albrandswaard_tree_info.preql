@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Albrandswaard (GM0613) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlawd.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlawd_published_data_updated_through <- greatest(nlawd_community_data_updated_through, nlawd_osm_data_updated_through);
+# Three partitions: the municipal register (./albrandswaard_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlawd_published_data_updated_through <- greatest(nlawd_data_updated_through, nlawd_community_data_updated_through, nlawd_osm_data_updated_through);
 
-key nlawd_source enum<string>['COMMUNITY_NLAWD', 'OSM_NLAWD']; # originating dataset for the row
+key nlawd_source enum<string>['ALBRANDSWAARD_OPENDATA', 'COMMUNITY_NLAWD', 'OSM_NLAWD']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlawd_source_label <- concat(nlawd_source, '');
 merge nlawd_source_label into source_label;
+
+root datasource albrandswaard_update_time (
+    data_updated_through: nlawd_data_updated_through
+)
+file `./albrandswaard_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLAWD's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlawd_osm_update_time (
     data_updated_through: nlawd_osm_data_updated_through
 )
 file `../osm_probe.py`('NLAWD');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource albrandswaard_raw_tree_info extends tree_partition (
+    data_source: nlawd_source,
+    species: ?raw_species,
+)
+complete where city = 'NLAWD' and nlawd_source = 'ALBRANDSWAARD_OPENDATA'
+file `./albrandswaard_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLAWD and the
@@ -73,4 +83,5 @@ partial datasource albrandswaard_tree_info extends published_tree_info (
 complete where city = 'NLAWD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlawd_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlawd_tree_info_v{data_version}.parquet`
 freshness by nlawd_published_data_updated_through
+assert @source_kept(tree_id, nlawd_source, 'ALBRANDSWAARD_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlawd_source, 'OSM_NLAWD', 0.75);

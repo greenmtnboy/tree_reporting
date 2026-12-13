@@ -238,6 +238,7 @@ property <*>.nlabl_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlack_osm_data_updated_through datetime; # GCS publication time of Achtkarspelen's staged OSM parquet
 property <*>.nlaer_osm_data_updated_through datetime; # GCS publication time of Almere's staged OSM parquet
 property <*>.nlalk_osm_data_updated_through datetime; # GCS publication time of Alkmaar's staged OSM parquet
+property <*>.nlalm_data_updated_through datetime; # when Almelo data is through
 property <*>.nlalm_osm_data_updated_through datetime; # GCS publication time of Almelo's staged OSM parquet
 property <*>.nlalt_osm_data_updated_through datetime; # GCS publication time of Altena's staged OSM parquet
 property <*>.nlame_osm_data_updated_through datetime; # GCS publication time of Amersfoort's staged OSM parquet
@@ -249,8 +250,10 @@ property <*>.nlape_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlapn_osm_data_updated_through datetime; # GCS publication time of Alphen aan den Rijn's staged OSM parquet
 property <*>.nlarn_data_updated_through datetime; # when Arnhem data is through
 property <*>.nlarn_osm_data_updated_through datetime; # GCS publication time of Arnhem's staged OSM parquet
+property <*>.nlass_data_updated_through datetime; # when Assen data is through
 property <*>.nlass_osm_data_updated_through datetime; # GCS publication time of Assen's staged OSM parquet
 property <*>.nlast_osm_data_updated_through datetime; # GCS publication time of Asten's staged OSM parquet
+property <*>.nlawd_data_updated_through datetime; # when Albrandswaard data is through
 property <*>.nlawd_osm_data_updated_through datetime; # GCS publication time of Albrandswaard's staged OSM parquet
 property <*>.nlbaa_osm_data_updated_through datetime; # GCS publication time of Baarn's staged OSM parquet
 property <*>.nlbar_osm_data_updated_through datetime; # GCS publication time of Barneveld's staged OSM parquet
@@ -274,6 +277,7 @@ property <*>.nlbrd_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlbre_osm_data_updated_through datetime; # GCS publication time of Borne's staged OSM parquet
 property <*>.nlbrm_osm_data_updated_through datetime; # GCS publication time of Brummen's staged OSM parquet
 property <*>.nlbrn_osm_data_updated_through datetime; # GCS publication time of Brunssum's staged OSM parquet
+property <*>.nlbrr_data_updated_through datetime; # when Barendrecht data is through
 property <*>.nlbrr_osm_data_updated_through datetime; # GCS publication time of Barendrecht's staged OSM parquet
 property <*>.nlbrw_osm_data_updated_through datetime; # GCS publication time of Bodegraven-Reeuwijk's staged OSM parquet
 property <*>.nlbrx_osm_data_updated_through datetime; # GCS publication time of Bergen (L)'s staged OSM parquet
@@ -293,6 +297,7 @@ property <*>.nldal_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nldan_osm_data_updated_through datetime; # GCS publication time of Dantumadiel's staged OSM parquet
 property <*>.nldbi_osm_data_updated_through datetime; # GCS publication time of De Bilt's staged OSM parquet
 property <*>.nldeu_osm_data_updated_through datetime; # GCS publication time of Deurne's staged OSM parquet
+property <*>.nldev_data_updated_through datetime; # when Deventer data is through
 property <*>.nldev_osm_data_updated_through datetime; # GCS publication time of Deventer's staged OSM parquet
 property <*>.nldfm_osm_data_updated_through datetime; # GCS publication time of De Fryske Marren's staged OSM parquet
 property <*>.nldhr_osm_data_updated_through datetime; # GCS publication time of Den Helder's staged OSM parquet
@@ -317,6 +322,7 @@ property <*>.nleij_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlein_data_updated_through datetime; # when Eindhoven data is through
 property <*>.nlein_osm_data_updated_through datetime; # GCS publication time of Eindhoven's staged OSM parquet
 property <*>.nlelb_osm_data_updated_through datetime; # GCS publication time of Elburg's staged OSM parquet
+property <*>.nlemm_data_updated_through datetime; # when Emmen data is through
 property <*>.nlemm_osm_data_updated_through datetime; # GCS publication time of Emmen's staged OSM parquet
 property <*>.nlenk_osm_data_updated_through datetime; # GCS publication time of Enkhuizen's staged OSM parquet
 property <*>.nlens_osm_data_updated_through datetime; # GCS publication time of Enschede's staged OSM parquet
@@ -375,6 +381,7 @@ property <*>.nlhui_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlhul_osm_data_updated_through datetime; # GCS publication time of Hulst's staged OSM parquet
 property <*>.nlhum_osm_data_updated_through datetime; # GCS publication time of Heumen's staged OSM parquet
 property <*>.nlhvk_osm_data_updated_through datetime; # GCS publication time of Hilvarenbeek's staged OSM parquet
+property <*>.nlhvs_data_updated_through datetime; # when Hilversum data is through
 property <*>.nlhvs_osm_data_updated_through datetime; # GCS publication time of Hilversum's staged OSM parquet
 property <*>.nlhxg_osm_data_updated_through datetime; # GCS publication time of Hardinxveld-Giessendam's staged OSM parquet
 property <*>.nliji_osm_data_updated_through datetime; # GCS publication time of IJsselstein's staged OSM parquet
@@ -453,6 +460,7 @@ property <*>.nlomm_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlool_osm_data_updated_through datetime; # GCS publication time of Ooststellingwerf's staged OSM parquet
 property <*>.nloos_osm_data_updated_through datetime; # GCS publication time of Oosterhout's staged OSM parquet
 property <*>.nlopt_osm_data_updated_through datetime; # GCS publication time of Oost Gelre's staged OSM parquet
+property <*>.nloss_data_updated_through datetime; # when Oss data is through
 property <*>.nloss_osm_data_updated_through datetime; # GCS publication time of Oss's staged OSM parquet
 property <*>.nlosz_osm_data_updated_through datetime; # GCS publication time of Oostzaan's staged OSM parquet
 property <*>.nloud_osm_data_updated_through datetime; # GCS publication time of Ouder-Amstel's staged OSM parquet
@@ -473,6 +481,7 @@ property <*>.nlrdm_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlrew_osm_data_updated_through datetime; # GCS publication time of Reimerswaal's staged OSM parquet
 property <*>.nlrhd_osm_data_updated_through datetime; # GCS publication time of Rheden's staged OSM parquet
 property <*>.nlrhe_osm_data_updated_through datetime; # GCS publication time of Rhenen's staged OSM parquet
+property <*>.nlrid_data_updated_through datetime; # when Ridderkerk data is through
 property <*>.nlrid_osm_data_updated_through datetime; # GCS publication time of Ridderkerk's staged OSM parquet
 property <*>.nlrih_osm_data_updated_through datetime; # GCS publication time of Rijssen-Holten's staged OSM parquet
 property <*>.nlrnk_osm_data_updated_through datetime; # GCS publication time of Renkum's staged OSM parquet
@@ -528,6 +537,7 @@ property <*>.nlvdh_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlvdl_osm_data_updated_through datetime; # GCS publication time of Voerendaal's staged OSM parquet
 property <*>.nlvdm_osm_data_updated_through datetime; # GCS publication time of Veendam's staged OSM parquet
 property <*>.nlvee_osm_data_updated_through datetime; # GCS publication time of Veenendaal's staged OSM parquet
+property <*>.nlvel_data_updated_through datetime; # when Velsen data is through
 property <*>.nlvel_osm_data_updated_through datetime; # GCS publication time of Velsen's staged OSM parquet
 property <*>.nlven_osm_data_updated_through datetime; # GCS publication time of Venlo's staged OSM parquet
 property <*>.nlver_osm_data_updated_through datetime; # GCS publication time of Veere's staged OSM parquet
@@ -583,6 +593,7 @@ property <*>.nlzud_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.nlzut_osm_data_updated_through datetime; # GCS publication time of Zutphen's staged OSM parquet
 property <*>.nlzwa_osm_data_updated_through datetime; # GCS publication time of Zwartewaterland's staged OSM parquet
 property <*>.nlzwi_osm_data_updated_through datetime; # GCS publication time of Zwijndrecht's staged OSM parquet
+property <*>.nlzwo_data_updated_through datetime; # when Zwolle data is through
 property <*>.nlzwo_osm_data_updated_through datetime; # GCS publication time of Zwolle's staged OSM parquet
 property <*>.nzchc_data_updated_through datetime; # when Christchurch data is through
 property <*>.nzchc_osm_data_updated_through datetime; # GCS publication time of Christchurch's staged OSM parquet

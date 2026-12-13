@@ -15,20 +15,24 @@ The municipality's polygon (GM0193, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlzwo.json); this rectangle is its envelope.
 """
 territory = [[52.4405, 52.588, 6.0036, 6.2109]]
-municipal_sources_note = """
-No tree inventory for Zwolle on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["ZWOLLE_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 44,269 OSM nodes, 79,904 anchors.  Mutual-NN
+55.3% in 2-5 m, 8.1% in 5-10 m.  Marginal table: 2->4 removes 1086
+duplicates for 277 hidden trees (3.92), 4->6 removes 356 for 646 (0.55), so
+4 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 4
+data_freshness = "probe"
+
+[labels]
+ZWOLLE_OPENDATA = "Zwolle Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Zwolle - Bomen (Public Domain Mark)"
+url = "https://www.arcgis.com/home/item.html?id=2a37e79730854337931963cddb75bc81"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
