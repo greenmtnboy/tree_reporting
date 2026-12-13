@@ -30,7 +30,7 @@ import pyarrow as pa
 from shared import city_registry
 from trilogy.io.arrow import emit_arrow as emit  # noqa: F401  (re-exported)
 
-from shared.boundary import boundary_codes, city_boundary
+from shared.boundary import boundary_box, boundary_codes, city_boundary
 from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor
 
 if TYPE_CHECKING:
@@ -3187,7 +3187,7 @@ def carved_out_of(city_code: str) -> tuple[str, ...]:
         other
         for other in boundary_codes()
         if other in CITY_TERRITORY
-        and any(boxes_intersect(box, city_boundary(other).box) for box in CITY_TERRITORY[city_code])
+        and any(boxes_intersect(box, boundary_box(other)) for box in CITY_TERRITORY[city_code])
     )
 
 
@@ -3228,7 +3228,7 @@ def _interlocked_with(city_code: str) -> frozenset[str]:
             other
             for other in boundary_codes()
             if other != city_code and other in CITY_TERRITORY
-            and boxes_intersect(boundary.box, city_boundary(other).box)
+            and boxes_intersect(boundary.box, boundary_box(other))
         )
     return frozenset(neighbours)
 

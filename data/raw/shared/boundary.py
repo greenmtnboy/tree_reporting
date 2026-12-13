@@ -181,8 +181,9 @@ def published_boundary_name(files: list[Path] | None = None) -> str:
     return f"boundaries_{boundary_digest(files)}.parquet"
 
 
-def _published_geometries() -> dict[str, dict]:
-    """The published parquet's polygons, by city: what a worker reads."""
+def _published_geometries() -> dict[str, str]:
+    """The published parquet's polygons, by city, as unparsed GeoJSON text:
+    what a worker reads."""
     import pyarrow.parquet as pq
 
     url = os.environ.get("BOUNDARY_PARQUET_URL") or f"{BOUNDARY_PUBLIC_PREFIX}/{BOUNDARY_PARQUET}"
@@ -197,24 +198,52 @@ def _published_geometries() -> dict[str, dict]:
                 raise
             time.sleep(5 * (attempt + 1))
     table = pq.read_table(io.BytesIO(data), columns=["city", "geometry"])
-    return {city: json.loads(geometry) for city, geometry in zip(*(table[c].to_pylist() for c in ("city", "geometry")))}
+    return dict(zip(*(table[c].to_pylist() for c in ("city", "geometry"))))
 
 
+# Every city's geometry stays unparsed -- a boundary file's path, or the
+# published parquet's GeoJSON text -- and is parsed one city at a time, when
+# that city is asked for.  Parsing all of them at once held ~400 MB of Python
+# floats in every ingest script, and building a `Boundary` for each (all an
+# envelope test needed) another ~300 MB; with three council scripts running
+# side by side that OOM-killed urban-tree-city-aumel in a 3 GB container.
 @lru_cache(maxsize=1)
-def _geometries() -> dict[str, dict]:
+def _geometry_sources() -> dict[str, Path | str]:
     files = boundary_files()
     if files:
-        return {path.stem.upper(): boundary_feature(path)["geometry"] for path in files}
+        return {path.stem.upper(): path for path in files}
     return _published_geometries()
+
+
+def _geometry(city_code: str) -> dict | None:
+    source = _geometry_sources().get(city_code.upper())
+    if source is None:
+        return None
+    if isinstance(source, Path):
+        return boundary_feature(source)["geometry"]
+    return json.loads(source)
 
 
 def boundary_codes() -> tuple[str, ...]:
     """Every city with a boundary, sorted."""
-    return tuple(sorted(_geometries()))
+    return tuple(sorted(_geometry_sources()))
 
 
 @lru_cache(maxsize=None)
 def city_boundary(city_code: str) -> Boundary | None:
     """The city's polygon, or None for a city that is rectangles only."""
-    geometry = _geometries().get(city_code.upper())
+    geometry = _geometry(city_code)
     return None if geometry is None else Boundary(rings_of(geometry))
+
+
+@lru_cache(maxsize=None)
+def boundary_box(city_code: str) -> tuple[float, float, float, float] | None:
+    """`city_boundary(city_code).box` without keeping the polygon: for the
+    envelope tests that compare a city against every other boundary."""
+    geometry = _geometry(city_code)
+    if geometry is None:
+        return None
+    rings = rings_of(geometry)
+    lons = [lon for ring in rings for lon, _ in ring]
+    lats = [lat for ring in rings for _, lat in ring]
+    return (min(lats), max(lats), min(lons), max(lons))
