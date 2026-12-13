@@ -13,7 +13,7 @@ import { lngLatFrom3857, lngLatTo3857, MERCATOR_WORLD_M } from '../lib/treeDots'
 import { initialSpriteBudget, isSoftwareRenderer, nextSpriteBudget, settleStepDown, stepDownUnseen, type BatchSample, type SpriteBudget } from '../lib/spriteBudget'
 import { crownFormIndex, CROWN_UNPACK_GLSL, LEAFLESS_OFFSET } from '../lib/crownShapes'
 import { crownShapeAtlas, loadCrownShapeAtlas, crownCellGLSL, crownTexelsPerUnit, CROWN_COARSE_RANGE, CROWN_FINE_RANGE, FOLIAGE_SHADE } from './treeCrownShapeAtlas'
-import { mapDate } from '../lib/mapDate'
+import { mapSeasonDate } from '../lib/mapDate'
 import { anyBare } from '../lib/foliageSeason'
 import { NOTABLE_GLOW_ALPHA, NOTABLE_GLOW_RGB, NOTABLE_HALO_SCALE, NOTABLE_OUTLINE_RGB, NOTABLE_OUTLINE_WIDTH } from '../lib/notableGlow'
 
@@ -283,7 +283,7 @@ export class TreeCrownLayer implements CustomLayerInterface {
       const started = performance.now()
       // The batch is sorted back to front for this bearing; a view at another needs a new batch.
       const bearing = this.map.getBearing()
-      const batch = await this.load(camera, { simplified: this.simplified, bearing, cells: this.cellGeometry(), date: mapDate().getTime() })
+      const batch = await this.load(camera, { simplified: this.simplified, bearing, cells: this.cellGeometry(), date: mapSeasonDate()?.getTime() })
       this.debug.queries++
       this.debug.lastQueryMs = performance.now() - started
       this.debug.lastBatch = batch.rows
@@ -489,7 +489,8 @@ export class TreeCrownLayer implements CustomLayerInterface {
    */
   private prepareWinter() {
     if (this.bareRequested || !this.map) return
-    if (anyBare(mapDate(), this.map.getCenter().lat)) this.loadLeafless()
+    const date = mapSeasonDate()
+    if (date && anyBare(date, this.map.getCenter().lat)) this.loadLeafless()
   }
 
   private restore = () => {
