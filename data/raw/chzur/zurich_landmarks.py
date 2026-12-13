@@ -52,7 +52,13 @@ from shared.platforms.wfs import geojson_to_wkt
 
 SOURCE_URL = "https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Denkmalpflege_Inventar"
 TYPE_NAME = "denkmalpflege_inventar_p"
-TIMEOUT = 180
+# Bounded so an unresponsive portal raises UpstreamUnavailable inside the job's
+# timeout instead of hanging it: (connect, read) seconds per request, and few
+# enough attempts that both requests' worst case (2 x (3 x 130 s + 6 s backoff),
+# ~13 min) fits.  The read timeout is between bytes, so a slow-but-working
+# download still finishes.
+TIMEOUT = (10, 120)
+MAX_RETRIES = 3
 # The inventory classes that publish (see the module docstring).
 KEPT_LEVELS = frozenset({"regional", "kantonal"})
 
@@ -107,6 +113,7 @@ def feature_count() -> int:
         params={"service": "WFS", "version": "1.1.0", "request": "GetFeature",
                 "typename": TYPE_NAME, "resultType": "hits"},
         timeout=TIMEOUT,
+        max_retries=MAX_RETRIES,
     )
     match = re.search(r'numberOfFeatures="(\d+)"', response.text)
     if match is None:
@@ -121,6 +128,7 @@ def read_inventory() -> list[dict]:
         params={"service": "WFS", "version": "1.1.0", "request": "GetFeature",
                 "typename": TYPE_NAME, "outputFormat": "GeoJSON", "srsName": "EPSG:4326"},
         timeout=TIMEOUT,
+        max_retries=MAX_RETRIES,
     )
     features = payload.get("features")
     if features is None:
