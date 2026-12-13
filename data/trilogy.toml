@@ -1211,10 +1211,10 @@ name = "urban-tree-landmarks-refresh-chzur"
 entrypoint = "raw/chzur/zurich_landmarks.preql"
 operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
-# union (tests/test_cloud_jobs.py).
+# union (tests/test_cloud_jobs.py). The Zürich WFS can be slow; 1800 s gives it
+# room to finish (and the bounded retries in zurich_landmarks.py room to give up
+# cleanly) before the job is killed.
 schedule = "0 4 2 * * SUN"
-# The Zürich WFS can be slow; room for it to finish (and for the bounded
-# retries in zurich_landmarks.py to give up cleanly) before the job is killed.
 timeout_seconds = 1800
 memory_mb = 2048
 
