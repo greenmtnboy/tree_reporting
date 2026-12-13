@@ -1,0 +1,65 @@
+# Marin County's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USMRN"
+name = "Marin County, CA"
+slug = "marin_county"
+center = [-122.5311, 37.9735]
+osm_name = "Marin County"
+ecoregion = 423
+ecoregion_name = "California interior chaparral and woodlands"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "nearctic"
+bounds = [37.810, 38.326, -123.140, -122.342]
+territory_note = """
+Marin County's own line (boundaries/usmrn.json), the Census county layer
+(GEOID 06041). San Francisco's bulk prediction run covers a poster circle that
+reaches the Headlands, Sausalito and Tiburon, and much of that ground is in no
+incorporated place, so the city is the county, as around DC and Baltimore.
+"""
+territory = [[37.8151, 38.3213, -123.1346, -122.3474]]
+municipal_sources = []
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+predicted_staged_with = "USSFO"
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the San Francisco aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 55 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USMRN`.
+"""
+
+[jobs.osm]
+schedule = "0 30 22 * * SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+memory_mb_note = """
+A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+extract (as USNVA).
+"""
+
+[jobs.landmarks]
+schedule = "0 46 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 12:00
+union (tests/test_cloud_jobs.py).
+"""

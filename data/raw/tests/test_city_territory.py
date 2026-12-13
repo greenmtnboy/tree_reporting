@@ -332,6 +332,15 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (39.2673, -76.7983): ("USHWC", "USBCO"),  # Ellicott City
         (39.2154, -76.7114): ("USHWC", "USAAC"),  # Elkridge
         (39.2719, -76.7319): ("USBCO", "USHWC"),  # Catonsville
+        # Marin and San Mateo counties meet San Francisco's city limits; the City of San Mateo is cut out of its county.
+        (37.8591, -122.4853): ("USMRN", "USSFO"),  # Sausalito
+        (37.8325, -122.4795): ("USMRN", "USSFO"),  # the Golden Gate Bridge's north end
+        (37.8078, -122.4750): ("USSFO", "USMRN"),  # its south end
+        (37.6879, -122.4702): ("USSMT", "USSFO"),  # Daly City
+        (37.6808, -122.4000): ("USSMT", "USSFO"),  # Brisbane
+        (37.7110, -122.4400): ("USSFO", "USSMT"),  # Crocker-Amazon, just inside the city line
+        (37.5630, -122.3255): ("USSMQ", "USSMT"),  # downtown San Mateo
+        (37.5841, -122.3661): ("USSMT", "USSMQ"),  # Burlingame
     }
     for (lat, lon), (owner, other) in cases.items():
         assert in_city_territory(owner, lat, lon), (lat, lon, owner)

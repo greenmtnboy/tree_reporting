@@ -1,0 +1,67 @@
+# San Mateo County's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USSMT"
+name = "San Mateo County, CA"
+slug = "sanmateo_county"
+center = [-122.2364, 37.4852]
+osm_name = "San Mateo County"
+ecoregion = 423
+ecoregion_name = "California interior chaparral and woodlands"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "nearctic"
+bounds = [37.049, 37.714, -122.593, -122.076]
+territory_note = """
+San Mateo County's own line (boundaries/ussmt.json), the Census county layer
+(GEOID 06081) without the City of San Mateo, which keeps its own inventory and
+is a city of its own (`tools/fetch_boundary.py --minus USSMQ`). San
+Francisco's bulk prediction run covers a poster circle that reaches Daly City,
+Brisbane and Colma, and much of that ground is in no incorporated place, so the
+city is the county, as around DC and Baltimore.
+"""
+territory = [[37.0538, 37.7093, -122.5882, -122.0814]]
+municipal_sources = []
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+predicted_staged_with = "USSFO"
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the San Francisco aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 57 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USSMT`.
+"""
+
+[jobs.osm]
+schedule = "0 45 22 * * SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+memory_mb_note = """
+A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+extract (as USNVA).
+"""
+
+[jobs.landmarks]
+schedule = "0 48 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 12:00
+union (tests/test_cloud_jobs.py).
+"""

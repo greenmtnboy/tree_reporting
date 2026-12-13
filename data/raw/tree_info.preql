@@ -2837,6 +2837,12 @@ root partial datasource malden_tree_info extends app_city_trees (
 complete where city = 'USMLD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmld_tree_info_v{data_version}.parquet`;
 
+root partial datasource marin_county_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'USMRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmrn_tree_info_v{data_version}.parquet`;
+
 root partial datasource melrose_tree_info extends app_city_trees (
     species: ?species,
 )
@@ -3040,6 +3046,12 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmo_t
 root partial datasource sanmateo_tree_info extends app_city_trees ()
 complete where city = 'USSMQ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmq_tree_info_v{data_version}.parquet`;
+
+root partial datasource sanmateo_county_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'USSMT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmt_tree_info_v{data_version}.parquet`;
 
 root partial datasource somerville_tree_info extends app_city_trees (
     species: ?species,

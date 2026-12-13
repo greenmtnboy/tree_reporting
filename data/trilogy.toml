@@ -6135,6 +6135,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-usmrn"
+name = "urban-tree-landmarks-refresh-usmrn"
+entrypoint = "raw/usmrn/marin_county_landmarks.preql"
+operation = "refresh"
+# A free Sunday slot; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 46 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-usmrs"
 name = "urban-tree-landmarks-refresh-usmrs"
 entrypoint = "raw/usmrs/melrose_landmarks.preql"
@@ -6622,6 +6633,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 45 1 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ussmt"
+name = "urban-tree-landmarks-refresh-ussmt"
+entrypoint = "raw/ussmt/sanmateo_county_landmarks.preql"
+operation = "refresh"
+# A free Sunday slot; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 48 10 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -12495,6 +12517,17 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "city-usmrn"
+name = "urban-tree-city-usmrn"
+entrypoint = "raw/usmrn/marin_county_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USMRN`.
+schedule = "0 55 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "city-usmrs"
 name = "urban-tree-city-usmrs"
 entrypoint = "raw/usmrs/melrose_tree_info.preql"
@@ -12985,6 +13018,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USSMQ`.
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ussmt"
+name = "urban-tree-city-ussmt"
+entrypoint = "raw/ussmt/sanmateo_county_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USSMT`.
+schedule = "0 57 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -19310,6 +19354,20 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-usmrn"
+name = "urban-tree-osm-usmrn"
+entrypoint = "osm_staging/usmrn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 22 * * SUN"
+timeout_seconds = 1800
+# A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+# extract (as USNVA).
+memory_mb = 2048
+
+[[cloud.job]]
 key = "osm-usmrs"
 name = "urban-tree-osm-usmrs"
 entrypoint = "osm_staging/usmrs_osm_staging.preql"
@@ -19844,6 +19902,20 @@ operation = "refresh"
 schedule = "0 0 15 * * FRI"
 timeout_seconds = 1800
 memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ussmt"
+name = "urban-tree-osm-ussmt"
+entrypoint = "osm_staging/ussmt_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 45 22 * * SUN"
+timeout_seconds = 1800
+# A county of ~1,000 km2 or more; 1 GiB OOM-killed Fairfax County's bootstrap
+# extract (as USNVA).
+memory_mb = 2048
 
 [[cloud.job]]
 key = "osm-ussom"
@@ -24714,6 +24786,15 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-usmrn"
+name = "urban-tree-derived-usmrn"
+entrypoint = "raw/usmrn/marin_county_tree_derived.preql"
+operation = "refresh"
+schedule = "0 55 15 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-usmrs"
 name = "urban-tree-derived-usmrs"
 entrypoint = "raw/usmrs/melrose_tree_derived.preql"
@@ -25115,6 +25196,15 @@ name = "urban-tree-derived-ussmq"
 entrypoint = "raw/ussmq/sanmateo_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ussmt"
+name = "urban-tree-derived-ussmt"
+entrypoint = "raw/ussmt/sanmateo_county_tree_derived.preql"
+operation = "refresh"
+schedule = "0 57 15 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 

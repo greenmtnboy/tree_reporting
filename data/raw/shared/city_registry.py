@@ -1189,6 +1189,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USMHD": ("MOORHEAD_OPENDATA",),
     "USMIL": (),
     "USMLD": (),
+    "USMRN": (),
     "USMRS": (),
     "USMSN": ("MADISON_OPENDATA",),
     "USMSO": ("MISSOULA_OPENDATA",),
@@ -1234,6 +1235,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USSLP": ("ST_LOUIS_PARK_OPENDATA",),
     "USSMO": ("SANTA_MONICA_OPENDATA",),
     "USSMQ": ("SAN_MATEO_OPENDATA",),
+    "USSMT": (),
     "USSOM": ("SOMERVILLE",),
     "USSPF": ("SPRINGFIELD_MO_OPENDATA",),
     "USSRQ": ("SARASOTA_COUNTY_OPENDATA",),
@@ -1766,6 +1768,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USMHD": "OSM_USMHD",
     "USMIL": "OSM_USMIL",
     "USMLD": "OSM_USMLD",
+    "USMRN": "OSM_USMRN",
     "USMRS": "OSM_USMRS",
     "USMSN": "OSM_USMSN",
     "USMSO": "OSM_USMSO",
@@ -1811,6 +1814,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USSLP": "OSM_USSLP",
     "USSMO": "OSM_USSMO",
     "USSMQ": "OSM_USSMQ",
+    "USSMT": "OSM_USSMT",
     "USSOM": "OSM_USSOM",
     "USSPF": "OSM_USSPF",
     "USSRQ": "OSM_USSRQ",
@@ -2354,6 +2358,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USMHD": (46.8, 46.96, -96.82, -96.6477),
     "USMIL": (42.2007, 42.2781, -71.1308, -71.0313),
     "USMLD": (42.4125, 42.4448, -71.0895, -71.0203),
+    "USMRN": (37.81, 38.326, -123.14, -122.342),
     "USMRS": (42.4388, 42.476, -71.083, -71.0258),
     "USMSN": (42.98, 43.2, -89.58, -89.2318),
     "USMSO": (46.78, 46.97, -114.15, -113.89),
@@ -2399,6 +2404,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USSLP": (44.91, 44.99, -93.42, -93.32),
     "USSMO": (33.9668, 34.0506, -118.5632, -118.44),
     "USSMQ": (37.5, 37.6022, -122.37, -122.26),
+    "USSMT": (37.049, 37.714, -122.593, -122.076),
     "USSOM": (42.36, 42.43, -71.15, -71.06),
     "USSPF": (37.08, 37.28, -93.44, -93.174),
     "USSRQ": (26.93, 27.4, -82.86, -82.05),
@@ -4154,6 +4160,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USMHD": ((46.811, 46.9487, -96.8002, -96.6477),),
     "USMIL": ((42.2007, 42.2781, -71.1308, -71.0313),),
     "USMLD": ((42.4125, 42.4448, -71.0895, -71.0203),),
+    # Marin County's own line (boundaries/usmrn.json), the Census county layer
+    # (GEOID 06041). San Francisco's bulk prediction run covers a poster circle that
+    # reaches the Headlands, Sausalito and Tiburon, and much of that ground is in no
+    # incorporated place, so the city is the county, as around DC and Baltimore.
+    "USMRN": ((37.8151, 38.3213, -123.1346, -122.3474),),
     "USMRS": ((42.4388, 42.476, -71.083, -71.0258),),
     "USMSN": ((42.9982, 43.1721, -89.5717, -89.2318),),
     "USMSO": ((46.7915, 46.95, -114.1273, -113.9104),),
@@ -4204,7 +4215,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # Farallon Islands (boundaries/ussfo.json, fetched with `--within`);
     # this rectangle is its envelope.
     # The bulk prediction run covers a poster circle that reaches into Marin and
-    # San Mateo counties: those rows stay staged, unpublished.
+    # San Mateo counties: those rows publish there (USMRN, USSMT).
     "USSFO": ((37.7067, 37.9299, -122.6123, -122.2817),),
     "USSJC": ((37.1231, 37.4692, -122.0457, -121.5858),),
     "USSLM": ((44.8507, 45.0166, -123.123, -122.9352),),
@@ -4212,6 +4223,13 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # Santa Monica sits inside Los Angeles' box and is carved out of it.
     "USSMO": ((33.9668, 34.0506, -118.5632, -118.4435),),
     "USSMQ": ((37.5125, 37.6022, -122.355, -122.2749),),
+    # San Mateo County's own line (boundaries/ussmt.json), the Census county layer
+    # (GEOID 06081) without the City of San Mateo, which keeps its own inventory and
+    # is a city of its own (`tools/fetch_boundary.py --minus USSMQ`). San
+    # Francisco's bulk prediction run covers a poster circle that reaches Daly City,
+    # Brisbane and Colma, and much of that ground is in no incorporated place, so the
+    # city is the county, as around DC and Baltimore.
+    "USSMT": ((37.0538, 37.7093, -122.5882, -122.0814),),
     "USSOM": ((42.3725, 42.4182, -71.1347, -71.0726),),
     "USSPF": ((37.0885, 37.2771, -93.4132, -93.174),),
     # Sarasota County, the Census TIGER county (boundaries/ussrq.json), the body
@@ -5956,6 +5974,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USMHD": 4,
     "USMIL": 10,
     "USMLD": 10,
+    "USMRN": 10,
     "USMRS": 10,
     # Calibrated 2026-11-20 (osm_dedup_validation): 6 m keeps 4.1 true per false
     # at the margin; 8 m drops below 1 (0.93).
@@ -6108,6 +6127,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-28 (osm_dedup_validation): 8m flags 330, 4.2% false;
     # 10m adds 6 true for 6 false (5.8% false).
     "USSMQ": 8,
+    "USSMT": 10,
     # Boston's cell, not a copy of it: these five towns' inventories were
     # partitions of Boston's model when its cell was grounded at the 5 m
     # break, so that measurement was taken over these rows.  Re-measure a
@@ -6663,6 +6683,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USMHD": "Moorhead",
     "USMIL": "Milton",
     "USMLD": "Malden",
+    "USMRN": "Marin County",
     "USMRS": "Melrose",
     "USMSN": "Madison",
     "USMSO": "Missoula",
@@ -6708,6 +6729,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USSLP": "St. Louis Park",
     "USSMO": "Santa Monica",
     "USSMQ": "San Mateo",
+    "USSMT": "San Mateo County",
     "USSOM": "Somerville",
     "USSPF": "Springfield",
     "USSRQ": "Sarasota County",
@@ -6758,6 +6780,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USMGC": "SATELLITE_USMGC",
     "USMIL": "SATELLITE_USMIL",
     "USMLD": "SATELLITE_USMLD",
+    "USMRN": "SATELLITE_USMRN",
     "USMRS": "SATELLITE_USMRS",
     "USNAH": "SATELLITE_USNAH",
     "USNEE": "SATELLITE_USNEE",
@@ -6770,6 +6793,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USSAL": "SATELLITE_USSAL",
     "USSAU": "SATELLITE_USSAU",
     "USSFO": "SATELLITE_USSFO",
+    "USSMT": "SATELLITE_USSMT",
     "USSOM": "SATELLITE_USSOM",
     "USSWA": "SATELLITE_USSWA",
     "USWAS": "SATELLITE_USWAS",
@@ -6814,6 +6838,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USMGC": "PREDICTED_USMGC",
     "USMIL": "PREDICTED_USMIL",
     "USMLD": "PREDICTED_USMLD",
+    "USMRN": "PREDICTED_USMRN",
     "USMRS": "PREDICTED_USMRS",
     "USNAH": "PREDICTED_USNAH",
     "USNEE": "PREDICTED_USNEE",
@@ -6825,6 +6850,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USSAL": "PREDICTED_USSAL",
     "USSAU": "PREDICTED_USSAU",
     "USSFO": "PREDICTED_USSFO",
+    "USSMT": "PREDICTED_USSMT",
     "USSOM": "PREDICTED_USSOM",
     "USSWA": "PREDICTED_USSWA",
     "USWAS": "PREDICTED_USWAS",
@@ -6866,6 +6892,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USMGC": "USWAS",
     "USMIL": "USBOS",
     "USMLD": "USBOS",
+    "USMRN": "USSFO",
     "USMRS": "USBOS",
     "USNAH": "USBOS",
     "USNEE": "USBOS",
@@ -6876,6 +6903,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USREV": "USBOS",
     "USSAL": "USBOS",
     "USSAU": "USBOS",
+    "USSMT": "USSFO",
     "USSOM": "USBOS",
     "USSWA": "USBOS",
     "USWAT": "USBOS",

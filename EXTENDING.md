@@ -185,7 +185,10 @@ the polygon anyway, and the clip below drops those rows: Denver's Mountain
 Parks (5,864 trees, 1.9%), Bismarck's General Sibley Park (2,957, 12%), what
 Trees Atlanta plants in Decatur and Dunwoody (18,290, 18%), San Francisco's
 predictions in Marin and San Mateo counties (179,143). A town that should
-keep them becomes a city of its own. Measure first, so the pull request can
+keep them becomes a city of its own, or the county does where much of the
+ground is in no incorporated place, as around San Francisco, DC and
+Baltimore; `--minus CODE` cuts a city already on the map out of its county
+(San Mateo County, `--minus USSMQ`). Measure first, so the pull request can
 say what goes: the share of the published inventory outside the polygon, and
 how far outside. An inventory a county keeps takes the county's line
 (`--county`: East Baton Rouge Parish, Pinellas, Sarasota). So:
