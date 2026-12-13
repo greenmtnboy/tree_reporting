@@ -178,7 +178,7 @@ from tree_predictions.point_predict import (
     PARQUET_URL,
     block_tiles,
     city_boxes,
-    owning_city,
+    family_ground,
     staged_family,
 )
 
@@ -889,13 +889,13 @@ def plan(args: argparse.Namespace) -> int:
         candidates = {(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)}
     else:
         candidates = dilate(marked, args.rings)
-    family = staged_family(city)
+    ours = family_ground(staged_family(city), envelopes, territory)
     skipped = skip_tiles(args.skip_plan or [], epsg, tile_m)
     tiles = []
     for index in sorted(candidates - skipped):
         cx, cy = tile_centre(index, tile_m)
         lon, lat = back.transform(cx, cy)
-        if owning_city(lat, lon, envelopes, territory) in family and (
+        if ours(lat, lon) and (
             polygons is None or in_boundary(lat, lon, polygons)
         ):
             tiles.append({"i": index[0], "j": index[1], "lat": lat, "lon": lon})
@@ -1237,8 +1237,8 @@ def assemble(args: argparse.Namespace) -> int:
     ]
     # The towns staged with this city (PREDICTED_STAGED_WITH) keep their rows
     # here too; each town's ingest takes the ones inside its own boundary.
-    family = staged_family(city)
-    rows = [r for r in rows if owning_city(r["latitude"], r["longitude"], envelopes, territory) in family]
+    ours = family_ground(staged_family(city), envelopes, territory)
+    rows = [r for r in rows if ours(r["latitude"], r["longitude"])]
     kept = drop_seam_duplicates(rows, args.seam_radius_m)
     if args.habits != "none" and any(row["_candidates"] for row in kept):
         species_habits, genus_habits = load_habits(args.habits)

@@ -3043,7 +3043,9 @@ root partial datasource santa_monica_tree_info extends app_city_trees ()
 complete where city = 'USSMO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmo_tree_info_v{data_version}.parquet`;
 
-root partial datasource sanmateo_tree_info extends app_city_trees ()
+root partial datasource sanmateo_tree_info extends app_city_trees (
+    species: ?species,
+)
 complete where city = 'USSMQ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmq_tree_info_v{data_version}.parquet`;
 
