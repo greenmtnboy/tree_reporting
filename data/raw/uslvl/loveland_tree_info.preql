@@ -63,7 +63,7 @@ root partial datasource uslvl_osm_tree_info extends tree_partition (
 )
 complete where city = 'USLVL' and uslvl_source = 'OSM_USLVL'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uslvl_osm_staging.parquet`
-where (raw_latitude >= 40.35 and raw_latitude < 40.48 and raw_longitude >= -105.29 and raw_longitude < -104.96);
+where (raw_latitude >= 40.3489 and raw_latitude < 40.4657 and raw_longitude >= -105.1597 and raw_longitude < -104.9623);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

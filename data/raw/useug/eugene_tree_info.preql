@@ -63,7 +63,7 @@ root partial datasource useug_osm_tree_info extends tree_partition (
 )
 complete where city = 'USEUG' and useug_source = 'OSM_USEUG'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/useug_osm_staging.parquet`
-where (raw_latitude >= 43.97 and raw_latitude < 44.14 and raw_longitude >= -123.21 and raw_longitude < -122.98);
+where (raw_latitude >= 43.9874 and raw_latitude < 44.1324 and raw_longitude >= -123.2105 and raw_longitude < -123.0305);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

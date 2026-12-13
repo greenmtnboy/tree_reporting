@@ -9,8 +9,12 @@ ecoregion_name = "Western shortgrass prairie"
 usda_zone = 6
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
-bounds = [40.35, 40.48, -105.29, -104.96]
-territory = [[40.35, 40.48, -105.29, -104.96]]
+bounds = [40.34, 40.48, -105.29, -104.96]
+territory_note = """
+The City of Loveland's Census TIGER place (boundaries/uslvl.json);
+this rectangle is its envelope.
+"""
+territory = [[40.3489, 40.4657, -105.1597, -104.9623]]
 municipal_sources = ["LOVELAND_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-28 (osm_dedup_validation): 6m flags 119, 0.8% false;

@@ -10,7 +10,13 @@ usda_zone = 4
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
 bounds = [46.72, 46.89, -100.85, -100.68]
-territory = [[46.72, 46.89, -100.85, -100.68]]
+territory_note = """
+The City of Bismarck's Census TIGER place (boundaries/usbis.json);
+this rectangle is its envelope.
+General Sibley Park, a city park 1.3 km south of the line (2,957 trees, 12%
+of the inventory), is clipped.
+"""
+territory = [[46.7511, 46.8815, -100.8456, -100.6885]]
 municipal_sources = ["BISMARCK_OPENDATA"]
 dedup_note = """
 osm_dedup_validation (2026-11-23): 4 m flags 340, 0 false, recall 79%;

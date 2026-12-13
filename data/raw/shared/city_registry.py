@@ -2301,7 +2301,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USBOU": (39.95, 40.13, -105.35, -105.15),
     "USBRA": (42.1683, 42.2385, -71.0495, -70.9601),
     "USBRK": (37.83, 37.92, -122.368, -122.22),
-    "USBTR": (30.22, 30.58, -91.27, -90.84),
+    "USBTR": (30.22, 30.72, -91.32, -90.84),
     "USBTV": (44.35, 44.6, -73.35, -73.1),
     "USBVN": (45.4246, 45.543, -122.8778, -122.7436),
     "USBZN": (45.62, 45.74, -111.13, -110.9842),
@@ -2327,7 +2327,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USDVN": (41.45, 41.63, -90.7, -90.49),
     "USELN": (42.6969, 42.8019, -84.5133, -84.4388),
     "USESC": (33.04, 33.2117, -117.16, -116.95),
-    "USEUG": (43.97, 44.14, -123.21, -122.98),
+    "USEUG": (43.97, 44.14, -123.22, -122.98),
     "USEVE": (42.3865, 42.4243, -71.0765, -71.0282),
     "USEVN": (42.0, 42.09, -87.75, -87.65),
     "USFCH": (38.867, 38.905, -77.2, -77.145),
@@ -2345,7 +2345,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USLAX": (33.7, 34.35, -118.7, -118.1),
     "USLOU": (37.99, 38.3803, -85.95, -85.4),
     "USLSV": (39.9396, 39.9982, -105.1893, -105.1073),
-    "USLVL": (40.35, 40.48, -105.29, -104.96),
+    "USLVL": (40.34, 40.48, -105.29, -104.96),
     "USLYF": (42.5016, 42.5741, -71.0752, -70.9869),
     "USLYN": (42.4382, 42.5123, -71.0117, -70.9014),
     "USMBH": (42.4554, 42.5288, -70.8991, -70.7675),
@@ -2374,7 +2374,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USPEA": (42.4947, 42.5704, -71.0349, -70.9127),
     "USPGC": (38.53, 39.136, -77.091, -76.665),
     "USPHL": (39.86, 40.14, -75.29, -74.95),
-    "USPIE": (27.6, 28.18, -82.86, -82.58),
+    "USPIE": (27.6, 28.18, -83.03, -82.56),
     "USPIT": (40.36, 40.51, -80.1, -79.86),
     "USPLF": (41.5692, 41.6802, -88.3026, -88.1628),
     "USPLN": (32.99, 33.14, -96.87, -96.61),
@@ -2393,7 +2393,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USSAN": (32.53, 33.12, -117.31, -116.5456),
     "USSAU": (42.4308, 42.5052, -71.0543, -70.9685),
     "USSEA": (47.48, 47.74, -122.46, -122.2198),
-    "USSFO": (37.6, 37.9, -122.6, -122.345),
+    "USSFO": (37.6, 37.93, -122.62, -122.28),
     "USSJC": (37.12, 37.47, -122.05, -121.58),
     "USSLM": (44.83, 45.03, -123.14, -122.92),
     "USSLP": (44.91, 44.99, -93.42, -93.32),
@@ -2401,7 +2401,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USSMQ": (37.5, 37.6022, -122.37, -122.26),
     "USSOM": (42.36, 42.43, -71.15, -71.06),
     "USSPF": (37.08, 37.28, -93.44, -93.174),
-    "USSRQ": (26.93, 27.4, -82.58, -82.2),
+    "USSRQ": (26.93, 27.4, -82.86, -82.05),
     "USSTO": (42.85, 42.97, -89.3, -89.11),
     "USSWA": (42.4495, 42.4909, -70.9342, -70.8386),
     "USSYR": (42.98, 43.09, -76.21, -76.07),
@@ -4043,9 +4043,12 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # Part of Northern Virginia (USNVA) until 2026-11.
     "USARC": ((38.8273, 38.9344, -77.1723, -77.0321),),
     "USARL": ((42.3974, 42.4363, -71.2027, -71.1322),),
-    # Trees Atlanta plants across the metro (Sandy Springs, Dunwoody, Clarkston,
-    # South Fulton, Tucker), not only inside the city limits.
-    "USATL": ((33.5, 34.1, -84.75, -84.05),),
+    # The City of Atlanta's Census TIGER place (boundaries/usatl.json);
+    # this rectangle is its envelope.
+    # Trees Atlanta also plants in the towns around it (Decatur, Dunwoody, East
+    # Point, Sandy Springs): those rows, 18% of the inventory, are clipped until
+    # their town is a city.
+    "USATL": ((33.6479, 33.8869, -84.5509, -84.2895),),
     "USAUR": ((41.6798, 41.8222, -88.4083, -88.2049),),
     "USAUS": ((30.0755, 30.5167, -97.9384, -97.5275),),
     "USBAL": ((39.1972, 39.3723, -76.7116, -76.5294),),
@@ -4056,7 +4059,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USBCO": ((39.1566, 39.7214, -76.8956, -76.2876),),
     "USBEL": ((42.375, 42.4154, -71.2113, -71.1522),),
     "USBEV": ((42.4959, 42.5916, -70.9224, -70.7335),),
-    "USBIS": ((46.72, 46.89, -100.85, -100.68),),
+    # The City of Bismarck's Census TIGER place (boundaries/usbis.json);
+    # this rectangle is its envelope.
+    # General Sibley Park, a city park 1.3 km south of the line (2,957 trees, 12%
+    # of the inventory), is clipped.
+    "USBIS": ((46.7511, 46.8815, -100.8456, -100.6885),),
     "USBKL": ((42.2945, 42.3519, -71.179, -71.1055),),
     "USBND": ((43.9991, 44.1238, -121.3825, -121.2435),),
     "USBOI": ((43.5021, 43.6923, -116.3657, -116.0941),),
@@ -4066,7 +4073,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USBOU": ((39.9569, 40.0945, -105.3015, -105.1783),),
     "USBRA": ((42.1683, 42.2385, -71.0495, -70.9601),),
     "USBRK": ((37.8357, 37.9059, -122.3678, -122.2341),),
-    "USBTR": ((30.22, 30.58, -91.27, -90.84),),
+    # East Baton Rouge Parish, the Census TIGER county (boundaries/usbtr.json): the
+    # City-Parish government that keeps the inventory covers all of it;
+    # this rectangle is its envelope.
+    "USBTR": ((30.3124, 30.7195, -91.3166, -90.8441),),
     "USBTV": ((44.4459, 44.5399, -73.2771, -73.1762),),
     "USBVN": ((45.4246, 45.543, -122.8778, -122.7436),),
     "USBZN": ((45.6328, 45.7333, -111.1198, -110.9842),),
@@ -4089,7 +4099,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USDVN": ((41.4606, 41.6243, -90.688, -90.4907),),
     "USELN": ((42.6969, 42.8019, -84.5133, -84.4388),),
     "USESC": ((33.0572, 33.2117, -117.1462, -116.9938),),
-    "USEUG": ((43.97, 44.14, -123.21, -122.98),),
+    # The City of Eugene's Census TIGER place (boundaries/useug.json), which leaves
+    # out the River Road and Santa Clara enclaves;
+    # this rectangle is its envelope.
+    "USEUG": ((43.9874, 44.1324, -123.2105, -123.0305),),
     "USEVE": ((42.3865, 42.4243, -71.0765, -71.0282),),
     "USEVN": ((42.0191, 42.0718, -87.7325, -87.665),),
     # Falls Church's own line (boundaries/usfch.json), the Census county
@@ -4126,7 +4139,9 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USLAX": ((33.7036, 34.3374, -118.6682, -118.1552),),
     "USLOU": ((37.9972, 38.3803, -85.9472, -85.4048),),
     "USLSV": ((39.9396, 39.9982, -105.1893, -105.1073),),
-    "USLVL": ((40.35, 40.48, -105.29, -104.96),),
+    # The City of Loveland's Census TIGER place (boundaries/uslvl.json);
+    # this rectangle is its envelope.
+    "USLVL": ((40.3489, 40.4657, -105.1597, -104.9623),),
     "USLYF": ((42.5016, 42.5741, -71.0752, -70.9869),),
     "USLYN": ((42.4382, 42.5123, -71.0117, -70.9014),),
     "USMBH": ((42.4554, 42.5288, -70.8991, -70.7675),),
@@ -4163,7 +4178,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # towns stay inside them.
     "USPGC": ((38.5353, 39.1314, -77.0864, -76.6695),),
     "USPHL": ((39.8674, 40.138, -75.2803, -74.9557),),
-    "USPIE": ((27.6, 28.18, -82.86, -82.58),),
+    # Pinellas County, the Census TIGER county (boundaries/uspie.json), the body
+    # that keeps the inventory;
+    # this rectangle is its envelope.
+    "USPIE": ((27.6105, 28.1734, -83.0206, -82.5613),),
     "USPIT": ((40.3615, 40.5011, -80.0954, -79.8658),),
     "USPLF": ((41.5692, 41.6802, -88.3026, -88.1628),),
     "USPLN": ((32.9972, 33.1255, -96.8601, -96.613),),
@@ -4182,7 +4200,12 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USSAN": ((32.5347, 33.1142, -117.2823, -116.5456),),
     "USSAU": ((42.4308, 42.5052, -71.0543, -70.9685),),
     "USSEA": ((47.4821, 47.7353, -122.4598, -122.2198),),
-    "USSFO": ((37.6, 37.9, -122.6, -122.345),),
+    # The City and County of San Francisco's Census TIGER place, without the
+    # Farallon Islands (boundaries/ussfo.json, fetched with `--within`);
+    # this rectangle is its envelope.
+    # The bulk prediction run covers a poster circle that reaches into Marin and
+    # San Mateo counties: those rows stay staged, unpublished.
+    "USSFO": ((37.7067, 37.9299, -122.6123, -122.2817),),
     "USSJC": ((37.1231, 37.4692, -122.0457, -121.5858),),
     "USSLM": ((44.8507, 45.0166, -123.123, -122.9352),),
     "USSLP": ((44.9196, 44.9786, -93.4106, -93.3286),),
@@ -4191,7 +4214,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USSMQ": ((37.5125, 37.6022, -122.355, -122.2749),),
     "USSOM": ((42.3725, 42.4182, -71.1347, -71.0726),),
     "USSPF": ((37.0885, 37.2771, -93.4132, -93.174),),
-    "USSRQ": ((26.93, 27.4, -82.58, -82.2),),
+    # Sarasota County, the Census TIGER county (boundaries/ussrq.json), the body
+    # that keeps the inventory;
+    # this rectangle is its envelope.
+    "USSRQ": ((26.9452, 27.3914, -82.8508, -82.0564),),
     "USSTO": ((42.9034, 42.9481, -89.2622, -89.1807),),
     "USSWA": ((42.4495, 42.4909, -70.9342, -70.8386),),
     "USSYR": ((42.9841, 43.0862, -76.2045, -76.0742),),

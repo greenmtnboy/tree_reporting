@@ -38,7 +38,8 @@ falls on would publish the wrong plants:
 That leaves 99,376 trees on 2026-11-11.  `validate_coordinates` then drops
 9 with no geometry and 3,464 outside USATL's sanity box (Sandy Springs,
 Dunwoody, South Fulton, Clarkston, unincorporated DeKalb and further out),
-publishing 95,903.
+and clips the rest to the City of Atlanta's own line (boundaries/usatl.json):
+18,290 of the 99,747 published on 2026-12-12 stood in the towns around it.
 
 **The species is two columns**, `Genus` and `Species` (the epithet), both
 coded-value domains read here at run time.  Most codes are the names

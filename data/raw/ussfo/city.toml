@@ -9,8 +9,15 @@ ecoregion_name = "California interior chaparral and woodlands"
 usda_zone = 10
 biome = "Mediterranean Forests, Woodlands & Scrub"
 realm = "nearctic"
-bounds = [37.6, 37.9, -122.6, -122.345]
-territory = [[37.6, 37.9, -122.6, -122.345]]
+bounds = [37.6, 37.93, -122.62, -122.28]
+territory_note = """
+The City and County of San Francisco's Census TIGER place, without the
+Farallon Islands (boundaries/ussfo.json, fetched with `--within`);
+this rectangle is its envelope.
+The bulk prediction run covers a poster circle that reaches into Marin and
+San Mateo counties: those rows stay staged, unpublished.
+"""
+territory = [[37.7067, 37.9299, -122.6123, -122.2817]]
 municipal_sources = ["SF_OPENDATA"]
 dedup_note = """
 5-10 m band 43.0% mutual-NN over n=300: neighbour-dominated.

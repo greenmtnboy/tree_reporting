@@ -1,5 +1,5 @@
-"""`tools/fetch_boundary.py --osm-relation`: an OSM relation's ways become one
-MultiPolygon, whatever order and direction the ways come in."""
+"""`tools/fetch_boundary.py`: an OSM relation's ways become one MultiPolygon,
+whatever order and direction they come in, and `--within` drops far parts."""
 
 from __future__ import annotations
 
@@ -48,6 +48,18 @@ def test_within_drops_a_far_exclave():
     geometry = fetch_boundary.osm_geometry(outer, [], within=(53.39, 53.74, 9.7, 10.33))
     assert len(geometry["coordinates"]) == 1
     assert geometry["coordinates"][0][0][0][0] >= 10.0
+
+
+def test_within_drops_a_tiger_polygons_far_part():
+    # San Francisco's place holds the Farallon Islands.
+    mainland = [[[-122.5, 37.71], [-122.3, 37.71], [-122.3, 37.9], [-122.5, 37.71]]]
+    farallones = [[[-123.1, 37.7], [-123.0, 37.7], [-123.0, 37.8], [-123.1, 37.7]]]
+    both = {"type": "MultiPolygon", "coordinates": [farallones, mainland]}
+    box = (37.7, 37.95, -122.65, -122.25)
+    assert fetch_boundary.geometry_within(both, box)["coordinates"] == [mainland]
+    assert fetch_boundary.geometry_within({"type": "Polygon", "coordinates": mainland}, box)["coordinates"] == [mainland]
+    with pytest.raises(SystemExit, match="no part"):
+        fetch_boundary.geometry_within({"type": "Polygon", "coordinates": farallones}, box)
 
 
 def test_a_gap_in_the_relation_is_refused():

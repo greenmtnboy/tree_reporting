@@ -9,8 +9,13 @@ ecoregion_name = "Southeast US conifer savannas"
 usda_zone = 10
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
-bounds = [26.93, 27.4, -82.58, -82.2]
-territory = [[26.93, 27.4, -82.58, -82.2]]
+bounds = [26.93, 27.4, -82.86, -82.05]
+territory_note = """
+Sarasota County, the Census TIGER county (boundaries/ussrq.json), the body
+that keeps the inventory;
+this rectangle is its envelope.
+"""
+territory = [[26.9452, 27.3914, -82.8508, -82.0564]]
 municipal_sources = ["SARASOTA_COUNTY_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-28 (osm_dedup_validation): 8m flags 73, 2.7% false;

@@ -9,8 +9,13 @@ ecoregion_name = "Willamette Valley oak savanna"
 usda_zone = 8
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
-bounds = [43.97, 44.14, -123.21, -122.98]
-territory = [[43.97, 44.14, -123.21, -122.98]]
+bounds = [43.97, 44.14, -123.22, -122.98]
+territory_note = """
+The City of Eugene's Census TIGER place (boundaries/useug.json), which leaves
+out the River Road and Santa Clara enclaves;
+this rectangle is its envelope.
+"""
+territory = [[43.9874, 44.1324, -123.2105, -123.0305]]
 municipal_sources = ["EUGENE_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
