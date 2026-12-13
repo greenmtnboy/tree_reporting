@@ -63,7 +63,7 @@ root partial datasource usbis_osm_tree_info extends tree_partition (
 )
 complete where city = 'USBIS' and usbis_source = 'OSM_USBIS'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbis_osm_staging.parquet`
-where (raw_latitude >= 46.72 and raw_latitude < 46.89 and raw_longitude >= -100.85 and raw_longitude < -100.68);
+where (raw_latitude >= 46.7511 and raw_latitude < 46.8815 and raw_longitude >= -100.8456 and raw_longitude < -100.6885);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

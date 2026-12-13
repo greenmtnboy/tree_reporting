@@ -11,10 +11,13 @@ biome = "Temperate Broadleaf & Mixed Forests"
 realm = "nearctic"
 bounds = [33.5, 34.1, -84.75, -84.05]
 territory_note = """
-Trees Atlanta plants across the metro (Sandy Springs, Dunwoody, Clarkston,
-South Fulton, Tucker), not only inside the city limits.
+The City of Atlanta's Census TIGER place (boundaries/usatl.json);
+this rectangle is its envelope.
+Trees Atlanta also plants in the towns around it (Decatur, Dunwoody, East
+Point, Sandy Springs): those rows, 18% of the inventory, are clipped until
+their town is a city.
 """
-territory = [[33.5, 34.1, -84.75, -84.05]]
+territory = [[33.6479, 33.8869, -84.5509, -84.2895]]
 municipal_sources = ["TREES_ATLANTA"]
 dedup_note = """
 Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).

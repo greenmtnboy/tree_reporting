@@ -205,16 +205,39 @@ def test_denver_is_its_own_line():
 
 
 def test_a_polygon_inside_a_rectangle_city_is_carved_out_of_it():
-    """Oakland's bay line against San Francisco's box.  (The District was carved
-    out of Northern Virginia's staircase until the Virginia counties became
-    polygon cities.)  Los Angeles was a box with Santa Monica
-    carved out; it is a polygon now (with West Hollywood's), so the two
-    simply meet and nothing is carved."""
+    """Every US city is a polygon, so there two neighbours simply meet and
+    nothing is carved: Los Angeles and Santa Monica, San Francisco and
+    Oakland."""
     assert carved_out_of("USLAX") == ()
     assert in_city_territory("USSMO", 34.0100, -118.4960)  # the pier
     assert not in_city_territory("USLAX", 34.0100, -118.4960)
     assert in_city_territory("USLAX", 34.0522, -118.2437)  # downtown Los Angeles
-    assert "USOAK" in carved_out_of("USSFO") and carved_out_of("USARC") == ()
+    assert carved_out_of("USSFO") == () and carved_out_of("USARC") == ()
+
+
+def test_every_us_city_is_a_polygon():
+    missing = [code for code in CITY_TERRITORY if code.startswith("US") and city_boundary(code) is None]
+    assert not missing, f"no boundary file (tools/fetch_boundary.py): {missing}"
+
+
+def test_san_francisco_is_its_own_line():
+    """Its old box published Daly City's and Sausalito's trees, and its city
+    limits hold the Farallon Islands, left out of the polygon."""
+    assert "USOAK" in territory_family("USSFO")  # the bay line they share
+    assert in_city_territory("USSFO", 37.7793, -122.4193)  # City Hall
+    assert in_city_territory("USSFO", 37.8235, -122.3706)  # Treasure Island
+    assert not in_city_territory("USSFO", 37.6879, -122.4702)  # Daly City
+    assert not in_city_territory("USSFO", 37.8591, -122.4853)  # Sausalito
+    assert not in_city_territory("USSFO", 37.6989, -123.0034)  # the Farallones
+    assert not in_city_territory("USOAK", 37.7793, -122.4193)
+
+
+def test_a_county_inventory_takes_the_countys_line():
+    assert in_city_territory("USBTR", 30.6485, -91.1565)  # Zachary, in the parish
+    assert not in_city_territory("USBTR", 30.4522, -91.2101)  # Port Allen, across the river
+    assert in_city_territory("USPIE", 27.9659, -82.8001)  # Clearwater
+    assert in_city_territory("USSRQ", 27.0998, -82.4543)  # Venice
+    assert not in_city_territory("USATL", 33.7748, -84.2963)  # Decatur
 
 
 def test_a_row_is_rehomed_within_its_family_and_nowhere_else():

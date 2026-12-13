@@ -177,17 +177,18 @@ staircase fine enough is hundreds of boxes, slower than the polygon and
 still metres wrong: on Boston's 2.98M published rows a bbox-prefiltered
 `ST_Contains` took 21-465 ms against 1.8-31 s for the staircase.
 
-**A US city alone on the map is a polygon too.** Its envelope takes in the
+**Every US city is a polygon**, one alone on the map included. Its envelope takes in the
 suburbs, and every OSM node and submission there was published as the
 city's (the audit that moved 49 US cities: Portland's box held 15,034 OSM
-trees outside the city limits, Denver's 155k). Decide case by case for a
-city whose own inventory reaches well past its line, because the clip below
-drops those rows: Denver took its polygon anyway (#290), dropping 5,864
-inventory trees (1.9%), mostly its Mountain Parks in unincorporated
-Jefferson County. Skip a model that unions several inventories (Los Angeles with West Hollywood, Northern
-Virginia, Atlanta's metro-wide planting), and San Francisco, whose
-predictions cover Daly City. Measure first: the share of the published
-inventory outside the polygon, and how far outside. So:
+trees outside the city limits, Denver's 155k). A city whose own inventory reaches past its line takes
+the polygon anyway, and the clip below drops those rows: Denver's Mountain
+Parks (5,864 trees, 1.9%), Bismarck's General Sibley Park (2,957, 12%), what
+Trees Atlanta plants in Decatur and Dunwoody (18,290, 18%), San Francisco's
+predictions in Marin and San Mateo counties (179,143). A town that should
+keep them becomes a city of its own. Measure first, so the pull request can
+say what goes: the share of the published inventory outside the polygon, and
+how far outside. An inventory a county keeps takes the county's line
+(`--county`: East Baton Rouge Parish, Pinellas, Sarasota). So:
 
 ```bash
 cd data/raw && uv run tools/fetch_boundary.py --code USCAM --state 25 --name Cambridge
@@ -214,7 +215,7 @@ municipality: most French inventories are kept by the métropole
 (`boundary=local_authority`, e.g. Bordeaux Métropole 905682), and Lyon's by
 the Métropole de Lyon. Measure the published inventory against both lines
 and take the one that holds it. `--within` drops far exclaves nobody
-inventories (Hamburg's Neuwerk). The Dutch cities use the Kadaster's
+inventories (Hamburg's Neuwerk, San Francisco's Farallon Islands). The Dutch cities use the Kadaster's
 national line from PDOK (CC BY 4.0) instead. The file is the whole registration
 (`shared/boundary.py`):
 

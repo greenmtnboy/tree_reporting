@@ -39,7 +39,12 @@ city, read from Overpass (ODbL, the licence the OSM trees already carry):
   OSM's municipalities are one tessellation, so neighbours share their edge.
 - `--within LAT0,LAT1,LON0,LON1` keeps only the relation's parts that reach
   into the box, for a city whose relation carries a far exclave nobody
-  inventories (Hamburg's Neuwerk, out in the North Sea).
+  inventories (Hamburg's Neuwerk, out in the North Sea).  It works on a
+  TIGER polygon too: San Francisco's city limits hold the Farallon Islands,
+  fifty kilometres out, which would stretch its envelope over open ocean:
+
+    cd data/raw && uv run tools/fetch_boundary.py --code USSFO --at -122.4194,37.7749 --within 37.7,37.95,-122.65,-122.25
+
 - The Netherlands has its own national tessellation (Kadaster via PDOK,
   CC BY 4.0) and its files were fetched from there.
 
@@ -193,6 +198,21 @@ def _contains(ring: list[Point], point: Point) -> bool:
     return inside
 
 
+def polygons_within(polygons: list, within: tuple[float, float, float, float]) -> list:
+    """The polygons with a corner inside the box (lat0, lat1, lon0, lon1)."""
+    lat0, lat1, lon0, lon1 = within
+    kept = [poly for poly in polygons if any(lat0 <= lat <= lat1 and lon0 <= lon <= lon1 for lon, lat, *_ in poly[0])]
+    if not kept:
+        raise SystemExit("no part of the boundary reaches into --within")
+    return kept
+
+
+def geometry_within(geometry: dict, within: tuple[float, float, float, float]) -> dict:
+    """A GeoJSON Polygon or MultiPolygon without its parts outside the box."""
+    polygons = [geometry["coordinates"]] if geometry["type"] == "Polygon" else geometry["coordinates"]
+    return {"type": "MultiPolygon", "coordinates": polygons_within(polygons, within)}
+
+
 def osm_geometry(outer_ways: list[list[Point]], inner_ways: list[list[Point]], within=None) -> dict:
     """A MultiPolygon from a relation's outer and inner ways: each hole goes to
     the outer ring that contains it; `within` (lat0, lat1, lon0, lon1) keeps
@@ -204,11 +224,7 @@ def osm_geometry(outer_ways: list[list[Point]], inner_ways: list[list[Point]], w
             raise SystemExit(f"an inner ring at {inner[0]} lies in no outer ring")
         owner.append(inner)
     if within is not None:
-        lat0, lat1, lon0, lon1 = within
-        polygons = [
-            poly for poly in polygons
-            if any(lat0 <= lat <= lat1 and lon0 <= lon <= lon1 for lon, lat in poly[0])
-        ]
+        polygons = polygons_within(polygons, within)
     if not polygons:
         raise SystemExit("no part of the relation is left")
     return {
@@ -275,11 +291,11 @@ def main() -> None:
     ap.add_argument("--at", help="LON,LAT inside the city: its consolidated city or incorporated place")
     ap.add_argument("--county", help="Five-digit county GEOID, for a city that is a county, e.g. 24031")
     ap.add_argument("--osm-relation", type=int, help="OpenStreetMap relation id of the city's ground, outside the US")
-    ap.add_argument("--within", help="LAT0,LAT1,LON0,LON1: with --osm-relation, keep only the parts reaching into this box")
+    ap.add_argument("--within", help="LAT0,LAT1,LON0,LON1: keep only the parts reaching into this box")
     args = ap.parse_args()
 
+    within = tuple(float(v) for v in args.within.split(",")) if args.within else None
     if args.osm_relation:
-        within = tuple(float(v) for v in args.within.split(",")) if args.within else None
         feature, layer_name, url = fetch_osm(args.osm_relation, within)
     elif args.county:
         feature, layer_name, url = fetch_county(args.county)
@@ -290,16 +306,18 @@ def main() -> None:
         feature, layer_name, url = fetch(args.state, args.name)
     else:
         raise SystemExit("pass --osm-relation ID, --at LON,LAT, --county GEOID, or --state and --name")
+    if within and not args.osm_relation:
+        feature["geometry"] = geometry_within(feature["geometry"], within)
     boundary = Boundary(rings_of(feature["geometry"]))
     if args.osm_relation:
         source = "OpenStreetMap contributors, administrative boundary (ODbL 1.0)"
         extra = {k: v for k, v in (("admin_level", feature["properties"]["admin_level"]),
                                    ("wikidata", feature["properties"]["wikidata"])) if v}
-        if args.within:
-            extra["within"] = args.within
     else:
         source = f"US Census Bureau TIGERweb, {layer_name} (public domain)"
         extra = {}
+    if args.within:
+        extra["within"] = args.within
     document = {
         "type": "FeatureCollection",
         "features": [

@@ -9,8 +9,13 @@ ecoregion_name = "Southeast US conifer savannas"
 usda_zone = 10
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
-bounds = [27.6, 28.18, -82.86, -82.58]
-territory = [[27.6, 28.18, -82.86, -82.58]]
+bounds = [27.6, 28.18, -83.03, -82.56]
+territory_note = """
+Pinellas County, the Census TIGER county (boundaries/uspie.json), the body
+that keeps the inventory;
+this rectangle is its envelope.
+"""
+territory = [[27.6105, 28.1734, -83.0206, -82.5613]]
 municipal_sources = ["PINELLAS_COUNTY_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-28 (osm_dedup_validation): 6m flags 180, 1.1% false;
