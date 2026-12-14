@@ -1083,6 +1083,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USFFX": (),
     "USFMT": ("FREMONT_OPENDATA",),
     "USFSD": ("SIOUXFALLS_OPENDATA",),
+    "USFXC": (),
     "USGEG": ("SPOKANE_OPENDATA",),
     "USGJT": ("GRAND_JUNCTION_OPENDATA",),
     "USHIN": (),
@@ -1662,6 +1663,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USFFX": "OSM_USFFX",
     "USFMT": "OSM_USFMT",
     "USFSD": "OSM_USFSD",
+    "USFXC": "OSM_USFXC",
     "USGEG": "OSM_USGEG",
     "USGJT": "OSM_USGJT",
     "USHIN": "OSM_USHIN",
@@ -2252,6 +2254,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USFFX": (38.599, 39.063, -77.542, -77.036),
     "USFMT": (37.44, 37.61, -122.1492, -121.86),
     "USFSD": (43.45, 43.6454, -96.8607, -96.5981),
+    "USFXC": (38.827, 38.877, -77.341, -77.263),
     "USGEG": (47.58, 47.76, -117.6041, -117.3),
     "USGJT": (39.01, 39.16, -108.7, -108.45),
     "USHIN": (42.1575, 42.2747, -70.9335, -70.827),
@@ -4039,6 +4042,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USFFX": ((38.6045, 39.0577, -77.5371, -77.0413),),
     "USFMT": ((37.4541, 37.6067, -122.1492, -121.8701),),
     "USFSD": ((43.4642, 43.6454, -96.8607, -96.5981),),
+    # The City of Fairfax's own line (boundaries/usfxc.json), the Census county
+    # layer (GEOID 51600): an independent city, and so a hole in Fairfax County
+    # (USFFX), whose courthouse complex is in turn a piece of the county inside it.
+    # Its inventory is public only as an unofficial copy (docs/REJECTED_SOURCES.md).
+    "USFXC": ((38.8328, 38.8717, -77.3351, -77.2686),),
     "USGEG": ((47.5867, 47.7588, -117.6041, -117.3038),),
     "USGJT": ((39.0194, 39.1534, -108.6759, -108.4595),),
     "USHIN": ((42.1575, 42.2747, -70.9335, -70.827),),
@@ -5976,6 +5984,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-22): 6 m flags 1,245, 0.9% false, 85.6% recall;
     # 8 m adds 62 for 28 more false.
     "USFSD": 6,
+    "USFXC": 10,
     # Calibrated 2026-11-20: 6 m keeps 4.5 true per false at the margin; 8 m
     # adds 26 duplicates for 23 false matches (1.13).
     "USGEG": 6,
@@ -6714,6 +6723,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USFFX": "Fairfax County",
     "USFMT": "Fremont",
     "USFSD": "Sioux Falls",
+    "USFXC": "Fairfax",
     "USGEG": "Spokane",
     "USGJT": "Grand Junction",
     "USHIN": "Hingham",
@@ -6820,6 +6830,7 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USEVE": "SATELLITE_USEVE",
     "USFCH": "SATELLITE_USFCH",
     "USFFX": "SATELLITE_USFFX",
+    "USFXC": "SATELLITE_USFXC",
     "USHIN": "SATELLITE_USHIN",
     "USHUL": "SATELLITE_USHUL",
     "USHWC": "SATELLITE_USHWC",
@@ -6879,6 +6890,7 @@ PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USEVE": "PREDICTED_USEVE",
     "USFCH": "PREDICTED_USFCH",
     "USFFX": "PREDICTED_USFFX",
+    "USFXC": "PREDICTED_USFXC",
     "USHIN": "PREDICTED_USHIN",
     "USHUL": "PREDICTED_USHUL",
     "USHWC": "PREDICTED_USHWC",
@@ -6935,6 +6947,7 @@ PREDICTED_STAGED_WITH: dict[str, str] = {
     "USEVE": "USBOS",
     "USFCH": "USWAS",
     "USFFX": "USWAS",
+    "USFXC": "USWAS",
     "USHIN": "USBOS",
     "USHUL": "USBOS",
     "USHWC": "USBAL",

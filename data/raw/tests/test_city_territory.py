@@ -320,6 +320,8 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (38.9807, -76.9369): ("USPGC", "USMGC"),  # College Park
         (38.8828, -76.9161): ("USPGC", "USWAS"),  # Capitol Heights
         (38.7830, -77.0168): ("USPGC", "USALX"),  # National Harbor
+        (38.8462, -77.3064): ("USFXC", "USFFX"),  # Old Town Fairfax, an independent city inside the county
+        (38.8316, -77.3080): ("USFFX", "USFXC"),  # George Mason University, just south of the line
         (38.8823, -77.1711): ("USFCH", "USFFX"),  # Falls Church, an enclave of Fairfax County
         (38.9187, -77.2311): ("USFFX", "USARC"),  # Tysons
         # Baltimore city is a hole in Baltimore County; Anne Arundel and Howard meet it to the south and west.

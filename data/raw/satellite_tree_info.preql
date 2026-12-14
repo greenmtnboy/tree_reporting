@@ -32,6 +32,7 @@ property <*>.usded_satellite_data_updated_through datetime; # when published sat
 property <*>.useve_satellite_data_updated_through datetime; # when published satellite trees for USEVE are through
 property <*>.usfch_satellite_data_updated_through datetime; # when published satellite trees for USFCH are through
 property <*>.usffx_satellite_data_updated_through datetime; # when published satellite trees for USFFX are through
+property <*>.usfxc_satellite_data_updated_through datetime; # when published satellite trees for USFXC are through
 property <*>.ushin_satellite_data_updated_through datetime; # when published satellite trees for USHIN are through
 property <*>.ushul_satellite_data_updated_through datetime; # when published satellite trees for USHUL are through
 property <*>.ushwc_satellite_data_updated_through datetime; # when published satellite trees for USHWC are through

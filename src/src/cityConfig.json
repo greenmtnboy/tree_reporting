@@ -491,6 +491,7 @@
   "USFFX": { "name": "Fairfax County", "center": [-77.357, 38.8536] },
   "USFMT": { "name": "Fremont", "center": [-121.9886, 37.5485] },
   "USFSD": { "name": "Sioux Falls", "center": [-96.7311, 43.5446] },
+  "USFXC": { "name": "Fairfax City", "center": [-77.3064, 38.8462] },
   "USGEG": { "name": "Spokane", "center": [-117.426, 47.6588] },
   "USGJT": { "name": "Grand Junction", "center": [-108.5506, 39.0639] },
   "USHIN": { "name": "Hingham", "center": [-70.8898, 42.2418] },

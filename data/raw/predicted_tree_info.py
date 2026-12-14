@@ -64,7 +64,6 @@ file that is not uploaded yet.
 
 from __future__ import annotations
 
-import io
 import os
 import sys
 from pathlib import Path
@@ -77,6 +76,7 @@ import requests
 from trilogy.io import Filter, run
 
 sys.path.insert(0, str(Path(__file__).parent))
+from shared.boundary import RangedFile  # noqa: E402
 from shared.ingest import (  # noqa: E402
     LEAF_HABIT_SENTINELS,
     CITY_TERRITORY,
@@ -117,7 +117,12 @@ def staged_location(city_code: str) -> str:
 
 
 def staged_file(city_code: str) -> pq.ParquetFile | None:
-    """One city's staged predictions, unread; None when there is no file."""
+    """One city's staged predictions, unread; None when there is no file.
+
+    Read by range, never downloaded whole: the Washington, DC run is 1.3 GB
+    for seven cities, and holding it ran Alexandria's 2 GB job out of memory.
+    The URL names the object's generation, so a file replaced halfway through
+    a read is an error instead of two runs mixed."""
     location = staged_location(city_code)
     if not location.startswith(("http://", "https://")):
         path = Path(location)
@@ -125,12 +130,15 @@ def staged_file(city_code: str) -> pq.ParquetFile | None:
             print(f"Predicted ingest: no staged file at {path}; emitting 0 rows", file=sys.stderr)
             return None
         return pq.ParquetFile(path)
-    response = requests.get(location, timeout=120)
+    response = requests.head(location, timeout=120)
     if response.status_code == 404:
         print(f"Predicted ingest: no staged file at {location}; emitting 0 rows", file=sys.stderr)
         return None
     response.raise_for_status()
-    return pq.ParquetFile(io.BytesIO(response.content))
+    generation = response.headers.get("x-goog-generation")
+    url = f"{location}?generation={generation}" if generation else location
+    # pre_buffer: one request for a row group instead of one for each column.
+    return pq.ParquetFile(RangedFile(url), pre_buffer=True)
 
 
 def load_staged(city_code: str) -> list[Mapping[str, Any]]:
@@ -254,6 +262,27 @@ def report_skipped(skipped: Mapping[str, int], city_code: str) -> None:
         print(f"Predicted ingest: skipped {count} {city_code} rows: {reason}", file=sys.stderr)
 
 
+def envelope(city_code: str) -> tuple[float, float, float, float]:
+    """(south, north, west, east) of the city's rectangles."""
+    boxes = CITY_TERRITORY[city_code]
+    return min(b[0] for b in boxes), max(b[1] for b in boxes), min(b[2] for b in boxes), max(b[3] for b in boxes)
+
+
+def may_reach(group: pq.RowGroupMetaData, city_code: str) -> bool:
+    """Whether a row group can hold a row of the city's, by its coordinates'
+    statistics.  A group with a missing coordinate, or with no statistics, is
+    read for the row loop to report."""
+    south, north, west, east = envelope(city_code)
+    columns = {group.column(i).path_in_schema: group.column(i).statistics for i in range(group.num_columns)}
+    for name, low, high in (("latitude", south, north), ("longitude", west, east)):
+        statistics = columns.get(name)
+        if statistics is None or not statistics.has_min_max or statistics.null_count != 0:
+            return True
+        if statistics.max < low or statistics.min >= high:
+            return False
+    return True
+
+
 def near_territory(table: pa.Table, city_code: str) -> tuple[pa.Table, int]:
     """The rows inside the envelope of the city's rectangles, and how many
     were outside it.  A town reading a metro's staged file keeps a few rows in
@@ -262,11 +291,11 @@ def near_territory(table: pa.Table, city_code: str) -> tuple[pa.Table, int]:
     membership row by row."""
     if "latitude" not in table.column_names or "longitude" not in table.column_names:
         return table, 0
-    boxes = CITY_TERRITORY[city_code]
+    south, north, west, east = envelope(city_code)
     lat, lon = table["latitude"], table["longitude"]
     mask = pc.and_(
-        pc.and_(pc.greater_equal(lat, min(b[0] for b in boxes)), pc.less(lat, max(b[1] for b in boxes))),
-        pc.and_(pc.greater_equal(lon, min(b[2] for b in boxes)), pc.less(lon, max(b[3] for b in boxes))),
+        pc.and_(pc.greater_equal(lat, south), pc.less(lat, north)),
+        pc.and_(pc.greater_equal(lon, west), pc.less(lon, east)),
     )
     # A null or unparsable coordinate is kept for the row loop to report.
     near = table.filter(pc.fill_null(mask, True))
@@ -274,20 +303,31 @@ def near_territory(table: pa.Table, city_code: str) -> tuple[pa.Table, int]:
 
 
 def city_tables(city_code: str) -> Iterator[pa.Table]:
-    """One city's canonical rows, a batch of the staged file at a time."""
+    """One city's canonical rows, a batch of the staged file at a time.  A row
+    group that lies wholly outside the city's envelope is never fetched."""
     staged = staged_file(city_code)
     if staged is None:
         return
     seen: set[str] = set()
     summary: dict[str, int] = {}
     skipped: dict[str, int] = {}
-    for batch in staged.iter_batches(batch_size=BATCH_ROWS):
-        near, far = near_territory(pa.Table.from_batches([batch]), city_code)
-        if far:
-            skipped[f"outside {city_code}"] = skipped.get(f"outside {city_code}", 0) + far
-        yield records_to_table(
-            near.to_pylist(), city_code, seen_ids=seen, summary=summary, skipped=skipped
-        )
+
+    def skip_far(count: int) -> None:
+        if count:
+            skipped[f"outside {city_code}"] = skipped.get(f"outside {city_code}", 0) + count
+
+    for index in range(staged.metadata.num_row_groups):
+        group = staged.metadata.row_group(index)
+        if not may_reach(group, city_code):
+            skip_far(group.num_rows)
+            continue
+        # One group at a time: asked for several, pre_buffer fetches them all.
+        for batch in staged.iter_batches(batch_size=BATCH_ROWS, row_groups=[index]):
+            near, far = near_territory(pa.Table.from_batches([batch]), city_code)
+            skip_far(far)
+            yield records_to_table(
+                near.to_pylist(), city_code, seen_ids=seen, summary=summary, skipped=skipped
+            )
     report_skipped(skipped, city_code)
     report_species_cleanup(summary, city="Predicted")
 

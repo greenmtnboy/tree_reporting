@@ -517,6 +517,7 @@ select * from (values
     ('USFFX', 330),
     ('USFMT', 423),
     ('USFSD', 388),
+    ('USFXC', 330),
     ('USGEG', 361),
     ('USGJT', 429),
     ('USHIN', 339),
