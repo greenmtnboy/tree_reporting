@@ -282,7 +282,8 @@ def family_ground(
     polygons = [polygon for code in sorted(family) if (polygon := boundaries.city_boundary(code)) is not None]
 
     def holds(lat: float, lon: float) -> bool:
-        return owning_city(lat, lon, envelopes, territory) in family or any(p.contains(lat, lon) for p in polygons)
+        # The polygons first: owning_city reads every city's rectangles, a millisecond a point.
+        return any(p.contains(lat, lon) for p in polygons) or owning_city(lat, lon, envelopes, territory) in family
 
     return holds
 
