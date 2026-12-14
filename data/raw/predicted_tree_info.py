@@ -8,8 +8,8 @@
 
 Unlike `satellite_tree_info.py`, nobody looked at these rows one by one: they
 are a model run's detections over a city, written by the imagery side as one
-staged parquet per city (`{code}_predicted_staging.parquet` in the staging
-prefix, beside the OSM extracts).  So the row is published as a *prediction*,
+staged parquet per city (`{code}_predicted_staging.parquet`, in the jobs'
+us-east1 bucket; shared.ingest.JOB_DATA_BUCKET).  So the row is published as a *prediction*,
 the `PREDICTED_{code}` partition, and the shared merge treats it as the
 weakest source there is (tree_dedup.preql): any tree another source has
 absorbs it, and it lends that tree nothing.  It only shows on the map where

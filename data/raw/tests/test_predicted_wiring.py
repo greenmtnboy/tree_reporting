@@ -69,6 +69,31 @@ def test_probe_emits_one_column_per_wired_city(monkeypatch):
     assert set(by_city.values()) == {stamp}
 
 
+def test_predictions_are_staged_in_the_jobs_bucket():
+    """Read, write and the imagery uploader name one us-east1 object: an
+    upload anywhere else is a file no city ever reads."""
+    import predicted_tree_info as predicted
+    from shared.ingest import staging_gcs_uri, staging_url
+
+    name = predicted.staging_name("USBOS")
+    path = f"trilogy_job_data_us_east1/duckdb/staging/{name}"
+    assert staging_url(name) == f"https://storage.googleapis.com/{path}"
+    assert staging_gcs_uri(name) == f"gs://{path}"
+    uploader = (RAW_DIR.parents[1] / "imagery_model/src/tree_predictions/bulk_predict.py").read_text(encoding="utf-8")
+    assert f'DEFAULT_STAGING = "{staging_gcs_uri(name).rsplit("/", 1)[0]}"' in uploader
+    assert f'PUBLISHED_STAGING_URL = "{staging_url("{code}_predicted_staging.parquet")}"' in uploader
+
+
+def test_other_staged_files_stay_in_the_public_bucket():
+    """The models name these by literal URL."""
+    from shared.ingest import staging_gcs_uri, staging_url
+
+    for name in ("usbos_osm_staging.parquet", "usbos_canopy_height.parquet"):
+        path = f"trilogy_public_models/duckdb/staging/{name}"
+        assert staging_url(name) == f"https://storage.googleapis.com/{path}"
+        assert staging_gcs_uri(name) == f"gs://{path}"
+
+
 def test_the_shared_merge_classes_the_predicted_partition():
     """Without its own class a prediction reads as municipal: it owns its
     cluster, absorbs the city's real inventory row, and its genus wins."""
