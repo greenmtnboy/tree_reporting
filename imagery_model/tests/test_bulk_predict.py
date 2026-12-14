@@ -933,6 +933,7 @@ def test_remint_rewrites_only_the_ids(tmp_path):
                               "--masks", "none"]) == 0
     before = pq.read_table(base).to_pylist()
     after = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
+    before.sort(key=lambda r: [a["latitude"] for a in after].index(r["latitude"]))  # rows move to their map tile
     assert [{**r, "tree_id": None} for r in after] == [{**r, "tree_id": None} for r in before]
     assert [r["tree_id"] for r in after] == [prediction_id("old", "naip2021-old", r["latitude"], r["longitude"])
                                              for r in before]
@@ -942,6 +943,53 @@ def test_remint_rewrites_only_the_ids(tmp_path):
     assert bulk_predict.main(["remint", "--out", str(again), "--city", "USBOS", "--staged",
                               str(out / "usbos_predicted_staging.parquet"), "--masks", "none"]) == 0
     assert pq.read_table(again / "usbos_predicted_staging.parquet").to_pylist() == after
+
+
+def _spread(n=60):
+    """Rows over about 30 km, in no geographic order."""
+    return [base_row(f"pred-{k}", 42.2 + (k * 37 % n) * 0.005, -71.2 + (k * 23 % n) * 0.005) for k in range(n)]
+
+
+def _group_tiles(path):
+    """The map tiles each row group holds rows of."""
+    file = pq.ParquetFile(path)
+    return [set(bulk_predict.table_tiles(file.read_row_group(i)).tolist()) for i in range(file.num_row_groups)]
+
+
+def test_map_tiles_are_the_web_mercator_grid():
+    # tile.openstreetmap.org/13/2478/3030: Boston Common.
+    assert bulk_predict.map_tiles([42.355], [-71.066]).tolist() == [3030 * 8192 + 2478]
+
+
+def test_a_staged_file_holds_one_row_group_per_map_tile(tmp_path):
+    """A town reads the row groups that reach it, so each must be one piece of ground."""
+    target = tmp_path / "staged.parquet"
+    bulk_predict.write_masked(base_table(_spread()), target, [], tmp_path)
+    groups = _group_tiles(target)
+    assert len(groups) > 5 and all(len(tiles) == 1 for tiles in groups)
+    assert len(set.union(*groups)) == len(groups)  # no tile is in two groups
+
+
+@pytest.mark.parametrize("bucket_rows", [7, 2_000_000])
+def test_retile_moves_rows_and_changes_none(tmp_path, bucket_rows):
+    base, target = tmp_path / "base.parquet", tmp_path / "new.parquet"
+    pq.write_table(base_table(_spread(), with_habit=True), base, row_group_size=11)
+    assert bulk_predict.retile_file(base, target, bucket_rows) == 60
+    groups = _group_tiles(target)
+    assert all(len(tiles) == 1 for tiles in groups) and len(set.union(*groups)) == len(groups)
+    by_id = lambda path: sorted(pq.read_table(path).to_pylist(), key=lambda r: r["tree_id"])  # noqa: E731
+    assert by_id(target) == by_id(base)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["base.parquet", "new.parquet"]  # no spill left
+    with pytest.raises(ValueError):
+        bulk_predict.retile_file(base, base)
+
+
+def test_the_retile_step_keeps_the_base(tmp_path):
+    base, out = tmp_path / "staged.parquet", tmp_path / "out"
+    pq.write_table(base_table(_spread()), base)
+    assert bulk_predict.main(["retile", "--out", str(out), "--city", "USBOS", "--staged", str(base)]) == 0
+    assert pq.ParquetFile(out / "usbos_predicted_staging.parquet").metadata.num_rows == 60
+    assert (out / "retile-base.parquet").exists()
 
 
 def test_repo_masks_are_polygons_with_a_reason_and_a_source():

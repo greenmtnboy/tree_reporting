@@ -332,7 +332,12 @@ and only there:
 
 A prediction run and a LIDAR table cover ground, not a city, so a carved town
 reads the metro's staged file for each (`PREDICTED_STAGED_WITH`,
-`CANOPY_STAGED_WITH`) and keeps what falls in its own territory.
+`CANOPY_STAGED_WITH`) and keeps what falls in its own territory. A staged
+prediction file holds one parquet row group per Web Mercator z13 tile (about
+4 km across; `bulk_predict` writes it so), and an ingest fetches only the row
+groups whose coordinates reach its city: Alexandria reads 30 MB of the DC
+area's 1.1 GB. The file stays one object, so an upload replaces a run in one
+step. `bulk_predict retile` rewrites a file that was staged before this.
 
 ## Position correction (`raw/tree_position.preql`)
 

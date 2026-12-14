@@ -106,6 +106,12 @@ Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
     but the masks applied; ``upload`` then stages it.  For moving a city off
     the old hashed ids without predicting again.
 
+``retile``
+    Rewrites a staged file (``--staged``, default the published one) with one
+    row group per map tile (``TILE_ZOOM``), the same rows and ids.  Every step
+    here writes that layout; this is for a file that was staged before it, or
+    put together by hand.  ``upload`` then stages it.
+
 ``overview``
     Writes ``<out>/overview.json`` for the reviewer's map: every planned
     tile's footprint and state, every detection (score, genus, and whether a
@@ -634,6 +640,100 @@ def conform_staged(table):
 
 
 # ---------------------------------------------------------------------------
+# Tiles
+# ---------------------------------------------------------------------------
+
+# A staged file holds one row group per Web Mercator tile at this zoom, about
+# 4 km across in the US: at most ~200,000 trees, under 10 MB.  Every city that
+# reads a metro's file fetches only the row groups whose coordinates reach it
+# (data/raw/predicted_tree_info.py, may_reach), so the groups have to be ground.
+TILE_ZOOM = 13
+# retile reads this many rows into memory at a time.
+RETILE_BUCKET_ROWS = 2_000_000
+
+
+def map_tiles(latitudes, longitudes, zoom: int = TILE_ZOOM):
+    """The Web Mercator tile of each position, as one int64: row, then column."""
+    import numpy as np
+
+    n = 1 << zoom
+    lat = np.radians(np.clip(np.asarray(latitudes, dtype=float), -_MERCATOR_MAX_LAT, _MERCATOR_MAX_LAT))
+    x = (np.asarray(longitudes, dtype=float) + 180.0) / 360.0 * n
+    y = (1.0 - np.arcsinh(np.tan(lat)) / np.pi) / 2.0 * n
+    x, y = (np.clip(np.floor(v), 0, n - 1).astype(np.int64) for v in (x, y))
+    return y * n + x
+
+
+def table_tiles(table):
+    return map_tiles(table.column("latitude").to_numpy(), table.column("longitude").to_numpy())
+
+
+def staged_writer(target: Path):
+    import pyarrow.parquet as pq
+
+    return pq.ParquetWriter(target, staged_schema(), compression="zstd")
+
+
+def write_tiles(writer, table) -> None:
+    """Append *table* to *writer*, one row group per map tile, rows by id in each
+    (an id ends in its z28 cell, so neighbours stay together)."""
+    import numpy as np
+    import pyarrow as pa
+
+    table = conform_staged(table)
+    tiles = table_tiles(table)
+    order = np.argsort(tiles, kind="stable")
+    cuts = np.flatnonzero(np.diff(tiles[order])) + 1
+    for rows in np.split(order, cuts):
+        if len(rows):
+            group = table.take(pa.array(rows)).sort_by("tree_id")
+            writer.write_table(group, row_group_size=len(group))
+
+
+def retile_file(source: Path, target: Path, bucket_rows: int = RETILE_BUCKET_ROWS) -> int:
+    """Rewrite the staged file *source* as *target*, one row group per map tile,
+    without holding it: the rows go to one spill file per run of tiles first."""
+    import tempfile
+
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    if target.resolve() == source.resolve():
+        raise ValueError(f"{target} is the file being read")
+    total = 0
+    with tempfile.TemporaryDirectory(dir=target.parent) as spill, pq.ParquetFile(source) as staged:
+        counts: dict[int, int] = {}
+        for batch in staged.iter_batches(columns=["latitude", "longitude"]):
+            for tile, rows in zip(*np.unique(table_tiles(batch), return_counts=True)):
+                counts[int(tile)] = counts.get(int(tile), 0) + int(rows)
+        # Whole tiles to a bucket, in tile order, so a tile is never in two.
+        tiles = np.array(sorted(counts), dtype=np.int64)
+        before = np.cumsum([0] + [counts[int(t)] for t in tiles])[:-1]
+        bucket_of = before // bucket_rows
+        buckets = [Path(spill) / f"{b}.parquet" for b in np.unique(bucket_of)]
+        index = {int(b): k for k, b in enumerate(np.unique(bucket_of))}
+        writers = [pq.ParquetWriter(path, staged_schema()) for path in buckets]
+        try:
+            for batch in staged.iter_batches(batch_size=500_000):
+                table = conform_staged(pa.Table.from_batches([batch]))
+                own = bucket_of[np.searchsorted(tiles, table_tiles(table))]
+                for b in np.unique(own):
+                    writers[index[int(b)]].write_table(table.filter(pa.array(own == b)))
+        finally:
+            for writer in writers:
+                writer.close()
+        with staged_writer(target) as writer:
+            for path in buckets:
+                table = pq.read_table(path)
+                write_tiles(writer, table)
+                total += len(table)
+        if total != staged.metadata.num_rows:
+            raise RuntimeError(f"{source} has {staged.metadata.num_rows} rows, {total} were written")
+    return total
+
+
+# ---------------------------------------------------------------------------
 # Patching
 # ---------------------------------------------------------------------------
 
@@ -743,14 +843,13 @@ def write_masked(table, target: Path, masks: list[dict[str, Any]], out: Path) ->
     """Write *table* minus the masked rows to *target*, every id minted from its
     row (mint_ids: a base from before the current id format is re-minted, and a
     collision refuses the file); the counts go to <out>/mask.json."""
-    import pyarrow.parquet as pq
-
     table, dropped = apply_masks(table, masks)
     try:
         table = mint_ids(table)
     except DuplicatePredictionIds as error:
         raise SystemExit(str(error)) from error
-    pq.write_table(table, target)
+    with staged_writer(target) as writer:
+        write_tiles(writer, table)
     (out / "mask.json").write_text(json.dumps({"dropped": dropped, "rows": len(table)}, indent=1) + "\n",
                                    encoding="utf-8")
     if masks:
@@ -1295,6 +1394,22 @@ def remint(args: argparse.Namespace) -> int:
     return restage(args, require_masks=False, base_name="remint-base.parquet")
 
 
+def retile(args: argparse.Namespace) -> int:
+    """Rewrite a staged file as it is, one row group per map tile: moves a file
+    written before the tiles to the current layout.  Same rows, same ids, no
+    masks; ``upload`` then stages it."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    city = args.city.upper()
+    source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.staged == "published" else args.staged
+    base_path = out / "retile-base.parquet"
+    fetch_base(source, base_path)
+    target = out / f"{city.lower()}_predicted_staging.parquet"
+    rows = retile_file(base_path, target)
+    print(f"{city}: {rows} rows of {source} -> {target} (base kept at {base_path})", file=sys.stderr)
+    return 0
+
+
 def restage(args: argparse.Namespace, *, require_masks: bool, base_name: str) -> int:
     import pyarrow.parquet as pq
 
@@ -1568,6 +1683,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="the staged parquet to mask: a path, a URL, or 'published' (default)")
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
+    p = sub.add_parser("retile", help="rewrite a staged file with one row group per map tile")
+    p.add_argument("--city", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--staged", default="published", metavar="PARQUET",
+                   help="the staged file: a path, a URL, or 'published' (default)")
+
     p = sub.add_parser("remint", help="rewrite a staged file with every id in the current format")
     p.add_argument("--out", required=True)
     p.add_argument("--city", required=True)
@@ -1597,7 +1718,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     return {
-        "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "remint": remint,
+        "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "remint": remint, "retile": retile,
         "overview": overview,
         "sync": sync, "run-bundle": run_bundle, "upload": upload,
     }[args.step](args)
