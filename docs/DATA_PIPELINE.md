@@ -318,11 +318,16 @@ and only there:
   in `shared/osm.py`); the model's read of the staged extract filters by the
   envelope only (`tools/sync_osm_territory.py`). No model carries a polygon.
   After changing a boundary file, force the town's `osm-{code}` job.
-- **A worker reads the polygons from one parquet**, not the files: the cloud
+- **A worker reads the polygons from one parquet per country**, not the files: the cloud
   bundle excludes `raw/boundaries/*` (a polygon is tens of kilobytes and the
   sync caps its body), and `tools/publish_boundaries.py --publish` uploads
-  them under their content hash and names it in `shared/boundary.py`
-  (`BOUNDARY_PARQUET`). `test_the_published_boundaries_are_the_files` fails
+  them under their content hash and names them in `shared/boundary.py`
+  (`BOUNDARY_PARQUETS`, with the cities each holds). Every ingest and probe
+  is its own process, so a read here is paid hundreds of times a day: which
+  cities are polygons and whose envelopes meet is answered from the bundle,
+  and a polygon is two ranged requests (the country's footer, then the city's
+  own row group). Ask `has_boundary`, never `city_boundary(...) is None`, when
+  the polygon itself is not wanted. `test_the_published_boundaries_are_the_files` fails
   until a new or edited file is published.
 
 A prediction run and a LIDAR table cover ground, not a city, so a carved town

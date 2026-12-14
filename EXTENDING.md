@@ -231,9 +231,9 @@ national line from PDOK (CC BY 4.0) instead. The file is the whole registration
 - the town's OSM extract keeps only the nodes inside the polygon, and
   `tools/sync_osm_territory.py` writes the envelope into its model's OSM
   `where` (no model carries a polygon);
-- **publish it**: `uv run tools/publish_boundaries.py --publish` uploads every
-  boundary file as one parquet named by their hash and writes that name into
-  `shared/boundary.py`. The files never reach a worker (the cloud bundle
+- **publish it**: `uv run tools/publish_boundaries.py --publish` uploads each
+  country's boundary files as one parquet named by their hash and writes the
+  names into `shared/boundary.py`. The files never reach a worker (the cloud bundle
   excludes them), so an unpublished boundary is a town the cloud does not
   know; `test_the_published_boundaries_are_the_files` catches it.
 

@@ -254,7 +254,7 @@ exclude = [
     # CSV's content hash, so the 178 KB source never needs to reach a worker.
     "raw/crown_width_coefficients.csv",
     # The towns' boundary files: tens of kilobytes a town, read by a worker
-    # from the parquet `tools/publish_boundaries.py` uploads under their hash
+    # from the parquets `tools/publish_boundaries.py` uploads under their hash
     # (shared/boundary.py).  A file shipped here would be read instead.
     "raw/boundaries/*",
 ]
