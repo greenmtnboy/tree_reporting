@@ -31,7 +31,7 @@ import pyarrow as pa
 from shared import city_registry
 from trilogy.io import ContractError, Filter, run
 
-from shared.boundary import boundary_codes, city_boundary
+from shared.boundary import boundary_codes, city_boundary, has_boundary
 from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor
 
 if TYPE_CHECKING:
@@ -3363,6 +3363,14 @@ def city_territory(city_code: str) -> tuple[Box, ...]:
     return CITY_TERRITORY[city_code]
 
 
+def _envelope(polygon_town: str) -> Box:
+    """A polygon town's one rectangle: its boundary's box rounded outward to
+    4 dp (`test_a_polygon_towns_rectangle_is_its_boundarys_envelope`).  Asked
+    in place of `city_boundary(...).box`, which on a worker is a download."""
+    (box,) = CITY_TERRITORY[polygon_town]
+    return box
+
+
 @lru_cache(maxsize=None)
 def carved_out_of(city_code: str) -> tuple[str, ...]:
     """The polygon towns whose ground is taken out of *city_code*'s rectangles.
@@ -3370,15 +3378,16 @@ def carved_out_of(city_code: str) -> tuple[str, ...]:
     Derived, not declared: every city with a boundary file whose envelope
     reaches into one of this city's boxes.  A polygon town carves nothing
     itself -- its neighbours are polygons of the same tessellation, which
-    already meet without overlapping.
+    already meet without overlapping.  The envelope is the town's own
+    CITY_TERRITORY box, so this reads no polygon.
     """
-    if city_boundary(city_code) is not None:
+    if has_boundary(city_code):
         return ()
     return tuple(
         other
         for other in boundary_codes()
         if other in CITY_TERRITORY
-        and any(boxes_intersect(box, city_boundary(other).box) for box in CITY_TERRITORY[city_code])
+        and any(boxes_intersect(box, _envelope(other)) for box in CITY_TERRITORY[city_code])
     )
 
 
@@ -3413,13 +3422,12 @@ def territory_family(city_code: str) -> tuple[str, ...]:
 def _interlocked_with(city_code: str) -> frozenset[str]:
     neighbours = set(carved_out_of(city_code))
     neighbours.update(code for code in CITY_TERRITORY if city_code in carved_out_of(code))
-    boundary = city_boundary(city_code)
-    if boundary is not None:
+    if has_boundary(city_code):
         neighbours.update(
             other
             for other in boundary_codes()
             if other != city_code and other in CITY_TERRITORY
-            and boxes_intersect(boundary.box, city_boundary(other).box)
+            and boxes_intersect(_envelope(city_code), _envelope(other))
         )
     return frozenset(neighbours)
 
@@ -3744,7 +3752,7 @@ def clip_to_polygon_territory(table: pa.Table, city: str = "", city_code: str = 
     publishes it once.  The price is the tree one town maintains a few metres
     past its line that the neighbour does not record, logged here by count.
     """
-    if city_boundary(city_code) is None and not carved_out_of(city_code):
+    if not has_boundary(city_code) and not carved_out_of(city_code):
         return table
     inside = pa.array(
         [

@@ -401,15 +401,76 @@ def test_the_territory_reaches_the_composed_osm_partition(code):
 
 
 def test_the_published_boundaries_are_the_files():
-    """A worker reads the parquet BOUNDARY_PARQUET names, not the files (the
-    bundle excludes them); the name is the files' hash, so a boundary added
-    or edited without `tools/publish_boundaries.py --publish` fails here."""
-    from shared.boundary import BOUNDARY_PARQUET, published_boundary_name
+    """A worker reads the parquets BOUNDARY_PARQUETS names, not the files (the
+    bundle excludes them); each name is its country's files' hash, so a
+    boundary added or edited without `tools/publish_boundaries.py --publish`
+    fails here."""
+    from shared.boundary import BOUNDARY_PARQUETS, published_boundary_parquets
 
-    assert BOUNDARY_PARQUET == published_boundary_name(), (
-        "shared/boundary.py names a boundary parquet that is not boundaries/*.json; "
+    assert BOUNDARY_PARQUETS == published_boundary_parquets(), (
+        "shared/boundary.py names boundary parquets that are not boundaries/*.json; "
         "run `uv run tools/publish_boundaries.py --publish` from data/raw"
     )
+
+
+@pytest.fixture
+def worker(monkeypatch, tmp_path):
+    """shared.boundary as a cloud worker has it: no boundary files, and a
+    bucket (here a directory) that answers ranged requests.  Yields the
+    requests made, as (parquet, bytes returned)."""
+    from shared import boundary, ingest
+    from tools.publish_boundaries import write_country
+
+    files = boundary.boundary_files_by_country()
+    for country, (name, _) in boundary.BOUNDARY_PARQUETS.items():
+        write_country(files[country], tmp_path / name)
+    requests: list[tuple[str, int]] = []
+
+    def get_range(url: str, span: str) -> tuple[int, bytes]:
+        name = url.rsplit("/", 1)[1]
+        data = (tmp_path / name).read_bytes()
+        first, last = span.split("-")
+        start = int(first) if first else max(0, len(data) - int(last))
+        part = data[start : int(last) + 1 if first else None]
+        requests.append((name, len(part)))
+        return start, part
+
+    cached = (
+        boundary._codes, boundary.city_boundary, boundary._published_country,
+        ingest.carved_out_of, ingest.territory_family, ingest._interlocked_with,
+    )
+    monkeypatch.setattr(boundary, "BOUNDARY_DIR", tmp_path / "boundaries")
+    monkeypatch.setattr(boundary, "_get_range", get_range)
+    for function in cached:
+        function.cache_clear()
+    yield requests
+    for function in cached:
+        function.cache_clear()
+
+
+def test_a_worker_reads_the_polygons_the_files_hold(worker):
+    from shared.boundary import boundary_feature, rings_of
+
+    assert boundary_codes() == POLYGON_TOWNS
+    for code in POLYGON_TOWNS:
+        path = RAW_DIR / "boundaries" / f"{code.lower()}.json"
+        assert city_boundary(code).rings == rings_of(boundary_feature(path)["geometry"]), code
+
+
+def test_a_worker_downloads_only_the_polygon_it_asks_about(worker):
+    """Every ingest and probe is its own process and the polygons are read
+    hundreds of times a day, so a question about boxes or about which cities
+    are polygons reads nothing, and one about a city reads that city."""
+    assert len(territory_family("NLAMS")) > 300
+    assert carved_out_of("USSEA") == () and city_boundary("AUMEL") is None
+    assert not in_city_territory("AUMEL", 0.0, 0.0)
+    assert worker == []
+
+    from shared.boundary import BOUNDARY_PARQUETS, FOOTER_BYTES
+
+    assert in_city_territory("NLAMS", 52.3731, 4.8926)
+    assert {name for name, _ in worker} == {BOUNDARY_PARQUETS["NL"][0]}
+    assert len(worker) <= 2 and sum(size for _, size in worker) < FOOTER_BYTES + 64 * 1024, worker
 
 
 def test_osm_cities_are_every_city_with_a_staged_extract():

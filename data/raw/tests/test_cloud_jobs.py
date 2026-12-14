@@ -735,9 +735,9 @@ def test_workspace_bundle_fits_the_api_with_headroom():
 
 def test_no_boundary_file_ships_in_the_bundle():
     """Every town's polygon is tens of kilobytes and the sync caps its body,
-    so a worker reads the one published parquet instead (shared/boundary.py,
+    so a worker reads the published parquets instead (shared/boundary.py,
     `test_the_published_boundaries_are_the_files`).  A file that shipped would
-    also be read in place of the parquet: a worker with some files and not
+    also be read in place of the parquets: a worker with some files and not
     others would see only those towns."""
     from shared.boundary import boundary_files
 
