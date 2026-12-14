@@ -455,7 +455,7 @@ name = "urban-tree-world-blocks"
 entrypoint = "world_tree_blocks.preql"
 operation = "run"
 schedule = "0 0 6 * * *"
-timeout_seconds = 1800
+timeout_seconds = 3600
 memory_mb = 4096
 
 # The dashboard summary: tree counts at (city, species), the grain most of
@@ -11796,8 +11796,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
 schedule = "0 45 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-usaco"
@@ -11895,8 +11897,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
 schedule = "0 40 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-usbel"
@@ -12275,8 +12279,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USFFX`.
 schedule = "0 20 16 * * TUE,FRI"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-usfmt"
@@ -12363,8 +12369,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USHWC`.
 schedule = "0 50 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-uslan"
@@ -12482,8 +12490,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
 schedule = "0 35 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-usmhd"
@@ -12526,8 +12536,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USMRN`.
 schedule = "0 55 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-usmrs"
@@ -12733,8 +12745,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
 schedule = "0 40 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-usphl"
@@ -13020,8 +13034,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USSMQ`.
 schedule = "0 0 12 * * SUN,WED"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# The ingest downloads San Francisco's whole staged file, 630 MB with the Bay
+# counties in it, to keep the rows inside San Mateo.
+memory_mb = 4096
 
 [[cloud.job]]
 key = "city-ussmt"
@@ -13031,8 +13047,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USSMT`.
 schedule = "0 57 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-ussom"
@@ -24200,7 +24218,7 @@ entrypoint = "raw/usaac/anne_arundel_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 45 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-usaco"
@@ -24281,7 +24299,7 @@ entrypoint = "raw/usbco/baltimore_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-usbel"
@@ -24587,7 +24605,7 @@ entrypoint = "raw/usffx/fairfax_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 20 16 * * TUE,FRI"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-usfmt"
@@ -24659,7 +24677,7 @@ entrypoint = "raw/ushwc/howard_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 50 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-uslan"
@@ -24758,7 +24776,7 @@ entrypoint = "raw/usmgc/montgomery_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 35 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-usmhd"
@@ -24794,7 +24812,7 @@ entrypoint = "raw/usmrn/marin_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 55 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-usmrs"
@@ -24965,7 +24983,7 @@ entrypoint = "raw/uspgc/prince_georges_tree_derived.preql"
 operation = "refresh"
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-usphl"
@@ -25199,7 +25217,7 @@ entrypoint = "raw/ussmq/sanmateo_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 4096
 
 [[cloud.job]]
 key = "derived-ussmt"
@@ -25208,7 +25226,7 @@ entrypoint = "raw/ussmt/sanmateo_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 57 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-ussom"

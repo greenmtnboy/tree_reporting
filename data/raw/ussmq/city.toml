@@ -35,11 +35,15 @@ url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 0 12 * * SUN,WED"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+memory_mb = 4096
 schedule_note = """
 Starts in the twice-weekly tier, placed the day after this city's OSM
 extract. Measure before moving it: `portal_cadence.py --record --city USSMQ`.
+"""
+memory_mb_note = """
+The ingest downloads San Francisco's whole staged file, 630 MB with the Bay
+counties in it, to keep the rows inside San Mateo.
 """
 
 [jobs.osm]
