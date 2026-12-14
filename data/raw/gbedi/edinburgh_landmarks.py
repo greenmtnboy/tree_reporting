@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Edinburgh's nationally designated heritage: listed buildings, scheduled
 monuments and gardens and designed landscapes.
@@ -44,10 +44,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt
-from shared.ingest import emit, get_json_with_retry, make_point_wkt
+from shared.ingest import get_json_with_retry, make_point_wkt
 
 HES = "https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer"
 LISTED = FeatureLayer(f"{HES}/0", timeout=180)
@@ -209,4 +210,4 @@ def build() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

@@ -7,7 +7,8 @@ import pyarrow as pa
 RAW_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAW_DIR))
 
-from shared.ingest import UNKNOWN_SPECIES  # noqa: E402
+from shared.ingest import UNKNOWN_SPECIES, pushdown_equals  # noqa: E402
+from trilogy.io import Filter, run  # noqa: E402
 SPEC = importlib.util.spec_from_file_location(
     "community_tree_info", RAW_DIR / "community_tree_info.py"
 )
@@ -98,48 +99,52 @@ def test_records_to_table_keeps_unidentified_approved_trees():
 # Pushdown filters
 # ---------------------------------------------------------------------------
 
-def test_parse_pushdown_filters_reads_key_value_pairs():
-    assert community.parse_pushdown_filters(["--filter", "city=USTEM"]) == {
-        "city": "USTEM"
-    }
+def city(value: str) -> tuple[Filter, ...]:
+    return (Filter.parse(f"city={value}"),)
 
 
-def test_parse_pushdown_filters_ignores_noise():
-    """An unrecognised or malformed filter must not raise: the SQL predicate
-    Trilogy generates alongside it still filters the rows."""
-    assert community.parse_pushdown_filters([]) == {}
-    assert community.parse_pushdown_filters(["--filter"]) == {}
-    assert community.parse_pushdown_filters(["--filter", "novalue"]) == {}
-    assert community.parse_pushdown_filters(["--other", "x=1"]) == {}
-    assert community.parse_pushdown_filters(
-        ["--filter", "city=USBOS", "--filter", "unknown_key=whatever"]
-    ) == {"city": "USBOS", "unknown_key": "whatever"}
+def test_pushdown_equals_reads_the_city_filter():
+    assert pushdown_equals(city("USTEM"), "city") == "USTEM"
+    assert pushdown_equals((), "city") is None
 
 
-def test_main_filters_records_to_the_pushed_city(monkeypatch):
-    records = [
-        {"treeId": "a", "city": "USBOS", "species": "Acer rubrum",
-         "latitude": 42.36, "longitude": -71.06},
-        {"treeId": "b", "city": "USTEM", "species": "Olea europaea",
-         "latitude": 33.42, "longitude": -111.94},
-    ]
-    monkeypatch.setattr(community, "load_published_records", lambda: records)
-    emitted = {}
-    monkeypatch.setattr(community, "emit", lambda t: emitted.update(table=t))
-
-    community.main(["--filter", "city=USTEM"])
-    assert emitted["table"].column("city").to_pylist() == ["USTEM"]
-
-    community.main([])
-    assert sorted(emitted["table"].column("city").to_pylist()) == ["USBOS", "USTEM"]
+def test_pushdown_equals_ignores_other_filters():
+    """An unrecognised filter must not raise: the SQL predicate Trilogy
+    generates alongside it still filters the rows."""
+    assert pushdown_equals((Filter.parse("unknown_key=whatever"),), "city") is None
+    assert pushdown_equals((Filter.parse("city!=USBOS"),), "city") is None
+    assert pushdown_equals(
+        (Filter.parse("unknown_key=whatever"), *city("USBOS")), "city"
+    ) == "USBOS"
 
 
-def test_main_city_filter_is_case_insensitive(monkeypatch):
+RECORDS = [
+    {"treeId": "a", "city": "USBOS", "species": "Acer rubrum",
+     "latitude": 42.36, "longitude": -71.06},
+    {"treeId": "b", "city": "USTEM", "species": "Olea europaea",
+     "latitude": 33.42, "longitude": -111.94},
+]
+
+
+def test_source_filters_records_to_the_pushed_city(monkeypatch):
+    monkeypatch.setattr(community, "load_published_records", lambda: RECORDS)
+
+    assert community.tree_info(city("USTEM")).column("city").to_pylist() == ["USTEM"]
+    assert sorted(community.tree_info().column("city").to_pylist()) == ["USBOS", "USTEM"]
+
+
+def test_source_city_filter_is_case_insensitive(monkeypatch):
     records = [{"treeId": "a", "city": "usbos", "species": "Acer rubrum",
                 "latitude": 42.36, "longitude": -71.06}]
     monkeypatch.setattr(community, "load_published_records", lambda: records)
-    emitted = {}
-    monkeypatch.setattr(community, "emit", lambda t: emitted.update(table=t))
 
-    community.main(["--filter", "city=USBOS"])
-    assert emitted["table"].num_rows == 1
+    assert community.tree_info(city("USBOS")).num_rows == 1
+
+
+def test_run_hands_the_pushed_filter_to_the_source(monkeypatch, capsysbinary):
+    """The plain `--filter city=USTEM` Trilogy sends a contract-1 script."""
+    monkeypatch.setattr(community, "load_published_records", lambda: RECORDS)
+
+    assert run(community.tree_info, argv=["--filter", "city=USTEM"]) == 0
+    table = pa.ipc.open_stream(capsysbinary.readouterr().out).read_all()
+    assert table.column("city").to_pylist() == ["USTEM"]

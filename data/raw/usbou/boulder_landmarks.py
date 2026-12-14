@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Boulder, CO's individually designated historic landmarks.
 
@@ -42,10 +42,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
-from shared.ingest import emit
 
 LAYER = FeatureLayer(
     "https://gis.bouldercolorado.gov/ags_svr1/rest/services/plan/HistoricLandmarks/MapServer/0"
@@ -118,7 +118,7 @@ def build(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features = [
         feature
         for page in iter_features(
@@ -126,4 +126,8 @@ if __name__ == "__main__":
         )
         for feature in page
     ]
-    emit(build(features))
+    return build(features)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

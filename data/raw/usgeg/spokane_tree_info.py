@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Spokane, WA's tree inventory, from the City of Spokane's ArcGIS Online.
 
@@ -77,6 +77,7 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
@@ -84,7 +85,6 @@ from shared.ingest import (
     coordinate_key,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -695,11 +695,15 @@ def check_decoding(table: pa.Table) -> None:
         )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, keep=keep, label="Spokane OpenData")
     print(f"Spokane: dropped non-tree rows {DROPPED}", file=sys.stderr)
     table = drop_stacked_coordinates(table, label="Spokane OpenData")
     check_decoding(table)
     table = validate_coordinates(table, city="Spokane", city_code="USGEG")
     table = enforce_tree_schema(table, city="Spokane", data_source="SPOKANE_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

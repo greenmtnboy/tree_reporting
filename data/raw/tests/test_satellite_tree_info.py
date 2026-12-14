@@ -10,6 +10,7 @@ RAW_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAW_DIR))
 
 from shared.ingest import UNKNOWN_SPECIES  # noqa: E402
+from trilogy.io import Filter  # noqa: E402
 
 SPEC = importlib.util.spec_from_file_location(
     "satellite_tree_info", RAW_DIR / "satellite_tree_info.py"
@@ -129,20 +130,15 @@ def test_a_linked_duplicate_is_published_where_it_was_exported():
     assert row["data_source"] == "SATELLITE_USSFO"
 
 
-def test_main_filters_records_to_the_pushed_city(monkeypatch):
+def test_source_filters_records_to_the_pushed_city(monkeypatch):
     records = [
         record(treeId="a", city="USBOS", latitude=42.36, longitude=-71.06),
         record(treeId="b", city="USSFO"),
     ]
     monkeypatch.setattr(satellite, "load_published_records", lambda: records)
-    emitted = {}
-    monkeypatch.setattr(satellite, "emit", lambda t: emitted.update(table=t))
-
-    satellite.main(["--filter", "city=usbos"])
-    assert emitted["table"].column("city").to_pylist() == ["USBOS"]
-
-    satellite.main([])
-    assert sorted(emitted["table"].column("city").to_pylist()) == ["USBOS", "USSFO"]
+    usbos = satellite.tree_info((Filter.parse("city=usbos"),))
+    assert usbos.column("city").to_pylist() == ["USBOS"]
+    assert sorted(satellite.tree_info().column("city").to_pylist()) == ["USBOS", "USSFO"]
 
 
 def test_probe_defaults_every_wired_city_to_the_epoch(monkeypatch):

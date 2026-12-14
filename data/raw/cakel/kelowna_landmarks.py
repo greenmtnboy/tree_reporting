@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Kelowna's heritage registry.
 
@@ -50,10 +50,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
-from shared.ingest import emit
 
 LAYER = FeatureLayer(
     "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/"
@@ -117,7 +117,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features: list[dict] = []
     # Ordered by the register's own key rather than the default OBJECTID:
     # this layer reports `objectIdField: null` and its OBJECTID repeats, so it
@@ -133,4 +133,8 @@ if __name__ == "__main__":
         order_by="KID,BLDG_NAME",
     ):
         features.extend(page)
-    emit(transform(features))
+    return transform(features)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

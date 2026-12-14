@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Eindhoven's landmarks: its municipal and national monuments.
 
@@ -59,9 +59,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, get_json_with_retry
+from shared.ingest import get_json_with_retry
 from shared.rce import rce_box_features
 from shared.platforms.wfs import geojson_to_wkt
 
@@ -324,7 +325,7 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     counts: Counter = Counter()
     records = read_municipal(counts) + read_national(counts)
     if not records:
@@ -339,4 +340,8 @@ if __name__ == "__main__":
             suffix = r["address"] if r["address"] and by_address[(r["name"], r["address"])] == 1 else r["register_number"]
             r["name"] = f"{r['name']}, {suffix}"
     print("Eindhoven monuments: " + ", ".join(f"{k} {v}" for k, v in counts.items()), file=sys.stderr)
-    emit(transform(records))
+    return transform(records)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy", "tzdata"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580", "tzdata"]
 # ///
 """Launceston, TAS's council tree inventory.
 
@@ -63,6 +63,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -73,7 +74,6 @@ from shared.platforms.arcgis import (
 )
 from shared.ingest import (
     UNKNOWN_CONIFER_SPECIES,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -219,7 +219,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Launceston OpenData")
     print(
         f"Launceston ingest: dropped {COUNTS.not_standing} inactive/proposed rows, "
@@ -231,4 +231,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Launceston", data_source="LAUNCESTON_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

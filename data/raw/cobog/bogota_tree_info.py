@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Bogotá's urban tree census (Arbolado Urbano), from the Jardín Botánico's geoportal.
 
@@ -64,11 +64,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, coded_value_domain, iter_attributes
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -152,7 +152,7 @@ def make_transform(localidad_names: dict[str, str]):
     return transform
 
 
-def main() -> None:
+def main() -> pa.Table:
     localidad_names = coded_value_domain(LAYER, "Codigo_Localidad")
     table = stream_to_table(
         iter_attributes(LAYER, out_fields=OUT_FIELDS, order_by="OBJECTID"),
@@ -161,8 +161,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Bogotá", city_code="COBOG")
     table = enforce_tree_schema(table, city="Bogotá", data_source="BOGOTA_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

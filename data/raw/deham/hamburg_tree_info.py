@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Hamburg's street-tree cadastre (Straßenbaumkataster), from the city's WFS.
 
@@ -58,11 +58,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     get_with_retry,
@@ -229,7 +229,7 @@ def make_transform(counts: dict[str, int]):
     return transform
 
 
-def main() -> None:
+def main() -> pa.Table:
     expected = feature_count()
     counts = {"read": 0, "unusable": 0, "bad_number": 0}
     table = stream_to_table(
@@ -253,8 +253,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Hamburg", city_code="DEHAM")
     table = enforce_tree_schema(table, city="Hamburg", data_source="HAMBURG_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

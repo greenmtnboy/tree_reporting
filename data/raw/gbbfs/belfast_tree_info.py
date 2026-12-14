@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Belfast's council trees, from Belfast City Council's own open-data export.
 
@@ -65,6 +65,7 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
@@ -74,7 +75,6 @@ from shared.ingest import (
     coordinate_key,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     iter_csv_row_chunks,
     stream_to_table,
@@ -212,7 +212,7 @@ def check_parsing() -> None:
             )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, keep=keep, label="Belfast OpenData")
     print(f"Belfast: dropped {DROPPED}; unreadable numbers {UNPARSED}", file=sys.stderr)
     check_parsing()
@@ -221,4 +221,8 @@ if __name__ == "__main__":
         table, label="Belfast OpenData", identical=("species", "diameter_at_breast_height")
     )
     table = enforce_tree_schema(table, city="Belfast", data_source="BELFAST_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Toronto's Places of Interest and Attractions.
 
@@ -31,10 +31,11 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, iter_datastore_rows, point_lon_lat
-from shared.ingest import emit, make_point_wkt
+from shared.ingest import make_point_wkt
 
 RESOURCE = CkanResource(
     "ckan0.cf.opendata.inter.prod-toronto.ca",
@@ -98,8 +99,12 @@ def transform(rows: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     rows: list[dict] = []
     for page in iter_datastore_rows(RESOURCE, fields=FIELDS):
         rows.extend(page)
-    emit(transform(rows))
+    return transform(rows)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

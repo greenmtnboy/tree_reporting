@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import sys
@@ -9,8 +9,9 @@ import requests
 import pyarrow as pa
 from datetime import date, timezone, datetime
 from pathlib import Path
+from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, enforce_tree_schema, normalize_species, validate_coordinates
+from shared.ingest import enforce_tree_schema, normalize_species, validate_coordinates
 
 BASE_URL = "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/34/query"
 PAGE_SIZE = 100_000
@@ -133,9 +134,13 @@ def build_table(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     records = fetch_all()
     table = build_table(records)
     table = validate_coordinates(table, city="Arboretum", city_code="USBOS")
     table = enforce_tree_schema(table, city="Arboretum", data_source="ARNOLD_ARBORETUM")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Oakland's public tree inventory, from Oakland Public Works' Park & Tree Services.
 
@@ -53,13 +53,13 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     DEAD_SPECIES,
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     normalize_species,
@@ -175,7 +175,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     oakland = Oakland()
     table = stream_to_table(
         iter_row_chunks(), oakland, keep=oakland.keep, label="Oakland OpenData"
@@ -183,4 +183,8 @@ if __name__ == "__main__":
     oakland.report()
     table = validate_coordinates(table, city="Oakland", city_code="USOAK")
     table = enforce_tree_schema(table, city="Oakland", data_source="OAKLAND_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

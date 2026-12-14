@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Bern's landmarks: the city's sights and the Bauinventar's building ensembles.
 
@@ -39,9 +39,9 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
 
 SIGHTS = FeatureLayer(
@@ -126,12 +126,12 @@ def read_groups(rows: dict[str, list]) -> int:
     return kept
 
 
-def main() -> None:
+def main() -> pa.Table:
     rows: dict[str, list] = {c: [] for c in COLUMNS}
     read_sights(rows)
     read_groups(rows)
     n = len(rows["landmark_id"])
-    emit(
+    return (
         pa.table(
             {
                 "landmark_id": pa.array(rows["landmark_id"], type=pa.string()),
@@ -146,4 +146,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

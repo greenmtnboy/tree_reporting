@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """San José, CA's street tree inventory, from the city's own ArcGIS Server.
 
@@ -81,6 +81,7 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -90,7 +91,6 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     stream_to_table,
@@ -204,7 +204,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     san_jose = SanJose()
     table = stream_to_table(
         iter_row_chunks(), san_jose, keep=san_jose.keep, label="San Jose OpenData"
@@ -212,4 +212,8 @@ if __name__ == "__main__":
     san_jose.report()
     table = validate_coordinates(table, city="San Jose", city_code="USSJC")
     table = enforce_tree_schema(table, city="San Jose", data_source="SANJOSE_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

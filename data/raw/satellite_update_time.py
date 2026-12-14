@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 
 """Emit the newest published satellite-tree timestamp per city for freshness.
@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -84,16 +85,18 @@ def with_family(by_city: dict[str, datetime]) -> dict[str, datetime]:
     }
 
 
-def emit_timestamps(by_city: dict[str, datetime]) -> None:
-    table = pa.table(
+def timestamps_table(by_city: dict[str, datetime]) -> pa.Table:
+    return pa.table(
         {
             column_for(code): pa.array([by_city[code]], type=pa.timestamp("us", tz="UTC"))
             for code in sorted(by_city)
         }
     )
-    with pa.ipc.new_stream(sys.stdout.buffer, table.schema) as writer:
-        writer.write_table(table)
+
+
+def update_time() -> pa.Table:
+    return timestamps_table(fetch_published_at_by_city())
 
 
 if __name__ == "__main__":
-    emit_timestamps(fetch_published_at_by_city())
+    raise SystemExit(run(update_time))

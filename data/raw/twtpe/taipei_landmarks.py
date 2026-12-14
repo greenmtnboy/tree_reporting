@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Taipei's designated monuments (古蹟) and registered historic buildings (歷史建築).
 
@@ -33,9 +33,10 @@ import urllib.request
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import UpstreamUnavailable, _retry, emit, make_point_wkt
+from shared.ingest import UpstreamUnavailable, _retry, make_point_wkt
 
 MONUMENTS = "https://data.boch.gov.tw/opendata/v2/assetsCase/1.1.json"
 HISTORIC_BUILDINGS = "https://data.boch.gov.tw/opendata/v2/assetsCase/1.2.json"
@@ -139,7 +140,11 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     records = read_register(MONUMENTS, "古蹟", "Taiwan heritage register (monuments)")
     records += read_register(HISTORIC_BUILDINGS, "歷史建築", "Taiwan heritage register (historic buildings)")
-    emit(transform(records))
+    return transform(records)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

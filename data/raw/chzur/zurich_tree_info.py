@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Zürich's tree cadastre (Baumkataster), from the city's open-data WFS.
 
@@ -66,10 +66,10 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     get_with_retry,
@@ -243,7 +243,7 @@ def make_transform(counts: dict[str, int]):
     return transform
 
 
-def main() -> None:
+def main() -> pa.Table:
     expected = feature_count()
     counts = {"read": 0, "unusable": 0, "bad_year": 0}
     table = stream_to_table(
@@ -267,8 +267,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Zürich", city_code="CHZUR")
     table = enforce_tree_schema(table, city="Zürich", data_source="ZURICH_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

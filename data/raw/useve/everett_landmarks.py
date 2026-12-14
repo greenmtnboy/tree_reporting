@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Everett, Massachusetts's National Register listings.
 
@@ -24,10 +24,15 @@ Commission's, which stops at the city line.
 
 import sys
 from pathlib import Path
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit  # noqa: E402
 from shared.nrhp import national_register_table  # noqa: E402
 
+
+def landmarks():
+    return national_register_table("USEVE", "Everett", "eve", required=False)
+
+
 if __name__ == "__main__":
-    emit(national_register_table("USEVE", "Everett", "eve", required=False))
+    raise SystemExit(run(landmarks))

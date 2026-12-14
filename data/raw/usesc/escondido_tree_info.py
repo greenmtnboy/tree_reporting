@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Escondido, California's tree inventory, from the City's ArcGIS Online layer.
 
@@ -62,11 +62,11 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     sanitize_species,
     stream_to_table,
@@ -245,7 +245,7 @@ def check_unparsed(what: str, counts: Counter) -> None:
         )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Escondido OpenData")
     dropped = ", ".join(f"{n:,} {why}" for why, n in COUNTS.dropped.most_common())
     print(
@@ -260,4 +260,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Escondido", data_source="ESCONDIDO_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

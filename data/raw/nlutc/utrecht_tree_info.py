@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Utrecht's municipal trees: the Gemeente Utrecht "bomenkaart".
 
@@ -62,12 +62,12 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     parse_plant_date_year,
     stream_to_table,
@@ -211,7 +211,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     tables = [
         stream_to_table(
             iter_features(layer, out_fields=FIELDS, return_geometry=True, out_sr=4326),
@@ -227,4 +227,8 @@ if __name__ == "__main__":
     table = pa.concat_tables(tables)
     table = validate_coordinates(table, city="Utrecht", city_code="NLUTC")
     table = enforce_tree_schema(table, city="Utrecht", data_source="UTRECHT_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

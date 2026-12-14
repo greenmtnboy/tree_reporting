@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Berkeley, California's designated historic resources and National Register listings.
 
@@ -44,10 +44,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features  # noqa: E402
-from shared.ingest import emit  # noqa: E402
 from shared.nrhp import COLUMNS, national_register  # noqa: E402
 
 LOCAL = FeatureLayer(
@@ -180,4 +180,4 @@ def build() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Madrid's designated heritage: Bienes de Interés Cultural and Patrimonial.
 
@@ -30,9 +30,9 @@ from collections import OrderedDict
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
 
 LAYER = FeatureLayer(
@@ -127,5 +127,9 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(read_goods())
+
+
 if __name__ == "__main__":
-    emit(transform(read_goods()))
+    raise SystemExit(run(landmarks))

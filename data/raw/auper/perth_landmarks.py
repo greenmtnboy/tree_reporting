@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Perth's heritage places: the City of Perth Heritage List (City Planning
 Scheme No. 2), from the city's ArcGIS Online.
@@ -51,6 +51,7 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -59,7 +60,6 @@ from shared.platforms.arcgis import (
     esri_ms_to_date,
     iter_features,
 )
-from shared.ingest import emit
 
 # Kept in step with perth_landmarks_probe.py.
 LAYER = FeatureLayer(
@@ -158,7 +158,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features: list[dict] = []
     for page in iter_features(
         LAYER, out_fields=OUT_FIELDS, return_geometry=True, order_by="OBJECTID"
@@ -169,4 +169,8 @@ if __name__ == "__main__":
         f"Perth landmarks: {table.num_rows} of {len(features)} listed places",
         file=sys.stderr,
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

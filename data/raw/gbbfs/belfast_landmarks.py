@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Belfast's listed buildings and scheduled monuments, from the Department
 for Communities' Historic Environment Division (HED).
@@ -30,10 +30,11 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, iter_features
-from shared.ingest import emit, make_point_wkt
+from shared.ingest import make_point_wkt
 
 SERVICE = (
     "https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/"
@@ -167,4 +168,4 @@ def build() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

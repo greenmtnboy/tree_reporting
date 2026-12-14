@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Lisbon's municipal tree inventory (Arvoredo), from the city's ArcGIS Online.
 
@@ -75,13 +75,13 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     DEAD_SPECIES,
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     extract_cultivar,
     stream_to_table,
@@ -281,10 +281,14 @@ def iter_row_chunks():
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     lisbon = Lisbon()
     table = stream_to_table(iter_row_chunks(), lisbon, keep=lisbon.keep, label="Lisbon OpenData")
     lisbon.report()
     table = validate_coordinates(table, city="Lisbon", city_code="PTLIS")
     table = enforce_tree_schema(table, city="Lisbon", data_source="LISBON_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

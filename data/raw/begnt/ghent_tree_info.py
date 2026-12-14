@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Ghent's municipal tree inventory ("Locaties bomen Gent"), from data.stad.gent.
 
@@ -59,13 +59,13 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
     cm_to_inches,
     download_parquet,
-    emit,
     enforce_tree_schema,
     parse_wkb_point,
     validate_coordinates,
@@ -194,12 +194,12 @@ def transform(table: pa.Table) -> pa.Table:
     )
 
 
-def main() -> None:
+def main() -> pa.Table:
     table = transform(pq.read_table(download_parquet(SOURCE_URL)))
     table = validate_coordinates(table, city="Ghent", city_code="BEGNT")
     table = enforce_tree_schema(table, city="Ghent", data_source="GHENT_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Milan's municipal tree inventory, from the Comune's own export.
 
@@ -51,10 +51,10 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv as pv
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     get_with_retry,
     normalize_species_parts,
@@ -190,4 +190,4 @@ def load_published() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(load_published())
+    raise SystemExit(run(load_published))

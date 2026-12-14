@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Columbus, OH's public tree inventory, from the city's own ArcGIS Server.
 
@@ -94,6 +94,7 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -106,7 +107,6 @@ from shared.platforms.arcgis import (
 from shared.species.english import species_from_common_name
 from shared.ingest import (
     DEAD_SPECIES,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     is_not_a_tree,
@@ -376,7 +376,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     columbus = Columbus()
     table = stream_to_table(
         iter_row_chunks(), columbus, keep=columbus.keep, label="Columbus OpenData"
@@ -384,4 +384,8 @@ if __name__ == "__main__":
     columbus.report()
     table = validate_coordinates(table, city="Columbus", city_code="USCOL")
     table = enforce_tree_schema(table, city="Columbus", data_source="COLUMBUS_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

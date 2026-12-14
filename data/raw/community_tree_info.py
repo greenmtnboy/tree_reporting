@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 
 """Emit approved community trees in the canonical tree schema.
@@ -28,16 +28,16 @@ from typing import Any, Iterable, Mapping
 
 import pyarrow as pa
 import requests
+from trilogy.io import Filter, run
 
 sys.path.insert(0, str(Path(__file__).parent))
 from shared.ingest import (
     CITY_TERRITORY,
     territory_city,
     COMMUNITY_DATA_SOURCES,
-    emit,
     enforce_tree_schema,
     normalize_species,
-    parse_pushdown_filters,
+    pushdown_equals,
 )
 
 PUBLISHED_BUCKET = os.environ.get(
@@ -142,18 +142,17 @@ def records_to_table(records: Iterable[Mapping[str, Any]]) -> pa.Table:
     return enforce_tree_schema(table, city="Community")
 
 
-def main(argv: list[str] | None = None) -> None:
-    filters = parse_pushdown_filters(list(sys.argv[1:] if argv is None else argv))
+def tree_info(filters: tuple[Filter, ...] = ()) -> pa.Table:
     records = load_published_records()
-    city = filters.get("city")
+    city = pushdown_equals(filters, "city")
     if city:
         wanted = city.upper()
         records = [
             r for r in records
             if str(r.get("city") or "").upper().strip() == wanted
         ]
-    emit(records_to_table(records))
+    return records_to_table(records)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(tree_info))

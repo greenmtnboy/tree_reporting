@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy", "tzdata"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580", "tzdata"]
 # ///
 
 """Ballarat's exceptional trees: the City of Ballarat's Exceptional Tree Register.
@@ -40,10 +40,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     validate_coordinates,
@@ -165,8 +165,12 @@ def build(records: list[dict], inventory: pa.Table) -> pa.Table:
     return enforce_tree_schema(table, city="Ballarat", data_source=DATA_SOURCE, proper_names=True)
 
 
-if __name__ == "__main__":
+def ballarat_exceptional_trees() -> pa.Table:
     sys.path.insert(0, str(Path(__file__).parent))
     from ballarat_tree_info import load_published  # noqa: E402
 
-    emit(build(fetch_records(), load_published()))
+    return build(fetch_records(), load_published())
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(ballarat_exceptional_trees))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Houston, TX's designated historic landmarks.
 
@@ -45,10 +45,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features
-from shared.ingest import emit, make_point_wkt
+from shared.ingest import make_point_wkt
 
 LAYER = FeatureLayer(
     "https://services.arcgis.com/NummVBqZSIJKUeVR/arcgis/rest/services/"
@@ -152,10 +153,14 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features: list[dict] = []
     for page in iter_features(
         LAYER, out_fields=OUT_FIELDS, return_geometry=True, order_by="OBJECTID"
     ):
         features.extend(page)
-    emit(transform(features))
+    return transform(features)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Las Vegas, NV's municipal tree inventory, published by the City's Office of GIS.
 
@@ -83,12 +83,12 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     extract_cultivar,
     is_not_a_tree,
@@ -277,7 +277,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     las_vegas = LasVegas()
     table = stream_to_table(
         iter_row_chunks(), las_vegas, keep=las_vegas.keep, label="Las Vegas OpenData"
@@ -285,4 +285,8 @@ if __name__ == "__main__":
     las_vegas.report()
     table = validate_coordinates(table, city="Las Vegas", city_code="USLAS")
     table = enforce_tree_schema(table, city="Las Vegas", data_source="LAS_VEGAS_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

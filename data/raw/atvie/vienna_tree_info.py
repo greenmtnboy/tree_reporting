@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Vienna's tree register (Baumkataster), from the city's WFS.
 
@@ -69,11 +69,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     parse_plant_date_year,
     stream_to_table,
@@ -259,7 +259,7 @@ def check_parse_failures(counts: Counts) -> None:
             )
 
 
-def main() -> None:
+def main() -> pa.Table:
     seen: set[str] = set()
     counts = Counts()
     table = stream_to_table(
@@ -277,8 +277,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Vienna", city_code="ATVIE")
     table = enforce_tree_schema(table, city="Vienna", data_source="VIENNA_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

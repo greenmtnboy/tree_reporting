@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """City of Falls Church, VA public trees, from the city's ArcGIS Online org.
 
@@ -23,11 +23,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species,
     stream_to_table,
@@ -76,11 +76,15 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     pages = iter_features(
         LAYER, out_fields=OUT_FIELDS, return_geometry=True, order_by="FID"
     )
     table = stream_to_table(pages, transform, keep=is_tree, label="Falls Church Public_Trees")
     table = validate_coordinates(table, city="Falls Church", city_code="USFCH")
     table = enforce_tree_schema(table, city="Falls Church", data_source="FALLS_CHURCH")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

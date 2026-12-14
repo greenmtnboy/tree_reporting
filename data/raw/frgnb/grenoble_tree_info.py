@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Grenoble's tree inventory: the Ville de Grenoble's layer plus the Métropole's.
 
@@ -83,10 +83,10 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     get_with_retry,
@@ -329,15 +329,15 @@ def transform(city_rows: list[dict], metro_rows: list[dict]) -> pa.Table:
     )
 
 
-def main() -> None:
+def main() -> pa.Table:
     table = transform(
         read_csv(CITY_DATASET, CITY_FIELDS),
         read_csv(METRO_DATASET, METRO_FIELDS),
     )
     table = validate_coordinates(table, city="Grenoble", city_code="FRGNB")
     table = enforce_tree_schema(table, city="Grenoble", data_source="GRENOBLE_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

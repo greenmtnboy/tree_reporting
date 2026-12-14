@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Every WCVP name, its status, and the accepted name it resolves to.
 
@@ -13,8 +13,8 @@ here so a consumer resolving a synonym needs no self-join.
 
 import pyarrow as pa
 
-from shared.ingest import emit
 from shared.wcvp import SOURCE_CITATION, constant_column, fetch_zip, names_table
+from trilogy.io import run
 
 
 def build() -> pa.Table:
@@ -24,4 +24,4 @@ def build() -> pa.Table:
     )
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

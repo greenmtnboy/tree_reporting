@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """City of West Hollywood's City Tree Inventory (USWHO).
 
@@ -52,10 +52,10 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     normalize_species,
@@ -144,7 +144,7 @@ def transform(rows: list[dict], failures: list[str]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     failures: list[str] = []
     table = stream_to_table(
         iter_rows(DATASET, select=SELECT),
@@ -172,4 +172,8 @@ if __name__ == "__main__":
         table = table.filter(pc.is_valid(table.column("tree_id")))
     table = validate_coordinates(table, city="West Hollywood", city_code="USWHO")
     table = enforce_tree_schema(table, city="West Hollywood", data_source="WEST_HOLLYWOOD")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

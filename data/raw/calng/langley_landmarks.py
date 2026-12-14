@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Langley Township's historic places and heritage conservation areas.
 
@@ -42,11 +42,11 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.platforms.wfs import WfsLayer, geojson_to_wkt, iter_wfs_features
-from shared.ingest import emit
 
 INVENTORY = FeatureLayer(
     "https://services5.arcgis.com/frpHL0Fv8koQRVWY/arcgis/rest/services/"
@@ -150,7 +150,7 @@ def to_table(rows: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     inventory: list[dict] = []
     for page in iter_features(
         INVENTORY, out_fields=INVENTORY_FIELDS, return_geometry=True, out_sr=4326
@@ -182,4 +182,8 @@ if __name__ == "__main__":
     )
     if table.num_rows == 0:
         raise RuntimeError("Langley Township landmarks produced no rows")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

@@ -1,17 +1,22 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Aa en Hunze's landmarks: its named rijksmonumenten (RCE via PDOK, CC BY 4.0),
 inside municipality GM1680.  See shared/rce.py."""
 
 import sys
 from pathlib import Path
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 from shared.rce import rijksmonumenten_table
 
+
+def landmarks():
+    return rijksmonumenten_table("NLAAH", "GM1680", "aa_en_hunze")
+
+
 if __name__ == "__main__":
-    emit(rijksmonumenten_table("NLAAH", "GM1680", "aa_en_hunze"))
+    raise SystemExit(run(landmarks))

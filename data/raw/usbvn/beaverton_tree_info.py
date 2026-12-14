@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Beaverton, Oregon's tree inventory.
 
@@ -36,11 +36,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     normalize_species,
     stream_to_table,
@@ -180,8 +180,12 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, label="Beaverton tree inventory")
     table = validate_coordinates(table, city="Beaverton", city_code="USBVN")
     table = enforce_tree_schema(table, city="Beaverton", data_source="BEAVERTON")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

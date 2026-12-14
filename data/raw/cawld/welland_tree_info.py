@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Welland's (Ontario) tree inventory, from the City of Welland.
 
@@ -72,13 +72,13 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.compute as pc
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     cm_to_inches,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -278,7 +278,7 @@ def iter_pages():
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_pages(), transform, keep=keep, label="Welland OpenData")
     print(
         f"Welland: dropped {DROPPED}; species {SPECIES_COUNTS}; DBH {DBH_COUNTS}; "
@@ -293,4 +293,8 @@ if __name__ == "__main__":
     table = table.filter(pc.is_valid(table["latitude"]))
     table = validate_coordinates(table, city="Welland", city_code="CAWLD")
     table = enforce_tree_schema(table, city="Welland", data_source="WELLAND_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))
