@@ -4103,14 +4103,26 @@ def download_parquet(url: str, timeout: int = 300) -> io.BytesIO:
 STAGING_BASE_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/staging"
 STAGING_GCS_PREFIX = "gs://trilogy_public_models/duckdb/staging"
 
+# Staged files that live in the jobs' own bucket instead.  It is in us-east1,
+# where the jobs run, so reading it carries no transfer charge, and a city job
+# downloads its whole predictions file (Boston's is over 400 MB) on every
+# build.  Nothing here is read by a browser.  A staged file's bucket follows
+# from its name, so readers, probes and uploads cannot disagree.
+JOB_DATA_BUCKET = "trilogy_job_data_us_east1"
+JOB_DATA_STAGED_SUFFIXES = ("_predicted_staging.parquet",)
+
 
 def staging_url(name: str) -> str:
     """Public read URL for a staged parquet, for a preql `file` clause."""
+    if name.endswith(JOB_DATA_STAGED_SUFFIXES):
+        return f"https://storage.googleapis.com/{JOB_DATA_BUCKET}/duckdb/staging/{name}"
     return f"{STAGING_BASE_URL}/{name}"
 
 
 def staging_gcs_uri(name: str) -> str:
     """`gs://` write URI for a staged parquet."""
+    if name.endswith(JOB_DATA_STAGED_SUFFIXES):
+        return f"gs://{JOB_DATA_BUCKET}/duckdb/staging/{name}"
     return f"{STAGING_GCS_PREFIX}/{name}"
 
 

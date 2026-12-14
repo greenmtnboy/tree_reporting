@@ -123,7 +123,7 @@ Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
     run and cohort metadata, the chip normalization -- about 350 MB.
 
 ``upload``
-    Replaces the city's staged parquet in the public staging prefix, which
+    Replaces the city's staged parquet in the jobs' us-east1 bucket, which
     is what makes the city's next refresh publish the rows -- and retires
     every prediction id of the run before.  So it first asks the local
     reviewer to freeze the predictions people have checked in on or reported
@@ -190,7 +190,8 @@ STAGED_COLUMNS = (
     "leaf_habit",
 )
 ENRICHMENT_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tree_enrichment_v2.parquet"
-PUBLISHED_STAGING_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/staging/{code}_predicted_staging.parquet"
+# The jobs' us-east1 bucket; data/raw/shared/ingest.py (staging_url) reads the same place.
+PUBLISHED_STAGING_URL = "https://storage.googleapis.com/trilogy_job_data_us_east1/duckdb/staging/{code}_predicted_staging.parquet"
 DECIDUOUS, CONIFER, EVERGREEN = "deciduous", "conifer", "evergreen"
 
 
@@ -1457,7 +1458,7 @@ def sync(args: argparse.Namespace) -> int:
     return 0
 
 
-DEFAULT_STAGING = "gs://trilogy_public_models/duckdb/staging"
+DEFAULT_STAGING = "gs://trilogy_job_data_us_east1/duckdb/staging"
 DEFAULT_REVIEWER = "http://127.0.0.1:4174"
 
 
