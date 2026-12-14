@@ -15,7 +15,9 @@ weakest source there is (tree_dedup.preql): any tree another source has
 absorbs it, and it lends that tree nothing.  It only shows on the map where
 no other source has a tree.
 
-The staged parquet's contract, one row per detection:
+The staged parquet's contract, one row per detection, one row group per map
+tile (imagery_model bulk_predict.write_tiles; a file without that order reads
+the same, only more of it):
 
     tree_id          string   `pred-{model}{imagery}-{cell}`: the run, the imagery
                               year and the detection's own z28 cell, so the
