@@ -503,6 +503,7 @@ property <*>.usfch_community_data_updated_through datetime; # when approved comm
 property <*>.usffx_community_data_updated_through datetime; # when approved community submissions for USFFX are through
 property <*>.usfmt_community_data_updated_through datetime; # when approved community submissions for USFMT are through
 property <*>.usfsd_community_data_updated_through datetime; # when approved community submissions for USFSD are through
+property <*>.usfxc_community_data_updated_through datetime; # when approved community submissions for USFXC are through
 property <*>.usgeg_community_data_updated_through datetime; # when approved community submissions for USGEG are through
 property <*>.usgjt_community_data_updated_through datetime; # when approved community submissions for USGJT are through
 property <*>.ushin_community_data_updated_through datetime; # when approved community submissions for USHIN are through

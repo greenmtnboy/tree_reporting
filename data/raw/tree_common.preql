@@ -720,6 +720,7 @@ property <*>.usfmt_data_updated_through datetime; # when Fremont data is through
 property <*>.usfmt_osm_data_updated_through datetime; # GCS publication time of Fremont's staged OSM parquet
 property <*>.usfsd_data_updated_through datetime; # when Sioux Falls data is through
 property <*>.usfsd_osm_data_updated_through datetime; # GCS publication time of Sioux Falls's staged OSM parquet
+property <*>.usfxc_osm_data_updated_through datetime; # GCS publication time of Fairfax City's staged OSM parquet
 property <*>.usgeg_data_updated_through datetime; # when Spokane data is through
 property <*>.usgeg_osm_data_updated_through datetime; # GCS publication time of Spokane's staged OSM parquet
 property <*>.usgjt_data_updated_through datetime; # when Grand Junction data is through
@@ -879,6 +880,7 @@ property <*>.usded_predicted_data_updated_through datetime; # GCS publication ti
 property <*>.useve_predicted_data_updated_through datetime; # GCS publication time of the Boston run Everett reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usfch_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Falls Church reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.usffx_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Fairfax County reads its predictions from (PREDICTED_STAGED_WITH)
+property <*>.usfxc_predicted_data_updated_through datetime; # GCS publication time of the Washington, DC run Fairfax City reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ushin_predicted_data_updated_through datetime; # GCS publication time of the Boston run Hingham reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ushul_predicted_data_updated_through datetime; # GCS publication time of the Boston run Hull reads its predictions from (PREDICTED_STAGED_WITH)
 property <*>.ushwc_predicted_data_updated_through datetime; # GCS publication time of the Baltimore run Howard County, MD reads its predictions from (PREDICTED_STAGED_WITH)

@@ -4113,9 +4113,9 @@ STAGING_GCS_PREFIX = "gs://trilogy_public_models/duckdb/staging"
 
 # Staged files that live in the jobs' own bucket instead.  It is in us-east1,
 # where the jobs run, so reading it carries no transfer charge, and a city job
-# downloads its whole predictions file (Boston's is over 400 MB) on every
-# build.  Nothing here is read by a browser.  A staged file's bucket follows
-# from its name, so readers, probes and uploads cannot disagree.
+# downloads its predictions (over 400 MB for Boston) on every build.  Nothing
+# here is read by a browser.  A staged file's bucket follows from its name, so
+# readers, probes and uploads cannot disagree.
 JOB_DATA_BUCKET = "trilogy_job_data_us_east1"
 JOB_DATA_STAGED_SUFFIXES = ("_predicted_staging.parquet",)
 

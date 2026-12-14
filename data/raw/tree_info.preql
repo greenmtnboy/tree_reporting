@@ -2735,6 +2735,12 @@ root partial datasource siouxfalls_tree_info extends app_city_trees ()
 complete where city = 'USFSD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfsd_tree_info_v{data_version}.parquet`;
 
+root partial datasource fairfax_city_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'USFXC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfxc_tree_info_v{data_version}.parquet`;
+
 root partial datasource spokane_tree_info extends app_city_trees ()
 complete where city = 'USGEG'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgeg_tree_info_v{data_version}.parquet`;

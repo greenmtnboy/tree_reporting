@@ -97,17 +97,17 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "NLZTM NLZUD NLZUT NLZWA NLZWI NLZWO",
     ),
     "US": (
-        "boundaries_us_12adaa782bf4.parquet",
+        "boundaries_us_6d44088e5f2a.parquet",
         "USAAC USACO USALX USARC USARL USATL USAUR USAUS USBAL USBCO USBEL USBEV USBIS USBKL "
         "USBND USBOI USBOS USBOU USBRA USBRK USBTR USBTV USBVN USBZN USCAM USCAN USCHE USCHH "
         "USCHV USCLT USCOL USCRS USDAN USDED USDEN USDUR USDVN USELN USESC USEUG USEVE USEVN "
-        "USFCH USFFX USFMT USFSD USGEG USGJT USHIN USHOU USHUL USHWC USLAN USLAS USLAX USLOU "
-        "USLSV USLVL USLYF USLYN USMBH USMED USMGC USMHD USMIL USMLD USMRN USMRS USMSN USMSO "
-        "USMTV USNAH USNAP USNEE USNOL USNPV USNWT USNYC USOAK USONT USOPK USOSW USOXR USPAS "
-        "USPEA USPGC USPHL USPIE USPIT USPLF USPLN USPOR USPSL USPVD USPWM USQCY USRAL USRDL "
-        "USREV USRIC USROC USSAC USSAL USSAN USSAU USSEA USSFO USSJC USSLM USSLP USSMO USSMQ "
-        "USSMT USSOM USSPF USSRQ USSTO USSWA USSYR USTEM USVEN USWAS USWAT USWEL USWEY USWHO "
-        "USWLT USWNC USWNT",
+        "USFCH USFFX USFMT USFSD USFXC USGEG USGJT USHIN USHOU USHUL USHWC USLAN USLAS USLAX "
+        "USLOU USLSV USLVL USLYF USLYN USMBH USMED USMGC USMHD USMIL USMLD USMRN USMRS USMSN "
+        "USMSO USMTV USNAH USNAP USNEE USNOL USNPV USNWT USNYC USOAK USONT USOPK USOSW USOXR "
+        "USPAS USPEA USPGC USPHL USPIE USPIT USPLF USPLN USPOR USPSL USPVD USPWM USQCY USRAL "
+        "USRDL USREV USRIC USROC USSAC USSAL USSAN USSAU USSEA USSFO USSJC USSLM USSLP USSMO "
+        "USSMQ USSMT USSOM USSPF USSRQ USSTO USSWA USSYR USTEM USVEN USWAS USWAT USWEL USWEY "
+        "USWHO USWLT USWNC USWNT",
     ),
 }
 # publish_boundaries:end
@@ -281,9 +281,10 @@ def _get_range(url: str, span: str) -> tuple[int, bytes]:
     raise AssertionError("unreachable")
 
 
-class _RangedFile(io.RawIOBase):
+class RangedFile(io.RawIOBase):
     """A published parquet as a seekable file: its tail is fetched once, and
-    anything before that is fetched as it is read."""
+    anything before that is fetched as it is read.  `predicted_tree_info.py`
+    reads its staged files through this too."""
 
     def __init__(self, url: str):
         self._url = url
@@ -326,7 +327,7 @@ def _published_country(country: str):
     import pyarrow.parquet as pq
 
     name, _ = BOUNDARY_PARQUETS[country]
-    parquet = pq.ParquetFile(_RangedFile(f"{BOUNDARY_PUBLIC_PREFIX}/{name}"))
+    parquet = pq.ParquetFile(RangedFile(f"{BOUNDARY_PUBLIC_PREFIX}/{name}"))
     groups = {
         parquet.metadata.row_group(i).column(0).statistics.min: i for i in range(parquet.metadata.num_row_groups)
     }
