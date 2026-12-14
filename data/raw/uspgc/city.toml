@@ -35,14 +35,16 @@ url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_
 [jobs.city]
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 3600
-memory_mb = 6144
+memory_mb = 15360
 schedule_note = """
 Starts in the twice-weekly tier, placed the day after this city's OSM
 extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
 """
 memory_mb_note = """
-Sized for predictions over the whole county, several million rows: Boston's three
-million staged rows need 6 GB. The derived job takes the same figure.
+Sized for predictions over the whole county, 9.9 million rows. At 6 GB, Marin's
+6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
+built at 14 GB. 15360 is all the largest worker's container holds; a job asking
+for more is never claimed. The derived job takes the same figure.
 """
 
 [jobs.osm]
