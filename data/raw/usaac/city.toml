@@ -24,6 +24,7 @@ data_freshness = "none"
 satellite = true
 predicted = true
 predicted_staged_with = "USBAL"
+bands = [38.925, 39.032, 39.104]
 
 [[tree_sources]]
 label = "Community submissions, OpenStreetMap and the Baltimore aerial-imagery run (no municipal inventory)"
@@ -35,14 +36,15 @@ url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_
 [jobs.city]
 schedule = "0 45 15 * * MON,THU"
 timeout_seconds = 3600
-memory_mb = 6144
+memory_mb = 14336
 schedule_note = """
 Starts in the twice-weekly tier, placed the day after this city's OSM
 extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
 """
 memory_mb_note = """
-Sized for predictions over the whole county, several million rows: Boston's three
-million staged rows need 6 GB. The derived job takes the same figure.
+Each latitude band's job, the join's and the derived job's. Whole, the county
+is 11.3 million rows, more than the largest worker's 15 GB of scratch disk can
+merge (2026-12-14); a band of three million built in three minutes.
 """
 
 [jobs.osm]

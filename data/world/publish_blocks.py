@@ -113,7 +113,7 @@ RETAIN_DAYS = 3
 #: DuckDB's memory limit for the build; the job's container has 4 GiB.
 DEFAULT_MEMORY_LIMIT = "2500MB"
 #: The blocks are sorted a strip of the world at a time, whole blocks of about
-#: this many trees together. Sorting all 72 million at once filled the
+#: this many trees together. Sorting all 67 million at once filled the
 #: worker's scratch disk (2026-12-14, 11.2 GiB spilled); a strip's sort spills
 #: about a gigabyte however many trees the map holds.
 STRIP_ROWS = 4_000_000

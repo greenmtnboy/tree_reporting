@@ -1,0 +1,101 @@
+# Baltimore County, MD's published parquet, joined from its 4 latitude bands.
+# Written by tools/sync_bands.py: edit baltimore_county_tree_info.preql or city.toml, not this.
+
+import ..tree_published_columns;
+
+property tree_id.cluster_id string;
+property tree_id.merged_sources string;
+property tree_id.merged_tree_ids string;
+property tree_id.reported_missing bool;
+property <*>.usbco_bands_published_through datetime; # when the newest band's parquet was published
+
+root datasource usbco_band_files (
+    data_updated_through: usbco_bands_published_through
+)
+file `../band_probe.py`('USBCO:4');
+
+root datasource usbco_bands (
+    tree_id: tree_id,
+    city: city,
+    species: species,
+    tree_name: ?tree_name,
+    plant_date: ?plant_date,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+    latitude: ?latitude,
+    longitude: ?longitude,
+    submission_photo_url: ?submission_photo_url,
+    cultivar: ?cultivar,
+    crown_width_m: ?crown_width_m,
+    significance: ?significance,
+    significance_source: ?significance_source,
+    cluster_id: cluster_id,
+    merged_sources: merged_sources,
+    merged_tree_ids: ?merged_tree_ids,
+    reported_missing: reported_missing,
+    data_source: data_source,
+)
+grain (tree_id)
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band1_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band2_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band3_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band4_v{data_version}.parquet`
+];
+
+# Nothing selects these. A root named like a band job's output is the edge the
+# platform orders the tick by: this job runs after its bands.
+key usbco_band1_row string;
+root datasource baltimore_county_band1_tree_info (
+    tree_id: usbco_band1_row,
+)
+grain (usbco_band1_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band1_v{data_version}.parquet`;
+
+key usbco_band2_row string;
+root datasource baltimore_county_band2_tree_info (
+    tree_id: usbco_band2_row,
+)
+grain (usbco_band2_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band2_v{data_version}.parquet`;
+
+key usbco_band3_row string;
+root datasource baltimore_county_band3_tree_info (
+    tree_id: usbco_band3_row,
+)
+grain (usbco_band3_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band3_v{data_version}.parquet`;
+
+key usbco_band4_row string;
+root datasource baltimore_county_band4_tree_info (
+    tree_id: usbco_band4_row,
+)
+grain (usbco_band4_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band4_v{data_version}.parquet`;
+
+# A city's rows are in exactly one band, so this is a read and a write. A tree
+# two bands both publish is refused by the grain, until the next tick rebuilds both.
+datasource baltimore_county_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbco_published_data_updated_through: usbco_bands_published_through,
+)
+grain (tree_id)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbco_tree_info_v{data_version}.parquet`
+freshness by usbco_bands_published_through
+assert @kept(tree_id, 0.75);
