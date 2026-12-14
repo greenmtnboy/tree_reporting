@@ -21,6 +21,7 @@ import struct
 import sys
 import time
 import unicodedata
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from functools import lru_cache
@@ -2693,6 +2694,54 @@ CROWN_WIDTH_MAX_M = 40.0
 PLANT_DATE_MIN_YEAR = 1500
 
 
+@dataclass(frozen=True)
+class _SpeciesOutcome:
+    """What `enforce_tree_schema` makes of one raw species string."""
+
+    not_a_tree: bool
+    species: str  # the taxon, a growth-form sentinel, or UNKNOWN_SPECIES
+    cultivar: str | None  # read off the raw string, only when a taxon survived
+    taxon: bool
+    rewritten: bool
+    formed: bool
+    dropped: bool
+
+
+def _species_outcome(value: str | None) -> _SpeciesOutcome:
+    not_a_tree = is_not_a_tree(value)
+    keep = sanitize_species(value)
+    if keep is not None:
+        return _SpeciesOutcome(not_a_tree, keep, extract_cultivar(value), True, keep != value, False, False)
+    # Not a taxon.  Keep the growth form if the source named one -- "Palm"
+    # says less than a binomial but far more than "Unknown", and it is what
+    # the map icon is chosen from.
+    sentinel = form_sentinel_for(value)
+    if sentinel is not None:
+        return _SpeciesOutcome(not_a_tree, sentinel, None, False, False, True, False)
+    return _SpeciesOutcome(not_a_tree, UNKNOWN_SPECIES, None, False, False, False, value is not None)
+
+
+def _species_codes(column: pa.ChunkedArray) -> tuple[pa.Array, list[_SpeciesOutcome]]:
+    """Each row's index into the outcomes, one outcome per distinct value."""
+    import pyarrow.compute as pc
+
+    if pa.types.is_null(column.type):
+        column = column.cast(pa.string())
+    index: dict[object, int] = {}
+    outcomes: list[_SpeciesOutcome] = []
+    codes = []
+    for chunk in column.chunks:
+        encoded = pc.dictionary_encode(chunk, null_encoding="encode")
+        positions = []
+        for value in encoded.dictionary.to_pylist():
+            if value not in index:
+                index[value] = len(outcomes)
+                outcomes.append(_species_outcome(value))
+            positions.append(index[value])
+        codes.append(pc.take(pa.array(positions, pa.int32()), encoded.indices))
+    return (pa.concat_arrays(codes) if codes else pa.array([], pa.int32())), outcomes
+
+
 def enforce_tree_schema(
     table: pa.Table,
     *,
@@ -2811,56 +2860,53 @@ def enforce_tree_schema(
     species_col = resolved["species"]
     if species_col in names:
         sidx = table.schema.get_field_index(species_col)
-        raw_species = table.column(sidx).to_pylist()
+        # Every rule below is a pure function of the raw string, and an
+        # inventory repeats a few hundred names across a million rows (New
+        # York: 332), so each distinct value is judged once and the answers
+        # mapped back by index.  Per row in Python it was most of a big
+        # city's ingest time.
+        codes, verdicts = _species_codes(table.column(sidx))
         # An empty planting site or a stump is not a tree; there is nothing
         # to place on the map and nothing to count.  Drop the row rather than
         # publish it as an unidentified tree.
-        keep_rows = [not is_not_a_tree(v) for v in raw_species]
-        not_a_tree = len(keep_rows) - sum(keep_rows)
+        keep_rows = pc.invert(pc.take(pa.array([o.not_a_tree for o in verdicts], pa.bool_()), codes))
+        not_a_tree = len(codes) - pc.sum(keep_rows).as_py() if len(codes) else 0
         if not_a_tree:
-            table = table.filter(pa.array(keep_rows, type=pa.bool_()))
-            raw_species = table.column(sidx).to_pylist()
+            table = table.filter(keep_rows)
+            codes = codes.filter(keep_rows)
         # The cultivar comes off the raw string before the taxon rules see
         # it, and only stays when a taxon survived: a selection is a choice
         # *within* a taxon, so one attached to "Vacant" says nothing.  A
         # source with its own cultivar column keeps what it wrote.
         cultivar_col = resolved["cultivar"]
-        supplied: list[str | None] = (
-            table.column(table.schema.get_field_index(cultivar_col)).to_pylist()
-            if cultivar_col in table.schema.names
-            else [None] * table.num_rows
-        )
-        cultivars: list[str | None] = []
-        cleaned: list[str] = []
-        dropped = rewritten = formed = cultivared = 0
-        for value, given in zip(raw_species, supplied):
-            keep = sanitize_species(value)
-            cultivar = given.strip() if isinstance(given, str) and given.strip() else None
-            if keep is not None:
-                if keep != value:
-                    rewritten += 1
-                cleaned.append(keep)
-                cultivar = cultivar or extract_cultivar(value)
-                if cultivar is not None:
-                    cultivared += 1
-                cultivars.append(cultivar)
-                continue
-            cultivars.append(None)
-            # Not a taxon.  Keep the growth form if the source named one --
-            # "Palm" says less than a binomial but far more than "Unknown",
-            # and it is what the map icon is chosen from.
-            sentinel = form_sentinel_for(value)
-            if sentinel is not None:
-                formed += 1
-                cleaned.append(sentinel)
-                continue
-            if value is not None:
-                dropped += 1
-            cleaned.append(UNKNOWN_SPECIES)
-        table = table.set_column(
-            sidx, species_col, pa.array(cleaned, type=pa.string())
-        )
-        cultivar_array = pa.array(cultivars, type=pa.string())
+        cleaned = pc.take(pa.array([o.species for o in verdicts], pa.string()), codes)
+        extracted = pc.take(pa.array([o.cultivar for o in verdicts], pa.string()), codes)
+        if cultivar_col in table.schema.names:
+            supplied = table.column(table.schema.get_field_index(cultivar_col)).to_pylist()
+            cultivar_array = pa.array(
+                [
+                    (given.strip() if isinstance(given, str) and given.strip() else None) or own
+                    if taxon
+                    else None
+                    for given, own, taxon in zip(
+                        supplied,
+                        extracted.to_pylist(),
+                        pc.take(pa.array([o.taxon for o in verdicts], pa.bool_()), codes).to_pylist(),
+                    )
+                ],
+                type=pa.string(),
+            )
+        else:
+            cultivar_array = extracted
+        tally = pc.value_counts(codes) if len(codes) else []
+        dropped = rewritten = formed = 0
+        for entry in tally:
+            outcome, n = verdicts[entry["values"].as_py()], entry["counts"].as_py()
+            rewritten += n * outcome.rewritten
+            formed += n * outcome.formed
+            dropped += n * outcome.dropped
+        cultivared = len(cultivar_array) - cultivar_array.null_count
+        table = table.set_column(sidx, species_col, cleaned)
         if cultivar_col in table.schema.names:
             table = table.set_column(
                 table.schema.get_field_index(cultivar_col), cultivar_col, cultivar_array
