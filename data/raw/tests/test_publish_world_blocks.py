@@ -255,6 +255,21 @@ def test_a_rebuild_of_the_same_trees_names_every_file_the_same(con, tmp_path, wo
     assert pb.content_of(again) == pb.content_of(manifest)
 
 
+def test_the_strips_the_world_is_sorted_in_do_not_change_a_file(con, tmp_path, world, monkeypatch):
+    """Sorting a strip at a time is how the build fits the worker's disk; the files are the same bytes."""
+    manifest, _, sources = world
+    monkeypatch.setattr(pb, "STRIP_ROWS", 1)  # every block its own strip
+    again, _ = build(con, tmp_path, sources, name="strips")
+    assert len(again["blocks"]) > 1 and pb.content_of(again) == pb.content_of(manifest)
+
+
+def test_a_strip_is_whole_blocks_and_every_block_is_in_one():
+    blocks = [{"key": k, "rows": rows} for k, rows in enumerate([3, 3, 9, 1, 1, 2])]
+    cut = pb.strips(blocks, 6)
+    assert [[b["rows"] for b in run] for run in cut] == [[3, 3], [9], [1, 1, 2]]
+    assert pb.strips([], 6) == []
+
+
 def test_one_changed_tree_renames_only_its_block(con, tmp_path, world):
     manifest, _, sources = world
     moved = tmp_path / "usbtv-edited.parquet"
