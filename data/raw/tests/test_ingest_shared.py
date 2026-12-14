@@ -867,6 +867,21 @@ class TestEnforceTreeSchemaSpecies:
             UNKNOWN_SPECIES,
         ]
 
+    def test_each_distinct_value_is_judged_once(self, monkeypatch):
+        """A city repeats a few hundred names over a million rows: judged per
+        row, the rules were most of a big ingest's time."""
+        from shared import ingest
+
+        seen = []
+        judge = ingest.sanitize_species
+        monkeypatch.setattr(ingest, "sanitize_species", lambda v: seen.append(v) or judge(v))
+        species = ["Acer rubrum", "Vacant", None, "Palm"] * 1000
+        table = pa.Table.from_batches(self._table(species).to_batches(max_chunksize=700))
+        out = enforce_tree_schema(table, city="Test", data_source="CITY_OF_BOSTON")
+        assert sorted(seen, key=str) == sorted(["Acer rubrum", "Vacant", None, "Palm"], key=str)
+        assert out.num_rows == 3000
+        assert out.column("species").to_pylist()[:3] == ["Acer rubrum", UNKNOWN_SPECIES, "Palm"]
+
     def test_empty_sites_and_stumps_are_dropped(self):
         """A vacant pit is not an unidentified tree; it is nothing to map.
 
