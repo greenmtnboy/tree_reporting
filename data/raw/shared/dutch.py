@@ -61,11 +61,21 @@ UNIDENTIFIED = frozenset({
     "-", "?", "onbekend", "nader te bepalen", "niet bepaald", "niet bekend",
     "niet opgenomen", "niet te beoordelen", "weet niet", "boom ntb",
     "weet wel, zie opmerking", "conifeer", "cypres", "diverse beplanting",
+    "aaa onbekend bert", "bomengroep", "coniferae", "diversen", "fruitbomen",
+    "fruitboom", "geen waarde", "kastanje", "kerstboom", "maylante",
+    "niet aanwezig", "niet in lijst", "niet ingevuld", "nog te bepalen", "nvt",
+    "onbekende boom", "overig cq onbekend", "pocacad",
 })
 
 QUOTES = "'\"‘’“”`´"
 RANKS = frozenset({
     "var", "subsp", "subs", "sups", "ssp", "spp", "f", "subspecies", "spec", "sp",
+    "species",
+})
+# Words that stand where an epithet would and name none: "hybrid", "cultivar",
+# "eating (variety)", "fruit", "pollard", "espalier lime".
+NOT_AN_EPITHET = frozenset({
+    "consumptie", "cultivar", "fruit", "hybride", "hybriden", "knot", "leilinde",
 })
 PLACEHOLDER_CULTIVARS = frozenset({"cv", "cv.", "onbekend"})
 
@@ -84,38 +94,71 @@ CAPITALISED_EPITHETS = frozenset({
 # name in lower case where the epithet belongs.  A misspelling any city could
 # make is in `SPECIES_MISSPELLINGS` instead.  (species, cultivar or None.)
 REGISTER_NAMES: dict[str, tuple[str, str | None]] = {
+    "Abies grandiflora": ("Abies", None),
     "Abies zilverspar": ("Abies", None),  # Dutch for "silver fir"
+    "Acer freemanii autumn": ("Acer x freemanii", "Autumn Blaze"),
     "Acer fremanii": ("Acer x freemanii", None),
     "Acer warrenred": ("Acer", None),  # the trade name of 'Pacific Sunset'
     "Almelanchier lamarckii": ("Amelanchier lamarckii", None),
     "Aurocaria aurocana": ("Araucaria araucana", None),
+    "Berk": ("Betula", None),
     "Cercidiphyllum canadensis": ("Cercidiphyllum", None),
     "Chamaecyparis squarosa": ("Chamaecyparis pisifera", "Squarrosa"),
     "Chamaecyparis x lawsonia": ("Chamaecyparis lawsoniana", None),
     "Chitalpa tasketensis": ("Chitalpa tashkentensis", None),
     "Craetaegus submollis": ("Crataegus submollis", None),
+    "Crataegus crus galli": ("Crataegus crus-galli", None),
     "Crataegus oxycantha": ("Crataegus laevigata", None),
     "Crataegus x persimillis": ("Crataegus persimilis", None),
+    "Esdoorn": ("Acer", None),
+    "Fraxinus jaspidea": ("Fraxinus excelsior", "Jaspidea"),
     "Ilex altaclerensis": ("Ilex x altaclerensis", None),
     "Ilex koehneana": ("Ilex x koehneana", None),
     "Juglans ailanthifolia": ("Juglans ailantifolia", None),
+    "Koelreuteria ammoreuse": ("Koelreuteria", None),
     "Koelreuteria integrifolia": ("Koelreuteria bipinnata", None),
+    "Leibeuk": ("Fagus sylvatica", None),  # an espaliered beech
+    "Leilinde": ("Tilia", None),
+    "Magnolia galaxy": ("Magnolia", "Galaxy"),
+    "Magnolia grandidentata": ("Magnolia", None),
+    "Magnolia heaven scent": ("Magnolia", "Heaven Scent"),
     "Magnolia loebnerii": ("Magnolia x loebneri", None),
     "Magnolia spectrum": ("Magnolia", "Spectrum"),
+    "Magnolia susan": ("Magnolia", "Susan"),
     "Malus adams": ("Malus", "Adams"),
+    "Malus adirondack": ("Malus", "Adirondack"),
     "Malus micromalus": ("Malus x micromalus", None),
+    "Malus royal raindrop": ("Malus", "Royal Raindrops"),
     "Malus slogan": ("Malus", "Slogan"),
     "Photinia villoosa": ("Photinia villosa", None),
+    "Prunus accolade": ("Prunus", "Accolade"),
+    "Prunus cordata": ("Prunus", None),
     "Prunus emines": ("Prunus x eminens", None),
     "Prunus hillerii": ("Prunus x hillieri", None),
+    "Prunus kiku shidare zakura": ("Prunus", "Kiku-shidare-zakura"),
+    "Prunus pandora": ("Prunus", "Pandora"),
+    "Prunus the": ("Prunus", "The Bride"),
+    "Prunus umineko": ("Prunus", "Umineko"),
+    "Prunus thuringiata": ("Prunus", None),
+    "Pyrus conference": ("Pyrus communis", "Conference"),
     "Quercus ludoviciana": ("Quercus x ludoviciana", None),
+    "Quercus macon": ("Quercus", "Macon"),
     "Robinia slavinii": ("Robinia x slavinii", None),
+    "Salix embryophyta": ("Salix", None),
+    "Salix sepulcralis tristis": ("Salix x sepulcralis", "Tristis"),
     "Salix sepulcralis": ("Salix x sepulcralis", None),
+    "Sorbus dodong": ("Sorbus", "Dodong"),
     "Sorbus x intermedia": ("Sorbus intermedia", None),
     "Tsuga menziesii": ("Pseudotsuga menziesii", None),
+    "Sorbus incana": ("Sorbus", None),  # a trade name; no such species in Kew's list
+    "Ulmus campestre": ("Ulmus", None),
+    "Ulmus dodens": ("Ulmus", "Dodoens"),
     "Ulmus frontier": ("Ulmus", "Frontier"),
     "Ulmus lobel": ("Ulmus", "Lobel"),
+    "Ulmus rebona": ("Ulmus", "Rebona"),
     "Ulmus resista": ("Ulmus", None),  # the trade name of a series of elms
+    "Ulmus sapporo autumn gold": ("Ulmus", "Sapporo Autumn Gold"),
+    "Ulmus vada": ("Ulmus", "Vada"),
 }
 
 _TRAILING_NOTE = re.compile(r"\s*\([^()]*\)?\s*$")
@@ -153,6 +196,8 @@ def parse_name(raw: str | None, fixes: dict[str, str] | None = None) -> tuple[st
         if inner.lower() not in PLACEHOLDER_CULTIVARS and any(c.isalpha() for c in inner):
             cultivar = inner[:1].upper() + inner[1:]
 
+    # `Platanus acerifolia / x hispanica`: two names for one tree; the first.
+    head = head.split(" / ")[0]
     words = _JOINED_MARK.sub("x ", _TRAILING_NOTE.sub("", head)).replace(".", ". ").split()
     if not words:
         return UNKNOWN_SPECIES, cultivar
@@ -163,7 +208,8 @@ def parse_name(raw: str | None, fixes: dict[str, str] | None = None) -> tuple[st
             continue
         if len(word) > 2 and word.isupper():
             continue
-        if word.rstrip(".").lower() in RANKS or word.lower() in PLACEHOLDER_CULTIVARS:
+        bare = word.strip(".()").lower()
+        if bare in RANKS or bare in NOT_AN_EPITHET or word.lower() in PLACEHOLDER_CULTIVARS:
             break
         if any(c.isdigit() for c in word):
             break
@@ -182,6 +228,7 @@ def parse_name(raw: str | None, fixes: dict[str, str] | None = None) -> tuple[st
 # Years and classes
 # ---------------------------------------------------------------------------
 
+EARLIEST_YEAR = 1500
 _SEASON = re.compile(r"^(\d{4})\s*-\s*(\d{4})$")
 
 
@@ -195,9 +242,17 @@ def planting_date(value) -> date | None:
     if m := _SEASON.match(text):
         return parse_plant_date_year((int(m.group(1)) + int(m.group(2)) + 1) // 2)
     try:
-        return parse_plant_date_year(int(float(text)))
+        year = int(float(text))
     except ValueError:
         return None
+    # Hollands Kroon writes 1 for an unknown year.
+    return parse_plant_date_year(year) if year >= EARLIEST_YEAR else None
+
+
+def planted_at_age(age, surveyed: int) -> date | None:
+    """The planting year of a tree recorded by its age (`56`, `56 jaar`) in *surveyed*."""
+    m = re.match(r"\s*(\d+)(?:\.0)?\s*(?:jaar)?\s*$", str(age if age is not None else ""))
+    return planting_date(surveyed - int(m.group(1))) if m else None
 
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -208,6 +263,7 @@ _OPEN_ABOVE = re.compile(r"^(?:>|≥)|\ben (?:hoger|groter)\b", re.IGNORECASE)
 NO_CLASS = frozenset({
     "", "-", "onbekend", "niet aanwezig", "niet bepaald", "niet opgenomen",
     "niet te beoordelen", "niet (volledig) te beoordelen", "n.v.t.",
+    "niet ingevuld", "n.v.t. (boom niet aanwezig)",
 })
 
 
@@ -258,6 +314,20 @@ class ClassReader:
         print(detail, file=sys.stderr)
         if share > self.MAX_UNREAD:
             raise RuntimeError(f"{detail}; the register has changed the column")
+
+
+_IN_METRES = re.compile(r"\bm\b")
+
+
+class TrunkReader(ClassReader):
+    """A trunk class whose rows mix metres and centimetres, in centimetres.
+
+    Two systems' classes in one column: `0,3 tot 0,5 m.` beside `31-50 cm`.
+    """
+
+    def __call__(self, value: str | None) -> float | None:
+        got = super().__call__(value)
+        return got * 100 if got is not None and _IN_METRES.search(value or "") else got
 
 
 # Wider than any tree in the country: a year or a circumference in millimetres
@@ -398,6 +468,7 @@ def publish(
     layer: FeatureLayer | None = None,
     fields: str = "*",
     where: str = "1=1",
+    order_by: str = "OBJECTID",
     rows: Iterable[tuple[dict, float | None, float | None]] | None = None,
     classes: tuple[ClassReader, ...] = (),
     placed_ids: bool = False,
@@ -406,7 +477,7 @@ def publish(
     if rows is None:
         if layer is None:
             raise ValueError("publish needs a layer or rows")
-        rows = layer_rows(layer, fields, where)
+        rows = layer_rows(layer, fields, where, order_by)
     table = build_table(
         rows, read, city=city, city_code=city_code, prefix=prefix, placed_ids=placed_ids
     )

@@ -15,20 +15,23 @@ The municipality's polygon (GM1740, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlnbw.json); this rectangle is its envelope.
 """
 territory = [[51.889, 51.9541, 5.4533, 5.7111]]
-municipal_sources_note = """
-No tree inventory for Neder-Betuwe on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["NEDER_BETUWE_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 903 OSM nodes, 13,769 anchors.  Mutual-NN 96.3%
+in 2-5 m, 70.7% in 5-10 m.  Marginal table: 8->10 removes 32 duplicates for
+10 hidden trees, 10->20 removes 11 for 31, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+NEDER_BETUWE_OPENDATA = "Gemeente Neder-Betuwe"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Neder-Betuwe, published by Avri - Alle bomen Neder-Betuwe 2024 (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=745fba11bc7a43ff8342a902fadd561d"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

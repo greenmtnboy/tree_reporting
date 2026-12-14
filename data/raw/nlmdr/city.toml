@@ -15,20 +15,23 @@ The municipality's polygon (GM0263, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlmdr.json); this rectangle is its envelope.
 """
 territory = [[51.7335, 51.8377, 5.1736, 5.4163]]
-municipal_sources_note = """
-No tree inventory for Maasdriel on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["MAASDRIEL_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,025 OSM nodes, 6,659 anchors.  Mutual-NN 94.4%
+in 2-5 m, 50.0% in 5-10 m.  Marginal table: 6->8 removes 16 duplicates for 0
+hidden trees, 8->10 removes 2 for 4, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+MAASDRIEL_OPENDATA = "Gemeente Maasdriel"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Maasdriel - Bomen, niet zijnde leibomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=80e2023f9aff48e496c7bc3c16b7f48e"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

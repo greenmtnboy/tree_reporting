@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Noardeast-Fryslân (GM1970) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlnoa.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlnoa_published_data_updated_through <- greatest(nlnoa_community_data_updated_through, nlnoa_osm_data_updated_through);
+# Three partitions: the municipal register (./noardeast_fryslan_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlnoa_published_data_updated_through <- greatest(nlnoa_data_updated_through, nlnoa_community_data_updated_through, nlnoa_osm_data_updated_through);
 
-key nlnoa_source enum<string>['COMMUNITY_NLNOA', 'OSM_NLNOA']; # originating dataset for the row
+key nlnoa_source enum<string>['NOARDEAST_FRYSLAN_OPENDATA', 'COMMUNITY_NLNOA', 'OSM_NLNOA']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlnoa_source_label <- concat(nlnoa_source, '');
 merge nlnoa_source_label into source_label;
+
+root datasource noardeast_fryslan_update_time (
+    data_updated_through: nlnoa_data_updated_through
+)
+file `./noardeast_fryslan_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLNOA's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlnoa_osm_update_time (
     data_updated_through: nlnoa_osm_data_updated_through
 )
 file `../osm_probe.py`('NLNOA');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource noardeast_fryslan_raw_tree_info extends tree_partition (
+    data_source: nlnoa_source,
+    species: ?raw_species,
+)
+complete where city = 'NLNOA' and nlnoa_source = 'NOARDEAST_FRYSLAN_OPENDATA'
+file `./noardeast_fryslan_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLNOA and the
@@ -73,4 +83,5 @@ partial datasource noardeast_fryslan_tree_info extends published_tree_info (
 complete where city = 'NLNOA'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnoa_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlnoa_tree_info_v{data_version}.parquet`
 freshness by nlnoa_published_data_updated_through
+assert @source_kept(tree_id, nlnoa_source, 'NOARDEAST_FRYSLAN_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlnoa_source, 'OSM_NLNOA', 0.75);

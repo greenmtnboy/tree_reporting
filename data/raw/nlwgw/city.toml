@@ -15,20 +15,23 @@ The municipality's polygon (GM0289, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlwgw.json); this rectangle is its envelope.
 """
 territory = [[51.9364, 52.0008, 5.6058, 5.7244]]
-municipal_sources_note = """
-No tree inventory for Wageningen on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["WAGENINGEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 6,128 OSM nodes, 24,268 anchors.  Mutual-NN
+90.6% in 2-5 m, 24.2% in 5-10 m.  Marginal table: 4->6 removes 221
+duplicates for 62 hidden trees, 6->8 removes 59 for 77, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+WAGENINGEN_OPENDATA = "Gemeente Wageningen"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Wageningen - Bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://geoportaal.wageningen.nl/arcgis/rest/services/Thema/Bomen/FeatureServer/0"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

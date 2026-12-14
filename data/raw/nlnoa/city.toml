@@ -15,20 +15,23 @@ The municipality's polygon (GM1970, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlnoa.json); this rectangle is its envelope.
 """
 territory = [[53.2435, 53.4926, 5.7026, 6.2944]]
-municipal_sources_note = """
-No tree inventory for Noardeast-Fryslân on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["NOARDEAST_FRYSLAN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 4,393 OSM nodes, 33,601 anchors.  Mutual-NN
+91.2% in 2-5 m, 27.0% in 5-10 m.  Marginal table: 4->6 removes 303
+duplicates for 61 hidden trees, 6->8 removes 95 for 100, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+NOARDEAST_FRYSLAN_OPENDATA = "Gemeente Noardeast-Fryslân"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Noardeast-Fryslân - Gemeentelijke bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=575bad844d554c34b93b76127a404d71"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

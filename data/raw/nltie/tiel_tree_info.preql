@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Tiel (GM0281) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nltie.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nltie_published_data_updated_through <- greatest(nltie_community_data_updated_through, nltie_osm_data_updated_through);
+# Three partitions: the municipal register (./tiel_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nltie_published_data_updated_through <- greatest(nltie_data_updated_through, nltie_community_data_updated_through, nltie_osm_data_updated_through);
 
-key nltie_source enum<string>['COMMUNITY_NLTIE', 'OSM_NLTIE']; # originating dataset for the row
+key nltie_source enum<string>['TIEL_OPENDATA', 'COMMUNITY_NLTIE', 'OSM_NLTIE']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nltie_source_label <- concat(nltie_source, '');
 merge nltie_source_label into source_label;
+
+root datasource tiel_update_time (
+    data_updated_through: nltie_data_updated_through
+)
+file `./tiel_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLTIE's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nltie_osm_update_time (
     data_updated_through: nltie_osm_data_updated_through
 )
 file `../osm_probe.py`('NLTIE');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource tiel_raw_tree_info extends tree_partition (
+    data_source: nltie_source,
+    species: ?raw_species,
+)
+complete where city = 'NLTIE' and nltie_source = 'TIEL_OPENDATA'
+file `./tiel_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLTIE and the
@@ -73,4 +83,5 @@ partial datasource tiel_tree_info extends published_tree_info (
 complete where city = 'NLTIE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltie_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nltie_tree_info_v{data_version}.parquet`
 freshness by nltie_published_data_updated_through
+assert @source_kept(tree_id, nltie_source, 'TIEL_OPENDATA', 0.75)
 assert @source_kept(tree_id, nltie_source, 'OSM_NLTIE', 0.75);

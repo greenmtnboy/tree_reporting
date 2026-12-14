@@ -284,7 +284,10 @@ of remarkable trees is never mapped into its inventory ingest; see
   planting seasons, trunk-diameter classes, and ids that fall back to the
   position where a number is missing or repeated. The city's script holds only
   its layer, its columns and which rows are not trees (`nloss/` is the
-  shortest; `nldev/` uses the fallback).
+  shortest; `nldev/` uses the fallback). `TrunkReader` takes a class column
+  that mixes metres and centimetres, `planted_at_age` a tree's age. One
+  register shared by two councils is a shared module (`shared/bar_trees.py`,
+  `shared/woerden_trees.py`).
 - **Types are enforced, not inferred.** `enforce_tree_schema` casts every
   canonical column and raises on a lossy cast. An all-null `plant_date` is
   still `date32`.

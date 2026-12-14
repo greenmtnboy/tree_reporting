@@ -15,20 +15,23 @@ The municipality's polygon (GM0147, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlbre.json); this rectangle is its envelope.
 """
 territory = [[52.2831, 52.3413, 6.6894, 6.8022]]
-municipal_sources_note = """
-No tree inventory for Borne on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["BORNE_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 2,528 OSM nodes, 10,461 anchors.  Mutual-NN
+89.9% in 2-5 m, 27.0% in 5-10 m.  Marginal table: 4->6 removes 83 duplicates
+for 19 hidden trees, 6->8 removes 18 for 18, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+BORNE_OPENDATA = "Gemeente Borne"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Borne, published by Twente Milieu - Alle bomen Borne (2021) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=857a0fef286a40b98fb19e0cd580b59d"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

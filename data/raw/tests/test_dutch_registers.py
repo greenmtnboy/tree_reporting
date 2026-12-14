@@ -1,6 +1,6 @@
 """What the Dutch register ingests share (`shared/dutch.py`) and Almelo's names.
 
-Every input here is a value one of the eleven registers published in December
+Every input here is a value one of the Dutch registers published in December
 2026; the taxonomy of the name table is reviewed by reading it.
 """
 
@@ -20,9 +20,11 @@ from shared.dutch import (  # noqa: E402
     ClassReader,
     Register,
     Tree,
+    TrunkReader,
     build_table,
     measured_cm,
     parse_name,
+    planted_at_age,
     planting_date,
     publish,
 )
@@ -53,6 +55,11 @@ from shared.species.dutch import (  # noqa: E402
         ("Betula pendula Obelisk", ("Betula pendula", "Obelisk")),
         ("Ulmus resista 'New Horizon'", ("Ulmus", "New Horizon")),
         ("Ulmus 577", ("Ulmus", None)),
+        ("Malus hybride", ("Malus", None)),
+        ("Platanus acerifolia / x hispanica", ("Platanus acerifolia", None)),
+        ("Prunus accolade", ("Prunus", "Accolade")),
+        ("AAA Onbekend Bert", (UNKNOWN_SPECIES, None)),
+        ("Diversen", (UNKNOWN_SPECIES, None)),
         ("Nader te bepalen", (UNKNOWN_SPECIES, None)),
         ("Boom\u00a0NTB", (UNKNOWN_SPECIES, None)),
         ("", (UNKNOWN_SPECIES, None)),
@@ -66,7 +73,7 @@ def test_parse_name(raw, expected):
 @pytest.mark.parametrize(
     ("raw", "year"),
     [(1980, 1980), ("1980", 1980), (1980.0, 1980), ("2013-2014", 2014), ("2004-2006", 2005),
-     (0, None), ("0", None), (None, None), ("N.v.t.", None)],
+     (0, None), ("0", None), (None, None), ("N.v.t.", None), ("1", None)],
 )
 def test_planting_date(raw, year):
     assert planting_date(raw) == (date(year, 1, 1) if year else None)
@@ -112,6 +119,19 @@ def test_a_typed_year_is_not_a_diameter():
     assert measured_cm(40.0) == 40
     assert measured_cm("46") == 46
     assert [measured_cm(v) for v in (0, 2004.0, None, "")] == [None] * 4
+
+
+def test_a_trunk_class_is_read_in_its_own_unit():
+    reader = TrunkReader("KLASSE")
+    assert [reader(v) for v in ("0,3 tot 0,5 m.", "31-50 cm", "30 - 50 cm")] == pytest.approx([40, 40.5, 40])
+    assert reader(None) is None
+
+
+@pytest.mark.parametrize(
+    ("age", "year"), [("56 jaar", 1970), (25, 2001), ("25.0", 2001), ("", None), (None, None), ("oud", None)]
+)
+def test_planted_at_age(age, year):
+    assert planted_at_age(age, 2026) == (date(year, 1, 1) if year else None)
 
 
 def rows(*numbers):
@@ -185,3 +205,44 @@ def deventer():
 def test_deventers_orchard_varieties(deventer, latin, dutch, expected):
     row = {"i_boomsoort_latijn": latin, "i_boomsoort_nederlands": dutch}
     assert deventer.name_of(row) == expected
+
+
+def ingest(path: str):
+    spec = importlib.util.spec_from_file_location(Path(path).stem, RAW_DIR / path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_reimerswaals_year_read_as_a_day_number():
+    year_of = ingest("nlrew/reimerswaal_tree_info.py").year_of
+    # 2 June 1905, the 1,980th day after 30 December 1899.
+    assert year_of(-2038089600000) == date(1980, 1, 1)
+    assert year_of(-2209161600000) is None  # 0
+    assert year_of(None) is None
+
+
+def test_sliedrechts_glued_names():
+    unglue = ingest("nlsld/sliedrecht_tree_info.py").unglue
+    assert parse_name(unglue('Fagus sylvaticaDawyck Gold""')) == ("Fagus sylvatica", "Dawyck Gold")
+    assert parse_name(unglue('MalusEvereste""')) == ("Malus", "Evereste")
+    assert unglue("Acer campestre") == "Acer campestre"
+
+
+def test_lochems_impossible_trunk_class():
+    module = ingest("nllch/lochem_tree_info.py")
+    tree = module.read({"objectnr": "b1", "latijn": "Quercus robur", "stamdiam": "\u2265 150 cm"}, Register())
+    assert (tree.number, tree.species, tree.dbh_cm) == ("b1", "Quercus robur", None)
+
+
+def test_woerdens_one_centimetre_trunks_are_unrecorded():
+    from shared.woerden_trees import read as read_woerden
+
+    row = {"BEHEEROBJECTOMSCHRIJVING": "WO1.bm1", "BOOMSORTIMENT": "Bol Acacia", "AANLEGJAAR": 1990}
+    trees = [read_woerden(row | {"DIAMETER": d}, Register()) for d in (0, 1, 30)]
+    assert [t.dbh_cm for t in trees] == [None, None, 30]
+    assert trees[0].species == "Robinia pseudoacacia"
+
+
+def test_a_misspelled_name_folds_onto_kews():
+    assert sanitize_species("Metasequoia glyptostroboide") == "Metasequoia glyptostroboides"

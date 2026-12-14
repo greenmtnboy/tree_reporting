@@ -15,20 +15,23 @@ The municipality's polygon (GM0590, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlpap.json); this rectangle is its envelope.
 """
 territory = [[51.8203, 51.8491, 4.6691, 4.7436]]
-municipal_sources_note = """
-No tree inventory for Papendrecht on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["PAPENDRECHT_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 937 OSM nodes, 14,984 anchors.  Mutual-NN 97.2%
+in 2-5 m, 63.3% in 5-10 m.  Marginal table: 8->10 removes 5 duplicates for 4
+hidden trees, 10->20 removes 7 for 8, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+PAPENDRECHT_OPENDATA = "Gemeente Papendrecht"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Papendrecht - Bomen Groene Kaart (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=ea11fec8994d44d5b6b2a2fdd1d73462"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

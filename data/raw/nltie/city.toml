@@ -15,20 +15,23 @@ The municipality's polygon (GM0281, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nltie.json); this rectangle is its envelope.
 """
 territory = [[51.8518, 51.9228, 5.328, 5.4725]]
-municipal_sources_note = """
-No tree inventory for Tiel on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["TIEL_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 525 OSM nodes, 16,293 anchors.  Mutual-NN 85.0%
+in 2-5 m, 21.4% in 5-10 m.  Marginal table: 4->6 removes 7 duplicates for 4
+hidden trees, 6->8 removes 0 for 4, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+TIEL_OPENDATA = "Gemeente Tiel"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Tiel, published by Avri - Alle bomen (2023) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=96c1d52466de42428871b6b742ba8e1b"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

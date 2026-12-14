@@ -15,20 +15,23 @@ The municipality's polygon (GM0158, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlhkh.json); this rectangle is its envelope.
 """
 territory = [[52.118, 52.2064, 6.6243, 6.8898]]
-municipal_sources_note = """
-No tree inventory for Haaksbergen on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["HAAKSBERGEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 73 OSM nodes, 19,467 anchors.  Mutual-NN 78.6%
+in 2-5 m, 80.0% in 5-10 m.  Marginal table: 6->8 removes 1 duplicates for 0
+hidden trees, 8->10 removes 0 for 1, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+HAAKSBERGEN_OPENDATA = "Gemeente Haaksbergen"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Haaksbergen, published by Twente Milieu - Alle bomen Haaksbergen (2021) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=51a27a21eb5b49fd98b532743efa3d08"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

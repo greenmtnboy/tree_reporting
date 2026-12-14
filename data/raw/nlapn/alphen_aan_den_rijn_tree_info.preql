@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Alphen aan den Rijn (GM0484) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlapn.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlapn_published_data_updated_through <- greatest(nlapn_community_data_updated_through, nlapn_osm_data_updated_through);
+# Three partitions: the municipal register (./alphen_aan_den_rijn_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlapn_published_data_updated_through <- greatest(nlapn_data_updated_through, nlapn_community_data_updated_through, nlapn_osm_data_updated_through);
 
-key nlapn_source enum<string>['COMMUNITY_NLAPN', 'OSM_NLAPN']; # originating dataset for the row
+key nlapn_source enum<string>['ALPHEN_AAN_DEN_RIJN_OPENDATA', 'COMMUNITY_NLAPN', 'OSM_NLAPN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlapn_source_label <- concat(nlapn_source, '');
 merge nlapn_source_label into source_label;
+
+root datasource alphen_aan_den_rijn_update_time (
+    data_updated_through: nlapn_data_updated_through
+)
+file `./alphen_aan_den_rijn_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLAPN's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlapn_osm_update_time (
     data_updated_through: nlapn_osm_data_updated_through
 )
 file `../osm_probe.py`('NLAPN');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource alphen_aan_den_rijn_raw_tree_info extends tree_partition (
+    data_source: nlapn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLAPN' and nlapn_source = 'ALPHEN_AAN_DEN_RIJN_OPENDATA'
+file `./alphen_aan_den_rijn_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLAPN and the
@@ -73,4 +83,5 @@ partial datasource alphen_aan_den_rijn_tree_info extends published_tree_info (
 complete where city = 'NLAPN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlapn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlapn_tree_info_v{data_version}.parquet`
 freshness by nlapn_published_data_updated_through
+assert @source_kept(tree_id, nlapn_source, 'ALPHEN_AAN_DEN_RIJN_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlapn_source, 'OSM_NLAPN', 0.75);

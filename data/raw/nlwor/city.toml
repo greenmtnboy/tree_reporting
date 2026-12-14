@@ -15,20 +15,23 @@ The municipality's polygon (GM0632, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlwor.json); this rectangle is its envelope.
 """
 territory = [[52.0649, 52.1621, 4.792, 5.0051]]
-municipal_sources_note = """
-No tree inventory for Woerden on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["WOERDEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 3,003 OSM nodes, 27,153 anchors.  Mutual-NN
+90.6% in 2-5 m, 30.3% in 5-10 m.  Marginal table: 4->6 removes 87 duplicates
+for 18 hidden trees, 6->8 removes 30 for 31, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+WOERDEN_OPENDATA = "Gemeente Woerden"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Woerden - Groenbeheer, bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=3019bc9ddb6d4e86a032d5e23c873085"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
