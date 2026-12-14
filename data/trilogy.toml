@@ -12280,9 +12280,10 @@ operation = "refresh"
 # extract. Measure before moving it: `portal_cadence.py --record --city USFFX`.
 schedule = "0 20 16 * * TUE,FRI"
 timeout_seconds = 3600
-# Sized for predictions over the whole county, several million rows: Boston's three
-# million staged rows need 6 GB. The derived job takes the same figure.
-memory_mb = 6144
+# Sized for predictions over the whole county, 5.8 million rows. At 6 GB, Marin's
+# 6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
+# built at 14 GB. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usfmt"
@@ -12491,9 +12492,10 @@ operation = "refresh"
 # extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
 schedule = "0 35 15 * * MON,THU"
 timeout_seconds = 3600
-# Sized for predictions over the whole county, several million rows: Boston's three
-# million staged rows need 6 GB. The derived job takes the same figure.
-memory_mb = 6144
+# Sized for predictions over the whole county, 5.6 million rows. At 6 GB, Marin's
+# 6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
+# built at 14 GB. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usmhd"
@@ -12747,9 +12749,11 @@ operation = "refresh"
 # extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 3600
-# Sized for predictions over the whole county, several million rows: Boston's three
-# million staged rows need 6 GB. The derived job takes the same figure.
-memory_mb = 6144
+# Sized for predictions over the whole county, 9.9 million rows. At 6 GB, Marin's
+# 6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
+# built at 14 GB. 15360 is all the largest worker's container holds; a job asking
+# for more is never claimed. The derived job takes the same figure.
+memory_mb = 15360
 
 [[cloud.job]]
 key = "city-usphl"
@@ -24606,7 +24610,7 @@ entrypoint = "raw/usffx/fairfax_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 20 16 * * TUE,FRI"
 timeout_seconds = 1800
-memory_mb = 6144
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usfmt"
@@ -24777,7 +24781,7 @@ entrypoint = "raw/usmgc/montgomery_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 35 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 6144
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usmhd"
@@ -24984,7 +24988,7 @@ entrypoint = "raw/uspgc/prince_georges_tree_derived.preql"
 operation = "refresh"
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 6144
+memory_mb = 15360
 
 [[cloud.job]]
 key = "derived-usphl"
