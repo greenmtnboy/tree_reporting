@@ -15,20 +15,24 @@ The municipality's polygon (GM0377, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlbmd.json); this rectangle is its envelope.
 """
 territory = [[52.3092, 52.4394, 4.526, 4.6317]]
-municipal_sources_note = """
-No tree inventory for Bloemendaal on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["BLOEMENDAAL_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 814 OSM nodes, 12,624 anchors.  Mutual-NN 93.4%
+in 2-5 m, 65.1% in 5-10 m.  Marginal table: 8->10 removes 6 duplicates for 5
+hidden trees, 10->20 removes 26 for 19, so 10 m.  20 m wins by 7 trees on a
+small sample, not enough for a cell that coarse.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+BLOEMENDAAL_OPENDATA = "Gemeente Bloemendaal"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Bloemendaal - Bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=9037572f5fa94457bae388d8a5fbb93a"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

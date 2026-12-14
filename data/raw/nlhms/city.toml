@@ -15,20 +15,23 @@ The municipality's polygon (GM0397, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlhms.json); this rectangle is its envelope.
 """
 territory = [[52.3222, 52.3635, 4.5901, 4.6411]]
-municipal_sources_note = """
-No tree inventory for Heemstede on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["HEEMSTEDE_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,305 OSM nodes, 13,281 anchors.  Mutual-NN
+89.8% in 2-5 m, 56.7% in 5-10 m.  Marginal table: 8->10 removes 17
+duplicates for 7 hidden trees, 10->20 removes 32 for 102, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+HEEMSTEDE_OPENDATA = "Gemeente Heemstede"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Heemstede - Bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=d1b973e3873245c9bf9c233e72df4789"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

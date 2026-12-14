@@ -15,20 +15,23 @@ The municipality's polygon (GM1931, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlkri.json); this rectangle is its envelope.
 """
 territory = [[51.8893, 52.0223, 4.5763, 4.8778]]
-municipal_sources_note = """
-No tree inventory for Krimpenerwaard on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["KRIMPENERWAARD_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,984 OSM nodes, 23,589 anchors.  Mutual-NN
+93.8% in 2-5 m, 54.6% in 5-10 m.  Marginal table: 8->10 removes 21
+duplicates for 14 hidden trees, 10->20 removes 42 for 82, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+KRIMPENERWAARD_OPENDATA = "Gemeente Krimpenerwaard"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Krimpenerwaard - Bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=c1b48f887765470f8ea5caa27588ec6b"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Oirschot (GM0823) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nloih.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nloih_published_data_updated_through <- greatest(nloih_community_data_updated_through, nloih_osm_data_updated_through);
+# Three partitions: the municipal register (./oirschot_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nloih_published_data_updated_through <- greatest(nloih_data_updated_through, nloih_community_data_updated_through, nloih_osm_data_updated_through);
 
-key nloih_source enum<string>['COMMUNITY_NLOIH', 'OSM_NLOIH']; # originating dataset for the row
+key nloih_source enum<string>['OIRSCHOT_OPENDATA', 'COMMUNITY_NLOIH', 'OSM_NLOIH']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nloih_source_label <- concat(nloih_source, '');
 merge nloih_source_label into source_label;
+
+root datasource oirschot_update_time (
+    data_updated_through: nloih_data_updated_through
+)
+file `./oirschot_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLOIH's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nloih_osm_update_time (
     data_updated_through: nloih_osm_data_updated_through
 )
 file `../osm_probe.py`('NLOIH');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource oirschot_raw_tree_info extends tree_partition (
+    data_source: nloih_source,
+    species: ?raw_species,
+)
+complete where city = 'NLOIH' and nloih_source = 'OIRSCHOT_OPENDATA'
+file `./oirschot_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLOIH and the
@@ -73,4 +83,5 @@ partial datasource oirschot_tree_info extends published_tree_info (
 complete where city = 'NLOIH'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloih_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nloih_tree_info_v{data_version}.parquet`
 freshness by nloih_published_data_updated_through
+assert @source_kept(tree_id, nloih_source, 'OIRSCHOT_OPENDATA', 0.75)
 assert @source_kept(tree_id, nloih_source, 'OSM_NLOIH', 0.75);

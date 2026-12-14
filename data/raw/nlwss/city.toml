@@ -15,20 +15,23 @@ The municipality's polygon (GM0629, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlwss.json); this rectangle is its envelope.
 """
 territory = [[52.0947, 52.1927, 4.29, 4.444]]
-municipal_sources_note = """
-No tree inventory for Wassenaar on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["WASSENAAR_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 2,092 OSM nodes, 23,620 anchors.  Mutual-NN
+95.0% in 2-5 m, 41.4% in 5-10 m.  Marginal table: 6->8 removes 4 duplicates
+for 2 hidden trees, 8->10 removes 4 for 11, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+WASSENAAR_OPENDATA = "Gemeente Wassenaar"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Wassenaar - Bomen in Wassenaar (2017 inspection) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=3c01e91d6214404b9a9e2e6506056748"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

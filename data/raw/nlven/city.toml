@@ -15,20 +15,23 @@ The municipality's polygon (GM0983, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlven.json); this rectangle is its envelope.
 """
 territory = [[51.277, 51.5079, 6.0717, 6.2268]]
-municipal_sources_note = """
-No tree inventory for Venlo on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["VENLO_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,963 OSM nodes, 58,627 anchors.  Mutual-NN
+95.8% in 2-5 m, 54.3% in 5-10 m.  Marginal table: 6->8 removes 33 duplicates
+for 12 hidden trees, 8->10 removes 8 for 17, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+VENLO_OPENDATA = "Gemeente Venlo"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Venlo - Bomen (2023) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=6090828cf7fe4d23ad85bdec7cc70083"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

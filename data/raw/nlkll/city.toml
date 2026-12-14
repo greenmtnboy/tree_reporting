@@ -15,20 +15,23 @@ The municipality's polygon (GM1859, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlkll.json); this rectangle is its envelope.
 """
 territory = [[52.0206, 52.1825, 6.4005, 6.7606]]
-municipal_sources_note = """
-No tree inventory for Berkelland on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["BERKELLAND_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,826 OSM nodes, 93,177 anchors.  Mutual-NN
+96.5% in 2-5 m, 55.3% in 5-10 m.  Marginal table: 6->8 removes 46 duplicates
+for 9 hidden trees, 8->10 removes 10 for 10, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+BERKELLAND_OPENDATA = "Gemeente Berkelland"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Berkelland - Geïnventariseerde bomen (2021) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=6c95c7e1931947918dea977c50f8eb81"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

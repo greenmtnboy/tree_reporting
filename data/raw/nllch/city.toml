@@ -15,20 +15,23 @@ The municipality's polygon (GM0262, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nllch.json); this rectangle is its envelope.
 """
 territory = [[52.0969, 52.2462, 6.156, 6.4944]]
-municipal_sources_note = """
-No tree inventory for Lochem on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["LOCHEM_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,295 OSM nodes, 69,188 anchors.  Mutual-NN
+77.2% in 2-5 m, 33.3% in 5-10 m.  Marginal table: 4->6 removes 49 duplicates
+for 18 hidden trees, 6->8 removes 8 for 14, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+LOCHEM_OPENDATA = "Gemeente Lochem"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Lochem, published by Circulus - Lochem Bomen 2026 (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=803b2ec430ac4550b26aa97128c513a9"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

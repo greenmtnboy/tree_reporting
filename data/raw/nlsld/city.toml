@@ -15,20 +15,23 @@ The municipality's polygon (GM0610, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlsld.json); this rectangle is its envelope.
 """
 territory = [[51.8151, 51.8467, 4.7296, 4.8115]]
-municipal_sources_note = """
-No tree inventory for Sliedrecht on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["SLIEDRECHT_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 157 OSM nodes, 8,861 anchors.  Mutual-NN 97.4%
+in 2-5 m, 50.0% in 5-10 m.  Marginal table: 6->8 removes 4 duplicates for 1
+hidden trees, 8->10 removes 3 for 3, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+SLIEDRECHT_OPENDATA = "Gemeente Sliedrecht"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Sliedrecht - Bomen (2013) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=40189bb38ca34cca9b023886de98a9c9"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

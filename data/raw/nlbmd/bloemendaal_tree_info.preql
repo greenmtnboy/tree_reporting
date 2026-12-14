@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Bloemendaal (GM0377) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlbmd.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlbmd_published_data_updated_through <- greatest(nlbmd_community_data_updated_through, nlbmd_osm_data_updated_through);
+# Three partitions: the municipal register (./bloemendaal_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlbmd_published_data_updated_through <- greatest(nlbmd_data_updated_through, nlbmd_community_data_updated_through, nlbmd_osm_data_updated_through);
 
-key nlbmd_source enum<string>['COMMUNITY_NLBMD', 'OSM_NLBMD']; # originating dataset for the row
+key nlbmd_source enum<string>['BLOEMENDAAL_OPENDATA', 'COMMUNITY_NLBMD', 'OSM_NLBMD']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlbmd_source_label <- concat(nlbmd_source, '');
 merge nlbmd_source_label into source_label;
+
+root datasource bloemendaal_update_time (
+    data_updated_through: nlbmd_data_updated_through
+)
+file `./bloemendaal_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLBMD's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlbmd_osm_update_time (
     data_updated_through: nlbmd_osm_data_updated_through
 )
 file `../osm_probe.py`('NLBMD');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource bloemendaal_raw_tree_info extends tree_partition (
+    data_source: nlbmd_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBMD' and nlbmd_source = 'BLOEMENDAAL_OPENDATA'
+file `./bloemendaal_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLBMD and the
@@ -73,4 +83,5 @@ partial datasource bloemendaal_tree_info extends published_tree_info (
 complete where city = 'NLBMD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbmd_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbmd_tree_info_v{data_version}.parquet`
 freshness by nlbmd_published_data_updated_through
+assert @source_kept(tree_id, nlbmd_source, 'BLOEMENDAAL_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlbmd_source, 'OSM_NLBMD', 0.75);

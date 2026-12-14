@@ -15,20 +15,23 @@ The municipality's polygon (GM1773, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlobk.json); this rectangle is its envelope.
 """
 territory = [[52.2976, 52.4536, 6.066, 6.2359]]
-municipal_sources_note = """
-No tree inventory for Olst-Wijhe on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["OLST_WIJHE_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 160 OSM nodes, 22,245 anchors.  Mutual-NN 86.7%
+in 2-5 m, 50.0% in 5-10 m.  Marginal table: 8->10 removes 2 duplicates for 0
+hidden trees, 10->20 removes 1 for 2, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+OLST_WIJHE_OPENDATA = "Gemeente Olst-Wijhe"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Olst-Wijhe - Bomenbestand (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=e0fe08418e8f418c83ca8ad92985fa1d"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

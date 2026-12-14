@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Roosendaal (GM1674) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlroo.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlroo_published_data_updated_through <- greatest(nlroo_community_data_updated_through, nlroo_osm_data_updated_through);
+# Three partitions: the municipal register (./roosendaal_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlroo_published_data_updated_through <- greatest(nlroo_data_updated_through, nlroo_community_data_updated_through, nlroo_osm_data_updated_through);
 
-key nlroo_source enum<string>['COMMUNITY_NLROO', 'OSM_NLROO']; # originating dataset for the row
+key nlroo_source enum<string>['ROOSENDAAL_OPENDATA', 'COMMUNITY_NLROO', 'OSM_NLROO']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlroo_source_label <- concat(nlroo_source, '');
 merge nlroo_source_label into source_label;
+
+root datasource roosendaal_update_time (
+    data_updated_through: nlroo_data_updated_through
+)
+file `./roosendaal_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLROO's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlroo_osm_update_time (
     data_updated_through: nlroo_osm_data_updated_through
 )
 file `../osm_probe.py`('NLROO');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource roosendaal_raw_tree_info extends tree_partition (
+    data_source: nlroo_source,
+    species: ?raw_species,
+)
+complete where city = 'NLROO' and nlroo_source = 'ROOSENDAAL_OPENDATA'
+file `./roosendaal_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLROO and the
@@ -73,4 +83,5 @@ partial datasource roosendaal_tree_info extends published_tree_info (
 complete where city = 'NLROO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlroo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlroo_tree_info_v{data_version}.parquet`
 freshness by nlroo_published_data_updated_through
+assert @source_kept(tree_id, nlroo_source, 'ROOSENDAAL_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlroo_source, 'OSM_NLROO', 0.75);

@@ -15,20 +15,23 @@ The municipality's polygon (GM0047, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlvdm.json); this rectangle is its envelope.
 """
 territory = [[53.0324, 53.1289, 6.8016, 6.962]]
-municipal_sources_note = """
-No tree inventory for Veendam on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["VEENDAM_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 103 OSM nodes, 20,846 anchors.  Mutual-NN 75.0%
+in 2-5 m, 0.0% in 5-10 m.  Marginal table: 4->6 removes 3 duplicates for 1
+hidden trees, 6->8 removes 0 for 2, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+VEENDAM_OPENDATA = "Gemeente Veendam"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Veendam - Bomen (2023) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=c966e8332ef74605a2aa6b809fcd07c4"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

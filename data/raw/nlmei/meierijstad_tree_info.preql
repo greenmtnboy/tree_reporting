@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Meierijstad (GM1948) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlmei.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlmei_published_data_updated_through <- greatest(nlmei_community_data_updated_through, nlmei_osm_data_updated_through);
+# Three partitions: the municipal register (./meierijstad_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlmei_published_data_updated_through <- greatest(nlmei_data_updated_through, nlmei_community_data_updated_through, nlmei_osm_data_updated_through);
 
-key nlmei_source enum<string>['COMMUNITY_NLMEI', 'OSM_NLMEI']; # originating dataset for the row
+key nlmei_source enum<string>['MEIERIJSTAD_OPENDATA', 'COMMUNITY_NLMEI', 'OSM_NLMEI']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlmei_source_label <- concat(nlmei_source, '');
 merge nlmei_source_label into source_label;
+
+root datasource meierijstad_update_time (
+    data_updated_through: nlmei_data_updated_through
+)
+file `./meierijstad_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLMEI's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlmei_osm_update_time (
     data_updated_through: nlmei_osm_data_updated_through
 )
 file `../osm_probe.py`('NLMEI');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource meierijstad_raw_tree_info extends tree_partition (
+    data_source: nlmei_source,
+    species: ?raw_species,
+)
+complete where city = 'NLMEI' and nlmei_source = 'MEIERIJSTAD_OPENDATA'
+file `./meierijstad_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLMEI and the
@@ -73,4 +83,5 @@ partial datasource meierijstad_tree_info extends published_tree_info (
 complete where city = 'NLMEI'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmei_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlmei_tree_info_v{data_version}.parquet`
 freshness by nlmei_published_data_updated_through
+assert @source_kept(tree_id, nlmei_source, 'MEIERIJSTAD_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlmei_source, 'OSM_NLMEI', 0.75);

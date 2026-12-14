@@ -15,20 +15,23 @@ The municipality's polygon (GM0537, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlkwk.json); this rectangle is its envelope.
 """
 territory = [[52.1556, 52.2253, 4.36, 4.4666]]
-municipal_sources_note = """
-No tree inventory for Katwijk on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["KATWIJK_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 570 OSM nodes, 23,270 anchors.  Mutual-NN 91.3%
+in 2-5 m, 40.6% in 5-10 m.  Marginal table: 4->6 removes 16 duplicates for 3
+hidden trees, 6->8 removes 6 for 6, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+KATWIJK_OPENDATA = "Gemeente Katwijk"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Katwijk - Bomen Katwijk 2018 (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=a4acd9c2e20c40929a06d93da98a7661"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"
