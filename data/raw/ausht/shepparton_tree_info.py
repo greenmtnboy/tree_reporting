@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Greater Shepparton, VIC's municipal tree inventory.
 
@@ -63,10 +63,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     iter_csv_row_chunks,
     normalize_species,
@@ -278,8 +278,12 @@ def build() -> pa.Table:
     return pa.concat_tables(tables)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = build()
     table = validate_coordinates(table, city="Greater Shepparton", city_code=CITY_CODE)
     table = enforce_tree_schema(table, city="Greater Shepparton", data_source="SHEPPARTON_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

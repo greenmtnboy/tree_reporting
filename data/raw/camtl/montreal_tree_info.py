@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Montreal's public tree inventory, from the city's CKAN portal.
 
@@ -49,12 +49,12 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, iter_datastore_rows
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     normalize_species,
     stream_to_table,
@@ -160,7 +160,7 @@ def transform(rows: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, label="Montreal OpenData")
     # 48 rows sit outside the island, two of them grossly -- latitude 2.64, and
     # a longitude of -42.7 in the middle of the Atlantic.  CITY_BOUNDS drops
@@ -169,4 +169,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Montreal", data_source="MONTREAL_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Copenhagen's tree register (træregister), from the municipality's WFS.
 
@@ -58,11 +58,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     parse_plant_date_year,
     stream_to_table,
@@ -167,7 +167,7 @@ def make_transform(seen: set[str], dropped: list[int]):
     return transform
 
 
-def main() -> None:
+def main() -> pa.Table:
     seen: set[str] = set()
     dropped = [0, 0]
     table = stream_to_table(
@@ -182,8 +182,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Copenhagen", city_code="DKCPH")
     table = enforce_tree_schema(table, city="Copenhagen", data_source="COPENHAGEN_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Cockburn's street tree inventory, from the City of Cockburn's ArcGIS Online.
 
@@ -77,13 +77,13 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     UNKNOWN_CONIFER_SPECIES,
     coordinate_tree_id,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     normalize_species,
@@ -280,7 +280,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     cockburn = Cockburn()
     table = stream_to_table(
         iter_row_chunks(), cockburn, keep=cockburn.keep, label="Cockburn OpenData"
@@ -288,4 +288,8 @@ if __name__ == "__main__":
     cockburn.report()
     table = validate_coordinates(table, city="Cockburn", city_code="AUCKB")
     table = enforce_tree_schema(table, city="Cockburn", data_source="COCKBURN_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

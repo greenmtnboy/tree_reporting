@@ -53,7 +53,6 @@ from shared.ingest import (
     SNAP_CELL_LAT_DEG,
     SNAP_CELL_LON_DEG,
     SNAP_CELL_LON_MULTIPLIER,
-    emit,
     upload_staging,
 )
 from shared.platforms.arcgis import FeatureLayer, iter_features
@@ -375,11 +374,6 @@ def _check_cell_grain(table: pa.Table, city_code: str) -> None:
 # ---------------------------------------------------------------------------
 # Entry points
 # ---------------------------------------------------------------------------
-
-
-def stage_city_height(city_code: str) -> None:
-    """Build and emit one city's table as an Arrow stream (the staging job's body)."""
-    emit(build_height_table(city_code))
 
 
 def extract_city_height(city_code: str) -> pa.Table:

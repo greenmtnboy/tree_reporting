@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Prague's listed monuments, from the national cultural-heritage register.
 
@@ -48,9 +48,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import CITY_TERRITORY, emit  # noqa: E402
+from shared.ingest import CITY_TERRITORY  # noqa: E402
 from shared.platforms.arcgis import (  # noqa: E402
     FeatureLayer,
     esri_geometry_to_wkt,
@@ -155,7 +156,11 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     # No coordinate check here: the rows carry a polygon, not a point, and the
     # model takes the centroid; the spatial filter already bounds them.
-    emit(transform(read_monuments()))
+    return transform(read_monuments())
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

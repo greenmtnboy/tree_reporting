@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy", "tzdata"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580", "tzdata"]
 # ///
 """Penticton's tree inventory, from the City of Penticton.
 
@@ -83,6 +83,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -93,7 +94,6 @@ from shared.platforms.arcgis import (
 )
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -439,7 +439,7 @@ class Penticton:
             )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     city = Penticton()
     pages = iter_features(
         LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326
@@ -448,4 +448,8 @@ if __name__ == "__main__":
     city.report()
     table = validate_coordinates(table, city="Penticton", city_code="CAPEN")
     table = enforce_tree_schema(table, city="Penticton", data_source="PENTICTON_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

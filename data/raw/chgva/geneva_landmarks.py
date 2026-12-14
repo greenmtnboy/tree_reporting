@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Geneva's classified monuments (objets classés), from SITG.
 
@@ -39,9 +39,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
 
 REGISTER = FeatureLayer(
@@ -135,4 +135,4 @@ def build() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

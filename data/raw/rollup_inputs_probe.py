@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy>=0.3.391", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Refresh dashboard summaries when the full inventory or enrichment republishes."""
 from prediction_inputs_probe import newest_input_publication

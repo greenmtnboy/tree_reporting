@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Tokyo's metropolitan-road street trees, from the Tokyo Open Data Catalog.
 
@@ -105,13 +105,13 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     coordinate_key,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     validate_coordinates,
 )
@@ -260,7 +260,7 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
-def main() -> None:
+def main() -> pa.Table:
     records = read_resource(WARDS, WARD_COLUMNS, "Tokyo OpenData (23 wards)")
     records += read_resource(TAMA, TAMA_COLUMNS, "Tokyo OpenData (Tama)")
 
@@ -270,8 +270,8 @@ def main() -> None:
     table = drop_stacked_coordinates(transform(records), label="Tokyo OpenData")
     table = validate_coordinates(table, city="Tokyo", city_code="JPTYO")
     table = enforce_tree_schema(table, city="Tokyo", data_source="TOKYO_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

@@ -3,7 +3,7 @@ road, and where the nearest open ground is.
 
 NOT a uv inline script -- a regular importable module, like `ingest` and
 `osm`.  The scheduled path is `overture_staging/overture_snap_rows.py`
-(`stage_city_snap`); the manual counterpart is
+(`build_snap_table`, served by `trilogy.io.run`); the manual counterpart is
 `raw/{code}/{slug}_overture_extract.py` (`extract_city_snap`).  Both share
 `build_snap_table`, so they cannot differ on content, only on who writes the
 GCS object.  The design, the measurements and the language limits it works
@@ -70,7 +70,6 @@ from shared.ingest import (
     SNAP_CELL_LON_DEG,
     SNAP_CELL_LON_MULTIPLIER,
     UpstreamUnavailable,
-    emit,
     get_json_with_retry,
     upload_staging,
 )
@@ -530,16 +529,6 @@ def _check_cell_grain(table: pa.Table, city_code: str) -> None:
 # ---------------------------------------------------------------------------
 # Entry points
 # ---------------------------------------------------------------------------
-
-
-def stage_city_snap(city_code: str) -> None:
-    """Build and emit one city's table as an Arrow stream.
-
-    The body of `overture_staging/overture_snap_rows.py`: `trilogy refresh`
-    materialises the staging parquet from this stream and DuckDB writes it to
-    GCS with the job's HMAC credentials, the same way the OSM extracts land.
-    """
-    emit(build_snap_table(city_code))
 
 
 def extract_city_snap(city_code: str, release: str | None = None) -> pa.Table:

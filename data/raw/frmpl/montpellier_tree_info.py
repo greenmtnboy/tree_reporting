@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Montpellier's municipal tree inventory ("Arbres de Montpellier").
 
@@ -55,10 +55,10 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_with_retry,
     validate_coordinates,
@@ -154,14 +154,14 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-def main() -> None:
+def main() -> pa.Table:
     table = transform(read_features())
     table = validate_coordinates(table, city="Montpellier", city_code="FRMPL")
     table = enforce_tree_schema(
         table, city="Montpellier", data_source="MONTPELLIER_OPENDATA"
     )
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

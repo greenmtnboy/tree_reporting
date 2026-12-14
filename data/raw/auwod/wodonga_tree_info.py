@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Wodonga, VIC's street and reserve trees.
 
@@ -61,11 +61,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species_parts,
     stream_to_table,
@@ -185,7 +185,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(
         iter_row_chunks(), transform, keep=is_tree, label="Wodonga OpenData"
     )
@@ -195,4 +195,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Wodonga", data_source="WODONGA_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

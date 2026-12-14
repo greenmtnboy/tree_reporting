@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy", "tzdata"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580", "tzdata"]
 # ///
 """Ballarat, VIC's municipal tree inventory.
 
@@ -69,10 +69,10 @@ from zoneinfo import ZoneInfo
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_with_retry,
     normalize_species,
@@ -279,4 +279,4 @@ def load_published() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(load_published())
+    raise SystemExit(run(load_published))

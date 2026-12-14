@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Milan's monumental trees: the city's entries on Italy's national register.
 
@@ -36,9 +36,10 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, enforce_tree_schema, validate_coordinates  # noqa: E402
+from shared.ingest import enforce_tree_schema, validate_coordinates  # noqa: E402
 from shared.notable import (  # noqa: E402
     diameter_from_circumference_cm,
     link_to_inventory,
@@ -197,8 +198,12 @@ def build(features: list[dict], inventory) -> "pa.Table":  # noqa: F821
     )
 
 
-if __name__ == "__main__":
+def milan_monumental_trees():
     sys.path.insert(0, str(Path(__file__).parent))
     from milan_tree_info import load_published  # noqa: E402
 
-    emit(build(read_geojson_features(RESOURCE), load_published()))
+    return build(read_geojson_features(RESOURCE), load_published())
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(milan_monumental_trees))

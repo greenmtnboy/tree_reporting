@@ -8,7 +8,7 @@ Usage in each city script:
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).parent.parent))
-    from shared.ingest import emit, normalize_species, ...
+    from shared.ingest import enforce_tree_schema, normalize_species, ...
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 from shared import city_registry
-from trilogy.io.arrow import emit_arrow as emit  # noqa: F401  (re-exported)
+from trilogy.io import ContractError, Filter, run
 
 from shared.boundary import boundary_codes, city_boundary
 from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor
@@ -4307,32 +4307,38 @@ def iter_csv_row_chunks(
 # Pushdown filters
 # ---------------------------------------------------------------------------
 
-def parse_pushdown_filters(argv: list[str]) -> dict[str, str]:
-    """Read `--filter key=value` pairs Trilogy pushes down from the model.
+def pushdown_equals(filters: "Iterable[Filter]", column: str) -> str | None:
+    """The value an `=` filter Trilogy pushed down pins *column* to, if any.
 
     A datasource-level `where city = 'USTEM'` is compiled into both a SQL
-    predicate and a `--filter 'city=USTEM'` argument here, so honouring it is
-    an optimisation, not a correctness requirement: the SQL predicate filters
-    the rows either way.  That is why an unrecognised key is ignored rather
-    than fatal — a filter this script does not understand still gets applied
-    one layer up.
-
-    Every city's datasource runs this script, so without the pushdown all
-    fourteen read and emit the whole export to have thirteen fourteenths of it
-    discarded downstream.
+    predicate and a `--filter 'city=USTEM'` argument, which `trilogy.io.run`
+    parses and hands to a source that declares a `filters` parameter.  Such a
+    source owns its filters, so `run` does not re-apply them; honouring one is
+    still only an optimisation here, because the SQL predicate filters the
+    rows either way.  That is why any other filter is ignored rather than
+    fatal.
     """
-    filters: dict[str, str] = {}
-    i = 0
-    while i < len(argv):
-        if argv[i] == "--filter" and i + 1 < len(argv):
-            key, _, value = argv[i + 1].partition("=")
-            if value:
-                filters[key.strip().lower()] = value.strip()
-            i += 2
-        else:
-            i += 1
-    return filters
+    for f in filters:
+        if f.column.lower() == column and f.op == "=" and f.value is not None:
+            return str(f.value).strip()
+    return None
 
+
+def required_city(filters: "Iterable[Filter]", script: str, known: "Iterable[str]", configure: str) -> str:
+    """The city a staging script is pinned to: unlike `pushdown_equals`, mandatory.
+
+    These scripts fetch one city's rows from a shared upstream, so a missing
+    filter would mean fetching every city's on every firing.
+    """
+    code = (pushdown_equals(filters, "city") or "").upper()
+    if not code:
+        raise ContractError(
+            f"{script} needs a city: the staging model's datasource must carry "
+            "`where city = '<CODE>'`, which Trilogy pushes down as --filter."
+        )
+    if code not in set(known):
+        raise ContractError(f"{code} is not configured for {script}; {configure}")
+    return code
 
 
 # ---------------------------------------------------------------------------
@@ -4351,8 +4357,12 @@ def emit_freshness(
     *,
     label: str = "",
 ) -> None:
-    """Write `freshness_table` to stdout, for a probe that is not a `trilogy.io` source."""
-    emit(freshness_table(city_code, fetch, label=label))
+    """Serve `freshness_table` as this probe's `trilogy.io` source, and exit.
+
+    The fetch runs inside `run`, so a traced refresh sees the probe's own time,
+    rows and error.
+    """
+    raise SystemExit(run(lambda: freshness_table(city_code, fetch, label=label)))
 
 
 def freshness_table(

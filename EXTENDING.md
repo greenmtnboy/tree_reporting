@@ -264,7 +264,13 @@ the city re-downloads on every tick.
 metres if the portal records a crown spread -- few do; the schema emits it as
 null otherwise), calls
 `enforce_tree_schema(table, city=..., data_source="{LABEL}_OPENDATA",
-columns={...})` last, and writes an Arrow IPC stream to stdout.
+columns={...})` last, and returns the table from a function it serves with
+`raise SystemExit(run(tree_info))` (`from trilogy.io import run`). Never write
+the stream with `emit_arrow` or by hand: `run` is what gives a traced refresh
+the script's own time, rows and error, and what honours the `--filter`,
+`--limit` and `--columns` Trilogy pushes down. The fetch goes inside the
+function, not before it, or the trace shows the script's time as start-up.
+`test_script_datasources.py` holds every script datasource to this.
 
 A portal's common-name column is not mapped: common names come from the
 enrichment table. `tree_name` is a tree's own proper name ("The Senator"),
@@ -522,8 +528,9 @@ pattern for any curated CSV.
 
 A US city can always fall back to the National Register of Historic Places:
 `shared/nrhp.py` reads the NPS layers within `CITY_BOUNDS` and keeps the
-listings whose `City` is the city. A city with no register of its own is three
-lines, `emit(national_register_table("{CODE}", "{City}", "{prefix}"))`, and
+listings whose `City` is the city. A city with no register of its own is a
+`landmarks()` returning `national_register_table("{CODE}", "{City}", "{prefix}")`,
+served with `raise SystemExit(run(landmarks))`, and
 its probe is `file \`../landmarks_probe.py#nrhp\`('{CODE}')` (Belmont's pair is the model); a
 city with a register of its own adds `national_register(...)` beside it
 (Columbus).

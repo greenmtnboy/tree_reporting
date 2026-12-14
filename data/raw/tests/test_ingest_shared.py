@@ -32,7 +32,6 @@ from shared.ingest import (
     UpstreamUnavailable,
     circumference_cm_to_dbh_inches,
     cm_to_inches,
-    emit,
     emit_freshness,
     enforce_tree_schema,
     report_species_cleanup,
@@ -577,36 +576,6 @@ class TestValidateCoordinates:
 
 
 # ---------------------------------------------------------------------------
-# emit
-# ---------------------------------------------------------------------------
-
-class TestEmit:
-    def test_emits_valid_arrow_ipc(self, monkeypatch):
-        """emit() should write a valid Arrow IPC stream to stdout.buffer."""
-        buf = io.BytesIO()
-
-        # Temporarily replace sys.stdout.buffer with our BytesIO
-        class _FakeStdout:
-            buffer = buf
-
-        monkeypatch.setattr(sys, "stdout", _FakeStdout())
-
-        table = pa.table({
-            "city": pa.array(["TEST"], type=pa.string()),
-            "value": pa.array([42], type=pa.int64()),
-        })
-        emit(table)
-
-        buf.seek(0)
-        reader = pa.ipc.open_stream(buf)
-        result = reader.read_all()
-
-        assert result.num_rows == 1
-        assert result.column("city")[0].as_py() == "TEST"
-        assert result.column("value")[0].as_py() == 42
-
-
-# ---------------------------------------------------------------------------
 # JSON responses and freshness probes
 # ---------------------------------------------------------------------------
 
@@ -789,16 +758,22 @@ class TestIncompleteChainHosts:
 
 
 class TestEmitFreshness:
-    def _read(self, buf: io.BytesIO) -> pa.Table:
+    """`emit_freshness` serves the probe through `trilogy.io.run` and exits."""
+
+    def _serve(self, monkeypatch, *args, **kwargs) -> tuple[int, io.BytesIO]:
+        buf = _capture_stdout(monkeypatch)
+        monkeypatch.setattr(sys, "argv", ["probe.py"])
+        with pytest.raises(SystemExit) as exited:
+            emit_freshness(*args, **kwargs)
         buf.seek(0)
-        return pa.ipc.open_stream(buf).read_all()
+        return exited.value.code, buf
 
     def test_emits_the_fetched_timestamp(self, monkeypatch):
-        buf = _capture_stdout(monkeypatch)
         ts = datetime(2025, 11, 19, tzinfo=timezone.utc)
-        emit_freshness("DEBER", lambda: ts)
+        code, buf = self._serve(monkeypatch, "DEBER", lambda: ts)
 
-        table = self._read(buf)
+        assert code == 0
+        table = pa.ipc.open_stream(buf).read_all()
         assert table.column("city")[0].as_py() == "DEBER"
         assert table.column("data_updated_through")[0].as_py() == ts
         assert table.schema.field("data_updated_through").type.equals(
@@ -807,35 +782,40 @@ class TestEmitFreshness:
 
     def test_unavailable_portal_degrades_instead_of_raising(self, monkeypatch):
         """A dead portal must not abort the run — one raising probe fails every city."""
-        buf = _capture_stdout(monkeypatch)
 
         def fetch():
             raise UpstreamUnavailable("portal in maintenance")
 
-        emit_freshness("DEBER", fetch)
+        code, buf = self._serve(monkeypatch, "DEBER", fetch)
 
-        table = self._read(buf)
+        assert code == 0
+        table = pa.ipc.open_stream(buf).read_all()
         assert (
             table.column("data_updated_through")[0].as_py()
             == PORTAL_UNAVAILABLE_TIMESTAMP
         )
 
-    def test_parse_failure_still_raises(self, monkeypatch):
+    def test_parse_failure_still_fails(self, monkeypatch, capsys):
         """A payload we can't read means our field mapping drifted: stay loud."""
-        _capture_stdout(monkeypatch)
 
         def fetch():
             raise KeyError("gmd:dateStamp")
 
-        with pytest.raises(KeyError):
-            emit_freshness("DEBER", fetch)
+        code, buf = self._serve(monkeypatch, "DEBER", fetch)
+
+        assert code == 65
+        assert buf.getvalue() == b""
+        assert '"type": "KeyError"' in capsys.readouterr().err
 
     def test_city_is_omitted_when_none(self, monkeypatch):
-        buf = _capture_stdout(monkeypatch)
-        emit_freshness(
-            None, lambda: datetime(2025, 1, 1, tzinfo=timezone.utc), label="ecoregion"
+        code, buf = self._serve(
+            monkeypatch,
+            None,
+            lambda: datetime(2025, 1, 1, tzinfo=timezone.utc),
+            label="ecoregion",
         )
-        assert self._read(buf).schema.names == ["data_updated_through"]
+        assert code == 0
+        assert pa.ipc.open_stream(buf).read_all().schema.names == ["data_updated_through"]
 
 
 # ---------------------------------------------------------------------------

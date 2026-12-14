@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 
 """Emit approved tree reports, resolved to one correction per tree.
@@ -51,9 +51,10 @@ from typing import Any, Iterable, Mapping
 
 import pyarrow as pa
 import requests
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent))
-from shared.ingest import emit, form_sentinel_for, sanitize_species  # noqa: E402
+from shared.ingest import form_sentinel_for, sanitize_species  # noqa: E402
 
 PUBLISHED_BUCKET = os.environ.get(
     "COMMUNITY_PUBLISHED_BUCKET", "sf-tree-reporting-published"
@@ -184,9 +185,9 @@ def records_to_table(records: Iterable[Mapping[str, Any]]) -> pa.Table:
     return pa.Table.from_pylist(resolve(records), schema=SCHEMA)
 
 
-def main() -> None:
-    emit(records_to_table(load_records()))
+def main() -> pa.Table:
+    return records_to_table(load_records())
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

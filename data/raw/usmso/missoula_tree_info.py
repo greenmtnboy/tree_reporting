@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Missoula, MT's public trees, from the City's own ArcGIS Online organisation.
 
@@ -65,11 +65,11 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     extract_cultivar,
     get_json_with_retry,
@@ -279,7 +279,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     check_ids()
     missoula = Missoula()
     table = stream_to_table(
@@ -288,4 +288,8 @@ if __name__ == "__main__":
     missoula.report()
     table = validate_coordinates(table, city="Missoula", city_code="USMSO")
     table = enforce_tree_schema(table, city="Missoula", data_source="MISSOULA_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

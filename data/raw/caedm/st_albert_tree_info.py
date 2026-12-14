@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """City of St. Albert's Tree Inventory, a municipal partition of CAEDM.
 
@@ -55,6 +55,7 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.compute as pc
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
@@ -62,7 +63,6 @@ from shared.species.english import species_from_common_name
 from shared.ingest import (
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     normalize_species,
     parse_plant_date_year,
@@ -150,7 +150,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     pages = iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True)
     table = stream_to_table(pages, transform, label="St. Albert Tree Inventory")
     if table.num_rows == 0:
@@ -166,4 +166,8 @@ if __name__ == "__main__":
     table = drop_stacked_coordinates(table, label="St. Albert")
     table = validate_coordinates(table, city="Edmonton", city_code="CAEDM")
     table = enforce_tree_schema(table, city="Edmonton", data_source="ST_ALBERT")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

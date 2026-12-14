@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Glen Eira City Council street, park and kindergarten trees, from data.gov.au.
 
@@ -43,12 +43,12 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, read_geojson_features
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     normalize_species,
     validate_coordinates,
@@ -141,7 +141,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     features = read_geojson_features(RESOURCE)
     if not features:
         raise RuntimeError("Glen Eira: the GeoJSON resource has no features")
@@ -149,4 +149,8 @@ if __name__ == "__main__":
     table = transform(identified(features))
     table = validate_coordinates(table, city="Melbourne", city_code="AUMEL")
     table = enforce_tree_schema(table, city="Melbourne", data_source="GLEN_EIRA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Barcelona's municipal trees, from the Biodiversity Atlas tree layer (Open Data BCN).
 
@@ -63,10 +63,10 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     stream_to_table,
@@ -304,7 +304,7 @@ class Geometries:
             )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     geometries = Geometries(species_by_geometry())
     table = stream_to_table(
         geometries.chunks(),
@@ -317,4 +317,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Barcelona", data_source="BARCELONA_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

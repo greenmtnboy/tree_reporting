@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Watertown MA public trees, from the city's 2022 inventory on MapGeo.
 
@@ -25,10 +25,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     normalize_species,
@@ -102,11 +102,15 @@ def build_table(rows: list[dict]) -> tuple[pa.Table, dict[str, int]]:
     return table, dropped
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table, dropped = build_table(fetch_points(INVENTORY, bbox=BBOX))
     for reason, count in dropped.items():
         if count:
             print(f"Watertown ingest: dropped {count} sites with {reason}", file=sys.stderr)
     table = validate_coordinates(table, city="Watertown", city_code="USWAT")
     table = enforce_tree_schema(table, city="Watertown", data_source="WATERTOWN")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

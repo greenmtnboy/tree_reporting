@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import sys
@@ -10,8 +10,9 @@ import requests
 import pyarrow as pa
 from datetime import date
 from pathlib import Path
+from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, enforce_tree_schema, normalize_species, validate_coordinates
+from shared.ingest import enforce_tree_schema, normalize_species, validate_coordinates
 
 # ArcGIS FeatureServer — Brookline Tree Viewer
 QUERY_URL = "https://services1.arcgis.com/Oknk0tvfHOElpgGU/arcgis/rest/services/Brookline_Tree_Viewer_Web_WFL1/FeatureServer/0/query"
@@ -119,7 +120,7 @@ def build_table(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     features = fetch_all()
     stump_count = sum(
         1
@@ -157,4 +158,8 @@ if __name__ == "__main__":
     table = build_table(features)
     table = validate_coordinates(table, city="Brookline", city_code="USBKL")
     table = enforce_tree_schema(table, city="Brookline", data_source="BROOKLINE")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

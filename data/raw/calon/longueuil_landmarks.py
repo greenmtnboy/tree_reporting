@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Longueuil's parks and green spaces.
 
@@ -39,10 +39,10 @@ import unicodedata
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, read_geojson_features
-from shared.ingest import emit
 
 RESOURCE = CkanResource(
     "www.donneesquebec.ca/recherche",
@@ -145,5 +145,9 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(read_geojson_features(RESOURCE))
+
+
 if __name__ == "__main__":
-    emit(transform(read_geojson_features(RESOURCE)))
+    raise SystemExit(run(landmarks))

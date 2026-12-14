@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Cockburn's heritage places: the City of Cockburn's Local Heritage Survey
 (formerly the Local Government Inventory), from the city's ArcGIS Online.
@@ -50,10 +50,10 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
-from shared.ingest import emit
 
 # Kept in step with cockburn_landmarks_probe.py.
 LAYER = FeatureLayer(
@@ -159,10 +159,14 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features: list[dict] = []
     for page in iter_features(
         LAYER, out_fields=OUT_FIELDS, return_geometry=True, order_by="OBJECTID"
     ):
         features.extend(page)
-    emit(transform(features))
+    return transform(features)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

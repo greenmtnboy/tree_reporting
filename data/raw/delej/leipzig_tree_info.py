@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Leipzig's tree register (Baumkataster), from the city's WFS.
 
@@ -61,11 +61,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     parse_plant_date_year,
@@ -212,7 +212,7 @@ def make_transform(counts: dict[str, int], seen: set[str]):
     return transform
 
 
-def main() -> None:
+def main() -> pa.Table:
     expected = feature_count()
     counts = {"read": 0, "unusable": 0, "no_site": 0, "duplicate": 0, "bad_number": 0}
     seen: set[str] = set()
@@ -240,8 +240,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Leipzig", city_code="DELEJ")
     table = enforce_tree_schema(table, city="Leipzig", data_source="LEIPZIG_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

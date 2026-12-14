@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Salem, Oregon's historic landmarks: the City's register, topped up from the NPS.
 
@@ -44,10 +44,11 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
-from shared.ingest import CITY_BOUNDS, emit
+from shared.ingest import CITY_BOUNDS
 
 REGISTER = FeatureLayer(
     "https://services.arcgis.com/kIA6yS9KDGqZL7U3/arcgis/rest/services/"
@@ -242,4 +243,4 @@ def build() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

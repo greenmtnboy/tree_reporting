@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Montreal's heritage buildings, from the Repertoire du patrimoine culturel.
 
@@ -42,10 +42,11 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, iter_datastore_rows
-from shared.ingest import emit, make_point_wkt
+from shared.ingest import make_point_wkt
 
 HOST = "www.donneesquebec.ca/recherche"
 
@@ -212,9 +213,13 @@ def transform(rows: list[dict], *, city_code: str, prefix: str) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
-    emit(
+def landmarks() -> pa.Table:
+    return (
         transform(
             read_classified() + read_cited(), city_code="CAMTL", prefix="mtl"
         )
     )
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

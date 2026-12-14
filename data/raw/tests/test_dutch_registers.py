@@ -26,7 +26,7 @@ from shared.dutch import (  # noqa: E402
     parse_name,
     planted_at_age,
     planting_date,
-    publish,
+    register_table,
 )
 from shared.ingest import UNKNOWN_SPECIES, sanitize_species  # noqa: E402
 from shared.species.dutch import (  # noqa: E402
@@ -163,7 +163,7 @@ def test_a_register_that_lands_outside_its_city_is_refused():
     """Velsen's first run had latitude and longitude swapped and published nothing."""
     swapped = [({"n": str(i)}, 4.6, 52.45) for i in range(10)]
     with pytest.raises(RuntimeError, match="0 of 10 trees stand inside NLVEL"):
-        publish(read, city="Velsen", city_code="NLVEL", data_source="VELSEN_OPENDATA",
+        register_table(read, city="Velsen", city_code="NLVEL", data_source="VELSEN_OPENDATA",
                 prefix="velsen", rows=swapped)
 
 

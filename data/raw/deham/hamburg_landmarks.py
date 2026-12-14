@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Hamburg's listed monuments, from the city's heritage-register WFS.
 
@@ -64,9 +64,10 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import CITY_BOUNDS, emit, get_json_with_retry
+from shared.ingest import CITY_BOUNDS, get_json_with_retry
 from shared.platforms.wfs import geojson_to_wkt
 
 SOURCE_URL = "https://geodienste.hamburg.de/HH_WFS_Denkmalschutz"
@@ -331,5 +332,9 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(read_landmarks())
+
+
 if __name__ == "__main__":
-    emit(transform(read_landmarks()))
+    raise SystemExit(run(landmarks))

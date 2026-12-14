@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Mountain View, California's tree inventory, from the City's own ArcGIS server.
 
@@ -69,6 +69,7 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (  # noqa: E402
@@ -79,7 +80,6 @@ from shared.platforms.arcgis import (  # noqa: E402
 )
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     sanitize_species,
     stream_to_table,
@@ -324,7 +324,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Mountain View OpenData")
     dropped = ", ".join(f"{n:,} {why}" for why, n in COUNTS.dropped.most_common())
     print(
@@ -353,4 +353,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Mountain View", data_source="MOUNTAIN_VIEW_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

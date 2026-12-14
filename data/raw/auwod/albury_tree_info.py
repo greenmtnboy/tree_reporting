@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Albury City Council's street and park trees (NSW), a partition of Wodonga.
 
@@ -51,11 +51,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species,
     stream_to_table,
@@ -154,10 +154,14 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, label="Albury City")
     if MISSING_ID:
         print(f"Albury ingest: dropped {MISSING_ID} rows with no globalid", file=sys.stderr)
     table = validate_coordinates(table, city="Albury", city_code="AUWOD")
     table = enforce_tree_schema(table, city="Albury", data_source="ALBURY")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

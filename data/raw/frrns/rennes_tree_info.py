@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Rennes Métropole's public-space tree register, from its GeoServer WFS.
 
@@ -91,11 +91,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -367,7 +367,7 @@ def check_readable(counts: Counter) -> None:
             )
 
 
-def main() -> None:
+def main() -> pa.Table:
     seen: set[int] = set()
     counts: Counter = Counter()
     table = stream_to_table(
@@ -388,8 +388,8 @@ def main() -> None:
     )
     table = validate_coordinates(table, city="Rennes", city_code="FRRNS")
     table = enforce_tree_schema(table, city="Rennes", data_source="RENNES_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

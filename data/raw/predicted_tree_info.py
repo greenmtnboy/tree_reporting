@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 
 """Emit bulk aerial-imagery predictions in the canonical tree schema.
@@ -74,6 +74,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 import requests
+from trilogy.io import Filter, run
 
 sys.path.insert(0, str(Path(__file__).parent))
 from shared.ingest import (  # noqa: E402
@@ -81,11 +82,10 @@ from shared.ingest import (  # noqa: E402
     CITY_TERRITORY,
     PREDICTED_DATA_SOURCES,
     PREDICTED_STAGED_WITH,
-    emit,
     enforce_tree_schema,
     in_city_territory,
     normalize_species,
-    parse_pushdown_filters,
+    pushdown_equals,
     report_species_cleanup,
     staging_url,
 )
@@ -292,15 +292,14 @@ def city_tables(city_code: str) -> Iterator[pa.Table]:
     report_species_cleanup(summary, city="Predicted")
 
 
-def main(argv: list[str] | None = None) -> None:
-    filters = parse_pushdown_filters(list(sys.argv[1:] if argv is None else argv))
-    city = filters.get("city")
+def tree_info(filters: tuple[Filter, ...] = ()) -> pa.Table:
+    city = pushdown_equals(filters, "city")
     codes = [city.upper()] if city else sorted(PREDICTED_DATA_SOURCES)
     tables = [
         table for code in codes if code in PREDICTED_DATA_SOURCES for table in city_tables(code)
     ]
-    emit(pa.concat_tables(tables) if tables else records_to_table([], next(iter(PREDICTED_DATA_SOURCES))))
+    return pa.concat_tables(tables) if tables else records_to_table([], next(iter(PREDICTED_DATA_SOURCES)))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(tree_info))

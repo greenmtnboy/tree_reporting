@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Utrecht's landmarks: its national and municipal monuments, from the city's WFS.
 
@@ -60,9 +60,9 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 from shared.platforms.wfs import WfsLayer, geojson_to_wkt, iter_wfs_features
 
 BASE_URL = "https://geodata.utrecht.nl/geoserver/UtrechtOpen/wfs"
@@ -229,7 +229,7 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     counts: Counter = Counter()
     records = [r for layer, prefix, category in REGISTERS for r in read_register(layer, prefix, category, counts)]
     # A complex of several registered blocks repeats its name on each
@@ -242,4 +242,8 @@ if __name__ == "__main__":
     if not records:
         raise RuntimeError("Utrecht monuments: no named monument in either register")
     print("Utrecht monuments: " + ", ".join(f"{k} {v}" for k, v in counts.items()), file=sys.stderr)
-    emit(transform(records))
+    return transform(records)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

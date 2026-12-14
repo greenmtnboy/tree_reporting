@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """City of Burnside street trees, from data.sa.gov.au.
 
@@ -56,12 +56,12 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, read_geojson_features
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     normalize_species,
@@ -201,7 +201,7 @@ def check_parse_failures(rows: int) -> None:
         )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     features = read_geojson_features(RESOURCE)
     if not features:
         raise RuntimeError("Burnside: the GeoJSON resource has no features")
@@ -210,4 +210,8 @@ if __name__ == "__main__":
     check_parse_failures(len(trees))
     table = validate_coordinates(table, city="Adelaide", city_code="AUADL")
     table = enforce_tree_schema(table, city="Adelaide", data_source="BURNSIDE")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

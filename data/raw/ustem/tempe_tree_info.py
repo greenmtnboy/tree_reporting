@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import math
@@ -9,12 +9,12 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     DEFAULT_HEADERS,
     UpstreamUnavailable,
-    emit,
     enforce_tree_schema,
     normalize_species,
     validate_coordinates,
@@ -105,8 +105,12 @@ def transform(payload: dict) -> pa.Table:
     })
 
 
-if __name__ == '__main__':
+def tree_info() -> pa.Table:
     table = transform(download_geojson())
     table = validate_coordinates(table, city='Tempe', city_code='USTEM')
     table = enforce_tree_schema(table, city='Tempe', data_source="TEMPE_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

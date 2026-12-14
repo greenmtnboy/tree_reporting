@@ -5,7 +5,6 @@
 # ///
 
 import json
-import sys
 from datetime import datetime, timezone
 
 import pyarrow as pa
@@ -17,6 +16,7 @@ from shared.ecoregions import (
     SERVICE_ITEM_ID,
     SOURCE_VERSION,
 )
+from trilogy.io import run
 
 PAGE_SIZE = 50
 GEOMETRY_PRECISION = 5
@@ -296,13 +296,7 @@ SCHEMA = pa.schema(
 )
 
 
-def emit(rows: list[dict]) -> None:
-    table = pa.Table.from_pylist(rows, schema=SCHEMA)
-    with pa.ipc.new_stream(sys.stdout.buffer, table.schema) as writer:
-        writer.write_table(table)
-
-
-if __name__ == "__main__":
+def ecoregion_info() -> pa.Table:
     metadata = fetch_layer_metadata()
     total = fetch_feature_count()
     source_version = derive_source_version(metadata)
@@ -313,4 +307,8 @@ if __name__ == "__main__":
         features = fetch_feature_page(offset, PAGE_SIZE)
         rows.extend(to_row(feature, source_version, enriched_at) for feature in features)
 
-    emit(rows)
+    return pa.Table.from_pylist(rows, schema=SCHEMA)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(ecoregion_info))

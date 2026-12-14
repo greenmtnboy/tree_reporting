@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb", "pyarrow", "pytrilogy", "requests"]
+# dependencies = ["duckdb", "pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Every city's Overture position lookup, as one datasource script for the
 scheduled staging jobs.
@@ -30,28 +30,18 @@ The build itself lives in raw/shared/overture.py, shared with the manual
 import sys
 from pathlib import Path
 
+import pyarrow as pa
+from trilogy.io import Filter, run
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "raw"))
-from shared.ingest import parse_pushdown_filters  # noqa: E402
-from shared.overture import OVERTURE_SNAP_CITIES, stage_city_snap  # noqa: E402
+from shared.ingest import required_city  # noqa: E402
+from shared.overture import OVERTURE_SNAP_CITIES, build_snap_table  # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> None:
-    filters = parse_pushdown_filters(list(sys.argv[1:] if argv is None else argv))
-    code = (filters.get("city") or "").upper()
-    if not code:
-        raise SystemExit(
-            "overture_snap_rows.py needs a city: the staging model's datasource "
-            "must carry `where city = '<CODE>'`, which Trilogy pushes down as "
-            "--filter. Without it this script would build every city on every "
-            "firing."
-        )
-    if code not in OVERTURE_SNAP_CITIES:
-        raise SystemExit(
-            f"{code} has no Overture position lookup configured; add it to "
-            "OVERTURE_SNAP_CITIES in raw/shared/overture.py first"
-        )
-    stage_city_snap(code)
+def overture_snap_rows(filters: tuple[Filter, ...] = ()) -> pa.Table:
+    code = required_city(filters, "overture_snap_rows.py", OVERTURE_SNAP_CITIES, "add it to OVERTURE_SNAP_CITIES in raw/shared/overture.py first")
+    return build_snap_table(code)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(overture_snap_rows))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 
 """Emit each wired city's staged-predictions publication time, for freshness.
@@ -22,12 +22,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent))
 from shared.ingest import (  # noqa: E402
     PREDICTED_DATA_SOURCES,
     UpstreamUnavailable,
-    emit,
     staging_modified_at,
 )
 from predicted_tree_info import staging_name  # noqa: E402
@@ -52,9 +52,9 @@ def fetch_modified_by_city() -> dict[str, datetime]:
     return by_city
 
 
-def main() -> None:
+def main() -> pa.Table:
     by_city = fetch_modified_by_city()
-    emit(
+    return (
         pa.table(
             {column_for(code): pa.array([at], type=pa.timestamp("us", tz="UTC")) for code, at in sorted(by_city.items())}
         )
@@ -62,4 +62,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

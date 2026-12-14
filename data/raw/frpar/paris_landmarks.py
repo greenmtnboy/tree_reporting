@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Paris's protected monuments, from the national Monuments Historiques register.
 
@@ -57,10 +57,10 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     get_with_retry,
     make_point_wkt,
     validate_coordinates,
@@ -174,7 +174,7 @@ def transform(rows: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     table = transform(read_paris_rows())
     # `city_code` is what turns on the bounding-box filter, and the old script
     # did not pass it: the register carries one Paris designation at exactly
@@ -182,4 +182,8 @@ if __name__ == "__main__":
     # the published parquet has been placing the Temple du Foyer de l'âme there
     # ever since. One row, dropped with a logged count.
     table = validate_coordinates(table, city="Paris landmarks", city_code="FRPAR")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

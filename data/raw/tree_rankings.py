@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb", "pyarrow", "pytrilogy>=0.3.391", "requests"]
+# dependencies = ["duckdb", "pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """City rankings over published, deduplicated inventories. Emits Arrow IPC.
 
@@ -10,11 +10,12 @@ Size ranks use recorded measurements only; ties share a rank. Null, zero,
 negative and non-finite measurements never receive a rank.
 """
 import os
-import sys
 import tempfile
+from collections.abc import Iterator
 
 import duckdb
 import pyarrow as pa
+from trilogy.io import run
 
 from shared.ingest import SPECIES_SENTINELS
 
@@ -66,7 +67,7 @@ def build_rankings(con: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyRelation:
     """)
 
 
-if __name__ == '__main__':
+def rankings() -> Iterator[pa.RecordBatch]:
     from enrichment._tree_shared import TREE_INFO_PARQUET, ENRICHMENT_PARQUET
 
     # The job was OOM-killed at its container limit (exit 137) holding the
@@ -79,7 +80,8 @@ if __name__ == '__main__':
         con.execute(f"SET memory_limit = '{os.environ.get('RANKINGS_MEMORY_LIMIT', '2GB')}'")
         con.from_parquet(TREE_INFO_PARQUET).create_view('trees')
         con.from_parquet(ENRICHMENT_PARQUET).create_view('enrichment')
-        reader = build_rankings(con).to_arrow_reader(BATCH_ROWS)
-        with pa.ipc.new_stream(sys.stdout.buffer, reader.schema) as writer:
-            for batch in reader:
-                writer.write_batch(batch)
+        yield from build_rankings(con).to_arrow_reader(BATCH_ROWS)
+
+
+if __name__ == '__main__':
+    raise SystemExit(run(rankings))

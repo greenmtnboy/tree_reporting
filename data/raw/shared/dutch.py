@@ -31,13 +31,13 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
 import pyarrow as pa
+from trilogy.io import run
 
 from shared.ingest import (
     UNKNOWN_SPECIES,
     cm_to_inches,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     parse_plant_date_year,
     validate_coordinates,
@@ -458,7 +458,16 @@ def build_table(
     return table
 
 
-def publish(
+def publish(read: Callable[[dict, Register], Tree | None], **kwargs) -> None:
+    """Serve `register_table` as this script's `trilogy.io` source, and exit.
+
+    Wrapped in a lambda, not a partial: `run` binds a source's parameters named
+    for contract fields, and `register_table` has an `order_by`.
+    """
+    raise SystemExit(run(lambda: register_table(read, **kwargs)))
+
+
+def register_table(
     read: Callable[[dict, Register], Tree | None],
     *,
     city: str,
@@ -472,8 +481,8 @@ def publish(
     rows: Iterable[tuple[dict, float | None, float | None]] | None = None,
     classes: tuple[ClassReader, ...] = (),
     placed_ids: bool = False,
-) -> None:
-    """Read a register, map it with *read* and write the Arrow stream to stdout."""
+) -> pa.Table:
+    """Read a register and map it with *read*: one city's published trees."""
     if rows is None:
         if layer is None:
             raise ValueError("publish needs a layer or rows")
@@ -490,7 +499,7 @@ def publish(
             f"{city}: only {table.num_rows} of {read_rows} trees stand inside {city_code}; "
             "the coordinates or the layer have changed"
         )
-    emit(enforce_tree_schema(table, city=city, data_source=data_source))
+    return enforce_tree_schema(table, city=city, data_source=data_source)
 
 
 def start_of_week(layer: FeatureLayer, required_fields: frozenset[str]) -> datetime:

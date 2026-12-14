@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import sys
@@ -11,9 +11,9 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv as pv
 from pathlib import Path
+from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species,
     validate_coordinates,
@@ -171,4 +171,4 @@ def load_published() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(load_published())
+    raise SystemExit(run(load_published))

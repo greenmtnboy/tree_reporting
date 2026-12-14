@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy", "openpyxl"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580", "openpyxl"]
 # ///
 """Tree Boston's Big Old Trees of Boston: a register of the city's notable trees.
 
@@ -48,11 +48,11 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
     UpstreamUnavailable,
-    emit,
     enforce_tree_schema,
     get_with_retry,
     validate_coordinates,
@@ -224,6 +224,10 @@ def boston_inventory() -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def treeboston_big_old_trees() -> pa.Table:
     rows = fetch_rows()
-    emit(build(rows, boston_inventory() if rows else None))
+    return build(rows, boston_inventory() if rows else None)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(treeboston_big_old_trees))

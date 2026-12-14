@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Seoul's protected and veteran trees (보호수 및 노거수), as landmarks.
 
@@ -41,12 +41,12 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
     CITY_BOUNDS,
     UpstreamUnavailable,
-    emit,
     post_with_retry,
 )
 
@@ -189,9 +189,9 @@ def transform(rows: list[dict]) -> pa.Table:
     })
 
 
-def main() -> None:
-    emit(transform(fetch_register()))
+def main() -> pa.Table:
+    return transform(fetch_register())
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

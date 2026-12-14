@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Providence, RI's public trees, from the Parks Department Forestry
 Division's TreeKeeper inventory.
@@ -56,11 +56,11 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     extract_cultivar,
     is_not_a_tree,
@@ -182,7 +182,7 @@ def fetch_rows() -> list[dict]:
     return rows
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     rows = fetch_rows()
     table, dropped = build_table(rows)
     for reason, count in sorted(dropped.items()):
@@ -195,4 +195,8 @@ if __name__ == "__main__":
         )
     table = validate_coordinates(table, city="Providence", city_code="USPVD")
     table = enforce_tree_schema(table, city="Providence", data_source="PROVIDENCE_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

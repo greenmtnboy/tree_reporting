@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import io
@@ -15,7 +15,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv as pv
 import requests
-from trilogy.io.arrow import emit_arrow_batches
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
@@ -246,10 +246,14 @@ def iter_batches(pages: Iterator[pa.Table], first: pa.Table) -> Iterator[pa.Reco
         yield from page.to_batches()
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.RecordBatchReader:
     pages = iter_pages()
     # The stream needs its schema before the first batch; every page carries
     # the canonical column set and types, so the first page's schema is the
     # stream's.
     first = next(pages)
-    emit_arrow_batches(iter_batches(pages, first), first.schema)
+    return pa.RecordBatchReader.from_batches(first.schema, iter_batches(pages, first))
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))
