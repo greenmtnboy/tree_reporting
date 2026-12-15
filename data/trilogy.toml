@@ -20297,7 +20297,7 @@ entrypoint = "raw/aumel/melbourne_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 14 * * FRI,MON"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 4096
 
 [[cloud.job]]
 key = "derived-aumrs"
