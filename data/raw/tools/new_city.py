@@ -483,7 +483,7 @@ def build(args) -> Edits:
                 "timeout_seconds": 900,
                 "memory_mb": 2048,
                 "schedule_note": (
-                    "The next free Sunday slot; every one must land before the 12:00\n"
+                    "The next free Sunday slot; every one must land before the 13:00\n"
                     "union (tests/test_cloud_jobs.py).\n"
                 ),
             },
@@ -505,9 +505,9 @@ def parse_bounds(value: str) -> tuple[float, float, float, float]:
     return tuple(parts)  # type: ignore[return-value]
 
 
-# publish-landmarks (trilogy.toml) fires at Sunday 12:00 UTC; every per-city
+# publish-landmarks (trilogy.toml) fires at Sunday 13:00 UTC; every per-city
 # landmark refresh must come before it.
-UNION_MINUTE = 12 * 60
+UNION_MINUTE = 13 * 60
 
 
 def next_landmark_slot(toml_text: str) -> str:
@@ -531,7 +531,8 @@ def next_landmark_slot(toml_text: str) -> str:
     # Every even minute from 00:00 filled in Nov 2026 (batch 16), so the odd
     # minutes come after them: a landmark refresh takes well under a minute.
     # The Dutch municipalities (Dec 2026) filled the rest of the night, so the
-    # union moved to 12:00 and the window runs to it.
+    # union moved to 12:00 and the window runs to it; Luxembourg's communes
+    # filled the morning, and it moved to 13:00.
     taken = set(minutes)
     used = set(re.findall(r'schedule = "([^"]+)"', toml_text))
     for slot in [*range(0, UNION_MINUTE, 2), *range(1, UNION_MINUTE, 2)]:
@@ -539,7 +540,7 @@ def next_landmark_slot(toml_text: str) -> str:
         if slot not in taken and cron not in used:
             return cron
     raise SystemExit(
-        "no landmark slot left between 00:00 and the 12:00 union; widen the "
+        "no landmark slot left between 00:00 and the 13:00 union; widen the "
         "window in tools/new_city.py"
     )
 

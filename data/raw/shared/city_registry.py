@@ -113,6 +113,306 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRSEL": ("SEOUL_OPENDATA",),
+    # No tree inventory for Boulaide wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBAU": (),
+    # No tree inventory for Bech wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBCH": (),
+    # No tree inventory for Berdorf wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBDF": (),
+    # No tree inventory for Beaufort wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBEE": (),
+    # No tree inventory for Bettembourg wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBET": (),
+    # No tree inventory for Biwer wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBIW": (),
+    # No tree inventory for Beckerich wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBKE": (),
+    # No tree inventory for Bertrange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBRE": (),
+    # No tree inventory for Bissen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBSN": (),
+    # No tree inventory for Bettendorf wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBTF": (),
+    # No tree inventory for Bous-Waldbredimus wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBUS": (),
+    # No tree inventory for Bourscheid wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBUU": (),
+    # No tree inventory for Betzdorf wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUBZF": (),
+    # No tree inventory for Clervaux wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUCEL": (),
+    # No tree inventory for Consdorf wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUCNS": (),
+    # No tree inventory for Colmar-Berg wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUCOL": (),
+    # No tree inventory for Contern wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUCTN": (),
+    # No tree inventory for Differdange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUDDE": (),
+    # No tree inventory for Diekirch wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUDIE": (),
+    # No tree inventory for Dippach wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUDIP": (),
+    # No tree inventory for Dalheim wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUDLM": (),
+    # No tree inventory for Dudelange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUDUD": (),
+    # No tree inventory for Echternach wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUECH": (),
+    # No tree inventory for Erpeldange-sur-Sûre wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUEDE": (),
+    # No tree inventory for Esch-sur-Sûre wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUESS": (),
+    # No tree inventory for Ettelbruck wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUETT": (),
+    # No tree inventory for Vallée de l'Ernz wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUEZD": (),
+    # No tree inventory for Esch-sur-Alzette wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUEZT": (),
+    # No tree inventory for Feulen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUFEE": (),
+    # No tree inventory for Larochette wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUFLS": (),
+    # No tree inventory for Flaxweiler wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUFLW": (),
+    # No tree inventory for Frisange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUFRS": (),
+    # No tree inventory for Fischbach wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUFSB": (),
+    # No tree inventory for Garnich wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUGAR": (),
+    # No tree inventory for Groussbus-Wal wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUGRB": (),
+    # No tree inventory for Goesdorf wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUGSD": (),
+    # No tree inventory for Grevenmacher wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUGVC": (),
+    # No tree inventory for Habscht wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUHAB": (),
+    # No tree inventory for Helperknapp wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUHEL": (),
+    # No tree inventory for Hesperange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUHES": (),
+    # No tree inventory for Heffingen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUHFN": (),
+    # No tree inventory for Mersch wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUJEU": (),
+    # No tree inventory for Junglinster wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUJGG": (),
+    # No tree inventory for Kayl wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUKAY": (),
+    # No tree inventory for Kehlen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUKHL": (),
+    # No tree inventory for Kiischpelt wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUKII": (),
+    # No tree inventory for Kopstal wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUKOP": (),
+    # No tree inventory for Koerich wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUKRH": (),
+    # No tree inventory for Käerjeng wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUKRJ": (),
+    # No tree inventory for Leudelange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LULDL": (),
+    # No tree inventory for Ell wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LULEL": (),
+    # No tree inventory for Lintgen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LULIN": (),
+    # No tree inventory for Lenningen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LULNG": (),
+    # No tree inventory for Luxembourg City wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LULUX": (),
+    # No tree inventory for Lorentzweiler wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LULWR": (),
+    # No tree inventory for Mondorf-les-Bains wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUMBS": (),
+    # No tree inventory for Mondercange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUMDC": (),
+    # No tree inventory for Mamer wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUMME": (),
+    # No tree inventory for Mertert wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUMRT": (),
+    # No tree inventory for Mertzig wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUMRZ": (),
+    # No tree inventory for Manternach wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUMTN": (),
+    # No tree inventory for Niederanven wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUNAN": (),
+    # No tree inventory for Nommern wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUNOU": (),
+    # No tree inventory for Parc Hosingen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUPRH": (),
+    # No tree inventory for Préizerdaul wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUPRZ": (),
+    # No tree inventory for Pétange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUPTN": (),
+    # No tree inventory for Putscheid wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUPTT": (),
+    # No tree inventory for Rambrouch wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LURBH": (),
+    # No tree inventory for Redange/Attert wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LURDN": (),
+    # No tree inventory for Reisdorf wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUREI": (),
+    # No tree inventory for Remich wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUREM": (),
+    # No tree inventory for Reckange-sur-Mess wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LURKM": (),
+    # No tree inventory for Roeser wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUROE": (),
+    # No tree inventory for Rosport-Mompach wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LURSP": (),
+    # No tree inventory for Rumelange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LURUM": (),
+    # No tree inventory for Sanem wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSAN": (),
+    # No tree inventory for Stadtbredimus wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSBD": (),
+    # No tree inventory for Schengen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSCH": (),
+    # No tree inventory for Schieren wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSCR": (),
+    # No tree inventory for Saeul wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSEL": (),
+    # No tree inventory for Schifflange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSFG": (),
+    # No tree inventory for Steinfort wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSKK": (),
+    # No tree inventory for Lac de la Haute-Sûre wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSSG": (),
+    # No tree inventory for Steinsel wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSTE": (),
+    # No tree inventory for Schuttrange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSTG": (),
+    # No tree inventory for Strassen wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSTN": (),
+    # No tree inventory for Sandweiler wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUSWL": (),
+    # No tree inventory for Tandel wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUTDL": (),
+    # No tree inventory for Troisvierges wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUTRO": (),
+    # No tree inventory for Useldange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUUSL": (),
+    # No tree inventory for Vianden wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUVIA": (),
+    # No tree inventory for Vichten wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUVIC": (),
+    # No tree inventory for Weiswampach wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWEI": (),
+    # No tree inventory for Weiler-la-Tour wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWET": (),
+    # No tree inventory for Wiltz wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWIL": (),
+    # No tree inventory for Waldbillig wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWLB": (),
+    # No tree inventory for Walferdange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWLF": (),
+    # No tree inventory for Wormeldange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWLG": (),
+    # No tree inventory for Wincrange wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWNG": (),
+    # No tree inventory for Winseler wired yet (the country was added as communes
+    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
+    "LUWNS": (),
     # No tree inventory for Alphen-Chaam on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLAAC": (),
@@ -1269,6 +1569,106 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "ITMIL": "OSM_ITMIL",
     "JPTYO": "OSM_JPTYO",
     "KRSEL": "OSM_KRSEL",
+    "LUBAU": "OSM_LUBAU",
+    "LUBCH": "OSM_LUBCH",
+    "LUBDF": "OSM_LUBDF",
+    "LUBEE": "OSM_LUBEE",
+    "LUBET": "OSM_LUBET",
+    "LUBIW": "OSM_LUBIW",
+    "LUBKE": "OSM_LUBKE",
+    "LUBRE": "OSM_LUBRE",
+    "LUBSN": "OSM_LUBSN",
+    "LUBTF": "OSM_LUBTF",
+    "LUBUS": "OSM_LUBUS",
+    "LUBUU": "OSM_LUBUU",
+    "LUBZF": "OSM_LUBZF",
+    "LUCEL": "OSM_LUCEL",
+    "LUCNS": "OSM_LUCNS",
+    "LUCOL": "OSM_LUCOL",
+    "LUCTN": "OSM_LUCTN",
+    "LUDDE": "OSM_LUDDE",
+    "LUDIE": "OSM_LUDIE",
+    "LUDIP": "OSM_LUDIP",
+    "LUDLM": "OSM_LUDLM",
+    "LUDUD": "OSM_LUDUD",
+    "LUECH": "OSM_LUECH",
+    "LUEDE": "OSM_LUEDE",
+    "LUESS": "OSM_LUESS",
+    "LUETT": "OSM_LUETT",
+    "LUEZD": "OSM_LUEZD",
+    "LUEZT": "OSM_LUEZT",
+    "LUFEE": "OSM_LUFEE",
+    "LUFLS": "OSM_LUFLS",
+    "LUFLW": "OSM_LUFLW",
+    "LUFRS": "OSM_LUFRS",
+    "LUFSB": "OSM_LUFSB",
+    "LUGAR": "OSM_LUGAR",
+    "LUGRB": "OSM_LUGRB",
+    "LUGSD": "OSM_LUGSD",
+    "LUGVC": "OSM_LUGVC",
+    "LUHAB": "OSM_LUHAB",
+    "LUHEL": "OSM_LUHEL",
+    "LUHES": "OSM_LUHES",
+    "LUHFN": "OSM_LUHFN",
+    "LUJEU": "OSM_LUJEU",
+    "LUJGG": "OSM_LUJGG",
+    "LUKAY": "OSM_LUKAY",
+    "LUKHL": "OSM_LUKHL",
+    "LUKII": "OSM_LUKII",
+    "LUKOP": "OSM_LUKOP",
+    "LUKRH": "OSM_LUKRH",
+    "LUKRJ": "OSM_LUKRJ",
+    "LULDL": "OSM_LULDL",
+    "LULEL": "OSM_LULEL",
+    "LULIN": "OSM_LULIN",
+    "LULNG": "OSM_LULNG",
+    "LULUX": "OSM_LULUX",
+    "LULWR": "OSM_LULWR",
+    "LUMBS": "OSM_LUMBS",
+    "LUMDC": "OSM_LUMDC",
+    "LUMME": "OSM_LUMME",
+    "LUMRT": "OSM_LUMRT",
+    "LUMRZ": "OSM_LUMRZ",
+    "LUMTN": "OSM_LUMTN",
+    "LUNAN": "OSM_LUNAN",
+    "LUNOU": "OSM_LUNOU",
+    "LUPRH": "OSM_LUPRH",
+    "LUPRZ": "OSM_LUPRZ",
+    "LUPTN": "OSM_LUPTN",
+    "LUPTT": "OSM_LUPTT",
+    "LURBH": "OSM_LURBH",
+    "LURDN": "OSM_LURDN",
+    "LUREI": "OSM_LUREI",
+    "LUREM": "OSM_LUREM",
+    "LURKM": "OSM_LURKM",
+    "LUROE": "OSM_LUROE",
+    "LURSP": "OSM_LURSP",
+    "LURUM": "OSM_LURUM",
+    "LUSAN": "OSM_LUSAN",
+    "LUSBD": "OSM_LUSBD",
+    "LUSCH": "OSM_LUSCH",
+    "LUSCR": "OSM_LUSCR",
+    "LUSEL": "OSM_LUSEL",
+    "LUSFG": "OSM_LUSFG",
+    "LUSKK": "OSM_LUSKK",
+    "LUSSG": "OSM_LUSSG",
+    "LUSTE": "OSM_LUSTE",
+    "LUSTG": "OSM_LUSTG",
+    "LUSTN": "OSM_LUSTN",
+    "LUSWL": "OSM_LUSWL",
+    "LUTDL": "OSM_LUTDL",
+    "LUTRO": "OSM_LUTRO",
+    "LUUSL": "OSM_LUUSL",
+    "LUVIA": "OSM_LUVIA",
+    "LUVIC": "OSM_LUVIC",
+    "LUWEI": "OSM_LUWEI",
+    "LUWET": "OSM_LUWET",
+    "LUWIL": "OSM_LUWIL",
+    "LUWLB": "OSM_LUWLB",
+    "LUWLF": "OSM_LUWLF",
+    "LUWLG": "OSM_LUWLG",
+    "LUWNG": "OSM_LUWNG",
+    "LUWNS": "OSM_LUWNS",
     "NLAAC": "OSM_NLAAC",
     "NLAAH": "OSM_NLAAH",
     "NLAAM": "OSM_NLAAM",
@@ -1853,6 +2253,106 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRSEL": (37.42, 37.71, 126.76, 127.19),
+    "LUBAU": (49.8634, 49.9202, 5.7356, 5.8568),
+    "LUBCH": (49.7304, 49.7743, 6.2647, 6.4009),
+    "LUBDF": (49.7913, 49.8508, 6.3113, 6.3896),
+    "LUBEE": (49.8203, 49.8599, 6.2546, 6.3307),
+    "LUBET": (49.4939, 49.5521, 6.0393, 6.1281),
+    "LUBIW": (49.6768, 49.7382, 6.3075, 6.4093),
+    "LUBKE": (49.7026, 49.756, 5.8243, 5.9472),
+    "LUBRE": (49.5816, 49.6286, 5.9984, 6.0824),
+    "LUBSN": (49.7639, 49.8231, 6.0126, 6.1017),
+    "LUBTF": (49.8421, 49.8933, 6.1556, 6.252),
+    "LUBUS": (49.5304, 49.5866, 6.2537, 6.3554),
+    "LUBUU": (49.8651, 49.9553, 6.0113, 6.1318),
+    "LUBZF": (49.6363, 49.7042, 6.2773, 6.3779),
+    "LUCEL": (49.9988, 50.1366, 5.9569, 6.1379),
+    "LUCNS": (49.7456, 49.8001, 6.2654, 6.3912),
+    "LUCOL": (49.7889, 49.8345, 6.0403, 6.1181),
+    "LUCTN": (49.5675, 49.6102, 6.1954, 6.3029),
+    "LUDDE": (49.4965, 49.5475, 5.8341, 5.9164),
+    "LUDIE": (49.8349, 49.8987, 6.1175, 6.1807),
+    "LUDIP": (49.5625, 49.6105, 5.93, 6.0147),
+    "LUDLM": (49.515, 49.5703, 6.2192, 6.325),
+    "LUDUD": (49.4528, 49.5071, 6.0474, 6.1281),
+    "LUECH": (49.7687, 49.8327, 6.3663, 6.4709),
+    "LUEDE": (49.835, 49.9033, 6.0717, 6.1536),
+    "LUESS": (49.8524, 49.9263, 5.8452, 6.0376),
+    "LUETT": (49.8243, 49.8772, 6.0381, 6.1168),
+    "LUEZD": (49.7853, 49.8575, 6.1426, 6.2715),
+    "LUEZT": (49.4609, 49.5187, 5.9432, 6.0052),
+    "LUFEE": (49.8326, 49.8914, 5.9854, 6.0691),
+    "LUFLS": (49.757, 49.8018, 6.158, 6.2356),
+    "LUFLW": (49.6071, 49.6784, 6.3031, 6.4236),
+    "LUFRS": (49.4866, 49.5409, 6.13, 6.2407),
+    "LUFSB": (49.7145, 49.7748, 6.1417, 6.2283),
+    "LUGAR": (49.5912, 49.6417, 5.8928, 5.9723),
+    "LUGRB": (49.8096, 49.8884, 5.8678, 5.9874),
+    "LUGSD": (49.9039, 49.9646, 5.9163, 6.0495),
+    "LUGVC": (49.654, 49.6999, 6.3601, 6.4611),
+    "LUHAB": (49.6678, 49.7238, 5.8618, 6.0229),
+    "LUHEL": (49.6913, 49.7874, 5.9859, 6.0838),
+    "LUHES": (49.548, 49.6083, 6.1137, 6.2099),
+    "LUHFN": (49.7442, 49.7919, 6.2203, 6.2796),
+    "LUJEU": (49.693, 49.7913, 6.0373, 6.159),
+    "LUJGG": (49.675, 49.7498, 6.1669, 6.3329),
+    "LUKAY": (49.4478, 49.5066, 5.993, 6.0617),
+    "LUKHL": (49.6438, 49.7037, 5.9774, 6.0923),
+    "LUKII": (49.9369, 50.02, 5.9638, 6.0609),
+    "LUKOP": (49.6459, 49.6813, 6.0521, 6.1042),
+    "LUKRH": (49.6427, 49.6928, 5.9176, 5.9952),
+    "LUKRJ": (49.5462, 49.6293, 5.8477, 5.958),
+    "LULDL": (49.5477, 49.5899, 6.0373, 6.1044),
+    "LULEL": (49.7441, 49.8194, 5.7916, 5.8704),
+    "LULIN": (49.704, 49.7446, 6.0995, 6.1849),
+    "LULNG": (49.5805, 49.6285, 6.2737, 6.3823),
+    "LULUX": (49.5609, 49.6549, 6.0691, 6.2037),
+    "LULWR": (49.6813, 49.7231, 6.0901, 6.1873),
+    "LUMBS": (49.4929, 49.5344, 6.2405, 6.3243),
+    "LUMDC": (49.5112, 49.5529, 5.953, 6.0625),
+    "LUMME": (49.5989, 49.6558, 5.9587, 6.0607),
+    "LUMRT": (49.6923, 49.7427, 6.4448, 6.5172),
+    "LUMRZ": (49.8167, 49.8574, 5.9701, 6.0416),
+    "LUMTN": (49.6878, 49.7557, 6.3621, 6.4618),
+    "LUNAN": (49.6229, 49.6863, 6.1427, 6.2896),
+    "LUNOU": (49.771, 49.8268, 6.1045, 6.1974),
+    "LUPRH": (49.9323, 50.0604, 6.0233, 6.1727),
+    "LUPRZ": (49.7785, 49.8256, 5.9007, 5.9692),
+    "LUPTN": (49.5292, 49.5718, 5.8081, 5.8875),
+    "LUPTT": (49.9186, 49.9876, 6.0871, 6.1979),
+    "LURBH": (49.7905, 49.8887, 5.7393, 5.9076),
+    "LURDN": (49.7423, 49.8138, 5.8271, 5.9388),
+    "LUREI": (49.8462, 49.8992, 6.2286, 6.3144),
+    "LUREM": (49.5342, 49.5615, 6.3391, 6.3818),
+    "LURKM": (49.5357, 49.5867, 5.9607, 6.0498),
+    "LUROE": (49.4899, 49.5668, 6.0846, 6.1765),
+    "LURSP": (49.7312, 49.8224, 6.3912, 6.5309),
+    "LURUM": (49.4482, 49.4764, 5.9787, 6.0437),
+    "LUSAN": (49.4951, 49.5695, 5.8985, 5.9767),
+    "LUSBD": (49.555, 49.5955, 6.3116, 6.3824),
+    "LUSCH": (49.4595, 49.5389, 6.2843, 6.3689),
+    "LUSCR": (49.8103, 49.8434, 6.0724, 6.1473),
+    "LUSEL": (49.7019, 49.7541, 5.9211, 6.0071),
+    "LUSFG": (49.4832, 49.5238, 5.9932, 6.0412),
+    "LUSKK": (49.6273, 49.6762, 5.8827, 5.9599),
+    "LUSSG": (49.8974, 49.9657, 5.7604, 5.9499),
+    "LUSTE": (49.6412, 49.6924, 6.0821, 6.2149),
+    "LUSTG": (49.6028, 49.6473, 6.2309, 6.3097),
+    "LUSTN": (49.6055, 49.6583, 6.0458, 6.1038),
+    "LUSWL": (49.5995, 49.6325, 6.1854, 6.2403),
+    "LUTDL": (49.8707, 49.9457, 6.1085, 6.2354),
+    "LUTRO": (50.1065, 50.1828, 5.953, 6.0526),
+    "LUUSL": (49.7305, 49.8094, 5.9204, 6.0054),
+    "LUVIA": (49.9228, 49.9552, 6.1489, 6.2274),
+    "LUVIC": (49.7867, 49.8316, 5.966, 6.0412),
+    "LUWEI": (50.0943, 50.1721, 6.0055, 6.1257),
+    "LUWET": (49.5169, 49.5778, 6.1554, 6.2355),
+    "LUWIL": (49.9345, 50.0323, 5.8778, 5.9802),
+    "LUWLB": (49.7625, 49.8247, 6.2366, 6.325),
+    "LUWLF": (49.6462, 49.6694, 6.0981, 6.1651),
+    "LUWLG": (49.59, 49.6641, 6.3526, 6.44),
+    "LUWNG": (49.9869, 50.1306, 5.8189, 6.0318),
+    "LUWNS": (49.9358, 50.0003, 5.8071, 5.9228),
     "NLAAC": (51.4567, 51.5573, 4.7469, 5.0167),
     "NLAAH": (52.8681, 53.0948, 6.5615, 6.9357),
     "NLAAM": (52.2163, 52.3058, 4.6702, 4.8239),
@@ -2899,6 +3399,306 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "ITMIL": ((45.38, 45.54, 9.03, 9.29),),
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
     "KRSEL": ((37.42, 37.71, 126.76, 127.19),),
+    # The commune's polygon (INSPIRE 0801, the ACT's administrative units,
+    # boundaries/lubau.json); this rectangle is its envelope.
+    "LUBAU": ((49.8634, 49.9202, 5.7356, 5.8568),),
+    # The commune's polygon (INSPIRE 1002, the ACT's administrative units,
+    # boundaries/lubch.json); this rectangle is its envelope.
+    "LUBCH": ((49.7304, 49.7743, 6.2647, 6.4009),),
+    # The commune's polygon (INSPIRE 1003, the ACT's administrative units,
+    # boundaries/lubdf.json); this rectangle is its envelope.
+    "LUBDF": ((49.7913, 49.8508, 6.3113, 6.3896),),
+    # The commune's polygon (INSPIRE 1001, the ACT's administrative units,
+    # boundaries/lubee.json); this rectangle is its envelope.
+    "LUBEE": ((49.8203, 49.8599, 6.2546, 6.3307),),
+    # The commune's polygon (INSPIRE 0201, the ACT's administrative units,
+    # boundaries/lubet.json); this rectangle is its envelope.
+    "LUBET": ((49.4939, 49.5521, 6.0393, 6.1281),),
+    # The commune's polygon (INSPIRE 1102, the ACT's administrative units,
+    # boundaries/lubiw.json); this rectangle is its envelope.
+    "LUBIW": ((49.6768, 49.7382, 6.3075, 6.4093),),
+    # The commune's polygon (INSPIRE 0701, the ACT's administrative units,
+    # boundaries/lubke.json); this rectangle is its envelope.
+    "LUBKE": ((49.7026, 49.756, 5.8243, 5.9472),),
+    # The commune's polygon (INSPIRE 0301, the ACT's administrative units,
+    # boundaries/lubre.json); this rectangle is its envelope.
+    "LUBRE": ((49.5816, 49.6286, 5.9984, 6.0824),),
+    # The commune's polygon (INSPIRE 0402, the ACT's administrative units,
+    # boundaries/lubsn.json); this rectangle is its envelope.
+    "LUBSN": ((49.7639, 49.8231, 6.0126, 6.1017),),
+    # The commune's polygon (INSPIRE 0601, the ACT's administrative units,
+    # boundaries/lubtf.json); this rectangle is its envelope.
+    "LUBTF": ((49.8421, 49.8933, 6.1556, 6.252),),
+    # The commune's polygon (INSPIRE 1209, the ACT's administrative units,
+    # boundaries/lubus.json); this rectangle is its envelope.
+    "LUBUS": ((49.5304, 49.5866, 6.2537, 6.3554),),
+    # The commune's polygon (INSPIRE 0602, the ACT's administrative units,
+    # boundaries/lubuu.json); this rectangle is its envelope.
+    "LUBUU": ((49.8651, 49.9553, 6.0113, 6.1318),),
+    # The commune's polygon (INSPIRE 1101, the ACT's administrative units,
+    # boundaries/lubzf.json); this rectangle is its envelope.
+    "LUBZF": ((49.6363, 49.7042, 6.2773, 6.3779),),
+    # The commune's polygon (INSPIRE 0501, the ACT's administrative units,
+    # boundaries/lucel.json); this rectangle is its envelope.
+    "LUCEL": ((49.9988, 50.1366, 5.9569, 6.1379),),
+    # The commune's polygon (INSPIRE 1004, the ACT's administrative units,
+    # boundaries/lucns.json); this rectangle is its envelope.
+    "LUCNS": ((49.7456, 49.8001, 6.2654, 6.3912),),
+    # The commune's polygon (INSPIRE 0401, the ACT's administrative units,
+    # boundaries/lucol.json); this rectangle is its envelope.
+    "LUCOL": ((49.7889, 49.8345, 6.0403, 6.1181),),
+    # The commune's polygon (INSPIRE 0302, the ACT's administrative units,
+    # boundaries/luctn.json); this rectangle is its envelope.
+    "LUCTN": ((49.5675, 49.6102, 6.1954, 6.3029),),
+    # The commune's polygon (INSPIRE 0202, the ACT's administrative units,
+    # boundaries/ludde.json); this rectangle is its envelope.
+    "LUDDE": ((49.4965, 49.5475, 5.8341, 5.9164),),
+    # The commune's polygon (INSPIRE 0603, the ACT's administrative units,
+    # boundaries/ludie.json); this rectangle is its envelope.
+    "LUDIE": ((49.8349, 49.8987, 6.1175, 6.1807),),
+    # The commune's polygon (INSPIRE 0101, the ACT's administrative units,
+    # boundaries/ludip.json); this rectangle is its envelope.
+    "LUDIP": ((49.5625, 49.6105, 5.93, 6.0147),),
+    # The commune's polygon (INSPIRE 1202, the ACT's administrative units,
+    # boundaries/ludlm.json); this rectangle is its envelope.
+    "LUDLM": ((49.515, 49.5703, 6.2192, 6.325),),
+    # The commune's polygon (INSPIRE 0203, the ACT's administrative units,
+    # boundaries/ludud.json); this rectangle is its envelope.
+    "LUDUD": ((49.4528, 49.5071, 6.0474, 6.1281),),
+    # The commune's polygon (INSPIRE 1005, the ACT's administrative units,
+    # boundaries/luech.json); this rectangle is its envelope.
+    "LUECH": ((49.7687, 49.8327, 6.3663, 6.4709),),
+    # The commune's polygon (INSPIRE 0604, the ACT's administrative units,
+    # boundaries/luede.json); this rectangle is its envelope.
+    "LUEDE": ((49.835, 49.9033, 6.0717, 6.1536),),
+    # The commune's polygon (INSPIRE 0802, the ACT's administrative units,
+    # boundaries/luess.json); this rectangle is its envelope.
+    "LUESS": ((49.8524, 49.9263, 5.8452, 6.0376),),
+    # The commune's polygon (INSPIRE 0605, the ACT's administrative units,
+    # boundaries/luett.json); this rectangle is its envelope.
+    "LUETT": ((49.8243, 49.8772, 6.0381, 6.1168),),
+    # The commune's polygon (INSPIRE 0610, the ACT's administrative units,
+    # boundaries/luezd.json); this rectangle is its envelope.
+    "LUEZD": ((49.7853, 49.8575, 6.1426, 6.2715),),
+    # The commune's polygon (INSPIRE 0204, the ACT's administrative units,
+    # boundaries/luezt.json); this rectangle is its envelope.
+    "LUEZT": ((49.4609, 49.5187, 5.9432, 6.0052),),
+    # The commune's polygon (INSPIRE 0606, the ACT's administrative units,
+    # boundaries/lufee.json); this rectangle is its envelope.
+    "LUFEE": ((49.8326, 49.8914, 5.9854, 6.0691),),
+    # The commune's polygon (INSPIRE 0406, the ACT's administrative units,
+    # boundaries/lufls.json); this rectangle is its envelope.
+    "LUFLS": ((49.757, 49.8018, 6.158, 6.2356),),
+    # The commune's polygon (INSPIRE 1103, the ACT's administrative units,
+    # boundaries/luflw.json); this rectangle is its envelope.
+    "LUFLW": ((49.6071, 49.6784, 6.3031, 6.4236),),
+    # The commune's polygon (INSPIRE 0205, the ACT's administrative units,
+    # boundaries/lufrs.json); this rectangle is its envelope.
+    "LUFRS": ((49.4866, 49.5409, 6.13, 6.2407),),
+    # The commune's polygon (INSPIRE 0404, the ACT's administrative units,
+    # boundaries/lufsb.json); this rectangle is its envelope.
+    "LUFSB": ((49.7145, 49.7748, 6.1417, 6.2283),),
+    # The commune's polygon (INSPIRE 0102, the ACT's administrative units,
+    # boundaries/lugar.json); this rectangle is its envelope.
+    "LUGAR": ((49.5912, 49.6417, 5.8928, 5.9723),),
+    # The commune's polygon (INSPIRE 0711, the ACT's administrative units,
+    # boundaries/lugrb.json); this rectangle is its envelope.
+    "LUGRB": ((49.8096, 49.8884, 5.8678, 5.9874),),
+    # The commune's polygon (INSPIRE 0804, the ACT's administrative units,
+    # boundaries/lugsd.json); this rectangle is its envelope.
+    "LUGSD": ((49.9039, 49.9646, 5.9163, 6.0495),),
+    # The commune's polygon (INSPIRE 1104, the ACT's administrative units,
+    # boundaries/lugvc.json); this rectangle is its envelope.
+    "LUGVC": ((49.654, 49.6999, 6.3601, 6.4611),),
+    # The commune's polygon (INSPIRE 0103, the ACT's administrative units,
+    # boundaries/luhab.json); this rectangle is its envelope.
+    "LUHAB": ((49.6678, 49.7238, 5.8618, 6.0229),),
+    # The commune's polygon (INSPIRE 0403, the ACT's administrative units,
+    # boundaries/luhel.json); this rectangle is its envelope.
+    "LUHEL": ((49.6913, 49.7874, 5.9859, 6.0838),),
+    # The commune's polygon (INSPIRE 0303, the ACT's administrative units,
+    # boundaries/luhes.json); this rectangle is its envelope.
+    "LUHES": ((49.548, 49.6083, 6.1137, 6.2099),),
+    # The commune's polygon (INSPIRE 0405, the ACT's administrative units,
+    # boundaries/luhfn.json); this rectangle is its envelope.
+    "LUHFN": ((49.7442, 49.7919, 6.2203, 6.2796),),
+    # The commune's polygon (INSPIRE 0409, the ACT's administrative units,
+    # boundaries/lujeu.json); this rectangle is its envelope.
+    "LUJEU": ((49.693, 49.7913, 6.0373, 6.159),),
+    # The commune's polygon (INSPIRE 1105, the ACT's administrative units,
+    # boundaries/lujgg.json); this rectangle is its envelope.
+    "LUJGG": ((49.675, 49.7498, 6.1669, 6.3329),),
+    # The commune's polygon (INSPIRE 0206, the ACT's administrative units,
+    # boundaries/lukay.json); this rectangle is its envelope.
+    "LUKAY": ((49.4478, 49.5066, 5.993, 6.0617),),
+    # The commune's polygon (INSPIRE 0105, the ACT's administrative units,
+    # boundaries/lukhl.json); this rectangle is its envelope.
+    "LUKHL": ((49.6438, 49.7037, 5.9774, 6.0923),),
+    # The commune's polygon (INSPIRE 0805, the ACT's administrative units,
+    # boundaries/lukii.json); this rectangle is its envelope.
+    "LUKII": ((49.9369, 50.02, 5.9638, 6.0609),),
+    # The commune's polygon (INSPIRE 0107, the ACT's administrative units,
+    # boundaries/lukop.json); this rectangle is its envelope.
+    "LUKOP": ((49.6459, 49.6813, 6.0521, 6.1042),),
+    # The commune's polygon (INSPIRE 0106, the ACT's administrative units,
+    # boundaries/lukrh.json); this rectangle is its envelope.
+    "LUKRH": ((49.6427, 49.6928, 5.9176, 5.9952),),
+    # The commune's polygon (INSPIRE 0104, the ACT's administrative units,
+    # boundaries/lukrj.json); this rectangle is its envelope.
+    "LUKRJ": ((49.5462, 49.6293, 5.8477, 5.958),),
+    # The commune's polygon (INSPIRE 0207, the ACT's administrative units,
+    # boundaries/luldl.json); this rectangle is its envelope.
+    "LULDL": ((49.5477, 49.5899, 6.0373, 6.1044),),
+    # The commune's polygon (INSPIRE 0703, the ACT's administrative units,
+    # boundaries/lulel.json); this rectangle is its envelope.
+    "LULEL": ((49.7441, 49.8194, 5.7916, 5.8704),),
+    # The commune's polygon (INSPIRE 0407, the ACT's administrative units,
+    # boundaries/lulin.json); this rectangle is its envelope.
+    "LULIN": ((49.704, 49.7446, 6.0995, 6.1849),),
+    # The commune's polygon (INSPIRE 1203, the ACT's administrative units,
+    # boundaries/lulng.json); this rectangle is its envelope.
+    "LULNG": ((49.5805, 49.6285, 6.2737, 6.3823),),
+    # The commune's polygon (INSPIRE 0304, the ACT's administrative units,
+    # boundaries/lulux.json); this rectangle is its envelope.
+    "LULUX": ((49.5609, 49.6549, 6.0691, 6.2037),),
+    # The commune's polygon (INSPIRE 0408, the ACT's administrative units,
+    # boundaries/lulwr.json); this rectangle is its envelope.
+    "LULWR": ((49.6813, 49.7231, 6.0901, 6.1873),),
+    # The commune's polygon (INSPIRE 1204, the ACT's administrative units,
+    # boundaries/lumbs.json); this rectangle is its envelope.
+    "LUMBS": ((49.4929, 49.5344, 6.2405, 6.3243),),
+    # The commune's polygon (INSPIRE 0208, the ACT's administrative units,
+    # boundaries/lumdc.json); this rectangle is its envelope.
+    "LUMDC": ((49.5112, 49.5529, 5.953, 6.0625),),
+    # The commune's polygon (INSPIRE 0108, the ACT's administrative units,
+    # boundaries/lumme.json); this rectangle is its envelope.
+    "LUMME": ((49.5989, 49.6558, 5.9587, 6.0607),),
+    # The commune's polygon (INSPIRE 1107, the ACT's administrative units,
+    # boundaries/lumrt.json); this rectangle is its envelope.
+    "LUMRT": ((49.6923, 49.7427, 6.4448, 6.5172),),
+    # The commune's polygon (INSPIRE 0607, the ACT's administrative units,
+    # boundaries/lumrz.json); this rectangle is its envelope.
+    "LUMRZ": ((49.8167, 49.8574, 5.9701, 6.0416),),
+    # The commune's polygon (INSPIRE 1106, the ACT's administrative units,
+    # boundaries/lumtn.json); this rectangle is its envelope.
+    "LUMTN": ((49.6878, 49.7557, 6.3621, 6.4618),),
+    # The commune's polygon (INSPIRE 0305, the ACT's administrative units,
+    # boundaries/lunan.json); this rectangle is its envelope.
+    "LUNAN": ((49.6229, 49.6863, 6.1427, 6.2896),),
+    # The commune's polygon (INSPIRE 0410, the ACT's administrative units,
+    # boundaries/lunou.json); this rectangle is its envelope.
+    "LUNOU": ((49.771, 49.8268, 6.1045, 6.1974),),
+    # The commune's polygon (INSPIRE 0503, the ACT's administrative units,
+    # boundaries/luprh.json); this rectangle is its envelope.
+    "LUPRH": ((49.9323, 50.0604, 6.0233, 6.1727),),
+    # The commune's polygon (INSPIRE 0702, the ACT's administrative units,
+    # boundaries/luprz.json); this rectangle is its envelope.
+    "LUPRZ": ((49.7785, 49.8256, 5.9007, 5.9692),),
+    # The commune's polygon (INSPIRE 0209, the ACT's administrative units,
+    # boundaries/luptn.json); this rectangle is its envelope.
+    "LUPTN": ((49.5292, 49.5718, 5.8081, 5.8875),),
+    # The commune's polygon (INSPIRE 0902, the ACT's administrative units,
+    # boundaries/luptt.json); this rectangle is its envelope.
+    "LUPTT": ((49.9186, 49.9876, 6.0871, 6.1979),),
+    # The commune's polygon (INSPIRE 0704, the ACT's administrative units,
+    # boundaries/lurbh.json); this rectangle is its envelope.
+    "LURBH": ((49.7905, 49.8887, 5.7393, 5.9076),),
+    # The commune's polygon (INSPIRE 0706, the ACT's administrative units,
+    # boundaries/lurdn.json); this rectangle is its envelope.
+    "LURDN": ((49.7423, 49.8138, 5.8271, 5.9388),),
+    # The commune's polygon (INSPIRE 0608, the ACT's administrative units,
+    # boundaries/lurei.json); this rectangle is its envelope.
+    "LUREI": ((49.8462, 49.8992, 6.2286, 6.3144),),
+    # The commune's polygon (INSPIRE 1205, the ACT's administrative units,
+    # boundaries/lurem.json); this rectangle is its envelope.
+    "LUREM": ((49.5342, 49.5615, 6.3391, 6.3818),),
+    # The commune's polygon (INSPIRE 0210, the ACT's administrative units,
+    # boundaries/lurkm.json); this rectangle is its envelope.
+    "LURKM": ((49.5357, 49.5867, 5.9607, 6.0498),),
+    # The commune's polygon (INSPIRE 0211, the ACT's administrative units,
+    # boundaries/luroe.json); this rectangle is its envelope.
+    "LUROE": ((49.4899, 49.5668, 6.0846, 6.1765),),
+    # The commune's polygon (INSPIRE 1006, the ACT's administrative units,
+    # boundaries/lursp.json); this rectangle is its envelope.
+    "LURSP": ((49.7312, 49.8224, 6.3912, 6.5309),),
+    # The commune's polygon (INSPIRE 0212, the ACT's administrative units,
+    # boundaries/lurum.json); this rectangle is its envelope.
+    "LURUM": ((49.4482, 49.4764, 5.9787, 6.0437),),
+    # The commune's polygon (INSPIRE 0213, the ACT's administrative units,
+    # boundaries/lusan.json); this rectangle is its envelope.
+    "LUSAN": ((49.4951, 49.5695, 5.8985, 5.9767),),
+    # The commune's polygon (INSPIRE 1207, the ACT's administrative units,
+    # boundaries/lusbd.json); this rectangle is its envelope.
+    "LUSBD": ((49.555, 49.5955, 6.3116, 6.3824),),
+    # The commune's polygon (INSPIRE 1206, the ACT's administrative units,
+    # boundaries/lusch.json); this rectangle is its envelope.
+    "LUSCH": ((49.4595, 49.5389, 6.2843, 6.3689),),
+    # The commune's polygon (INSPIRE 0609, the ACT's administrative units,
+    # boundaries/luscr.json); this rectangle is its envelope.
+    "LUSCR": ((49.8103, 49.8434, 6.0724, 6.1473),),
+    # The commune's polygon (INSPIRE 0707, the ACT's administrative units,
+    # boundaries/lusel.json); this rectangle is its envelope.
+    "LUSEL": ((49.7019, 49.7541, 5.9211, 6.0071),),
+    # The commune's polygon (INSPIRE 0214, the ACT's administrative units,
+    # boundaries/lusfg.json); this rectangle is its envelope.
+    "LUSFG": ((49.4832, 49.5238, 5.9932, 6.0412),),
+    # The commune's polygon (INSPIRE 0110, the ACT's administrative units,
+    # boundaries/luskk.json); this rectangle is its envelope.
+    "LUSKK": ((49.6273, 49.6762, 5.8827, 5.9599),),
+    # The commune's polygon (INSPIRE 0806, the ACT's administrative units,
+    # boundaries/lussg.json); this rectangle is its envelope.
+    "LUSSG": ((49.8974, 49.9657, 5.7604, 5.9499),),
+    # The commune's polygon (INSPIRE 0308, the ACT's administrative units,
+    # boundaries/luste.json); this rectangle is its envelope.
+    "LUSTE": ((49.6412, 49.6924, 6.0821, 6.2149),),
+    # The commune's polygon (INSPIRE 0307, the ACT's administrative units,
+    # boundaries/lustg.json); this rectangle is its envelope.
+    "LUSTG": ((49.6028, 49.6473, 6.2309, 6.3097),),
+    # The commune's polygon (INSPIRE 0309, the ACT's administrative units,
+    # boundaries/lustn.json); this rectangle is its envelope.
+    "LUSTN": ((49.6055, 49.6583, 6.0458, 6.1038),),
+    # The commune's polygon (INSPIRE 0306, the ACT's administrative units,
+    # boundaries/luswl.json); this rectangle is its envelope.
+    "LUSWL": ((49.5995, 49.6325, 6.1854, 6.2403),),
+    # The commune's polygon (INSPIRE 0901, the ACT's administrative units,
+    # boundaries/lutdl.json); this rectangle is its envelope.
+    "LUTDL": ((49.8707, 49.9457, 6.1085, 6.2354),),
+    # The commune's polygon (INSPIRE 0504, the ACT's administrative units,
+    # boundaries/lutro.json); this rectangle is its envelope.
+    "LUTRO": ((50.1065, 50.1828, 5.953, 6.0526),),
+    # The commune's polygon (INSPIRE 0708, the ACT's administrative units,
+    # boundaries/luusl.json); this rectangle is its envelope.
+    "LUUSL": ((49.7305, 49.8094, 5.9204, 6.0054),),
+    # The commune's polygon (INSPIRE 0903, the ACT's administrative units,
+    # boundaries/luvia.json); this rectangle is its envelope.
+    "LUVIA": ((49.9228, 49.9552, 6.1489, 6.2274),),
+    # The commune's polygon (INSPIRE 0709, the ACT's administrative units,
+    # boundaries/luvic.json); this rectangle is its envelope.
+    "LUVIC": ((49.7867, 49.8316, 5.966, 6.0412),),
+    # The commune's polygon (INSPIRE 0505, the ACT's administrative units,
+    # boundaries/luwei.json); this rectangle is its envelope.
+    "LUWEI": ((50.0943, 50.1721, 6.0055, 6.1257),),
+    # The commune's polygon (INSPIRE 0311, the ACT's administrative units,
+    # boundaries/luwet.json); this rectangle is its envelope.
+    "LUWET": ((49.5169, 49.5778, 6.1554, 6.2355),),
+    # The commune's polygon (INSPIRE 0807, the ACT's administrative units,
+    # boundaries/luwil.json); this rectangle is its envelope.
+    "LUWIL": ((49.9345, 50.0323, 5.8778, 5.9802),),
+    # The commune's polygon (INSPIRE 1008, the ACT's administrative units,
+    # boundaries/luwlb.json); this rectangle is its envelope.
+    "LUWLB": ((49.7625, 49.8247, 6.2366, 6.325),),
+    # The commune's polygon (INSPIRE 0310, the ACT's administrative units,
+    # boundaries/luwlf.json); this rectangle is its envelope.
+    "LUWLF": ((49.6462, 49.6694, 6.0981, 6.1651),),
+    # The commune's polygon (INSPIRE 1108, the ACT's administrative units,
+    # boundaries/luwlg.json); this rectangle is its envelope.
+    "LUWLG": ((49.59, 49.6641, 6.3526, 6.44),),
+    # The commune's polygon (INSPIRE 0502, the ACT's administrative units,
+    # boundaries/luwng.json); this rectangle is its envelope.
+    "LUWNG": ((49.9869, 50.1306, 5.8189, 6.0318),),
+    # The commune's polygon (INSPIRE 0808, the ACT's administrative units,
+    # boundaries/luwns.json); this rectangle is its envelope.
+    "LUWNS": ((49.9358, 50.0003, 5.8071, 5.9228),),
     # The municipality's polygon (GM1723, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlaac.json); this rectangle is its envelope.
     "NLAAC": ((51.4567, 51.5573, 4.7469, 5.0167),),
@@ -4618,6 +5418,306 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "KRSEL": 4,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBAU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBCH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBDF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBEE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBET": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBIW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBKE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBRE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBSN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBTF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBUS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBUU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUBZF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUCEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUCNS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUCOL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUCTN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUDDE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUDIE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUDIP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUDLM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUDUD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUECH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUEDE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUESS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUETT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUEZD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUEZT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUFEE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUFLS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUFLW": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUFRS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUFSB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUGAR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUGRB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUGSD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUGVC": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUHAB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUHEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUHES": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUHFN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUJEU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUJGG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUKAY": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUKHL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUKII": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUKOP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUKRH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUKRJ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LULDL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LULEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LULIN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LULNG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LULUX": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LULWR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUMBS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUMDC": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUMME": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUMRT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUMRZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUMTN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUNAN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUNOU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUPRH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUPRZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUPTN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUPTT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LURBH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LURDN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUREI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUREM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LURKM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUROE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LURSP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LURUM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSAN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSBD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSCH": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSCR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSEL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSFG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSKK": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSSG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSTE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSTG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSTN": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUSWL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUTDL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUTRO": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUUSL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUVIA": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUVIC": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWEI": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWET": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWIL": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWLB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWLF": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWLG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWNG": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "LUWNS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLAAC": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
@@ -6329,6 +7429,106 @@ OSM_CITY_NAMES: dict[str, str] = {
     "ITMIL": "Milan",
     "JPTYO": "Tokyo",
     "KRSEL": "Seoul",
+    "LUBAU": "Boulaide",
+    "LUBCH": "Bech",
+    "LUBDF": "Berdorf",
+    "LUBEE": "Beaufort",
+    "LUBET": "Bettembourg",
+    "LUBIW": "Biwer",
+    "LUBKE": "Beckerich",
+    "LUBRE": "Bertrange",
+    "LUBSN": "Bissen",
+    "LUBTF": "Bettendorf",
+    "LUBUS": "Bous-Waldbredimus",
+    "LUBUU": "Bourscheid",
+    "LUBZF": "Betzdorf",
+    "LUCEL": "Clervaux",
+    "LUCNS": "Consdorf",
+    "LUCOL": "Colmar-Berg",
+    "LUCTN": "Contern",
+    "LUDDE": "Differdange",
+    "LUDIE": "Diekirch",
+    "LUDIP": "Dippach",
+    "LUDLM": "Dalheim",
+    "LUDUD": "Dudelange",
+    "LUECH": "Echternach",
+    "LUEDE": "Erpeldange-sur-Sûre",
+    "LUESS": "Esch-sur-Sûre",
+    "LUETT": "Ettelbruck",
+    "LUEZD": "Vallée de l'Ernz",
+    "LUEZT": "Esch-sur-Alzette",
+    "LUFEE": "Feulen",
+    "LUFLS": "Larochette",
+    "LUFLW": "Flaxweiler",
+    "LUFRS": "Frisange",
+    "LUFSB": "Fischbach",
+    "LUGAR": "Garnich",
+    "LUGRB": "Groussbus-Wal",
+    "LUGSD": "Goesdorf",
+    "LUGVC": "Grevenmacher",
+    "LUHAB": "Habscht",
+    "LUHEL": "Helperknapp",
+    "LUHES": "Hesperange",
+    "LUHFN": "Heffingen",
+    "LUJEU": "Mersch",
+    "LUJGG": "Junglinster",
+    "LUKAY": "Kayl",
+    "LUKHL": "Kehlen",
+    "LUKII": "Kiischpelt",
+    "LUKOP": "Kopstal",
+    "LUKRH": "Koerich",
+    "LUKRJ": "Käerjeng",
+    "LULDL": "Leudelange",
+    "LULEL": "Ell",
+    "LULIN": "Lintgen",
+    "LULNG": "Lenningen",
+    "LULUX": "Luxembourg City",
+    "LULWR": "Lorentzweiler",
+    "LUMBS": "Mondorf-les-Bains",
+    "LUMDC": "Mondercange",
+    "LUMME": "Mamer",
+    "LUMRT": "Mertert",
+    "LUMRZ": "Mertzig",
+    "LUMTN": "Manternach",
+    "LUNAN": "Niederanven",
+    "LUNOU": "Nommern",
+    "LUPRH": "Parc Hosingen",
+    "LUPRZ": "Préizerdaul",
+    "LUPTN": "Pétange",
+    "LUPTT": "Putscheid",
+    "LURBH": "Rambrouch",
+    "LURDN": "Redange/Attert",
+    "LUREI": "Reisdorf",
+    "LUREM": "Remich",
+    "LURKM": "Reckange-sur-Mess",
+    "LUROE": "Roeser",
+    "LURSP": "Rosport-Mompach",
+    "LURUM": "Rumelange",
+    "LUSAN": "Sanem",
+    "LUSBD": "Stadtbredimus",
+    "LUSCH": "Schengen",
+    "LUSCR": "Schieren",
+    "LUSEL": "Saeul",
+    "LUSFG": "Schifflange",
+    "LUSKK": "Steinfort",
+    "LUSSG": "Lac de la Haute-Sûre",
+    "LUSTE": "Steinsel",
+    "LUSTG": "Schuttrange",
+    "LUSTN": "Strassen",
+    "LUSWL": "Sandweiler",
+    "LUTDL": "Tandel",
+    "LUTRO": "Troisvierges",
+    "LUUSL": "Useldange",
+    "LUVIA": "Vianden",
+    "LUVIC": "Vichten",
+    "LUWEI": "Weiswampach",
+    "LUWET": "Weiler-la-Tour",
+    "LUWIL": "Wiltz",
+    "LUWLB": "Waldbillig",
+    "LUWLF": "Walferdange",
+    "LUWLG": "Wormeldange",
+    "LUWNG": "Wincrange",
+    "LUWNS": "Winseler",
     "NLAAC": "Alphen-Chaam",
     "NLAAH": "Aa en Hunze",
     "NLAAM": "Aalsmeer",

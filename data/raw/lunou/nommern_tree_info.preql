@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Nommern publishes no tree inventory on an open portal that this project
+# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
+# its commune line (boundaries/lunou.json, the ACT's INSPIRE units, CC0).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the commune's register here when one is published.
+auto lunou_published_data_updated_through <- greatest(lunou_community_data_updated_through, lunou_osm_data_updated_through);
+
+key lunou_source enum<string>['COMMUNITY_LUNOU', 'OSM_LUNOU']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto lunou_source_label <- concat(lunou_source, '');
+merge lunou_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark LUNOU's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource lunou_community_update_time (
+    lunou_community_data_updated_through: lunou_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource lunou_osm_update_time (
+    data_updated_through: lunou_osm_data_updated_through
+)
+file `../osm_probe.py`('LUNOU');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to LUNOU and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource lunou_community_tree_info extends tree_partition (
+    data_source: lunou_source,
+    species: ?raw_species,
+)
+complete where city = 'LUNOU' and lunou_source = 'COMMUNITY_LUNOU'
+file `../community_tree_info.py`
+where city = 'LUNOU';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource lunou_osm_tree_info extends tree_partition (
+    data_source: lunou_source,
+    species: ?raw_species,
+)
+complete where city = 'LUNOU' and lunou_source = 'OSM_LUNOU'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lunou_osm_staging.parquet`
+where (raw_latitude >= 49.771 and raw_latitude < 49.8268 and raw_longitude >= 6.1045 and raw_longitude < 6.1974);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource nommern_tree_info extends published_tree_info (
+    data_source: lunou_source,
+    ?species,
+    lunou_published_data_updated_through,
+)
+complete where city = 'LUNOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lunou_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lunou_tree_info_v{data_version}.parquet`
+freshness by lunou_published_data_updated_through
+assert @source_kept(tree_id, lunou_source, 'OSM_LUNOU', 0.75);

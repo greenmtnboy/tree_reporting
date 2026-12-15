@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Steinfort publishes no tree inventory on an open portal that this project
+# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
+# its commune line (boundaries/luskk.json, the ACT's INSPIRE units, CC0).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the commune's register here when one is published.
+auto luskk_published_data_updated_through <- greatest(luskk_community_data_updated_through, luskk_osm_data_updated_through);
+
+key luskk_source enum<string>['COMMUNITY_LUSKK', 'OSM_LUSKK']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto luskk_source_label <- concat(luskk_source, '');
+merge luskk_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark LUSKK's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource luskk_community_update_time (
+    luskk_community_data_updated_through: luskk_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource luskk_osm_update_time (
+    data_updated_through: luskk_osm_data_updated_through
+)
+file `../osm_probe.py`('LUSKK');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to LUSKK and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource luskk_community_tree_info extends tree_partition (
+    data_source: luskk_source,
+    species: ?raw_species,
+)
+complete where city = 'LUSKK' and luskk_source = 'COMMUNITY_LUSKK'
+file `../community_tree_info.py`
+where city = 'LUSKK';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource luskk_osm_tree_info extends tree_partition (
+    data_source: luskk_source,
+    species: ?raw_species,
+)
+complete where city = 'LUSKK' and luskk_source = 'OSM_LUSKK'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/luskk_osm_staging.parquet`
+where (raw_latitude >= 49.6273 and raw_latitude < 49.6762 and raw_longitude >= 5.8827 and raw_longitude < 5.9599);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource steinfort_tree_info extends published_tree_info (
+    data_source: luskk_source,
+    ?species,
+    luskk_published_data_updated_through,
+)
+complete where city = 'LUSKK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luskk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luskk_tree_info_v{data_version}.parquet`
+freshness by luskk_published_data_updated_through
+assert @source_kept(tree_id, luskk_source, 'OSM_LUSKK', 0.75);

@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Mertert publishes no tree inventory on an open portal that this project
+# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
+# its commune line (boundaries/lumrt.json, the ACT's INSPIRE units, CC0).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the commune's register here when one is published.
+auto lumrt_published_data_updated_through <- greatest(lumrt_community_data_updated_through, lumrt_osm_data_updated_through);
+
+key lumrt_source enum<string>['COMMUNITY_LUMRT', 'OSM_LUMRT']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto lumrt_source_label <- concat(lumrt_source, '');
+merge lumrt_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark LUMRT's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource lumrt_community_update_time (
+    lumrt_community_data_updated_through: lumrt_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource lumrt_osm_update_time (
+    data_updated_through: lumrt_osm_data_updated_through
+)
+file `../osm_probe.py`('LUMRT');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to LUMRT and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource lumrt_community_tree_info extends tree_partition (
+    data_source: lumrt_source,
+    species: ?raw_species,
+)
+complete where city = 'LUMRT' and lumrt_source = 'COMMUNITY_LUMRT'
+file `../community_tree_info.py`
+where city = 'LUMRT';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource lumrt_osm_tree_info extends tree_partition (
+    data_source: lumrt_source,
+    species: ?raw_species,
+)
+complete where city = 'LUMRT' and lumrt_source = 'OSM_LUMRT'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lumrt_osm_staging.parquet`
+where (raw_latitude >= 49.6923 and raw_latitude < 49.7427 and raw_longitude >= 6.4448 and raw_longitude < 6.5172);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource mertert_tree_info extends published_tree_info (
+    data_source: lumrt_source,
+    ?species,
+    lumrt_published_data_updated_through,
+)
+complete where city = 'LUMRT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumrt_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lumrt_tree_info_v{data_version}.parquet`
+freshness by lumrt_published_data_updated_through
+assert @source_kept(tree_id, lumrt_source, 'OSM_LUMRT', 0.75);

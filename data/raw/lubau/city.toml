@@ -1,0 +1,63 @@
+# Boulaide's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "LUBAU"
+name = "Boulaide"
+slug = "boulaide"
+center = [5.8007, 49.8918]
+ecoregion = 686
+ecoregion_name = "Western European broadleaf forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [49.8634, 49.9202, 5.7356, 5.8568]
+territory_note = """
+The commune's polygon (INSPIRE 0801, the ACT's administrative units,
+boundaries/lubau.json); this rectangle is its envelope.
+"""
+territory = [[49.8634, 49.9202, 5.7356, 5.8568]]
+municipal_sources_note = """
+No tree inventory for Boulaide wired yet (the country was added as communes
+first, 2026-12-14); a city so the whole of Luxembourg is cities.
+"""
+municipal_sources = []
+dedup_note = """
+Community submissions are the only anchors; a match means someone
+recorded a tree OSM already maps, and the submission wins.  Default.
+"""
+dedup_cell_metres = 10
+data_freshness = "none"
+
+[[tree_sources]]
+label = "Community submissions and OpenStreetMap (no municipal inventory)"
+
+[[landmark_sources]]
+label = "Institut national pour le patrimoine architectural - Immeubles protégés par l'Etat (CC0), named by the national address register (BD-Adresses, CC0)"
+url = "https://data.public.lu/en/datasets/geometries-des-immeubles-proteges-par-letat-luxembourgeois/"
+
+[jobs.city]
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+The day after this city's OSM extract and three days later: one cron per
+extract hour, a handful of communes a tick.
+"""
+
+[jobs.osm]
+schedule = "0 12 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 1 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday minute; every one must land before the 12:00
+union (tests/test_cloud_jobs.py).
+"""

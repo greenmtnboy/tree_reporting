@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Colmar-Berg publishes no tree inventory on an open portal that this project
+# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
+# its commune line (boundaries/lucol.json, the ACT's INSPIRE units, CC0).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the commune's register here when one is published.
+auto lucol_published_data_updated_through <- greatest(lucol_community_data_updated_through, lucol_osm_data_updated_through);
+
+key lucol_source enum<string>['COMMUNITY_LUCOL', 'OSM_LUCOL']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto lucol_source_label <- concat(lucol_source, '');
+merge lucol_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark LUCOL's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource lucol_community_update_time (
+    lucol_community_data_updated_through: lucol_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource lucol_osm_update_time (
+    data_updated_through: lucol_osm_data_updated_through
+)
+file `../osm_probe.py`('LUCOL');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to LUCOL and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource lucol_community_tree_info extends tree_partition (
+    data_source: lucol_source,
+    species: ?raw_species,
+)
+complete where city = 'LUCOL' and lucol_source = 'COMMUNITY_LUCOL'
+file `../community_tree_info.py`
+where city = 'LUCOL';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource lucol_osm_tree_info extends tree_partition (
+    data_source: lucol_source,
+    species: ?raw_species,
+)
+complete where city = 'LUCOL' and lucol_source = 'OSM_LUCOL'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lucol_osm_staging.parquet`
+where (raw_latitude >= 49.7889 and raw_latitude < 49.8345 and raw_longitude >= 6.0403 and raw_longitude < 6.1181);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource colmar_berg_tree_info extends published_tree_info (
+    data_source: lucol_source,
+    ?species,
+    lucol_published_data_updated_through,
+)
+complete where city = 'LUCOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucol_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lucol_tree_info_v{data_version}.parquet`
+freshness by lucol_published_data_updated_through
+assert @source_kept(tree_id, lucol_source, 'OSM_LUCOL', 0.75);

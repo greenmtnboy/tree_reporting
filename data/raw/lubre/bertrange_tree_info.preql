@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Bertrange publishes no tree inventory on an open portal that this project
+# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
+# its commune line (boundaries/lubre.json, the ACT's INSPIRE units, CC0).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the commune's register here when one is published.
+auto lubre_published_data_updated_through <- greatest(lubre_community_data_updated_through, lubre_osm_data_updated_through);
+
+key lubre_source enum<string>['COMMUNITY_LUBRE', 'OSM_LUBRE']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto lubre_source_label <- concat(lubre_source, '');
+merge lubre_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark LUBRE's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource lubre_community_update_time (
+    lubre_community_data_updated_through: lubre_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource lubre_osm_update_time (
+    data_updated_through: lubre_osm_data_updated_through
+)
+file `../osm_probe.py`('LUBRE');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to LUBRE and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource lubre_community_tree_info extends tree_partition (
+    data_source: lubre_source,
+    species: ?raw_species,
+)
+complete where city = 'LUBRE' and lubre_source = 'COMMUNITY_LUBRE'
+file `../community_tree_info.py`
+where city = 'LUBRE';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource lubre_osm_tree_info extends tree_partition (
+    data_source: lubre_source,
+    species: ?raw_species,
+)
+complete where city = 'LUBRE' and lubre_source = 'OSM_LUBRE'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lubre_osm_staging.parquet`
+where (raw_latitude >= 49.5816 and raw_latitude < 49.6286 and raw_longitude >= 5.9984 and raw_longitude < 6.0824);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource bertrange_tree_info extends published_tree_info (
+    data_source: lubre_source,
+    ?species,
+    lubre_published_data_updated_through,
+)
+complete where city = 'LUBRE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubre_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lubre_tree_info_v{data_version}.parquet`
+freshness by lubre_published_data_updated_through
+assert @source_kept(tree_id, lubre_source, 'OSM_LUBRE', 0.75);

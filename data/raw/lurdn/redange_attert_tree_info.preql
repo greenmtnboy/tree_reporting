@@ -1,0 +1,76 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Redange/Attert publishes no tree inventory on an open portal that this project
+# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
+# its commune line (boundaries/lurdn.json, the ACT's INSPIRE units, CC0).
+# Its partitions are approved community submissions and the staged OSM
+# extract, and the watermark combines those two columns with no municipal
+# term.  Wire the commune's register here when one is published.
+auto lurdn_published_data_updated_through <- greatest(lurdn_community_data_updated_through, lurdn_osm_data_updated_through);
+
+key lurdn_source enum<string>['COMMUNITY_LURDN', 'OSM_LURDN']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto lurdn_source_label <- concat(lurdn_source, '');
+merge lurdn_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark LURDN's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource lurdn_community_update_time (
+    lurdn_community_data_updated_through: lurdn_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource lurdn_osm_update_time (
+    data_updated_through: lurdn_osm_data_updated_through
+)
+file `../osm_probe.py`('LURDN');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to LURDN and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource lurdn_community_tree_info extends tree_partition (
+    data_source: lurdn_source,
+    species: ?raw_species,
+)
+complete where city = 'LURDN' and lurdn_source = 'COMMUNITY_LURDN'
+file `../community_tree_info.py`
+where city = 'LURDN';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource lurdn_osm_tree_info extends tree_partition (
+    data_source: lurdn_source,
+    species: ?raw_species,
+)
+complete where city = 'LURDN' and lurdn_source = 'OSM_LURDN'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lurdn_osm_staging.parquet`
+where (raw_latitude >= 49.7423 and raw_latitude < 49.8138 and raw_longitude >= 5.8271 and raw_longitude < 5.9388);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource redange_attert_tree_info extends published_tree_info (
+    data_source: lurdn_source,
+    ?species,
+    lurdn_published_data_updated_through,
+)
+complete where city = 'LURDN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurdn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lurdn_tree_info_v{data_version}.parquet`
+freshness by lurdn_published_data_updated_through
+assert @source_kept(tree_id, lurdn_source, 'OSM_LURDN', 0.75);

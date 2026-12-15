@@ -1595,6 +1595,1106 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-lubau"
+name = "urban-tree-landmarks-refresh-lubau"
+entrypoint = "raw/lubau/boulaide_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 1 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubch"
+name = "urban-tree-landmarks-refresh-lubch"
+entrypoint = "raw/lubch/bech_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 31 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubdf"
+name = "urban-tree-landmarks-refresh-lubdf"
+entrypoint = "raw/lubdf/berdorf_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 15 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubee"
+name = "urban-tree-landmarks-refresh-lubee"
+entrypoint = "raw/lubee/beaufort_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 10 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubet"
+name = "urban-tree-landmarks-refresh-lubet"
+entrypoint = "raw/lubet/bettembourg_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 20 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubiw"
+name = "urban-tree-landmarks-refresh-lubiw"
+entrypoint = "raw/lubiw/biwer_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 41 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubke"
+name = "urban-tree-landmarks-refresh-lubke"
+entrypoint = "raw/lubke/beckerich_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 35 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubre"
+name = "urban-tree-landmarks-refresh-lubre"
+entrypoint = "raw/lubre/bertrange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 2 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubsn"
+name = "urban-tree-landmarks-refresh-lubsn"
+entrypoint = "raw/lubsn/bissen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 22 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubtf"
+name = "urban-tree-landmarks-refresh-lubtf"
+entrypoint = "raw/lubtf/bettendorf_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 5 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubus"
+name = "urban-tree-landmarks-refresh-lubus"
+entrypoint = "raw/lubus/bous_waldbredimus_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 11 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubuu"
+name = "urban-tree-landmarks-refresh-lubuu"
+entrypoint = "raw/lubuu/bourscheid_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 58 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lubzf"
+name = "urban-tree-landmarks-refresh-lubzf"
+entrypoint = "raw/lubzf/betzdorf_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 46 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lucel"
+name = "urban-tree-landmarks-refresh-lucel"
+entrypoint = "raw/lucel/clervaux_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 45 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lucns"
+name = "urban-tree-landmarks-refresh-lucns"
+entrypoint = "raw/lucns/consdorf_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 27 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lucol"
+name = "urban-tree-landmarks-refresh-lucol"
+entrypoint = "raw/lucol/colmar_berg_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 16 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luctn"
+name = "urban-tree-landmarks-refresh-luctn"
+entrypoint = "raw/luctn/contern_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 4 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ludde"
+name = "urban-tree-landmarks-refresh-ludde"
+entrypoint = "raw/ludde/differdange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 21 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ludie"
+name = "urban-tree-landmarks-refresh-ludie"
+entrypoint = "raw/ludie/diekirch_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 6 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ludip"
+name = "urban-tree-landmarks-refresh-ludip"
+entrypoint = "raw/ludip/dippach_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 6 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ludlm"
+name = "urban-tree-landmarks-refresh-ludlm"
+entrypoint = "raw/ludlm/dalheim_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 16 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ludud"
+name = "urban-tree-landmarks-refresh-ludud"
+entrypoint = "raw/ludud/dudelange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 27 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luech"
+name = "urban-tree-landmarks-refresh-luech"
+entrypoint = "raw/luech/echternach_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 19 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luede"
+name = "urban-tree-landmarks-refresh-luede"
+entrypoint = "raw/luede/erpeldange_sur_sure_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 4 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luess"
+name = "urban-tree-landmarks-refresh-luess"
+entrypoint = "raw/luess/esch_sur_sure_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 2 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luett"
+name = "urban-tree-landmarks-refresh-luett"
+entrypoint = "raw/luett/ettelbruck_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 8 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luezd"
+name = "urban-tree-landmarks-refresh-luezd"
+entrypoint = "raw/luezd/vallee_de_l_ernz_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 14 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luezt"
+name = "urban-tree-landmarks-refresh-luezt"
+entrypoint = "raw/luezt/esch_sur_alzette_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 26 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lufee"
+name = "urban-tree-landmarks-refresh-lufee"
+entrypoint = "raw/lufee/feulen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 7 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lufls"
+name = "urban-tree-landmarks-refresh-lufls"
+entrypoint = "raw/lufls/larochette_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 24 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luflw"
+name = "urban-tree-landmarks-refresh-luflw"
+entrypoint = "raw/luflw/flaxweiler_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 53 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lufrs"
+name = "urban-tree-landmarks-refresh-lufrs"
+entrypoint = "raw/lufrs/frisange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 22 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lufsb"
+name = "urban-tree-landmarks-refresh-lufsb"
+entrypoint = "raw/lufsb/fischbach_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 32 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lugar"
+name = "urban-tree-landmarks-refresh-lugar"
+entrypoint = "raw/lugar/garnich_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 58 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lugrb"
+name = "urban-tree-landmarks-refresh-lugrb"
+entrypoint = "raw/lugrb/groussbus_wal_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 9 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lugsd"
+name = "urban-tree-landmarks-refresh-lugsd"
+entrypoint = "raw/lugsd/goesdorf_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 56 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lugvc"
+name = "urban-tree-landmarks-refresh-lugvc"
+entrypoint = "raw/lugvc/grevenmacher_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 44 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luhab"
+name = "urban-tree-landmarks-refresh-luhab"
+entrypoint = "raw/luhab/habscht_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 43 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luhel"
+name = "urban-tree-landmarks-refresh-luhel"
+entrypoint = "raw/luhel/helperknapp_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 34 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luhes"
+name = "urban-tree-landmarks-refresh-luhes"
+entrypoint = "raw/luhes/hesperange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 7 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luhfn"
+name = "urban-tree-landmarks-refresh-luhfn"
+entrypoint = "raw/luhfn/heffingen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 29 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lujeu"
+name = "urban-tree-landmarks-refresh-lujeu"
+entrypoint = "raw/lujeu/mersch_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 33 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lujgg"
+name = "urban-tree-landmarks-refresh-lujgg"
+entrypoint = "raw/lujgg/junglinster_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 40 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lukay"
+name = "urban-tree-landmarks-refresh-lukay"
+entrypoint = "raw/lukay/kayl_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 28 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lukhl"
+name = "urban-tree-landmarks-refresh-lukhl"
+entrypoint = "raw/lukhl/kehlen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 45 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lukii"
+name = "urban-tree-landmarks-refresh-lukii"
+entrypoint = "raw/lukii/kiischpelt_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 52 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lukop"
+name = "urban-tree-landmarks-refresh-lukop"
+entrypoint = "raw/lukop/kopstal_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 49 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lukrh"
+name = "urban-tree-landmarks-refresh-lukrh"
+entrypoint = "raw/lukrh/koerich_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 47 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lukrj"
+name = "urban-tree-landmarks-refresh-lukrj"
+entrypoint = "raw/lukrj/kaerjeng_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 5 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luldl"
+name = "urban-tree-landmarks-refresh-luldl"
+entrypoint = "raw/luldl/leudelange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 9 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lulel"
+name = "urban-tree-landmarks-refresh-lulel"
+entrypoint = "raw/lulel/ell_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 23 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lulin"
+name = "urban-tree-landmarks-refresh-lulin"
+entrypoint = "raw/lulin/lintgen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 37 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lulng"
+name = "urban-tree-landmarks-refresh-lulng"
+entrypoint = "raw/lulng/lenningen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 3 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lulux"
+name = "urban-tree-landmarks-refresh-lulux"
+entrypoint = "raw/lulux/luxembourg_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 1 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lulwr"
+name = "urban-tree-landmarks-refresh-lulwr"
+entrypoint = "raw/lulwr/lorentzweiler_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 42 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lumbs"
+name = "urban-tree-landmarks-refresh-lumbs"
+entrypoint = "raw/lumbs/mondorf_les_bains_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 23 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lumdc"
+name = "urban-tree-landmarks-refresh-lumdc"
+entrypoint = "raw/lumdc/mondercange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 18 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lumme"
+name = "urban-tree-landmarks-refresh-lumme"
+entrypoint = "raw/lumme/mamer_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 55 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lumrt"
+name = "urban-tree-landmarks-refresh-lumrt"
+entrypoint = "raw/lumrt/mertert_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 39 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lumrz"
+name = "urban-tree-landmarks-refresh-lumrz"
+entrypoint = "raw/lumrz/mertzig_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 12 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lumtn"
+name = "urban-tree-landmarks-refresh-lumtn"
+entrypoint = "raw/lumtn/manternach_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 38 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lunan"
+name = "urban-tree-landmarks-refresh-lunan"
+entrypoint = "raw/lunan/niederanven_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 51 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lunou"
+name = "urban-tree-landmarks-refresh-lunou"
+entrypoint = "raw/lunou/nommern_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 20 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luprh"
+name = "urban-tree-landmarks-refresh-luprh"
+entrypoint = "raw/luprh/parc_hosingen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 49 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luprz"
+name = "urban-tree-landmarks-refresh-luprz"
+entrypoint = "raw/luprz/preizerdaul_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 18 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luptn"
+name = "urban-tree-landmarks-refresh-luptn"
+entrypoint = "raw/luptn/petange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 12 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luptt"
+name = "urban-tree-landmarks-refresh-luptt"
+entrypoint = "raw/luptt/putscheid_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 54 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lurbh"
+name = "urban-tree-landmarks-refresh-lurbh"
+entrypoint = "raw/lurbh/rambrouch_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 11 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lurdn"
+name = "urban-tree-landmarks-refresh-lurdn"
+entrypoint = "raw/lurdn/redange_attert_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 25 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lurei"
+name = "urban-tree-landmarks-refresh-lurei"
+entrypoint = "raw/lurei/reisdorf_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 3 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lurem"
+name = "urban-tree-landmarks-refresh-lurem"
+entrypoint = "raw/lurem/remich_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 13 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lurkm"
+name = "urban-tree-landmarks-refresh-lurkm"
+entrypoint = "raw/lurkm/reckange_sur_mess_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 10 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luroe"
+name = "urban-tree-landmarks-refresh-luroe"
+entrypoint = "raw/luroe/roeser_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 19 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lursp"
+name = "urban-tree-landmarks-refresh-lursp"
+entrypoint = "raw/lursp/rosport_mompach_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 26 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lurum"
+name = "urban-tree-landmarks-refresh-lurum"
+entrypoint = "raw/lurum/rumelange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 29 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lusan"
+name = "urban-tree-landmarks-refresh-lusan"
+entrypoint = "raw/lusan/sanem_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 17 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lusbd"
+name = "urban-tree-landmarks-refresh-lusbd"
+entrypoint = "raw/lusbd/stadtbredimus_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 8 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lusch"
+name = "urban-tree-landmarks-refresh-lusch"
+entrypoint = "raw/lusch/schengen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 25 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luscr"
+name = "urban-tree-landmarks-refresh-luscr"
+entrypoint = "raw/luscr/schieren_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 13 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lusel"
+name = "urban-tree-landmarks-refresh-lusel"
+entrypoint = "raw/lusel/saeul_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 36 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lusfg"
+name = "urban-tree-landmarks-refresh-lusfg"
+entrypoint = "raw/lusfg/schifflange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 24 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luskk"
+name = "urban-tree-landmarks-refresh-luskk"
+entrypoint = "raw/luskk/steinfort_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 52 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lussg"
+name = "urban-tree-landmarks-refresh-lussg"
+entrypoint = "raw/lussg/lac_de_la_haute_sure_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 57 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luste"
+name = "urban-tree-landmarks-refresh-luste"
+entrypoint = "raw/luste/steinsel_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 48 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lustg"
+name = "urban-tree-landmarks-refresh-lustg"
+entrypoint = "raw/lustg/schuttrange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 57 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lustn"
+name = "urban-tree-landmarks-refresh-lustn"
+entrypoint = "raw/lustn/strassen_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 54 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luswl"
+name = "urban-tree-landmarks-refresh-luswl"
+entrypoint = "raw/luswl/sandweiler_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 59 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lutdl"
+name = "urban-tree-landmarks-refresh-lutdl"
+entrypoint = "raw/lutdl/tandel_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 59 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-lutro"
+name = "urban-tree-landmarks-refresh-lutro"
+entrypoint = "raw/lutro/troisvierges_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 43 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luusl"
+name = "urban-tree-landmarks-refresh-luusl"
+entrypoint = "raw/luusl/useldange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 28 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luvia"
+name = "urban-tree-landmarks-refresh-luvia"
+entrypoint = "raw/luvia/vianden_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 55 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luvic"
+name = "urban-tree-landmarks-refresh-luvic"
+entrypoint = "raw/luvic/vichten_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 17 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwei"
+name = "urban-tree-landmarks-refresh-luwei"
+entrypoint = "raw/luwei/weiswampach_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 44 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwet"
+name = "urban-tree-landmarks-refresh-luwet"
+entrypoint = "raw/luwet/weiler_la_tour_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 14 12 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwil"
+name = "urban-tree-landmarks-refresh-luwil"
+entrypoint = "raw/luwil/wiltz_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 51 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwlb"
+name = "urban-tree-landmarks-refresh-luwlb"
+entrypoint = "raw/luwlb/waldbillig_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 21 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwlf"
+name = "urban-tree-landmarks-refresh-luwlf"
+entrypoint = "raw/luwlf/walferdange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 50 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwlg"
+name = "urban-tree-landmarks-refresh-luwlg"
+entrypoint = "raw/luwlg/wormeldange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 56 11 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwng"
+name = "urban-tree-landmarks-refresh-luwng"
+entrypoint = "raw/luwng/wincrange_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 47 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-luwns"
+name = "urban-tree-landmarks-refresh-luwns"
+entrypoint = "raw/luwns/winseler_landmarks.preql"
+operation = "refresh"
+# A free Sunday minute; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 53 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-nlaac"
 name = "urban-tree-landmarks-refresh-nlaac"
 entrypoint = "raw/nlaac/alphen_chaam_landmarks.preql"
@@ -6846,7 +7946,7 @@ key = "publish-landmarks"
 name = "urban-tree-landmarks-full"
 entrypoint = "raw/full_landmark_publish.preql"
 operation = "refresh"
-schedule = "0 0 12 * * SUN"    # Sundays 12:00 UTC: 00:00-05:00 filled with city refreshes by Dec 2026
+schedule = "0 0 13 * * SUN"    # Sundays 13:00 UTC: the night filled with city refreshes by Dec 2026, then the morning
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -7970,6 +9070,1106 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city KRSEL`.
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubau"
+name = "urban-tree-city-lubau"
+entrypoint = "raw/lubau/boulaide_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubch"
+name = "urban-tree-city-lubch"
+entrypoint = "raw/lubch/bech_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubdf"
+name = "urban-tree-city-lubdf"
+entrypoint = "raw/lubdf/berdorf_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubee"
+name = "urban-tree-city-lubee"
+entrypoint = "raw/lubee/beaufort_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubet"
+name = "urban-tree-city-lubet"
+entrypoint = "raw/lubet/bettembourg_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubiw"
+name = "urban-tree-city-lubiw"
+entrypoint = "raw/lubiw/biwer_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubke"
+name = "urban-tree-city-lubke"
+entrypoint = "raw/lubke/beckerich_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubre"
+name = "urban-tree-city-lubre"
+entrypoint = "raw/lubre/bertrange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubsn"
+name = "urban-tree-city-lubsn"
+entrypoint = "raw/lubsn/bissen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubtf"
+name = "urban-tree-city-lubtf"
+entrypoint = "raw/lubtf/bettendorf_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubus"
+name = "urban-tree-city-lubus"
+entrypoint = "raw/lubus/bous_waldbredimus_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubuu"
+name = "urban-tree-city-lubuu"
+entrypoint = "raw/lubuu/bourscheid_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lubzf"
+name = "urban-tree-city-lubzf"
+entrypoint = "raw/lubzf/betzdorf_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lucel"
+name = "urban-tree-city-lucel"
+entrypoint = "raw/lucel/clervaux_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lucns"
+name = "urban-tree-city-lucns"
+entrypoint = "raw/lucns/consdorf_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lucol"
+name = "urban-tree-city-lucol"
+entrypoint = "raw/lucol/colmar_berg_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luctn"
+name = "urban-tree-city-luctn"
+entrypoint = "raw/luctn/contern_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ludde"
+name = "urban-tree-city-ludde"
+entrypoint = "raw/ludde/differdange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ludie"
+name = "urban-tree-city-ludie"
+entrypoint = "raw/ludie/diekirch_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ludip"
+name = "urban-tree-city-ludip"
+entrypoint = "raw/ludip/dippach_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ludlm"
+name = "urban-tree-city-ludlm"
+entrypoint = "raw/ludlm/dalheim_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ludud"
+name = "urban-tree-city-ludud"
+entrypoint = "raw/ludud/dudelange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luech"
+name = "urban-tree-city-luech"
+entrypoint = "raw/luech/echternach_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luede"
+name = "urban-tree-city-luede"
+entrypoint = "raw/luede/erpeldange_sur_sure_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luess"
+name = "urban-tree-city-luess"
+entrypoint = "raw/luess/esch_sur_sure_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luett"
+name = "urban-tree-city-luett"
+entrypoint = "raw/luett/ettelbruck_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luezd"
+name = "urban-tree-city-luezd"
+entrypoint = "raw/luezd/vallee_de_l_ernz_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luezt"
+name = "urban-tree-city-luezt"
+entrypoint = "raw/luezt/esch_sur_alzette_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lufee"
+name = "urban-tree-city-lufee"
+entrypoint = "raw/lufee/feulen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lufls"
+name = "urban-tree-city-lufls"
+entrypoint = "raw/lufls/larochette_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luflw"
+name = "urban-tree-city-luflw"
+entrypoint = "raw/luflw/flaxweiler_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lufrs"
+name = "urban-tree-city-lufrs"
+entrypoint = "raw/lufrs/frisange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lufsb"
+name = "urban-tree-city-lufsb"
+entrypoint = "raw/lufsb/fischbach_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lugar"
+name = "urban-tree-city-lugar"
+entrypoint = "raw/lugar/garnich_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lugrb"
+name = "urban-tree-city-lugrb"
+entrypoint = "raw/lugrb/groussbus_wal_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lugsd"
+name = "urban-tree-city-lugsd"
+entrypoint = "raw/lugsd/goesdorf_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lugvc"
+name = "urban-tree-city-lugvc"
+entrypoint = "raw/lugvc/grevenmacher_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luhab"
+name = "urban-tree-city-luhab"
+entrypoint = "raw/luhab/habscht_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luhel"
+name = "urban-tree-city-luhel"
+entrypoint = "raw/luhel/helperknapp_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luhes"
+name = "urban-tree-city-luhes"
+entrypoint = "raw/luhes/hesperange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luhfn"
+name = "urban-tree-city-luhfn"
+entrypoint = "raw/luhfn/heffingen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lujeu"
+name = "urban-tree-city-lujeu"
+entrypoint = "raw/lujeu/mersch_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lujgg"
+name = "urban-tree-city-lujgg"
+entrypoint = "raw/lujgg/junglinster_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lukay"
+name = "urban-tree-city-lukay"
+entrypoint = "raw/lukay/kayl_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lukhl"
+name = "urban-tree-city-lukhl"
+entrypoint = "raw/lukhl/kehlen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lukii"
+name = "urban-tree-city-lukii"
+entrypoint = "raw/lukii/kiischpelt_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lukop"
+name = "urban-tree-city-lukop"
+entrypoint = "raw/lukop/kopstal_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lukrh"
+name = "urban-tree-city-lukrh"
+entrypoint = "raw/lukrh/koerich_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lukrj"
+name = "urban-tree-city-lukrj"
+entrypoint = "raw/lukrj/kaerjeng_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luldl"
+name = "urban-tree-city-luldl"
+entrypoint = "raw/luldl/leudelange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lulel"
+name = "urban-tree-city-lulel"
+entrypoint = "raw/lulel/ell_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lulin"
+name = "urban-tree-city-lulin"
+entrypoint = "raw/lulin/lintgen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lulng"
+name = "urban-tree-city-lulng"
+entrypoint = "raw/lulng/lenningen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lulux"
+name = "urban-tree-city-lulux"
+entrypoint = "raw/lulux/luxembourg_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lulwr"
+name = "urban-tree-city-lulwr"
+entrypoint = "raw/lulwr/lorentzweiler_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lumbs"
+name = "urban-tree-city-lumbs"
+entrypoint = "raw/lumbs/mondorf_les_bains_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lumdc"
+name = "urban-tree-city-lumdc"
+entrypoint = "raw/lumdc/mondercange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lumme"
+name = "urban-tree-city-lumme"
+entrypoint = "raw/lumme/mamer_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lumrt"
+name = "urban-tree-city-lumrt"
+entrypoint = "raw/lumrt/mertert_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lumrz"
+name = "urban-tree-city-lumrz"
+entrypoint = "raw/lumrz/mertzig_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lumtn"
+name = "urban-tree-city-lumtn"
+entrypoint = "raw/lumtn/manternach_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lunan"
+name = "urban-tree-city-lunan"
+entrypoint = "raw/lunan/niederanven_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lunou"
+name = "urban-tree-city-lunou"
+entrypoint = "raw/lunou/nommern_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luprh"
+name = "urban-tree-city-luprh"
+entrypoint = "raw/luprh/parc_hosingen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luprz"
+name = "urban-tree-city-luprz"
+entrypoint = "raw/luprz/preizerdaul_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luptn"
+name = "urban-tree-city-luptn"
+entrypoint = "raw/luptn/petange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luptt"
+name = "urban-tree-city-luptt"
+entrypoint = "raw/luptt/putscheid_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lurbh"
+name = "urban-tree-city-lurbh"
+entrypoint = "raw/lurbh/rambrouch_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lurdn"
+name = "urban-tree-city-lurdn"
+entrypoint = "raw/lurdn/redange_attert_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lurei"
+name = "urban-tree-city-lurei"
+entrypoint = "raw/lurei/reisdorf_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lurem"
+name = "urban-tree-city-lurem"
+entrypoint = "raw/lurem/remich_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lurkm"
+name = "urban-tree-city-lurkm"
+entrypoint = "raw/lurkm/reckange_sur_mess_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luroe"
+name = "urban-tree-city-luroe"
+entrypoint = "raw/luroe/roeser_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lursp"
+name = "urban-tree-city-lursp"
+entrypoint = "raw/lursp/rosport_mompach_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lurum"
+name = "urban-tree-city-lurum"
+entrypoint = "raw/lurum/rumelange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lusan"
+name = "urban-tree-city-lusan"
+entrypoint = "raw/lusan/sanem_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lusbd"
+name = "urban-tree-city-lusbd"
+entrypoint = "raw/lusbd/stadtbredimus_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lusch"
+name = "urban-tree-city-lusch"
+entrypoint = "raw/lusch/schengen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luscr"
+name = "urban-tree-city-luscr"
+entrypoint = "raw/luscr/schieren_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lusel"
+name = "urban-tree-city-lusel"
+entrypoint = "raw/lusel/saeul_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lusfg"
+name = "urban-tree-city-lusfg"
+entrypoint = "raw/lusfg/schifflange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luskk"
+name = "urban-tree-city-luskk"
+entrypoint = "raw/luskk/steinfort_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lussg"
+name = "urban-tree-city-lussg"
+entrypoint = "raw/lussg/lac_de_la_haute_sure_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luste"
+name = "urban-tree-city-luste"
+entrypoint = "raw/luste/steinsel_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lustg"
+name = "urban-tree-city-lustg"
+entrypoint = "raw/lustg/schuttrange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lustn"
+name = "urban-tree-city-lustn"
+entrypoint = "raw/lustn/strassen_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luswl"
+name = "urban-tree-city-luswl"
+entrypoint = "raw/luswl/sandweiler_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lutdl"
+name = "urban-tree-city-lutdl"
+entrypoint = "raw/lutdl/tandel_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-lutro"
+name = "urban-tree-city-lutro"
+entrypoint = "raw/lutro/troisvierges_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luusl"
+name = "urban-tree-city-luusl"
+entrypoint = "raw/luusl/useldange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luvia"
+name = "urban-tree-city-luvia"
+entrypoint = "raw/luvia/vianden_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luvic"
+name = "urban-tree-city-luvic"
+entrypoint = "raw/luvic/vichten_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwei"
+name = "urban-tree-city-luwei"
+entrypoint = "raw/luwei/weiswampach_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwet"
+name = "urban-tree-city-luwet"
+entrypoint = "raw/luwet/weiler_la_tour_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwil"
+name = "urban-tree-city-luwil"
+entrypoint = "raw/luwil/wiltz_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwlb"
+name = "urban-tree-city-luwlb"
+entrypoint = "raw/luwlb/waldbillig_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwlf"
+name = "urban-tree-city-luwlf"
+entrypoint = "raw/luwlf/walferdange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwlg"
+name = "urban-tree-city-luwlg"
+entrypoint = "raw/luwlg/wormeldange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwng"
+name = "urban-tree-city-luwng"
+entrypoint = "raw/luwng/wincrange_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-luwns"
+name = "urban-tree-city-luwns"
+entrypoint = "raw/luwns/winseler_tree_info.preql"
+operation = "refresh"
+# The day after this city's OSM extract and three days later: one cron per
+# extract hour, a handful of communes a tick.
+schedule = "0 38 8 * * TUE,FRI"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -14604,6 +16804,1206 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 45 12 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubau"
+name = "urban-tree-osm-lubau"
+entrypoint = "osm_staging/lubau_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubch"
+name = "urban-tree-osm-lubch"
+entrypoint = "osm_staging/lubch_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubdf"
+name = "urban-tree-osm-lubdf"
+entrypoint = "osm_staging/lubdf_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubee"
+name = "urban-tree-osm-lubee"
+entrypoint = "osm_staging/lubee_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubet"
+name = "urban-tree-osm-lubet"
+entrypoint = "osm_staging/lubet_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubiw"
+name = "urban-tree-osm-lubiw"
+entrypoint = "osm_staging/lubiw_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubke"
+name = "urban-tree-osm-lubke"
+entrypoint = "osm_staging/lubke_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubre"
+name = "urban-tree-osm-lubre"
+entrypoint = "osm_staging/lubre_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 3 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubsn"
+name = "urban-tree-osm-lubsn"
+entrypoint = "osm_staging/lubsn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubtf"
+name = "urban-tree-osm-lubtf"
+entrypoint = "osm_staging/lubtf_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubus"
+name = "urban-tree-osm-lubus"
+entrypoint = "osm_staging/lubus_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubuu"
+name = "urban-tree-osm-lubuu"
+entrypoint = "osm_staging/lubuu_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lubzf"
+name = "urban-tree-osm-lubzf"
+entrypoint = "osm_staging/lubzf_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lucel"
+name = "urban-tree-osm-lucel"
+entrypoint = "osm_staging/lucel_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lucns"
+name = "urban-tree-osm-lucns"
+entrypoint = "osm_staging/lucns_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lucol"
+name = "urban-tree-osm-lucol"
+entrypoint = "osm_staging/lucol_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luctn"
+name = "urban-tree-osm-luctn"
+entrypoint = "osm_staging/luctn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 3 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ludde"
+name = "urban-tree-osm-ludde"
+entrypoint = "osm_staging/ludde_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ludie"
+name = "urban-tree-osm-ludie"
+entrypoint = "osm_staging/ludie_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ludip"
+name = "urban-tree-osm-ludip"
+entrypoint = "osm_staging/ludip_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ludlm"
+name = "urban-tree-osm-ludlm"
+entrypoint = "osm_staging/ludlm_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ludud"
+name = "urban-tree-osm-ludud"
+entrypoint = "osm_staging/ludud_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luech"
+name = "urban-tree-osm-luech"
+entrypoint = "osm_staging/luech_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luede"
+name = "urban-tree-osm-luede"
+entrypoint = "osm_staging/luede_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luess"
+name = "urban-tree-osm-luess"
+entrypoint = "osm_staging/luess_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luett"
+name = "urban-tree-osm-luett"
+entrypoint = "osm_staging/luett_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luezd"
+name = "urban-tree-osm-luezd"
+entrypoint = "osm_staging/luezd_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luezt"
+name = "urban-tree-osm-luezt"
+entrypoint = "osm_staging/luezt_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lufee"
+name = "urban-tree-osm-lufee"
+entrypoint = "osm_staging/lufee_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lufls"
+name = "urban-tree-osm-lufls"
+entrypoint = "osm_staging/lufls_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luflw"
+name = "urban-tree-osm-luflw"
+entrypoint = "osm_staging/luflw_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lufrs"
+name = "urban-tree-osm-lufrs"
+entrypoint = "osm_staging/lufrs_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lufsb"
+name = "urban-tree-osm-lufsb"
+entrypoint = "osm_staging/lufsb_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lugar"
+name = "urban-tree-osm-lugar"
+entrypoint = "osm_staging/lugar_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lugrb"
+name = "urban-tree-osm-lugrb"
+entrypoint = "osm_staging/lugrb_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lugsd"
+name = "urban-tree-osm-lugsd"
+entrypoint = "osm_staging/lugsd_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lugvc"
+name = "urban-tree-osm-lugvc"
+entrypoint = "osm_staging/lugvc_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luhab"
+name = "urban-tree-osm-luhab"
+entrypoint = "osm_staging/luhab_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luhel"
+name = "urban-tree-osm-luhel"
+entrypoint = "osm_staging/luhel_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luhes"
+name = "urban-tree-osm-luhes"
+entrypoint = "osm_staging/luhes_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luhfn"
+name = "urban-tree-osm-luhfn"
+entrypoint = "osm_staging/luhfn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lujeu"
+name = "urban-tree-osm-lujeu"
+entrypoint = "osm_staging/lujeu_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lujgg"
+name = "urban-tree-osm-lujgg"
+entrypoint = "osm_staging/lujgg_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lukay"
+name = "urban-tree-osm-lukay"
+entrypoint = "osm_staging/lukay_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lukhl"
+name = "urban-tree-osm-lukhl"
+entrypoint = "osm_staging/lukhl_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lukii"
+name = "urban-tree-osm-lukii"
+entrypoint = "osm_staging/lukii_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lukop"
+name = "urban-tree-osm-lukop"
+entrypoint = "osm_staging/lukop_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lukrh"
+name = "urban-tree-osm-lukrh"
+entrypoint = "osm_staging/lukrh_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lukrj"
+name = "urban-tree-osm-lukrj"
+entrypoint = "osm_staging/lukrj_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 3 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luldl"
+name = "urban-tree-osm-luldl"
+entrypoint = "osm_staging/luldl_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lulel"
+name = "urban-tree-osm-lulel"
+entrypoint = "osm_staging/lulel_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lulin"
+name = "urban-tree-osm-lulin"
+entrypoint = "osm_staging/lulin_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lulng"
+name = "urban-tree-osm-lulng"
+entrypoint = "osm_staging/lulng_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 3 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lulux"
+name = "urban-tree-osm-lulux"
+entrypoint = "osm_staging/lulux_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 3 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lulwr"
+name = "urban-tree-osm-lulwr"
+entrypoint = "osm_staging/lulwr_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lumbs"
+name = "urban-tree-osm-lumbs"
+entrypoint = "osm_staging/lumbs_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lumdc"
+name = "urban-tree-osm-lumdc"
+entrypoint = "osm_staging/lumdc_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lumme"
+name = "urban-tree-osm-lumme"
+entrypoint = "osm_staging/lumme_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lumrt"
+name = "urban-tree-osm-lumrt"
+entrypoint = "osm_staging/lumrt_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lumrz"
+name = "urban-tree-osm-lumrz"
+entrypoint = "osm_staging/lumrz_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lumtn"
+name = "urban-tree-osm-lumtn"
+entrypoint = "osm_staging/lumtn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lunan"
+name = "urban-tree-osm-lunan"
+entrypoint = "osm_staging/lunan_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lunou"
+name = "urban-tree-osm-lunou"
+entrypoint = "osm_staging/lunou_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luprh"
+name = "urban-tree-osm-luprh"
+entrypoint = "osm_staging/luprh_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luprz"
+name = "urban-tree-osm-luprz"
+entrypoint = "osm_staging/luprz_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luptn"
+name = "urban-tree-osm-luptn"
+entrypoint = "osm_staging/luptn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luptt"
+name = "urban-tree-osm-luptt"
+entrypoint = "osm_staging/luptt_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lurbh"
+name = "urban-tree-osm-lurbh"
+entrypoint = "osm_staging/lurbh_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lurdn"
+name = "urban-tree-osm-lurdn"
+entrypoint = "osm_staging/lurdn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lurei"
+name = "urban-tree-osm-lurei"
+entrypoint = "osm_staging/lurei_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lurem"
+name = "urban-tree-osm-lurem"
+entrypoint = "osm_staging/lurem_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lurkm"
+name = "urban-tree-osm-lurkm"
+entrypoint = "osm_staging/lurkm_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luroe"
+name = "urban-tree-osm-luroe"
+entrypoint = "osm_staging/luroe_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lursp"
+name = "urban-tree-osm-lursp"
+entrypoint = "osm_staging/lursp_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lurum"
+name = "urban-tree-osm-lurum"
+entrypoint = "osm_staging/lurum_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lusan"
+name = "urban-tree-osm-lusan"
+entrypoint = "osm_staging/lusan_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lusbd"
+name = "urban-tree-osm-lusbd"
+entrypoint = "osm_staging/lusbd_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lusch"
+name = "urban-tree-osm-lusch"
+entrypoint = "osm_staging/lusch_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luscr"
+name = "urban-tree-osm-luscr"
+entrypoint = "osm_staging/luscr_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lusel"
+name = "urban-tree-osm-lusel"
+entrypoint = "osm_staging/lusel_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 4 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lusfg"
+name = "urban-tree-osm-lusfg"
+entrypoint = "osm_staging/lusfg_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 5 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luskk"
+name = "urban-tree-osm-luskk"
+entrypoint = "osm_staging/luskk_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 22 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lussg"
+name = "urban-tree-osm-lussg"
+entrypoint = "osm_staging/lussg_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luste"
+name = "urban-tree-osm-luste"
+entrypoint = "osm_staging/luste_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lustg"
+name = "urban-tree-osm-lustg"
+entrypoint = "osm_staging/lustg_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lustn"
+name = "urban-tree-osm-lustn"
+entrypoint = "osm_staging/lustn_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luswl"
+name = "urban-tree-osm-luswl"
+entrypoint = "osm_staging/luswl_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 57 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lutdl"
+name = "urban-tree-osm-lutdl"
+entrypoint = "osm_staging/lutdl_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 1 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-lutro"
+name = "urban-tree-osm-lutro"
+entrypoint = "osm_staging/lutro_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 2 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luusl"
+name = "urban-tree-osm-luusl"
+entrypoint = "osm_staging/luusl_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 3 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luvia"
+name = "urban-tree-osm-luvia"
+entrypoint = "osm_staging/luvia_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 47 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luvic"
+name = "urban-tree-osm-luvic"
+entrypoint = "osm_staging/luvic_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 32 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwei"
+name = "urban-tree-osm-luwei"
+entrypoint = "osm_staging/luwei_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 7 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwet"
+name = "urban-tree-osm-luwet"
+entrypoint = "osm_staging/luwet_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 4 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwil"
+name = "urban-tree-osm-luwil"
+entrypoint = "osm_staging/luwil_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 27 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwlb"
+name = "urban-tree-osm-luwlb"
+entrypoint = "osm_staging/luwlb_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 52 2 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwlf"
+name = "urban-tree-osm-luwlf"
+entrypoint = "osm_staging/luwlf_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 12 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwlg"
+name = "urban-tree-osm-luwlg"
+entrypoint = "osm_staging/luwlg_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 42 5 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwng"
+name = "urban-tree-osm-luwng"
+entrypoint = "osm_staging/luwng_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 17 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-luwns"
+name = "urban-tree-osm-luwns"
+entrypoint = "osm_staging/luwns_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 37 0 * * MON"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -21285,6 +24685,906 @@ name = "urban-tree-derived-krsel"
 entrypoint = "raw/krsel/seoul_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubau"
+name = "urban-tree-derived-lubau"
+entrypoint = "raw/lubau/boulaide_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubch"
+name = "urban-tree-derived-lubch"
+entrypoint = "raw/lubch/bech_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubdf"
+name = "urban-tree-derived-lubdf"
+entrypoint = "raw/lubdf/berdorf_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubee"
+name = "urban-tree-derived-lubee"
+entrypoint = "raw/lubee/beaufort_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubet"
+name = "urban-tree-derived-lubet"
+entrypoint = "raw/lubet/bettembourg_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubiw"
+name = "urban-tree-derived-lubiw"
+entrypoint = "raw/lubiw/biwer_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubke"
+name = "urban-tree-derived-lubke"
+entrypoint = "raw/lubke/beckerich_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubre"
+name = "urban-tree-derived-lubre"
+entrypoint = "raw/lubre/bertrange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubsn"
+name = "urban-tree-derived-lubsn"
+entrypoint = "raw/lubsn/bissen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubtf"
+name = "urban-tree-derived-lubtf"
+entrypoint = "raw/lubtf/bettendorf_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubus"
+name = "urban-tree-derived-lubus"
+entrypoint = "raw/lubus/bous_waldbredimus_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubuu"
+name = "urban-tree-derived-lubuu"
+entrypoint = "raw/lubuu/bourscheid_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lubzf"
+name = "urban-tree-derived-lubzf"
+entrypoint = "raw/lubzf/betzdorf_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lucel"
+name = "urban-tree-derived-lucel"
+entrypoint = "raw/lucel/clervaux_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lucns"
+name = "urban-tree-derived-lucns"
+entrypoint = "raw/lucns/consdorf_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lucol"
+name = "urban-tree-derived-lucol"
+entrypoint = "raw/lucol/colmar_berg_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luctn"
+name = "urban-tree-derived-luctn"
+entrypoint = "raw/luctn/contern_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ludde"
+name = "urban-tree-derived-ludde"
+entrypoint = "raw/ludde/differdange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ludie"
+name = "urban-tree-derived-ludie"
+entrypoint = "raw/ludie/diekirch_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ludip"
+name = "urban-tree-derived-ludip"
+entrypoint = "raw/ludip/dippach_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ludlm"
+name = "urban-tree-derived-ludlm"
+entrypoint = "raw/ludlm/dalheim_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ludud"
+name = "urban-tree-derived-ludud"
+entrypoint = "raw/ludud/dudelange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luech"
+name = "urban-tree-derived-luech"
+entrypoint = "raw/luech/echternach_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luede"
+name = "urban-tree-derived-luede"
+entrypoint = "raw/luede/erpeldange_sur_sure_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luess"
+name = "urban-tree-derived-luess"
+entrypoint = "raw/luess/esch_sur_sure_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luett"
+name = "urban-tree-derived-luett"
+entrypoint = "raw/luett/ettelbruck_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luezd"
+name = "urban-tree-derived-luezd"
+entrypoint = "raw/luezd/vallee_de_l_ernz_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luezt"
+name = "urban-tree-derived-luezt"
+entrypoint = "raw/luezt/esch_sur_alzette_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lufee"
+name = "urban-tree-derived-lufee"
+entrypoint = "raw/lufee/feulen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lufls"
+name = "urban-tree-derived-lufls"
+entrypoint = "raw/lufls/larochette_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luflw"
+name = "urban-tree-derived-luflw"
+entrypoint = "raw/luflw/flaxweiler_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lufrs"
+name = "urban-tree-derived-lufrs"
+entrypoint = "raw/lufrs/frisange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lufsb"
+name = "urban-tree-derived-lufsb"
+entrypoint = "raw/lufsb/fischbach_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lugar"
+name = "urban-tree-derived-lugar"
+entrypoint = "raw/lugar/garnich_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lugrb"
+name = "urban-tree-derived-lugrb"
+entrypoint = "raw/lugrb/groussbus_wal_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lugsd"
+name = "urban-tree-derived-lugsd"
+entrypoint = "raw/lugsd/goesdorf_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lugvc"
+name = "urban-tree-derived-lugvc"
+entrypoint = "raw/lugvc/grevenmacher_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luhab"
+name = "urban-tree-derived-luhab"
+entrypoint = "raw/luhab/habscht_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luhel"
+name = "urban-tree-derived-luhel"
+entrypoint = "raw/luhel/helperknapp_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luhes"
+name = "urban-tree-derived-luhes"
+entrypoint = "raw/luhes/hesperange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luhfn"
+name = "urban-tree-derived-luhfn"
+entrypoint = "raw/luhfn/heffingen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lujeu"
+name = "urban-tree-derived-lujeu"
+entrypoint = "raw/lujeu/mersch_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lujgg"
+name = "urban-tree-derived-lujgg"
+entrypoint = "raw/lujgg/junglinster_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lukay"
+name = "urban-tree-derived-lukay"
+entrypoint = "raw/lukay/kayl_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lukhl"
+name = "urban-tree-derived-lukhl"
+entrypoint = "raw/lukhl/kehlen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lukii"
+name = "urban-tree-derived-lukii"
+entrypoint = "raw/lukii/kiischpelt_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lukop"
+name = "urban-tree-derived-lukop"
+entrypoint = "raw/lukop/kopstal_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lukrh"
+name = "urban-tree-derived-lukrh"
+entrypoint = "raw/lukrh/koerich_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lukrj"
+name = "urban-tree-derived-lukrj"
+entrypoint = "raw/lukrj/kaerjeng_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luldl"
+name = "urban-tree-derived-luldl"
+entrypoint = "raw/luldl/leudelange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lulel"
+name = "urban-tree-derived-lulel"
+entrypoint = "raw/lulel/ell_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lulin"
+name = "urban-tree-derived-lulin"
+entrypoint = "raw/lulin/lintgen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lulng"
+name = "urban-tree-derived-lulng"
+entrypoint = "raw/lulng/lenningen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lulux"
+name = "urban-tree-derived-lulux"
+entrypoint = "raw/lulux/luxembourg_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lulwr"
+name = "urban-tree-derived-lulwr"
+entrypoint = "raw/lulwr/lorentzweiler_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lumbs"
+name = "urban-tree-derived-lumbs"
+entrypoint = "raw/lumbs/mondorf_les_bains_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lumdc"
+name = "urban-tree-derived-lumdc"
+entrypoint = "raw/lumdc/mondercange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lumme"
+name = "urban-tree-derived-lumme"
+entrypoint = "raw/lumme/mamer_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lumrt"
+name = "urban-tree-derived-lumrt"
+entrypoint = "raw/lumrt/mertert_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lumrz"
+name = "urban-tree-derived-lumrz"
+entrypoint = "raw/lumrz/mertzig_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lumtn"
+name = "urban-tree-derived-lumtn"
+entrypoint = "raw/lumtn/manternach_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lunan"
+name = "urban-tree-derived-lunan"
+entrypoint = "raw/lunan/niederanven_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lunou"
+name = "urban-tree-derived-lunou"
+entrypoint = "raw/lunou/nommern_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luprh"
+name = "urban-tree-derived-luprh"
+entrypoint = "raw/luprh/parc_hosingen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luprz"
+name = "urban-tree-derived-luprz"
+entrypoint = "raw/luprz/preizerdaul_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luptn"
+name = "urban-tree-derived-luptn"
+entrypoint = "raw/luptn/petange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luptt"
+name = "urban-tree-derived-luptt"
+entrypoint = "raw/luptt/putscheid_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lurbh"
+name = "urban-tree-derived-lurbh"
+entrypoint = "raw/lurbh/rambrouch_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lurdn"
+name = "urban-tree-derived-lurdn"
+entrypoint = "raw/lurdn/redange_attert_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lurei"
+name = "urban-tree-derived-lurei"
+entrypoint = "raw/lurei/reisdorf_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lurem"
+name = "urban-tree-derived-lurem"
+entrypoint = "raw/lurem/remich_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lurkm"
+name = "urban-tree-derived-lurkm"
+entrypoint = "raw/lurkm/reckange_sur_mess_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luroe"
+name = "urban-tree-derived-luroe"
+entrypoint = "raw/luroe/roeser_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lursp"
+name = "urban-tree-derived-lursp"
+entrypoint = "raw/lursp/rosport_mompach_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lurum"
+name = "urban-tree-derived-lurum"
+entrypoint = "raw/lurum/rumelange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lusan"
+name = "urban-tree-derived-lusan"
+entrypoint = "raw/lusan/sanem_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lusbd"
+name = "urban-tree-derived-lusbd"
+entrypoint = "raw/lusbd/stadtbredimus_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lusch"
+name = "urban-tree-derived-lusch"
+entrypoint = "raw/lusch/schengen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luscr"
+name = "urban-tree-derived-luscr"
+entrypoint = "raw/luscr/schieren_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lusel"
+name = "urban-tree-derived-lusel"
+entrypoint = "raw/lusel/saeul_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lusfg"
+name = "urban-tree-derived-lusfg"
+entrypoint = "raw/lusfg/schifflange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luskk"
+name = "urban-tree-derived-luskk"
+entrypoint = "raw/luskk/steinfort_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lussg"
+name = "urban-tree-derived-lussg"
+entrypoint = "raw/lussg/lac_de_la_haute_sure_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luste"
+name = "urban-tree-derived-luste"
+entrypoint = "raw/luste/steinsel_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lustg"
+name = "urban-tree-derived-lustg"
+entrypoint = "raw/lustg/schuttrange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lustn"
+name = "urban-tree-derived-lustn"
+entrypoint = "raw/lustn/strassen_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luswl"
+name = "urban-tree-derived-luswl"
+entrypoint = "raw/luswl/sandweiler_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lutdl"
+name = "urban-tree-derived-lutdl"
+entrypoint = "raw/lutdl/tandel_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 9 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-lutro"
+name = "urban-tree-derived-lutro"
+entrypoint = "raw/lutro/troisvierges_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luusl"
+name = "urban-tree-derived-luusl"
+entrypoint = "raw/luusl/useldange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 11 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luvia"
+name = "urban-tree-derived-luvia"
+entrypoint = "raw/luvia/vianden_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luvic"
+name = "urban-tree-derived-luvic"
+entrypoint = "raw/luvic/vichten_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwei"
+name = "urban-tree-derived-luwei"
+entrypoint = "raw/luwei/weiswampach_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwet"
+name = "urban-tree-derived-luwet"
+entrypoint = "raw/luwet/weiler_la_tour_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwil"
+name = "urban-tree-derived-luwil"
+entrypoint = "raw/luwil/wiltz_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwlb"
+name = "urban-tree-derived-luwlb"
+entrypoint = "raw/luwlb/waldbillig_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 10 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwlf"
+name = "urban-tree-derived-luwlf"
+entrypoint = "raw/luwlf/walferdange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwlg"
+name = "urban-tree-derived-luwlg"
+entrypoint = "raw/luwlg/wormeldange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 13 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwng"
+name = "urban-tree-derived-luwng"
+entrypoint = "raw/luwng/wincrange_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-luwns"
+name = "urban-tree-derived-luwns"
+entrypoint = "raw/luwns/winseler_tree_derived.preql"
+operation = "refresh"
+schedule = "0 38 8 * * TUE,FRI"
 timeout_seconds = 1800
 memory_mb = 2048
 
