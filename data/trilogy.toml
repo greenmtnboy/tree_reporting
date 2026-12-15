@@ -8118,7 +8118,12 @@ entrypoint = "raw/aumel/melbourne_tree_info.preql"
 operation = "refresh"
 schedule = "0 0 14 * * FRI,MON"
 timeout_seconds = 1800
-memory_mb = 2048
+# Seven council ingest scripts plus the OSM and community partitions, three at
+# a time (`parallelism = 3`), then the dedup merge in DuckDB.  2048 (a 3 GB
+# container) was OOM-killed in 3 of 4 runs in December 2026 at 100% of the
+# limit; each council script then peaked ~750 MB, ~400 MB of it every city's
+# boundary parsed at once (since parsed lazily in shared/boundary.py).
+memory_mb = 4096
 
 [[cloud.job]]
 key = "city-aumrs"
@@ -23921,7 +23926,7 @@ entrypoint = "raw/aumel/melbourne_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 14 * * FRI,MON"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 4096
 
 [[cloud.job]]
 key = "derived-aumrs"
