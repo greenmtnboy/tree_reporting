@@ -34,8 +34,10 @@ Schema (every key is required unless marked optional):
     predicted = true                  # optional; a PREDICTED_{code} partition (bulk imagery)
     predicted_staged_with = "USBOS"   # optional; read predictions from that city's staged
                                       # run file (PREDICTED_STAGED_WITH); needs predicted
-    bands = [38.73, 38.885]           # optional; cut latitudes, south to north: the city
-                                      # is built in bands and joined (tools/sync_bands.py)
+    block_rows = [1564, 1567]         # optional; the city is built in bands of whole rows of the
+                                      # map's z12 blocks, each band starting at one of these
+                                      # Web Mercator rows, north to south (tools/sync_bands.py;
+                                      # tools/split_city.py chooses them)
     *_note = '''...'''                # optional; written as comments above the entry
                                       # (bounds_note, territory_note,
                                       # municipal_sources_note, dedup_note,
@@ -48,6 +50,7 @@ Schema (every key is required unless marked optional):
 
 from __future__ import annotations
 
+import math
 import re
 import tomllib
 from dataclasses import dataclass
@@ -107,8 +110,13 @@ class City:
         return self.data.get("predicted_staged_with")
 
     @property
+    def block_rows(self) -> list[int]:
+        return self.data.get("block_rows", [])
+
+    @property
     def bands(self) -> list[float]:
-        return self.data.get("bands", [])
+        """The cut latitudes, south to north: the north edge of each band's first block row."""
+        return sorted(block_row_latitude(y) for y in self.block_rows)
 
     def job(self, kind: str) -> dict[str, Any]:
         return self.data["jobs"][kind]
@@ -119,6 +127,21 @@ REQUIRED = (
     "biome", "realm", "bounds", "territory", "municipal_sources",
     "dedup_cell_metres", "data_freshness", "jobs",
 )
+
+
+BLOCK_ZOOM = 12  # the map's geo blocks (world/publish_blocks.py)
+
+
+def block_row_latitude(y: int, zoom: int = BLOCK_ZOOM) -> float:
+    """The latitude of a Web Mercator tile row's north edge, to the published 7 decimals."""
+    return round(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / 2 ** zoom)))), 7)
+
+
+def block_row(latitude: float, zoom: int = BLOCK_ZOOM) -> int:
+    """The Web Mercator tile row a latitude falls in (the worker's and the blocks' formula)."""
+    lat = math.radians(max(min(latitude, 85.05112878), -85.05112878))
+    n = 2 ** zoom
+    return min(n - 1, max(0, math.floor((1 - math.log(math.tan(lat) + 1 / math.cos(lat)) / math.pi) / 2 * n)))
 
 
 def validate(city: City) -> None:
@@ -141,9 +164,10 @@ def validate(city: City) -> None:
     host = city.predicted_staged_with
     if host is not None and (not city.predicted or not re.fullmatch(r"[A-Z]{5}", host) or host == city.code):
         raise ValueError(f"{city.path}: predicted_staged_with names another city and needs predicted = true")
-    if city.bands != sorted(set(city.bands)) or any(
+    rows = city.block_rows
+    if "bands" in city.data or not all(isinstance(y, int) for y in rows) or rows != sorted(set(rows)) or any(
             not city["bounds"][0] < cut < city["bounds"][1] for cut in city.bands):
-        raise ValueError(f"{city.path}: bands are latitudes inside bounds, south to north")
+        raise ValueError(f"{city.path}: block_rows are z12 rows inside bounds, north to south")
     for box in city["territory"]:
         if not isinstance(box, str) and len(box) != 4:
             raise ValueError(f"{city.path}: territory box {box!r} is not four numbers")

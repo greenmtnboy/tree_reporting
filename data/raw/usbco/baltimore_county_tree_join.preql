@@ -1,4 +1,4 @@
-# Baltimore County, MD's published parquet, joined from its 4 latitude bands.
+# Baltimore County, MD's published parquet, joined from its 5 latitude bands.
 # Written by tools/sync_bands.py: edit baltimore_county_tree_info.preql or city.toml, not this.
 
 import ..tree_published_columns;
@@ -12,7 +12,7 @@ property <*>.usbco_bands_published_through datetime; # when the newest band's pa
 root datasource usbco_band_files (
     data_updated_through: usbco_bands_published_through
 )
-file `../band_probe.py`('USBCO:4');
+file `../band_probe.py`('USBCO:5');
 
 root datasource usbco_bands (
     tree_id: tree_id,
@@ -39,7 +39,8 @@ file [
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band1_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band2_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band3_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band4_v{data_version}.parquet`
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band4_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band5_v{data_version}.parquet`
 ];
 
 # Nothing selects these. A root named like a band job's output is the edge the
@@ -71,6 +72,13 @@ root datasource baltimore_county_band4_tree_info (
 )
 grain (usbco_band4_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band4_v{data_version}.parquet`;
+
+key usbco_band5_row string;
+root datasource baltimore_county_band5_tree_info (
+    tree_id: usbco_band5_row,
+)
+grain (usbco_band5_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_band5_v{data_version}.parquet`;
 
 # A city's rows are in exactly one band, so this is a read and a write. A tree
 # two bands both publish is refused by the grain, until the next tick rebuilds both.
