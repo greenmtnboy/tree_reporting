@@ -381,7 +381,8 @@ entrypoint = "raw/core_validate.preql"
 operation = "run"
 schedule = "0 0 6 * * *"
 timeout_seconds = 900
-memory_mb = 2048
+# 84 million trees (2026-12-15) failed at 2 GB and validated in 83 s at 8 GB.
+memory_mb = 8192
 
 # The allometry fits, in two stages (raw/tree_predictions.preql says why they
 # are stages): the age fits and the height fit's sample from the published
