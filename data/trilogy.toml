@@ -12014,6 +12014,20 @@ timeout_seconds = 3600
 memory_mb = 14336
 
 [[cloud.job]]
+key = "band5-usbco"
+name = "urban-tree-band5-usbco"
+entrypoint = "raw/usbco/baltimore_county_band5.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
 key = "city-usbco"
 name = "urban-tree-city-usbco"
 entrypoint = "raw/usbco/baltimore_county_tree_join.preql"

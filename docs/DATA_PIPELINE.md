@@ -126,8 +126,12 @@ Rules:
 A city's dedup joins and aggregates every row it has, and past some nine million
 rows that spills more than the largest worker's 15 GB of scratch disk holds
 (Prince George's County, 9.9 million, 2026-12-14; six million fit). Such a city
-names cut latitudes in its manifest, `bands = [38.73, 38.885]`, and
-`tools/sync_bands.py` (run by `sync_cities.py`) writes, from the city's one
+is cut along the map's own grid: its manifest's `block_rows = [1567, 1569]`
+names the Web Mercator z12 rows (the rows of the world's geo blocks) that start
+each band after the first, north to south, so a band is whole rows of blocks.
+`tools/split_city.py` picks them from the city's tree counts (its published
+parquet, or `--staged` for a prediction run not yet published) and writes them;
+`tools/sync_bands.py` (run by `sync_cities.py`) then writes, from the city's one
 hand-written tree model:
 
 - `{slug}_band{n}.preql`, the model over one band, published to
@@ -141,7 +145,7 @@ hand-written tree model:
 Their jobs are `band{n}-{code}` and `city-{code}` (now the join), on the city's
 one cron; the platform orders bands, join and `derived-{code}` by datasource
 name. The whole-city model is no longer scheduled but stays the source: edit it,
-not a band. Aim for at most four million rows a band. A city gaining bands needs
+not a band. `split_city.py` aims at four million rows a band; rerun it when a city grows. A city gaining bands needs
 each band built once before its join can run. `tests/test_bands.py` holds this.
 
 ## The species feed (`website/publish_species.py`)

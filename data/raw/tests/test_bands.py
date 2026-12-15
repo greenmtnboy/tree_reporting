@@ -112,6 +112,27 @@ def test_the_join_reads_every_band_and_publishes_the_models_columns(city):
     assert columns(join_model(city)) == columns(city.path.with_name(f"{city.slug}_tree_info.preql"))
 
 
+@pytest.mark.parametrize("city", BANDED, ids=name)
+def test_a_cut_is_the_edge_of_a_map_block_row(city):
+    """A band is whole rows of the world's z12 blocks: each cut is a row's north
+    edge, a tree just south of it is in that row, and one just north is not."""
+    from city_manifest import block_row
+
+    for y, cut in zip(city.block_rows, reversed(city.bands)):
+        assert block_row(cut - 1e-6) == y and block_row(cut + 1e-6) == y - 1
+
+
+def test_rows_are_split_before_the_row_that_would_overflow():
+    import split_city
+    from collections import Counter
+
+    counts = Counter({10: 3, 11: 3, 12: 1, 13: 4, 14: 2})
+    assert split_city.split(counts, 7) == [13]
+    assert split_city.split(counts, 6) == [12, 14]
+    with pytest.raises(SystemExit):
+        split_city.split(counts, 3)
+
+
 def test_a_source_the_generator_cannot_cut_is_refused():
     city = BANDED[0]
     text = city.path.with_name(f"{city.slug}_tree_info.preql").read_text(encoding="utf-8")

@@ -64,7 +64,7 @@ root partial datasource uspgc_community_tree_info extends tree_partition (
 )
 complete where city = 'USPGC' and uspgc_source = 'COMMUNITY_USPGC'
 file `../community_tree_info.py`
-where city = 'USPGC' and raw_latitude >= 38.88;
+where city = 'USPGC' and raw_latitude >= 38.886;
 
 
 # Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
@@ -77,7 +77,7 @@ root partial datasource uspgc_satellite_tree_info extends tree_partition (
 )
 complete where city = 'USPGC' and uspgc_source = 'SATELLITE_USPGC'
 file `../satellite_tree_info.py`
-where city = 'USPGC' and raw_latitude >= 38.88;
+where city = 'USPGC' and raw_latitude >= 38.886;
 
 
 # Bulk aerial-imagery predictions, published without per-tree review (see
@@ -92,7 +92,7 @@ root partial datasource uspgc_predicted_tree_info extends tree_partition (
 )
 complete where city = 'USPGC' and uspgc_source = 'PREDICTED_USPGC'
 file `../predicted_tree_info.py`
-where city = 'USPGC' and raw_latitude >= 38.88;
+where city = 'USPGC' and raw_latitude >= 38.886;
 
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
@@ -106,7 +106,7 @@ root partial datasource uspgc_osm_tree_info extends tree_partition (
 )
 complete where city = 'USPGC' and uspgc_source = 'OSM_USPGC'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uspgc_osm_staging.parquet`
-where (raw_latitude >= 38.5353 and raw_latitude < 39.1314 and raw_longitude >= -77.0864 and raw_longitude < -76.6695) and raw_latitude >= 38.88;
+where (raw_latitude >= 38.5353 and raw_latitude < 39.1314 and raw_longitude >= -77.0864 and raw_longitude < -76.6695) and raw_latitude >= 38.886;
 
 
 # --- Cross-source dedup and attribute merge --------------------------------
@@ -130,6 +130,6 @@ partial datasource prince_georges_band3_tree_info extends published_tree_info (
 )
 complete where city = 'USPGC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_info_band3_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uspgc_tree_info_band3_v{data_version}.parquet`
-where latitude >= 38.885
+where latitude >= 38.8910328
 freshness by uspgc_published_data_updated_through
 assert @source_kept(tree_id, uspgc_source, 'OSM_USPGC', 0.75);

@@ -1,8 +1,11 @@
 """Write the latitude bands of every city too large to build in one job.
 
-A city whose dedup spills more than its worker's scratch disk holds (about
-twelve million rows do; six million do not) names cut latitudes in its
-manifest (`bands = [38.73, 38.885]`). Its tree model stays the one description
+A city whose dedup spills more than its worker's scratch disk holds (9.9
+million rows did; six million do not) is cut along the map's own grid: its
+manifest names the z12 block rows that start each band after the first
+(`block_rows = [1564, 1567]`, north to south; tools/split_city.py picks them
+from the city's tree counts), so a band is whole rows of the blocks the map
+publishes, and its cuts are those rows' edges. Its tree model stays the one description
 of the city, hand-written like any other, and nothing schedules it; from it
 this writes
 
@@ -64,11 +67,12 @@ def limits(city: City, n: int) -> tuple[float | None, float | None]:
 
 
 def between(column: str, low: float | None, high: float | None, margin: float = 0.0) -> str:
+    # What a band reads is rounded outward; what it keeps is the block row's exact edge.
     terms = []
     if low is not None:
-        terms.append(f"{column} >= {round(low - margin, 4)}")
+        terms.append(f"{column} >= {round(low - margin, 4) if margin else low}")
     if high is not None:
-        terms.append(f"{column} < {round(high + margin, 4)}")
+        terms.append(f"{column} < {round(high + margin, 4) if margin else high}")
     return " and ".join(terms)
 
 
