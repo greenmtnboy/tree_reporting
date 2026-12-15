@@ -1,0 +1,77 @@
+# Bunnik's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit bunnik_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlbuk_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlbuk_tile_files (
+    data_updated_through: nlbuk_tiles_published_through
+)
+file `../tile_probe.py`('NLBUK:z11_1053_675,z11_1053_676,z11_1054_675,z11_1054_676');
+
+root datasource nlbuk_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_675_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_676_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_675_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_676_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlbuk_z11_1053_675_row string;
+root datasource z11_1053_675 (
+    tree_id: nlbuk_z11_1053_675_row,
+)
+grain (nlbuk_z11_1053_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_675_v{data_version}.parquet`;
+
+key nlbuk_z11_1053_676_row string;
+root datasource z11_1053_676 (
+    tree_id: nlbuk_z11_1053_676_row,
+)
+grain (nlbuk_z11_1053_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_676_v{data_version}.parquet`;
+
+key nlbuk_z11_1054_675_row string;
+root datasource z11_1054_675 (
+    tree_id: nlbuk_z11_1054_675_row,
+)
+grain (nlbuk_z11_1054_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_675_v{data_version}.parquet`;
+
+key nlbuk_z11_1054_676_row string;
+root datasource z11_1054_676 (
+    tree_id: nlbuk_z11_1054_676_row,
+)
+grain (nlbuk_z11_1054_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_676_v{data_version}.parquet`;
+
+partial datasource bunnik_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlbuk_published_data_updated_through: nlbuk_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLBUK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbuk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbuk_tree_info_v{data_version}.parquet`
+where city = 'NLBUK'
+freshness by nlbuk_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

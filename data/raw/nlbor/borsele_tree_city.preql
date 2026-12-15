@@ -1,0 +1,77 @@
+# Borsele's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit borsele_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlbor_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlbor_tile_files (
+    data_updated_through: nlbor_tiles_published_through
+)
+file `../tile_probe.py`('NLBOR:z11_1045_681,z11_1045_682,z11_1046_681,z11_1046_682');
+
+root datasource nlbor_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_681_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_682_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_681_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_682_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlbor_z11_1045_681_row string;
+root datasource z11_1045_681 (
+    tree_id: nlbor_z11_1045_681_row,
+)
+grain (nlbor_z11_1045_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_681_v{data_version}.parquet`;
+
+key nlbor_z11_1045_682_row string;
+root datasource z11_1045_682 (
+    tree_id: nlbor_z11_1045_682_row,
+)
+grain (nlbor_z11_1045_682_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_682_v{data_version}.parquet`;
+
+key nlbor_z11_1046_681_row string;
+root datasource z11_1046_681 (
+    tree_id: nlbor_z11_1046_681_row,
+)
+grain (nlbor_z11_1046_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_681_v{data_version}.parquet`;
+
+key nlbor_z11_1046_682_row string;
+root datasource z11_1046_682 (
+    tree_id: nlbor_z11_1046_682_row,
+)
+grain (nlbor_z11_1046_682_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_682_v{data_version}.parquet`;
+
+partial datasource borsele_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlbor_published_data_updated_through: nlbor_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLBOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbor_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbor_tree_info_v{data_version}.parquet`
+where city = 'NLBOR'
+freshness by nlbor_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

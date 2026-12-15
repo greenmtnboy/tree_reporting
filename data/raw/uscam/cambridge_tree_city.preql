@@ -1,0 +1,55 @@
+# Cambridge's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit cambridge_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uscam_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uscam_tile_files (
+    data_updated_through: uscam_tiles_published_through
+)
+file `../tile_probe.py`('USCAM:z11_619_757');
+
+root datasource uscam_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_757_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uscam_z11_619_757_row string;
+root datasource z11_619_757 (
+    tree_id: uscam_z11_619_757_row,
+)
+grain (uscam_z11_619_757_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_757_v{data_version}.parquet`;
+
+partial datasource cambridge_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ?height_m,
+    ?height_crown_radius_m,
+    uscam_published_data_updated_through: uscam_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USCAM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscam_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscam_tree_info_v{data_version}.parquet`
+where city = 'USCAM'
+freshness by uscam_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

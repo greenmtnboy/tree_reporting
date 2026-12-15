@@ -31,13 +31,9 @@ Schema (every key is required unless marked optional):
     dedup_cell_metres = 10
     data_freshness = "probe" | "model" | "none"         # tree_common's {lc}_data_updated_through
     satellite = true                  # optional; a SATELLITE_{code} partition (reviewed imagery)
-    predicted = true                  # optional; a PREDICTED_{code} partition (bulk imagery)
-    predicted_staged_with = "USBOS"   # optional; read predictions from that city's staged
-                                      # run file (PREDICTED_STAGED_WITH); needs predicted
-    block_rows = [1564, 1567]         # optional; the city is built in bands of whole rows of the
-                                      # map's z12 blocks, each band starting at one of these
-                                      # Web Mercator rows, north to south (tools/sync_bands.py;
-                                      # tools/split_city.py chooses them)
+    predicted = true                  # optional; PREDICTED_{code} rows: the bulk imagery
+                                      # predictions inside its territory, which the world
+                                      # tiles give it (docs/WORLD_TILES.md)
     *_note = '''...'''                # optional; written as comments above the entry
                                       # (bounds_note, territory_note,
                                       # municipal_sources_note, dedup_note,
@@ -50,7 +46,6 @@ Schema (every key is required unless marked optional):
 
 from __future__ import annotations
 
-import math
 import re
 import tomllib
 from dataclasses import dataclass
@@ -105,19 +100,6 @@ class City:
     def predicted(self) -> bool:
         return bool(self.data.get("predicted", False))
 
-    @property
-    def predicted_staged_with(self) -> str | None:
-        return self.data.get("predicted_staged_with")
-
-    @property
-    def block_rows(self) -> list[int]:
-        return self.data.get("block_rows", [])
-
-    @property
-    def bands(self) -> list[float]:
-        """The cut latitudes, south to north: the north edge of each band's first block row."""
-        return sorted(block_row_latitude(y) for y in self.block_rows)
-
     def job(self, kind: str) -> dict[str, Any]:
         return self.data["jobs"][kind]
 
@@ -127,21 +109,6 @@ REQUIRED = (
     "biome", "realm", "bounds", "territory", "municipal_sources",
     "dedup_cell_metres", "data_freshness", "jobs",
 )
-
-
-BLOCK_ZOOM = 12  # the map's geo blocks (world/publish_blocks.py)
-
-
-def block_row_latitude(y: int, zoom: int = BLOCK_ZOOM) -> float:
-    """The latitude of a Web Mercator tile row's north edge, to the published 7 decimals."""
-    return round(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / 2 ** zoom)))), 7)
-
-
-def block_row(latitude: float, zoom: int = BLOCK_ZOOM) -> int:
-    """The Web Mercator tile row a latitude falls in (the worker's and the blocks' formula)."""
-    lat = math.radians(max(min(latitude, 85.05112878), -85.05112878))
-    n = 2 ** zoom
-    return min(n - 1, max(0, math.floor((1 - math.log(math.tan(lat) + 1 / math.cos(lat)) / math.pi) / 2 * n)))
 
 
 def validate(city: City) -> None:
@@ -161,13 +128,11 @@ def validate(city: City) -> None:
     for flag in ("satellite", "predicted"):
         if not isinstance(city.data.get(flag, False), bool):
             raise ValueError(f"{city.path}: {flag} is true or false")
-    host = city.predicted_staged_with
-    if host is not None and (not city.predicted or not re.fullmatch(r"[A-Z]{5}", host) or host == city.code):
-        raise ValueError(f"{city.path}: predicted_staged_with names another city and needs predicted = true")
-    rows = city.block_rows
-    if "bands" in city.data or not all(isinstance(y, int) for y in rows) or rows != sorted(set(rows)) or any(
-            not city["bounds"][0] < cut < city["bounds"][1] for cut in city.bands):
-        raise ValueError(f"{city.path}: block_rows are z12 rows inside bounds, north to south")
+    # Replaced by the world tiles (docs/WORLD_TILES.md): a city is one source
+    # job however large, and a prediction run is staged by tile, not by city.
+    for gone in ("predicted_staged_with", "block_rows", "bands"):
+        if gone in city.data:
+            raise ValueError(f"{city.path}: {gone} is gone; the world tiles settle predictions (docs/WORLD_TILES.md)")
     for box in city["territory"]:
         if not isinstance(box, str) and len(box) != 4:
             raise ValueError(f"{city.path}: territory box {box!r} is not four numbers")
@@ -187,14 +152,6 @@ def load_all(raw: Path = RAW) -> list[City]:
         if c.code in seen:
             raise ValueError(f"{c.code} declared by {seen[c.code]} and {c.path}")
         seen[c.code] = c.path
-    by_code = {c.code: c for c in cities}
-    for c in cities:
-        if c.predicted_staged_with is None:
-            continue
-        host = by_code.get(c.predicted_staged_with)
-        if host is None or not host.predicted or host.predicted_staged_with:
-            raise ValueError(f"{c.path}: predicted_staged_with {c.predicted_staged_with} is not a city "
-                             "that stages its own predictions")
     return cities
 
 

@@ -1,0 +1,93 @@
+# Borger-Odoorn's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit borger_odoorn_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlboo_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlboo_tile_files (
+    data_updated_through: nlboo_tiles_published_through
+)
+file `../tile_probe.py`('NLBOO:z11_1062_667,z11_1062_668,z11_1063_667,z11_1063_668,z11_1064_667,z11_1064_668');
+
+root datasource nlboo_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1064_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1064_668_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlboo_z11_1062_667_row string;
+root datasource z11_1062_667 (
+    tree_id: nlboo_z11_1062_667_row,
+)
+grain (nlboo_z11_1062_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_667_v{data_version}.parquet`;
+
+key nlboo_z11_1062_668_row string;
+root datasource z11_1062_668 (
+    tree_id: nlboo_z11_1062_668_row,
+)
+grain (nlboo_z11_1062_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_668_v{data_version}.parquet`;
+
+key nlboo_z11_1063_667_row string;
+root datasource z11_1063_667 (
+    tree_id: nlboo_z11_1063_667_row,
+)
+grain (nlboo_z11_1063_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_667_v{data_version}.parquet`;
+
+key nlboo_z11_1063_668_row string;
+root datasource z11_1063_668 (
+    tree_id: nlboo_z11_1063_668_row,
+)
+grain (nlboo_z11_1063_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_668_v{data_version}.parquet`;
+
+key nlboo_z11_1064_667_row string;
+root datasource z11_1064_667 (
+    tree_id: nlboo_z11_1064_667_row,
+)
+grain (nlboo_z11_1064_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1064_667_v{data_version}.parquet`;
+
+key nlboo_z11_1064_668_row string;
+root datasource z11_1064_668 (
+    tree_id: nlboo_z11_1064_668_row,
+)
+grain (nlboo_z11_1064_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1064_668_v{data_version}.parquet`;
+
+partial datasource borger_odoorn_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlboo_published_data_updated_through: nlboo_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLBOO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlboo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlboo_tree_info_v{data_version}.parquet`
+where city = 'NLBOO'
+freshness by nlboo_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

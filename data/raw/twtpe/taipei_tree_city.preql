@@ -1,0 +1,118 @@
+# Taipei's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit taipei_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.twtpe_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource twtpe_tile_files (
+    data_updated_through: twtpe_tiles_published_through
+)
+file `../tile_probe.py`('TWTPE:z11_1714_875,z11_1714_876,z11_1714_877,z11_1715_875,z11_1715_876,z11_1715_877,z11_1716_875,z11_1716_876,z11_1716_877');
+
+root datasource twtpe_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1714_875_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1714_876_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1714_877_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1715_875_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1715_876_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1715_877_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1716_875_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1716_876_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1716_877_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key twtpe_z11_1714_875_row string;
+root datasource z11_1714_875 (
+    tree_id: twtpe_z11_1714_875_row,
+)
+grain (twtpe_z11_1714_875_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1714_875_v{data_version}.parquet`;
+
+key twtpe_z11_1714_876_row string;
+root datasource z11_1714_876 (
+    tree_id: twtpe_z11_1714_876_row,
+)
+grain (twtpe_z11_1714_876_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1714_876_v{data_version}.parquet`;
+
+key twtpe_z11_1714_877_row string;
+root datasource z11_1714_877 (
+    tree_id: twtpe_z11_1714_877_row,
+)
+grain (twtpe_z11_1714_877_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1714_877_v{data_version}.parquet`;
+
+key twtpe_z11_1715_875_row string;
+root datasource z11_1715_875 (
+    tree_id: twtpe_z11_1715_875_row,
+)
+grain (twtpe_z11_1715_875_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1715_875_v{data_version}.parquet`;
+
+key twtpe_z11_1715_876_row string;
+root datasource z11_1715_876 (
+    tree_id: twtpe_z11_1715_876_row,
+)
+grain (twtpe_z11_1715_876_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1715_876_v{data_version}.parquet`;
+
+key twtpe_z11_1715_877_row string;
+root datasource z11_1715_877 (
+    tree_id: twtpe_z11_1715_877_row,
+)
+grain (twtpe_z11_1715_877_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1715_877_v{data_version}.parquet`;
+
+key twtpe_z11_1716_875_row string;
+root datasource z11_1716_875 (
+    tree_id: twtpe_z11_1716_875_row,
+)
+grain (twtpe_z11_1716_875_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1716_875_v{data_version}.parquet`;
+
+key twtpe_z11_1716_876_row string;
+root datasource z11_1716_876 (
+    tree_id: twtpe_z11_1716_876_row,
+)
+grain (twtpe_z11_1716_876_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1716_876_v{data_version}.parquet`;
+
+key twtpe_z11_1716_877_row string;
+root datasource z11_1716_877 (
+    tree_id: twtpe_z11_1716_877_row,
+)
+grain (twtpe_z11_1716_877_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1716_877_v{data_version}.parquet`;
+
+partial datasource taipei_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ?borough,
+    twtpe_published_data_updated_through: twtpe_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'TWTPE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/twtpe_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/twtpe_tree_info_v{data_version}.parquet`
+where city = 'TWTPE'
+freshness by twtpe_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,245 @@
+# Baltimore County, MD's published parquet: its trees in the 25 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit baltimore_county_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usbco_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usbco_tile_files (
+    data_updated_through: usbco_tiles_published_through
+)
+file `../tile_probe.py`('USBCO:z11_586_777,z11_586_778,z11_586_779,z11_586_780,z11_586_781,z11_587_777,z11_587_778,z11_587_779,z11_587_780,z11_587_781,z11_588_777,z11_588_778,z11_588_779,z11_588_780,z11_588_781,z11_589_777,z11_589_778,z11_589_779,z11_589_780,z11_589_781,z11_590_777,z11_590_778,z11_590_779,z11_590_780,z11_590_781');
+
+root datasource usbco_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_781_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usbco_z11_586_777_row string;
+root datasource z11_586_777 (
+    tree_id: usbco_z11_586_777_row,
+)
+grain (usbco_z11_586_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_777_v{data_version}.parquet`;
+
+key usbco_z11_586_778_row string;
+root datasource z11_586_778 (
+    tree_id: usbco_z11_586_778_row,
+)
+grain (usbco_z11_586_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_778_v{data_version}.parquet`;
+
+key usbco_z11_586_779_row string;
+root datasource z11_586_779 (
+    tree_id: usbco_z11_586_779_row,
+)
+grain (usbco_z11_586_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_779_v{data_version}.parquet`;
+
+key usbco_z11_586_780_row string;
+root datasource z11_586_780 (
+    tree_id: usbco_z11_586_780_row,
+)
+grain (usbco_z11_586_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_780_v{data_version}.parquet`;
+
+key usbco_z11_586_781_row string;
+root datasource z11_586_781 (
+    tree_id: usbco_z11_586_781_row,
+)
+grain (usbco_z11_586_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_781_v{data_version}.parquet`;
+
+key usbco_z11_587_777_row string;
+root datasource z11_587_777 (
+    tree_id: usbco_z11_587_777_row,
+)
+grain (usbco_z11_587_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_777_v{data_version}.parquet`;
+
+key usbco_z11_587_778_row string;
+root datasource z11_587_778 (
+    tree_id: usbco_z11_587_778_row,
+)
+grain (usbco_z11_587_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_778_v{data_version}.parquet`;
+
+key usbco_z11_587_779_row string;
+root datasource z11_587_779 (
+    tree_id: usbco_z11_587_779_row,
+)
+grain (usbco_z11_587_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_779_v{data_version}.parquet`;
+
+key usbco_z11_587_780_row string;
+root datasource z11_587_780 (
+    tree_id: usbco_z11_587_780_row,
+)
+grain (usbco_z11_587_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_780_v{data_version}.parquet`;
+
+key usbco_z11_587_781_row string;
+root datasource z11_587_781 (
+    tree_id: usbco_z11_587_781_row,
+)
+grain (usbco_z11_587_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_781_v{data_version}.parquet`;
+
+key usbco_z11_588_777_row string;
+root datasource z11_588_777 (
+    tree_id: usbco_z11_588_777_row,
+)
+grain (usbco_z11_588_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_777_v{data_version}.parquet`;
+
+key usbco_z11_588_778_row string;
+root datasource z11_588_778 (
+    tree_id: usbco_z11_588_778_row,
+)
+grain (usbco_z11_588_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_778_v{data_version}.parquet`;
+
+key usbco_z11_588_779_row string;
+root datasource z11_588_779 (
+    tree_id: usbco_z11_588_779_row,
+)
+grain (usbco_z11_588_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_779_v{data_version}.parquet`;
+
+key usbco_z11_588_780_row string;
+root datasource z11_588_780 (
+    tree_id: usbco_z11_588_780_row,
+)
+grain (usbco_z11_588_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_780_v{data_version}.parquet`;
+
+key usbco_z11_588_781_row string;
+root datasource z11_588_781 (
+    tree_id: usbco_z11_588_781_row,
+)
+grain (usbco_z11_588_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_588_781_v{data_version}.parquet`;
+
+key usbco_z11_589_777_row string;
+root datasource z11_589_777 (
+    tree_id: usbco_z11_589_777_row,
+)
+grain (usbco_z11_589_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_777_v{data_version}.parquet`;
+
+key usbco_z11_589_778_row string;
+root datasource z11_589_778 (
+    tree_id: usbco_z11_589_778_row,
+)
+grain (usbco_z11_589_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_778_v{data_version}.parquet`;
+
+key usbco_z11_589_779_row string;
+root datasource z11_589_779 (
+    tree_id: usbco_z11_589_779_row,
+)
+grain (usbco_z11_589_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_779_v{data_version}.parquet`;
+
+key usbco_z11_589_780_row string;
+root datasource z11_589_780 (
+    tree_id: usbco_z11_589_780_row,
+)
+grain (usbco_z11_589_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_780_v{data_version}.parquet`;
+
+key usbco_z11_589_781_row string;
+root datasource z11_589_781 (
+    tree_id: usbco_z11_589_781_row,
+)
+grain (usbco_z11_589_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_589_781_v{data_version}.parquet`;
+
+key usbco_z11_590_777_row string;
+root datasource z11_590_777 (
+    tree_id: usbco_z11_590_777_row,
+)
+grain (usbco_z11_590_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_777_v{data_version}.parquet`;
+
+key usbco_z11_590_778_row string;
+root datasource z11_590_778 (
+    tree_id: usbco_z11_590_778_row,
+)
+grain (usbco_z11_590_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_778_v{data_version}.parquet`;
+
+key usbco_z11_590_779_row string;
+root datasource z11_590_779 (
+    tree_id: usbco_z11_590_779_row,
+)
+grain (usbco_z11_590_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_779_v{data_version}.parquet`;
+
+key usbco_z11_590_780_row string;
+root datasource z11_590_780 (
+    tree_id: usbco_z11_590_780_row,
+)
+grain (usbco_z11_590_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_780_v{data_version}.parquet`;
+
+key usbco_z11_590_781_row string;
+root datasource z11_590_781 (
+    tree_id: usbco_z11_590_781_row,
+)
+grain (usbco_z11_590_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_590_781_v{data_version}.parquet`;
+
+partial datasource baltimore_county_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbco_published_data_updated_through: usbco_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USBCO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbco_tree_info_v{data_version}.parquet`
+where city = 'USBCO'
+freshness by usbco_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

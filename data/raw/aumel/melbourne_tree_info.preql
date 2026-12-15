@@ -69,8 +69,6 @@ root datasource aumel_community_update_time (
 file `../community_update_time.py`;
 
 
-
-
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource aumel_osm_update_time (
@@ -151,7 +149,6 @@ root partial datasource aumel_community_tree_info extends tree_partition (
 complete where city = 'AUMEL' and aumel_source = 'COMMUNITY_AUMEL'
 file `../community_tree_info.py`
 where city = 'AUMEL';
-
 
 
 # --- Cross-source dedup and attribute merge --------------------------------
@@ -243,13 +240,13 @@ auto aumel_border_duplicate <- coalesce(
 # border duplicates above.  It needs pytrilogy 0.3.378+ -- see "The prune" in
 # ../tree_dedup.preql.  `aumel_border_duplicate` is stored (always false)
 # because a datasource's `where` may only read the datasource's own columns.
-partial datasource melbourne_tree_info extends published_tree_info (
+partial datasource melbourne_tree_source extends published_tree_info (
     data_source: aumel_source,
-    aumel_border_duplicate,
-    aumel_published_data_updated_through,
+    border_duplicate: aumel_border_duplicate,
+    published_data_updated_through: aumel_published_data_updated_through,
 )
 complete where city = 'AUMEL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/aumel_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/aumel_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/aumel_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/aumel_tree_source_v{data_version}.parquet`
 where aumel_border_duplicate = false
 freshness by aumel_published_data_updated_through
 assert @source_kept(tree_id, aumel_source, 'MELBOURNE_OPENDATA', 0.75)

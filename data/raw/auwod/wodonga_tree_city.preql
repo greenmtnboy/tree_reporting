@@ -1,0 +1,117 @@
+# Wodonga's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit wodonga_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.auwod_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource auwod_tile_files (
+    data_updated_through: auwod_tiles_published_through
+)
+file `../tile_probe.py`('AUWOD:z11_1858_1243,z11_1858_1244,z11_1858_1245,z11_1859_1243,z11_1859_1244,z11_1859_1245,z11_1860_1243,z11_1860_1244,z11_1860_1245');
+
+root datasource auwod_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1858_1243_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1858_1244_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1858_1245_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1859_1243_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1859_1244_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1859_1245_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1860_1243_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1860_1244_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1860_1245_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key auwod_z11_1858_1243_row string;
+root datasource z11_1858_1243 (
+    tree_id: auwod_z11_1858_1243_row,
+)
+grain (auwod_z11_1858_1243_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1858_1243_v{data_version}.parquet`;
+
+key auwod_z11_1858_1244_row string;
+root datasource z11_1858_1244 (
+    tree_id: auwod_z11_1858_1244_row,
+)
+grain (auwod_z11_1858_1244_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1858_1244_v{data_version}.parquet`;
+
+key auwod_z11_1858_1245_row string;
+root datasource z11_1858_1245 (
+    tree_id: auwod_z11_1858_1245_row,
+)
+grain (auwod_z11_1858_1245_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1858_1245_v{data_version}.parquet`;
+
+key auwod_z11_1859_1243_row string;
+root datasource z11_1859_1243 (
+    tree_id: auwod_z11_1859_1243_row,
+)
+grain (auwod_z11_1859_1243_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1859_1243_v{data_version}.parquet`;
+
+key auwod_z11_1859_1244_row string;
+root datasource z11_1859_1244 (
+    tree_id: auwod_z11_1859_1244_row,
+)
+grain (auwod_z11_1859_1244_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1859_1244_v{data_version}.parquet`;
+
+key auwod_z11_1859_1245_row string;
+root datasource z11_1859_1245 (
+    tree_id: auwod_z11_1859_1245_row,
+)
+grain (auwod_z11_1859_1245_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1859_1245_v{data_version}.parquet`;
+
+key auwod_z11_1860_1243_row string;
+root datasource z11_1860_1243 (
+    tree_id: auwod_z11_1860_1243_row,
+)
+grain (auwod_z11_1860_1243_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1860_1243_v{data_version}.parquet`;
+
+key auwod_z11_1860_1244_row string;
+root datasource z11_1860_1244 (
+    tree_id: auwod_z11_1860_1244_row,
+)
+grain (auwod_z11_1860_1244_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1860_1244_v{data_version}.parquet`;
+
+key auwod_z11_1860_1245_row string;
+root datasource z11_1860_1245 (
+    tree_id: auwod_z11_1860_1245_row,
+)
+grain (auwod_z11_1860_1245_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1860_1245_v{data_version}.parquet`;
+
+partial datasource wodonga_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    auwod_published_data_updated_through: auwod_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'AUWOD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/auwod_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/auwod_tree_info_v{data_version}.parquet`
+where city = 'AUWOD'
+freshness by auwod_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -31,7 +31,6 @@ data_freshness = "probe"
 data_freshness_comment = "when Falls Church's Public_Trees layer is through"
 satellite = true
 predicted = true
-predicted_staged_with = "USWAS"
 
 [labels]
 FALLS_CHURCH = "City of Falls Church GIS"

@@ -1,0 +1,141 @@
+# Vancouver's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit vancouver_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cavan_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cavan_tile_files (
+    data_updated_through: cavan_tiles_published_through
+)
+file `../tile_probe.py`('CAVAN:z11_322_699,z11_322_700,z11_322_701,z11_322_702,z11_323_699,z11_323_700,z11_323_701,z11_323_702,z11_324_699,z11_324_700,z11_324_701,z11_324_702');
+
+root datasource cavan_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_699_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_700_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_701_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_702_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_699_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_700_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_701_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_702_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_699_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_700_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_701_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_702_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cavan_z11_322_699_row string;
+root datasource z11_322_699 (
+    tree_id: cavan_z11_322_699_row,
+)
+grain (cavan_z11_322_699_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_699_v{data_version}.parquet`;
+
+key cavan_z11_322_700_row string;
+root datasource z11_322_700 (
+    tree_id: cavan_z11_322_700_row,
+)
+grain (cavan_z11_322_700_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_700_v{data_version}.parquet`;
+
+key cavan_z11_322_701_row string;
+root datasource z11_322_701 (
+    tree_id: cavan_z11_322_701_row,
+)
+grain (cavan_z11_322_701_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_701_v{data_version}.parquet`;
+
+key cavan_z11_322_702_row string;
+root datasource z11_322_702 (
+    tree_id: cavan_z11_322_702_row,
+)
+grain (cavan_z11_322_702_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_702_v{data_version}.parquet`;
+
+key cavan_z11_323_699_row string;
+root datasource z11_323_699 (
+    tree_id: cavan_z11_323_699_row,
+)
+grain (cavan_z11_323_699_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_699_v{data_version}.parquet`;
+
+key cavan_z11_323_700_row string;
+root datasource z11_323_700 (
+    tree_id: cavan_z11_323_700_row,
+)
+grain (cavan_z11_323_700_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_700_v{data_version}.parquet`;
+
+key cavan_z11_323_701_row string;
+root datasource z11_323_701 (
+    tree_id: cavan_z11_323_701_row,
+)
+grain (cavan_z11_323_701_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_701_v{data_version}.parquet`;
+
+key cavan_z11_323_702_row string;
+root datasource z11_323_702 (
+    tree_id: cavan_z11_323_702_row,
+)
+grain (cavan_z11_323_702_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_702_v{data_version}.parquet`;
+
+key cavan_z11_324_699_row string;
+root datasource z11_324_699 (
+    tree_id: cavan_z11_324_699_row,
+)
+grain (cavan_z11_324_699_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_699_v{data_version}.parquet`;
+
+key cavan_z11_324_700_row string;
+root datasource z11_324_700 (
+    tree_id: cavan_z11_324_700_row,
+)
+grain (cavan_z11_324_700_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_700_v{data_version}.parquet`;
+
+key cavan_z11_324_701_row string;
+root datasource z11_324_701 (
+    tree_id: cavan_z11_324_701_row,
+)
+grain (cavan_z11_324_701_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_701_v{data_version}.parquet`;
+
+key cavan_z11_324_702_row string;
+root datasource z11_324_702 (
+    tree_id: cavan_z11_324_702_row,
+)
+grain (cavan_z11_324_702_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_702_v{data_version}.parquet`;
+
+partial datasource vancouver_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cavan_published_data_updated_through: cavan_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAVAN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cavan_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cavan_tree_info_v{data_version}.parquet`
+where city = 'CAVAN'
+freshness by cavan_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

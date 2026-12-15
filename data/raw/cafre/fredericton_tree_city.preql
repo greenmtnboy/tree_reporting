@@ -1,0 +1,77 @@
+# Fredericton's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit fredericton_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cafre_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cafre_tile_files (
+    data_updated_through: cafre_tiles_published_through
+)
+file `../tile_probe.py`('CAFRE:z11_644_728,z11_644_729,z11_645_728,z11_645_729');
+
+root datasource cafre_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_644_728_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_644_729_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_645_728_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_645_729_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cafre_z11_644_728_row string;
+root datasource z11_644_728 (
+    tree_id: cafre_z11_644_728_row,
+)
+grain (cafre_z11_644_728_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_644_728_v{data_version}.parquet`;
+
+key cafre_z11_644_729_row string;
+root datasource z11_644_729 (
+    tree_id: cafre_z11_644_729_row,
+)
+grain (cafre_z11_644_729_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_644_729_v{data_version}.parquet`;
+
+key cafre_z11_645_728_row string;
+root datasource z11_645_728 (
+    tree_id: cafre_z11_645_728_row,
+)
+grain (cafre_z11_645_728_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_645_728_v{data_version}.parquet`;
+
+key cafre_z11_645_729_row string;
+root datasource z11_645_729 (
+    tree_id: cafre_z11_645_729_row,
+)
+grain (cafre_z11_645_729_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_645_729_v{data_version}.parquet`;
+
+partial datasource fredericton_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cafre_published_data_updated_through: cafre_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAFRE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cafre_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cafre_tree_info_v{data_version}.parquet`
+where city = 'CAFRE'
+freshness by cafre_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

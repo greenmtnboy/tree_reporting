@@ -1,0 +1,173 @@
+# Hamburg's published parquet: its trees in the 16 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit hamburg_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.deham_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource deham_tile_files (
+    data_updated_through: deham_tiles_published_through
+)
+file `../tile_probe.py`('DEHAM:z11_1079_660,z11_1079_661,z11_1079_662,z11_1079_663,z11_1080_660,z11_1080_661,z11_1080_662,z11_1080_663,z11_1081_660,z11_1081_661,z11_1081_662,z11_1081_663,z11_1082_660,z11_1082_661,z11_1082_662,z11_1082_663');
+
+root datasource deham_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_663_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key deham_z11_1079_660_row string;
+root datasource z11_1079_660 (
+    tree_id: deham_z11_1079_660_row,
+)
+grain (deham_z11_1079_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_660_v{data_version}.parquet`;
+
+key deham_z11_1079_661_row string;
+root datasource z11_1079_661 (
+    tree_id: deham_z11_1079_661_row,
+)
+grain (deham_z11_1079_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_661_v{data_version}.parquet`;
+
+key deham_z11_1079_662_row string;
+root datasource z11_1079_662 (
+    tree_id: deham_z11_1079_662_row,
+)
+grain (deham_z11_1079_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_662_v{data_version}.parquet`;
+
+key deham_z11_1079_663_row string;
+root datasource z11_1079_663 (
+    tree_id: deham_z11_1079_663_row,
+)
+grain (deham_z11_1079_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1079_663_v{data_version}.parquet`;
+
+key deham_z11_1080_660_row string;
+root datasource z11_1080_660 (
+    tree_id: deham_z11_1080_660_row,
+)
+grain (deham_z11_1080_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_660_v{data_version}.parquet`;
+
+key deham_z11_1080_661_row string;
+root datasource z11_1080_661 (
+    tree_id: deham_z11_1080_661_row,
+)
+grain (deham_z11_1080_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_661_v{data_version}.parquet`;
+
+key deham_z11_1080_662_row string;
+root datasource z11_1080_662 (
+    tree_id: deham_z11_1080_662_row,
+)
+grain (deham_z11_1080_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_662_v{data_version}.parquet`;
+
+key deham_z11_1080_663_row string;
+root datasource z11_1080_663 (
+    tree_id: deham_z11_1080_663_row,
+)
+grain (deham_z11_1080_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1080_663_v{data_version}.parquet`;
+
+key deham_z11_1081_660_row string;
+root datasource z11_1081_660 (
+    tree_id: deham_z11_1081_660_row,
+)
+grain (deham_z11_1081_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_660_v{data_version}.parquet`;
+
+key deham_z11_1081_661_row string;
+root datasource z11_1081_661 (
+    tree_id: deham_z11_1081_661_row,
+)
+grain (deham_z11_1081_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_661_v{data_version}.parquet`;
+
+key deham_z11_1081_662_row string;
+root datasource z11_1081_662 (
+    tree_id: deham_z11_1081_662_row,
+)
+grain (deham_z11_1081_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_662_v{data_version}.parquet`;
+
+key deham_z11_1081_663_row string;
+root datasource z11_1081_663 (
+    tree_id: deham_z11_1081_663_row,
+)
+grain (deham_z11_1081_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1081_663_v{data_version}.parquet`;
+
+key deham_z11_1082_660_row string;
+root datasource z11_1082_660 (
+    tree_id: deham_z11_1082_660_row,
+)
+grain (deham_z11_1082_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_660_v{data_version}.parquet`;
+
+key deham_z11_1082_661_row string;
+root datasource z11_1082_661 (
+    tree_id: deham_z11_1082_661_row,
+)
+grain (deham_z11_1082_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_661_v{data_version}.parquet`;
+
+key deham_z11_1082_662_row string;
+root datasource z11_1082_662 (
+    tree_id: deham_z11_1082_662_row,
+)
+grain (deham_z11_1082_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_662_v{data_version}.parquet`;
+
+key deham_z11_1082_663_row string;
+root datasource z11_1082_663 (
+    tree_id: deham_z11_1082_663_row,
+)
+grain (deham_z11_1082_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1082_663_v{data_version}.parquet`;
+
+partial datasource hamburg_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    deham_published_data_updated_through: deham_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'DEHAM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/deham_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/deham_tree_info_v{data_version}.parquet`
+where city = 'DEHAM'
+freshness by deham_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

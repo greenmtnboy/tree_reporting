@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource almelo_tree_info extends published_tree_info (
+partial datasource almelo_tree_source extends published_tree_info (
     data_source: nlalm_source,
     ?species,
-    nlalm_published_data_updated_through,
+    published_data_updated_through: nlalm_published_data_updated_through,
 )
 complete where city = 'NLALM'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlalm_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalm_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlalm_tree_source_v{data_version}.parquet`
 freshness by nlalm_published_data_updated_through
 assert @source_kept(tree_id, nlalm_source, 'ALMELO_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlalm_source, 'OSM_NLALM', 0.75);

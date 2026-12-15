@@ -20,7 +20,6 @@ data_freshness = "model"
 data_freshness_comment = "when Cambridge data is through"
 satellite = true
 predicted = true
-predicted_staged_with = "USBOS"
 
 [labels]
 CAMBRIDGE = "City of Cambridge"

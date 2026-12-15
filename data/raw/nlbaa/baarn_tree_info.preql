@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource baarn_tree_info extends published_tree_info (
+partial datasource baarn_tree_source extends published_tree_info (
     data_source: nlbaa_source,
     ?species,
-    nlbaa_published_data_updated_through,
+    published_data_updated_through: nlbaa_published_data_updated_through,
 )
 complete where city = 'NLBAA'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbaa_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbaa_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbaa_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbaa_tree_source_v{data_version}.parquet`
 freshness by nlbaa_published_data_updated_through
 assert @source_kept(tree_id, nlbaa_source, 'OSM_NLBAA', 0.75);

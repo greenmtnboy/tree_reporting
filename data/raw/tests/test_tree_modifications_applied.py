@@ -102,14 +102,12 @@ def published(tmp_path_factory) -> dict[str, dict]:
         "sf_tree_info.py": tmp / "municipal.parquet",
         "community_tree_info.py": tmp / "community.parquet",
         "satellite_tree_info.py": tmp / "satellite.parquet",
-        "predicted_tree_info.py": tmp / "predicted.parquet",
         "ussfo_osm_staging.parquet": tmp / "osm.parquet",
         "tree_modification_info.py": tmp / "reports.parquet",
     }
     write_rows(conn, fixtures["sf_tree_info.py"], MUNICIPAL)
     write_rows(conn, fixtures["community_tree_info.py"], COMMUNITY)
     write_rows(conn, fixtures["satellite_tree_info.py"], [])
-    write_rows(conn, fixtures["predicted_tree_info.py"], [])
     write_rows(conn, fixtures["ussfo_osm_staging.parquet"], OSM)
     write_reports(conn, fixtures["tree_modification_info.py"], REPORTS)
 
@@ -118,7 +116,7 @@ def published(tmp_path_factory) -> dict[str, dict]:
     executor = Dialects.DUCK_DB.default_executor(
         environment=env, conf=DuckDBConfig(enable_python_datasources=True)
     )
-    sql = executor.update_datasource(env.datasources["sf_tree_info"], dry_run=True)
+    sql = executor.update_datasource(env.datasources["sf_tree_source"], dry_run=True)
     sql = re.sub(r'^.*?INSERT INTO "[^"]*"\s*', "", sql, count=1, flags=re.S)
     assert sql.lstrip().upper().startswith("WITH"), sql[:200]
     probe = (

@@ -125,7 +125,6 @@ def published(tmp_path_factory) -> dict[str, dict]:
         "sf_tree_info.py": tmp / "municipal.parquet",
         "community_tree_info.py": tmp / "community.parquet",
         "satellite_tree_info.py": tmp / "satellite.parquet",
-        "predicted_tree_info.py": tmp / "predicted.parquet",
         "ussfo_osm_staging.parquet": tmp / "osm.parquet",
         "tree_modification_info.py": tmp / "modifications.parquet",
     }
@@ -138,8 +137,6 @@ def published(tmp_path_factory) -> dict[str, dict]:
     write_rows(conn, fixtures["sf_tree_info.py"], MUNICIPAL)
     write_rows(conn, fixtures["community_tree_info.py"], COMMUNITY)
     write_rows(conn, fixtures["satellite_tree_info.py"], SATELLITE)
-    # No bulk predictions: test_predicted_reconciliation.py covers what the merge does with them.
-    write_rows(conn, fixtures["predicted_tree_info.py"], [])
     write_rows(conn, fixtures["ussfo_osm_staging.parquet"], OSM)
     # No approved tree reports: the merge must publish exactly what it did before.
     write_modifications(conn, fixtures["tree_modification_info.py"], [])
@@ -152,7 +149,7 @@ def published(tmp_path_factory) -> dict[str, dict]:
     # The same call `trilogy refresh` makes for a stale target: the planner
     # hides the target and derives it from its partitions, so the SQL is the
     # build's own.
-    sql = executor.update_datasource(env.datasources["sf_tree_info"], dry_run=True)
+    sql = executor.update_datasource(env.datasources["sf_tree_source"], dry_run=True)
     assert sql is not None
     # `CREATE OR REPLACE TABLE "<gcs address>" (...); INSERT INTO "<gcs address>" WITH ...`:
     # keep the query, drop the two statements that would write the object.

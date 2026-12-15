@@ -1,0 +1,117 @@
+# Kelowna's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit kelowna_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cakel_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cakel_tile_files (
+    data_updated_through: cakel_tiles_published_through
+)
+file `../tile_probe.py`('CAKEL:z11_343_694,z11_343_695,z11_343_696,z11_344_694,z11_344_695,z11_344_696,z11_345_694,z11_345_695,z11_345_696');
+
+root datasource cakel_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_343_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_343_695_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_343_696_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_344_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_344_695_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_344_696_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_345_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_345_695_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_345_696_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cakel_z11_343_694_row string;
+root datasource z11_343_694 (
+    tree_id: cakel_z11_343_694_row,
+)
+grain (cakel_z11_343_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_343_694_v{data_version}.parquet`;
+
+key cakel_z11_343_695_row string;
+root datasource z11_343_695 (
+    tree_id: cakel_z11_343_695_row,
+)
+grain (cakel_z11_343_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_343_695_v{data_version}.parquet`;
+
+key cakel_z11_343_696_row string;
+root datasource z11_343_696 (
+    tree_id: cakel_z11_343_696_row,
+)
+grain (cakel_z11_343_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_343_696_v{data_version}.parquet`;
+
+key cakel_z11_344_694_row string;
+root datasource z11_344_694 (
+    tree_id: cakel_z11_344_694_row,
+)
+grain (cakel_z11_344_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_344_694_v{data_version}.parquet`;
+
+key cakel_z11_344_695_row string;
+root datasource z11_344_695 (
+    tree_id: cakel_z11_344_695_row,
+)
+grain (cakel_z11_344_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_344_695_v{data_version}.parquet`;
+
+key cakel_z11_344_696_row string;
+root datasource z11_344_696 (
+    tree_id: cakel_z11_344_696_row,
+)
+grain (cakel_z11_344_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_344_696_v{data_version}.parquet`;
+
+key cakel_z11_345_694_row string;
+root datasource z11_345_694 (
+    tree_id: cakel_z11_345_694_row,
+)
+grain (cakel_z11_345_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_345_694_v{data_version}.parquet`;
+
+key cakel_z11_345_695_row string;
+root datasource z11_345_695 (
+    tree_id: cakel_z11_345_695_row,
+)
+grain (cakel_z11_345_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_345_695_v{data_version}.parquet`;
+
+key cakel_z11_345_696_row string;
+root datasource z11_345_696 (
+    tree_id: cakel_z11_345_696_row,
+)
+grain (cakel_z11_345_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_345_696_v{data_version}.parquet`;
+
+partial datasource kelowna_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cakel_published_data_updated_through: cakel_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAKEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cakel_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cakel_tree_info_v{data_version}.parquet`
+where city = 'CAKEL'
+freshness by cakel_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

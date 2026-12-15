@@ -1,0 +1,77 @@
+# Grand Junction's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit grandjunction_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usgjt_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usgjt_tile_files (
+    data_updated_through: usgjt_tiles_published_through
+)
+file `../tile_probe.py`('USGJT:z11_405_781,z11_405_782,z11_406_781,z11_406_782');
+
+root datasource usgjt_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_405_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_405_782_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_406_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_406_782_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usgjt_z11_405_781_row string;
+root datasource z11_405_781 (
+    tree_id: usgjt_z11_405_781_row,
+)
+grain (usgjt_z11_405_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_405_781_v{data_version}.parquet`;
+
+key usgjt_z11_405_782_row string;
+root datasource z11_405_782 (
+    tree_id: usgjt_z11_405_782_row,
+)
+grain (usgjt_z11_405_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_405_782_v{data_version}.parquet`;
+
+key usgjt_z11_406_781_row string;
+root datasource z11_406_781 (
+    tree_id: usgjt_z11_406_781_row,
+)
+grain (usgjt_z11_406_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_406_781_v{data_version}.parquet`;
+
+key usgjt_z11_406_782_row string;
+root datasource z11_406_782 (
+    tree_id: usgjt_z11_406_782_row,
+)
+grain (usgjt_z11_406_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_406_782_v{data_version}.parquet`;
+
+partial datasource grandjunction_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usgjt_published_data_updated_through: usgjt_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USGJT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgjt_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usgjt_tree_info_v{data_version}.parquet`
+where city = 'USGJT'
+freshness by usgjt_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

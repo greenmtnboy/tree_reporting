@@ -1,0 +1,77 @@
+# Meppel's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit meppel_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlmep_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlmep_tile_files (
+    data_updated_through: nlmep_tiles_published_through
+)
+file `../tile_probe.py`('NLMEP:z11_1058_669,z11_1058_670,z11_1059_669,z11_1059_670');
+
+root datasource nlmep_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_670_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlmep_z11_1058_669_row string;
+root datasource z11_1058_669 (
+    tree_id: nlmep_z11_1058_669_row,
+)
+grain (nlmep_z11_1058_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_669_v{data_version}.parquet`;
+
+key nlmep_z11_1058_670_row string;
+root datasource z11_1058_670 (
+    tree_id: nlmep_z11_1058_670_row,
+)
+grain (nlmep_z11_1058_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_670_v{data_version}.parquet`;
+
+key nlmep_z11_1059_669_row string;
+root datasource z11_1059_669 (
+    tree_id: nlmep_z11_1059_669_row,
+)
+grain (nlmep_z11_1059_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_669_v{data_version}.parquet`;
+
+key nlmep_z11_1059_670_row string;
+root datasource z11_1059_670 (
+    tree_id: nlmep_z11_1059_670_row,
+)
+grain (nlmep_z11_1059_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_670_v{data_version}.parquet`;
+
+partial datasource meppel_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlmep_published_data_updated_through: nlmep_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLMEP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmep_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlmep_tree_info_v{data_version}.parquet`
+where city = 'NLMEP'
+freshness by nlmep_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

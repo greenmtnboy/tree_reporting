@@ -25,7 +25,6 @@ dedup_cell_metres = 10
 data_freshness = "probe"
 satellite = true
 predicted = true
-predicted_staged_with = "USLAX"
 
 [labels]
 WEST_HOLLYWOOD = "West Hollywood Open Data"

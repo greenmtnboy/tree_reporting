@@ -1,0 +1,157 @@
+# Montreal's published parquet: its trees in the 14 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit montreal_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.camtl_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource camtl_tile_files (
+    data_updated_through: camtl_tiles_published_through
+)
+file `../tile_probe.py`('CAMTL:z11_603_730,z11_603_731,z11_603_732,z11_603_733,z11_604_730,z11_604_731,z11_604_732,z11_604_733,z11_605_730,z11_605_731,z11_605_732,z11_605_733,z11_606_730,z11_606_731');
+
+root datasource camtl_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_730_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_733_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_730_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_733_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_730_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_733_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_730_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_731_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key camtl_z11_603_730_row string;
+root datasource z11_603_730 (
+    tree_id: camtl_z11_603_730_row,
+)
+grain (camtl_z11_603_730_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_730_v{data_version}.parquet`;
+
+key camtl_z11_603_731_row string;
+root datasource z11_603_731 (
+    tree_id: camtl_z11_603_731_row,
+)
+grain (camtl_z11_603_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_731_v{data_version}.parquet`;
+
+key camtl_z11_603_732_row string;
+root datasource z11_603_732 (
+    tree_id: camtl_z11_603_732_row,
+)
+grain (camtl_z11_603_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_732_v{data_version}.parquet`;
+
+key camtl_z11_603_733_row string;
+root datasource z11_603_733 (
+    tree_id: camtl_z11_603_733_row,
+)
+grain (camtl_z11_603_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_733_v{data_version}.parquet`;
+
+key camtl_z11_604_730_row string;
+root datasource z11_604_730 (
+    tree_id: camtl_z11_604_730_row,
+)
+grain (camtl_z11_604_730_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_730_v{data_version}.parquet`;
+
+key camtl_z11_604_731_row string;
+root datasource z11_604_731 (
+    tree_id: camtl_z11_604_731_row,
+)
+grain (camtl_z11_604_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_731_v{data_version}.parquet`;
+
+key camtl_z11_604_732_row string;
+root datasource z11_604_732 (
+    tree_id: camtl_z11_604_732_row,
+)
+grain (camtl_z11_604_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_732_v{data_version}.parquet`;
+
+key camtl_z11_604_733_row string;
+root datasource z11_604_733 (
+    tree_id: camtl_z11_604_733_row,
+)
+grain (camtl_z11_604_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_733_v{data_version}.parquet`;
+
+key camtl_z11_605_730_row string;
+root datasource z11_605_730 (
+    tree_id: camtl_z11_605_730_row,
+)
+grain (camtl_z11_605_730_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_730_v{data_version}.parquet`;
+
+key camtl_z11_605_731_row string;
+root datasource z11_605_731 (
+    tree_id: camtl_z11_605_731_row,
+)
+grain (camtl_z11_605_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_731_v{data_version}.parquet`;
+
+key camtl_z11_605_732_row string;
+root datasource z11_605_732 (
+    tree_id: camtl_z11_605_732_row,
+)
+grain (camtl_z11_605_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_732_v{data_version}.parquet`;
+
+key camtl_z11_605_733_row string;
+root datasource z11_605_733 (
+    tree_id: camtl_z11_605_733_row,
+)
+grain (camtl_z11_605_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_733_v{data_version}.parquet`;
+
+key camtl_z11_606_730_row string;
+root datasource z11_606_730 (
+    tree_id: camtl_z11_606_730_row,
+)
+grain (camtl_z11_606_730_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_730_v{data_version}.parquet`;
+
+key camtl_z11_606_731_row string;
+root datasource z11_606_731 (
+    tree_id: camtl_z11_606_731_row,
+)
+grain (camtl_z11_606_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_731_v{data_version}.parquet`;
+
+partial datasource montreal_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    camtl_published_data_updated_through: camtl_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAMTL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/camtl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/camtl_tree_info_v{data_version}.parquet`
+where city = 'CAMTL'
+freshness by camtl_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,117 @@
+# Prince George's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit princegeorge_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.caprg_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource caprg_tile_files (
+    data_updated_through: caprg_tiles_published_through
+)
+file `../tile_probe.py`('CAPRG:z11_324_657,z11_324_658,z11_324_659,z11_325_657,z11_325_658,z11_325_659,z11_326_657,z11_326_658,z11_326_659');
+
+root datasource caprg_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_657_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_658_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_657_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_658_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_657_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_658_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_659_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key caprg_z11_324_657_row string;
+root datasource z11_324_657 (
+    tree_id: caprg_z11_324_657_row,
+)
+grain (caprg_z11_324_657_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_657_v{data_version}.parquet`;
+
+key caprg_z11_324_658_row string;
+root datasource z11_324_658 (
+    tree_id: caprg_z11_324_658_row,
+)
+grain (caprg_z11_324_658_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_658_v{data_version}.parquet`;
+
+key caprg_z11_324_659_row string;
+root datasource z11_324_659 (
+    tree_id: caprg_z11_324_659_row,
+)
+grain (caprg_z11_324_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_659_v{data_version}.parquet`;
+
+key caprg_z11_325_657_row string;
+root datasource z11_325_657 (
+    tree_id: caprg_z11_325_657_row,
+)
+grain (caprg_z11_325_657_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_657_v{data_version}.parquet`;
+
+key caprg_z11_325_658_row string;
+root datasource z11_325_658 (
+    tree_id: caprg_z11_325_658_row,
+)
+grain (caprg_z11_325_658_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_658_v{data_version}.parquet`;
+
+key caprg_z11_325_659_row string;
+root datasource z11_325_659 (
+    tree_id: caprg_z11_325_659_row,
+)
+grain (caprg_z11_325_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_659_v{data_version}.parquet`;
+
+key caprg_z11_326_657_row string;
+root datasource z11_326_657 (
+    tree_id: caprg_z11_326_657_row,
+)
+grain (caprg_z11_326_657_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_657_v{data_version}.parquet`;
+
+key caprg_z11_326_658_row string;
+root datasource z11_326_658 (
+    tree_id: caprg_z11_326_658_row,
+)
+grain (caprg_z11_326_658_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_658_v{data_version}.parquet`;
+
+key caprg_z11_326_659_row string;
+root datasource z11_326_659 (
+    tree_id: caprg_z11_326_659_row,
+)
+grain (caprg_z11_326_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_659_v{data_version}.parquet`;
+
+partial datasource princegeorge_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    caprg_published_data_updated_through: caprg_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAPRG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/caprg_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/caprg_tree_info_v{data_version}.parquet`
+where city = 'CAPRG'
+freshness by caprg_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,141 @@
+# Buenos Aires's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit buenosaires_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.arbue_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource arbue_tile_files (
+    data_updated_through: arbue_tiles_published_through
+)
+file `../tile_probe.py`('ARBUE:z11_690_1232,z11_690_1233,z11_690_1234,z11_690_1235,z11_691_1232,z11_691_1233,z11_691_1234,z11_691_1235,z11_692_1232,z11_692_1233,z11_692_1234,z11_692_1235');
+
+root datasource arbue_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1232_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1233_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1234_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1235_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1232_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1233_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1234_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1235_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1232_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1233_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1234_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1235_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key arbue_z11_690_1232_row string;
+root datasource z11_690_1232 (
+    tree_id: arbue_z11_690_1232_row,
+)
+grain (arbue_z11_690_1232_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1232_v{data_version}.parquet`;
+
+key arbue_z11_690_1233_row string;
+root datasource z11_690_1233 (
+    tree_id: arbue_z11_690_1233_row,
+)
+grain (arbue_z11_690_1233_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1233_v{data_version}.parquet`;
+
+key arbue_z11_690_1234_row string;
+root datasource z11_690_1234 (
+    tree_id: arbue_z11_690_1234_row,
+)
+grain (arbue_z11_690_1234_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1234_v{data_version}.parquet`;
+
+key arbue_z11_690_1235_row string;
+root datasource z11_690_1235 (
+    tree_id: arbue_z11_690_1235_row,
+)
+grain (arbue_z11_690_1235_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_690_1235_v{data_version}.parquet`;
+
+key arbue_z11_691_1232_row string;
+root datasource z11_691_1232 (
+    tree_id: arbue_z11_691_1232_row,
+)
+grain (arbue_z11_691_1232_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1232_v{data_version}.parquet`;
+
+key arbue_z11_691_1233_row string;
+root datasource z11_691_1233 (
+    tree_id: arbue_z11_691_1233_row,
+)
+grain (arbue_z11_691_1233_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1233_v{data_version}.parquet`;
+
+key arbue_z11_691_1234_row string;
+root datasource z11_691_1234 (
+    tree_id: arbue_z11_691_1234_row,
+)
+grain (arbue_z11_691_1234_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1234_v{data_version}.parquet`;
+
+key arbue_z11_691_1235_row string;
+root datasource z11_691_1235 (
+    tree_id: arbue_z11_691_1235_row,
+)
+grain (arbue_z11_691_1235_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_691_1235_v{data_version}.parquet`;
+
+key arbue_z11_692_1232_row string;
+root datasource z11_692_1232 (
+    tree_id: arbue_z11_692_1232_row,
+)
+grain (arbue_z11_692_1232_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1232_v{data_version}.parquet`;
+
+key arbue_z11_692_1233_row string;
+root datasource z11_692_1233 (
+    tree_id: arbue_z11_692_1233_row,
+)
+grain (arbue_z11_692_1233_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1233_v{data_version}.parquet`;
+
+key arbue_z11_692_1234_row string;
+root datasource z11_692_1234 (
+    tree_id: arbue_z11_692_1234_row,
+)
+grain (arbue_z11_692_1234_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1234_v{data_version}.parquet`;
+
+key arbue_z11_692_1235_row string;
+root datasource z11_692_1235 (
+    tree_id: arbue_z11_692_1235_row,
+)
+grain (arbue_z11_692_1235_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_692_1235_v{data_version}.parquet`;
+
+partial datasource buenosaires_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    arbue_published_data_updated_through: arbue_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'ARBUE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/arbue_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/arbue_tree_info_v{data_version}.parquet`
+where city = 'ARBUE'
+freshness by arbue_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

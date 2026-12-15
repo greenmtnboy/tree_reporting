@@ -1,0 +1,93 @@
+# Meierijstad's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit meierijstad_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlmei_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlmei_tile_files (
+    data_updated_through: nlmei_tiles_published_through
+)
+file `../tile_probe.py`('NLMEI:z11_1054_679,z11_1054_680,z11_1055_679,z11_1055_680,z11_1056_679,z11_1056_680');
+
+root datasource nlmei_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_680_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlmei_z11_1054_679_row string;
+root datasource z11_1054_679 (
+    tree_id: nlmei_z11_1054_679_row,
+)
+grain (nlmei_z11_1054_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_679_v{data_version}.parquet`;
+
+key nlmei_z11_1054_680_row string;
+root datasource z11_1054_680 (
+    tree_id: nlmei_z11_1054_680_row,
+)
+grain (nlmei_z11_1054_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_680_v{data_version}.parquet`;
+
+key nlmei_z11_1055_679_row string;
+root datasource z11_1055_679 (
+    tree_id: nlmei_z11_1055_679_row,
+)
+grain (nlmei_z11_1055_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_679_v{data_version}.parquet`;
+
+key nlmei_z11_1055_680_row string;
+root datasource z11_1055_680 (
+    tree_id: nlmei_z11_1055_680_row,
+)
+grain (nlmei_z11_1055_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_680_v{data_version}.parquet`;
+
+key nlmei_z11_1056_679_row string;
+root datasource z11_1056_679 (
+    tree_id: nlmei_z11_1056_679_row,
+)
+grain (nlmei_z11_1056_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_679_v{data_version}.parquet`;
+
+key nlmei_z11_1056_680_row string;
+root datasource z11_1056_680 (
+    tree_id: nlmei_z11_1056_680_row,
+)
+grain (nlmei_z11_1056_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_680_v{data_version}.parquet`;
+
+partial datasource meierijstad_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlmei_published_data_updated_through: nlmei_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLMEI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmei_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlmei_tree_info_v{data_version}.parquet`
+where city = 'NLMEI'
+freshness by nlmei_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

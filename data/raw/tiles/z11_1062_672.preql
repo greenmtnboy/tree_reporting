@@ -1,0 +1,58 @@
+# World tile z11_1062_672: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1062_672_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1062_672_inputs (
+    data_updated_through: z11_1062_672_inputs_through
+)
+file `../tile_probe.py`('z11_1062_672|NLALM,NLHBG,NLIKL,NLTBB,NLTWT|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1062_672_nlalm_row string;
+root datasource almelo_tree_source (
+    tree_id: z11_1062_672_nlalm_row,
+)
+grain (z11_1062_672_nlalm_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalm_tree_source_v{data_version}.parquet`;
+
+key z11_1062_672_nlhbg_row string;
+root datasource hardenberg_tree_source (
+    tree_id: z11_1062_672_nlhbg_row,
+)
+grain (z11_1062_672_nlhbg_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhbg_tree_source_v{data_version}.parquet`;
+
+key z11_1062_672_nlikl_row string;
+root datasource dinkelland_tree_source (
+    tree_id: z11_1062_672_nlikl_row,
+)
+grain (z11_1062_672_nlikl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlikl_tree_source_v{data_version}.parquet`;
+
+key z11_1062_672_nltbb_row string;
+root datasource tubbergen_tree_source (
+    tree_id: z11_1062_672_nltbb_row,
+)
+grain (z11_1062_672_nltbb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltbb_tree_source_v{data_version}.parquet`;
+
+key z11_1062_672_nltwt_row string;
+root datasource twenterand_tree_source (
+    tree_id: z11_1062_672_nltwt_row,
+)
+grain (z11_1062_672_nltwt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nltwt_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1062_672_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1062_672|NLALM,NLHBG,NLIKL,NLTBB,NLTWT|');
+
+datasource z11_1062_672 extends world_tile_trees (
+    published_data_updated_through: z11_1062_672_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_672_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1062_672_v{data_version}.parquet`
+freshness by z11_1062_672_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

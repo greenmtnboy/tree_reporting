@@ -78,12 +78,12 @@ merge merged_longitude into longitude;
 # the canonical columns, the prune, and the guard that refuses a build which
 # lost a quarter of the city.  The `@source_kept` line is the same guard for
 # OSM (`test_every_city_refuses_a_collapsed_build`).
-partial datasource louisville_co_tree_info extends published_tree_info (
+partial datasource louisville_co_tree_source extends published_tree_info (
     data_source: uslsv_source,
     ?species,
-    uslsv_published_data_updated_through,
+    published_data_updated_through: uslsv_published_data_updated_through,
 )
 complete where city = 'USLSV'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslsv_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslsv_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslsv_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslsv_tree_source_v{data_version}.parquet`
 freshness by uslsv_published_data_updated_through
 assert @source_kept(tree_id, uslsv_source, 'OSM_USLSV', 0.75);

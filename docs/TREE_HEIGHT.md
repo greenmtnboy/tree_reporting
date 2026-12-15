@@ -36,7 +36,8 @@ staged. Two things were checked and left out (2026-11-29):
 The flight stops at the District line, so the county cities around DC
 publish no height.
 
-The model is `data/raw/tree_height.preql`, the builder is
+The lookup is the world tile's (`attach_heights` in
+`data/raw/shared/tile_build.py`, `docs/WORLD_TILES.md`), the builder is
 `data/raw/shared/canopy.py`, the staging job is
 `data/canopy_staging/{code}_canopy_staging.preql` (`canopy-usbos`,
 `canopy-uswas`), and the
@@ -75,18 +76,17 @@ raw tree rows (every partition) ─► canopy_cell ──────┘ LEFT JO
    position grid. A cell two circles cover goes to the crown it is
    *relatively* nearer (distance over radius), so a big crown is not carved
    up by a small neighbour. Heights outside 2–60 m are dropped.
-2. **Key**. `tree_height.preql` derives `canopy_cell` from each raw row's
-   own coordinates with the position grid's constants (pinned against
-   `shared/ingest.py` by the test). The partitions need no new column.
-3. **Merge**. `@by_survey` is `@by_source` with one change: an absorbed
-   **prediction's** value is admitted last whatever else is in the cluster.
-   `@by_source` keeps predictions out because their species and position are
-   a model's guesses; this value is the survey's, and a prediction's point
-   is a crown centre read off NAIP, where an inventory point is a kerbside
-   geocode. When an inventory trunk misses every crown but the prediction it
-   absorbed sits on one, the tree gets that crown's height
-   (`test_an_absorbed_prediction_lends_its_crown`).
-4. **Publish**. Boston's target stores `?height_m` and nothing else new.
+2. **Key**. Each world tile derives `canopy_cell` from every row's
+   published (corrected) position with the position grid's constants
+   (`SNAP_CELL_*`, pinned by the test), and reads the canopy tables that touch
+   the tile, the cell range of its longitudes only. Source rows and
+   predictions alike: a survey covers ground, not a city.
+3. **No merge.** The height is the crown over the published tree. Until the
+   world tiles it was the best crown over any member of the tree's cluster,
+   so an inventory trunk beside a crown took the crown an absorbed prediction
+   sat on; the tile no longer sees the absorbed rows (December 2026).
+4. **Publish**. The city file of a surveyed city (`has_heights` in
+   `tools/sync_tiles.py`) stores `?height_m` and `?height_crown_radius_m`.
    Which survey and which crown stay in the staging table: no other
    attribute publishes its own provenance (`merged_sources` is the row-level
    convention), both surveys are 2024 LIDAR made the same way so a label
@@ -261,7 +261,7 @@ predicted one; the sprite is drawn to that height (MAP_CROWNS.md).
 
 Adding a LIDAR city to the map, beyond the steps below: its parquet to
 `tree_height_source.preql`'s file list (`test_tree_height.py` checks the list
-against the importers), `tools/sync_city_derived.py` so its derived model
+against the surveyed cities), `tools/sync_city_derived.py` so its derived model
 reads the heights from its own parquet, and a forced `derived-{code}` run
 after its first build publishes `height_crown_radius_m`. The fits pick its
 trees up at their next weekly refit.
@@ -271,17 +271,16 @@ trees up at their next weekly refit.
 1. `canopy-usbos` publishes `staging/usbos_canopy_height.parquet` (or, from
    a workstation, `uv run python -c "from shared.canopy import
    extract_city_height; extract_city_height('USBOS')"` from `data/raw`).
-   **The city model reads the object by URL, so it must exist before the
-   first `city-usbos` refresh after merge.**
-2. Force-build `city-usbos` (a new staged input reads as up_to_date on the
-   cloud; see the new-source note in memory), then check:
+   The tiles read it by URL; a tile without it publishes no heights.
+2. Force-build the tiles over the survey, then their cities' `city-` jobs,
+   and check:
    `select data_source, count(height_m) * 1.0 / count(*) from usbos_tree_info_v2.parquet group by 1`
    should be close to the table above.
 3. Adding another city means adding its layers to `CANOPY_LAYERS`, a
    `CANOPY_STAGED_THROUGH` entry, a `canopy_staging/{code}_canopy_staging.preql`,
-   a `canopy-{code}` job, and the import, lookup, probe and three target
-   columns in the city model. `test_tree_height.py` names whichever is
-   missing.
+   a `canopy-{code}` job, then `tools/sync_cities.py` (the tiles over it
+   read the table, and the city publishes the height columns).
+   `test_tree_height.py` names whichever is missing.
 
 Generalising beyond LIDAR (a municipal inventory's own height field) would
 add `raw_height_m` to `tree_partition` and coalesce it ahead of the survey.

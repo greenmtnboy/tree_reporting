@@ -1,0 +1,141 @@
+# Madrid's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit madrid_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.esmad_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource esmad_tile_files (
+    data_updated_through: esmad_tiles_published_through
+)
+file `../tile_probe.py`('ESMAD:z11_1001_770,z11_1001_771,z11_1001_772,z11_1001_773,z11_1002_770,z11_1002_771,z11_1002_772,z11_1002_773,z11_1003_770,z11_1003_771,z11_1003_772,z11_1003_773');
+
+root datasource esmad_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_771_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_772_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_773_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_771_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_772_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_773_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_771_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_772_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_773_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key esmad_z11_1001_770_row string;
+root datasource z11_1001_770 (
+    tree_id: esmad_z11_1001_770_row,
+)
+grain (esmad_z11_1001_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_770_v{data_version}.parquet`;
+
+key esmad_z11_1001_771_row string;
+root datasource z11_1001_771 (
+    tree_id: esmad_z11_1001_771_row,
+)
+grain (esmad_z11_1001_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_771_v{data_version}.parquet`;
+
+key esmad_z11_1001_772_row string;
+root datasource z11_1001_772 (
+    tree_id: esmad_z11_1001_772_row,
+)
+grain (esmad_z11_1001_772_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_772_v{data_version}.parquet`;
+
+key esmad_z11_1001_773_row string;
+root datasource z11_1001_773 (
+    tree_id: esmad_z11_1001_773_row,
+)
+grain (esmad_z11_1001_773_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1001_773_v{data_version}.parquet`;
+
+key esmad_z11_1002_770_row string;
+root datasource z11_1002_770 (
+    tree_id: esmad_z11_1002_770_row,
+)
+grain (esmad_z11_1002_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_770_v{data_version}.parquet`;
+
+key esmad_z11_1002_771_row string;
+root datasource z11_1002_771 (
+    tree_id: esmad_z11_1002_771_row,
+)
+grain (esmad_z11_1002_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_771_v{data_version}.parquet`;
+
+key esmad_z11_1002_772_row string;
+root datasource z11_1002_772 (
+    tree_id: esmad_z11_1002_772_row,
+)
+grain (esmad_z11_1002_772_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_772_v{data_version}.parquet`;
+
+key esmad_z11_1002_773_row string;
+root datasource z11_1002_773 (
+    tree_id: esmad_z11_1002_773_row,
+)
+grain (esmad_z11_1002_773_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1002_773_v{data_version}.parquet`;
+
+key esmad_z11_1003_770_row string;
+root datasource z11_1003_770 (
+    tree_id: esmad_z11_1003_770_row,
+)
+grain (esmad_z11_1003_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_770_v{data_version}.parquet`;
+
+key esmad_z11_1003_771_row string;
+root datasource z11_1003_771 (
+    tree_id: esmad_z11_1003_771_row,
+)
+grain (esmad_z11_1003_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_771_v{data_version}.parquet`;
+
+key esmad_z11_1003_772_row string;
+root datasource z11_1003_772 (
+    tree_id: esmad_z11_1003_772_row,
+)
+grain (esmad_z11_1003_772_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_772_v{data_version}.parquet`;
+
+key esmad_z11_1003_773_row string;
+root datasource z11_1003_773 (
+    tree_id: esmad_z11_1003_773_row,
+)
+grain (esmad_z11_1003_773_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1003_773_v{data_version}.parquet`;
+
+partial datasource madrid_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    esmad_published_data_updated_through: esmad_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'ESMAD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/esmad_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/esmad_tree_info_v{data_version}.parquet`
+where city = 'ESMAD'
+freshness by esmad_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

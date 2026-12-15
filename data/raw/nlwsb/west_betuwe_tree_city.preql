@@ -1,0 +1,93 @@
+# West Betuwe's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit west_betuwe_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlwsb_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlwsb_tile_files (
+    data_updated_through: nlwsb_tiles_published_through
+)
+file `../tile_probe.py`('NLWSB:z11_1052_677,z11_1052_678,z11_1053_677,z11_1053_678,z11_1054_677,z11_1054_678');
+
+root datasource nlwsb_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_678_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_678_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_678_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlwsb_z11_1052_677_row string;
+root datasource z11_1052_677 (
+    tree_id: nlwsb_z11_1052_677_row,
+)
+grain (nlwsb_z11_1052_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_677_v{data_version}.parquet`;
+
+key nlwsb_z11_1052_678_row string;
+root datasource z11_1052_678 (
+    tree_id: nlwsb_z11_1052_678_row,
+)
+grain (nlwsb_z11_1052_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_678_v{data_version}.parquet`;
+
+key nlwsb_z11_1053_677_row string;
+root datasource z11_1053_677 (
+    tree_id: nlwsb_z11_1053_677_row,
+)
+grain (nlwsb_z11_1053_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_677_v{data_version}.parquet`;
+
+key nlwsb_z11_1053_678_row string;
+root datasource z11_1053_678 (
+    tree_id: nlwsb_z11_1053_678_row,
+)
+grain (nlwsb_z11_1053_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_678_v{data_version}.parquet`;
+
+key nlwsb_z11_1054_677_row string;
+root datasource z11_1054_677 (
+    tree_id: nlwsb_z11_1054_677_row,
+)
+grain (nlwsb_z11_1054_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_677_v{data_version}.parquet`;
+
+key nlwsb_z11_1054_678_row string;
+root datasource z11_1054_678 (
+    tree_id: nlwsb_z11_1054_678_row,
+)
+grain (nlwsb_z11_1054_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_678_v{data_version}.parquet`;
+
+partial datasource west_betuwe_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlwsb_published_data_updated_through: nlwsb_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLWSB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwsb_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlwsb_tree_info_v{data_version}.parquet`
+where city = 'NLWSB'
+freshness by nlwsb_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

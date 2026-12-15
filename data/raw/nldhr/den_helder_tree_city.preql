@@ -1,0 +1,117 @@
+# Den Helder's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit den_helder_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nldhr_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nldhr_tile_files (
+    data_updated_through: nldhr_tiles_published_through
+)
+file `../tile_probe.py`('NLDHR:z11_1050_666,z11_1050_667,z11_1050_668,z11_1051_666,z11_1051_667,z11_1051_668,z11_1052_666,z11_1052_667,z11_1052_668');
+
+root datasource nldhr_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_668_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nldhr_z11_1050_666_row string;
+root datasource z11_1050_666 (
+    tree_id: nldhr_z11_1050_666_row,
+)
+grain (nldhr_z11_1050_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_666_v{data_version}.parquet`;
+
+key nldhr_z11_1050_667_row string;
+root datasource z11_1050_667 (
+    tree_id: nldhr_z11_1050_667_row,
+)
+grain (nldhr_z11_1050_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_667_v{data_version}.parquet`;
+
+key nldhr_z11_1050_668_row string;
+root datasource z11_1050_668 (
+    tree_id: nldhr_z11_1050_668_row,
+)
+grain (nldhr_z11_1050_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_668_v{data_version}.parquet`;
+
+key nldhr_z11_1051_666_row string;
+root datasource z11_1051_666 (
+    tree_id: nldhr_z11_1051_666_row,
+)
+grain (nldhr_z11_1051_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_666_v{data_version}.parquet`;
+
+key nldhr_z11_1051_667_row string;
+root datasource z11_1051_667 (
+    tree_id: nldhr_z11_1051_667_row,
+)
+grain (nldhr_z11_1051_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_667_v{data_version}.parquet`;
+
+key nldhr_z11_1051_668_row string;
+root datasource z11_1051_668 (
+    tree_id: nldhr_z11_1051_668_row,
+)
+grain (nldhr_z11_1051_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_668_v{data_version}.parquet`;
+
+key nldhr_z11_1052_666_row string;
+root datasource z11_1052_666 (
+    tree_id: nldhr_z11_1052_666_row,
+)
+grain (nldhr_z11_1052_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_666_v{data_version}.parquet`;
+
+key nldhr_z11_1052_667_row string;
+root datasource z11_1052_667 (
+    tree_id: nldhr_z11_1052_667_row,
+)
+grain (nldhr_z11_1052_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_667_v{data_version}.parquet`;
+
+key nldhr_z11_1052_668_row string;
+root datasource z11_1052_668 (
+    tree_id: nldhr_z11_1052_668_row,
+)
+grain (nldhr_z11_1052_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_668_v{data_version}.parquet`;
+
+partial datasource den_helder_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nldhr_published_data_updated_through: nldhr_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLDHR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldhr_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nldhr_tree_info_v{data_version}.parquet`
+where city = 'NLDHR'
+freshness by nldhr_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,141 @@
+# Charlotte's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit charlotte_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usclt_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usclt_tile_files (
+    data_updated_through: usclt_tiles_published_through
+)
+file `../tile_probe.py`('USCLT:z11_563_808,z11_563_809,z11_563_810,z11_563_811,z11_564_808,z11_564_809,z11_564_810,z11_564_811,z11_565_808,z11_565_809,z11_565_810,z11_565_811');
+
+root datasource usclt_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_808_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_809_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_810_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_811_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_808_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_809_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_810_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_811_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_808_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_809_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_810_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_811_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usclt_z11_563_808_row string;
+root datasource z11_563_808 (
+    tree_id: usclt_z11_563_808_row,
+)
+grain (usclt_z11_563_808_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_808_v{data_version}.parquet`;
+
+key usclt_z11_563_809_row string;
+root datasource z11_563_809 (
+    tree_id: usclt_z11_563_809_row,
+)
+grain (usclt_z11_563_809_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_809_v{data_version}.parquet`;
+
+key usclt_z11_563_810_row string;
+root datasource z11_563_810 (
+    tree_id: usclt_z11_563_810_row,
+)
+grain (usclt_z11_563_810_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_810_v{data_version}.parquet`;
+
+key usclt_z11_563_811_row string;
+root datasource z11_563_811 (
+    tree_id: usclt_z11_563_811_row,
+)
+grain (usclt_z11_563_811_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_563_811_v{data_version}.parquet`;
+
+key usclt_z11_564_808_row string;
+root datasource z11_564_808 (
+    tree_id: usclt_z11_564_808_row,
+)
+grain (usclt_z11_564_808_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_808_v{data_version}.parquet`;
+
+key usclt_z11_564_809_row string;
+root datasource z11_564_809 (
+    tree_id: usclt_z11_564_809_row,
+)
+grain (usclt_z11_564_809_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_809_v{data_version}.parquet`;
+
+key usclt_z11_564_810_row string;
+root datasource z11_564_810 (
+    tree_id: usclt_z11_564_810_row,
+)
+grain (usclt_z11_564_810_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_810_v{data_version}.parquet`;
+
+key usclt_z11_564_811_row string;
+root datasource z11_564_811 (
+    tree_id: usclt_z11_564_811_row,
+)
+grain (usclt_z11_564_811_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_564_811_v{data_version}.parquet`;
+
+key usclt_z11_565_808_row string;
+root datasource z11_565_808 (
+    tree_id: usclt_z11_565_808_row,
+)
+grain (usclt_z11_565_808_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_808_v{data_version}.parquet`;
+
+key usclt_z11_565_809_row string;
+root datasource z11_565_809 (
+    tree_id: usclt_z11_565_809_row,
+)
+grain (usclt_z11_565_809_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_809_v{data_version}.parquet`;
+
+key usclt_z11_565_810_row string;
+root datasource z11_565_810 (
+    tree_id: usclt_z11_565_810_row,
+)
+grain (usclt_z11_565_810_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_810_v{data_version}.parquet`;
+
+key usclt_z11_565_811_row string;
+root datasource z11_565_811 (
+    tree_id: usclt_z11_565_811_row,
+)
+grain (usclt_z11_565_811_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_811_v{data_version}.parquet`;
+
+partial datasource charlotte_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usclt_published_data_updated_through: usclt_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USCLT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usclt_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usclt_tree_info_v{data_version}.parquet`
+where city = 'USCLT'
+freshness by usclt_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

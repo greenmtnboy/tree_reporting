@@ -1,0 +1,141 @@
+# New Orleans's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit new_orleans_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usnol_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usnol_tile_files (
+    data_updated_through: usnol_tiles_published_through
+)
+file `../tile_probe.py`('USNOL:z11_511_843,z11_511_844,z11_511_845,z11_512_843,z11_512_844,z11_512_845,z11_513_843,z11_513_844,z11_513_845,z11_514_843,z11_514_844,z11_514_845');
+
+root datasource usnol_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_511_843_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_511_844_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_511_845_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_512_843_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_512_844_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_512_845_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_513_843_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_513_844_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_513_845_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_843_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_844_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_845_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usnol_z11_511_843_row string;
+root datasource z11_511_843 (
+    tree_id: usnol_z11_511_843_row,
+)
+grain (usnol_z11_511_843_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_511_843_v{data_version}.parquet`;
+
+key usnol_z11_511_844_row string;
+root datasource z11_511_844 (
+    tree_id: usnol_z11_511_844_row,
+)
+grain (usnol_z11_511_844_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_511_844_v{data_version}.parquet`;
+
+key usnol_z11_511_845_row string;
+root datasource z11_511_845 (
+    tree_id: usnol_z11_511_845_row,
+)
+grain (usnol_z11_511_845_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_511_845_v{data_version}.parquet`;
+
+key usnol_z11_512_843_row string;
+root datasource z11_512_843 (
+    tree_id: usnol_z11_512_843_row,
+)
+grain (usnol_z11_512_843_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_512_843_v{data_version}.parquet`;
+
+key usnol_z11_512_844_row string;
+root datasource z11_512_844 (
+    tree_id: usnol_z11_512_844_row,
+)
+grain (usnol_z11_512_844_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_512_844_v{data_version}.parquet`;
+
+key usnol_z11_512_845_row string;
+root datasource z11_512_845 (
+    tree_id: usnol_z11_512_845_row,
+)
+grain (usnol_z11_512_845_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_512_845_v{data_version}.parquet`;
+
+key usnol_z11_513_843_row string;
+root datasource z11_513_843 (
+    tree_id: usnol_z11_513_843_row,
+)
+grain (usnol_z11_513_843_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_513_843_v{data_version}.parquet`;
+
+key usnol_z11_513_844_row string;
+root datasource z11_513_844 (
+    tree_id: usnol_z11_513_844_row,
+)
+grain (usnol_z11_513_844_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_513_844_v{data_version}.parquet`;
+
+key usnol_z11_513_845_row string;
+root datasource z11_513_845 (
+    tree_id: usnol_z11_513_845_row,
+)
+grain (usnol_z11_513_845_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_513_845_v{data_version}.parquet`;
+
+key usnol_z11_514_843_row string;
+root datasource z11_514_843 (
+    tree_id: usnol_z11_514_843_row,
+)
+grain (usnol_z11_514_843_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_843_v{data_version}.parquet`;
+
+key usnol_z11_514_844_row string;
+root datasource z11_514_844 (
+    tree_id: usnol_z11_514_844_row,
+)
+grain (usnol_z11_514_844_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_844_v{data_version}.parquet`;
+
+key usnol_z11_514_845_row string;
+root datasource z11_514_845 (
+    tree_id: usnol_z11_514_845_row,
+)
+grain (usnol_z11_514_845_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_845_v{data_version}.parquet`;
+
+partial datasource new_orleans_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usnol_published_data_updated_through: usnol_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USNOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnol_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usnol_tree_info_v{data_version}.parquet`
+where city = 'USNOL'
+freshness by usnol_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

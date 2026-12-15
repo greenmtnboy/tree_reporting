@@ -74,12 +74,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource calgary_tree_info extends published_tree_info (
+partial datasource calgary_tree_source extends published_tree_info (
     data_source: cacal_source,
-    cacal_published_data_updated_through,
+    published_data_updated_through: cacal_published_data_updated_through,
 )
 complete where city = 'CACAL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cacal_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cacal_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cacal_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cacal_tree_source_v{data_version}.parquet`
 freshness by cacal_published_data_updated_through
 assert @source_kept(tree_id, cacal_source, 'CALGARY_OPENDATA', 0.75)
 assert @source_kept(tree_id, cacal_source, 'OSM_CACAL', 0.75);

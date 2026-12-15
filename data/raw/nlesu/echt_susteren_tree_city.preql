@@ -1,0 +1,93 @@
+# Echt-Susteren's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit echt_susteren_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlesu_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlesu_tile_files (
+    data_updated_through: nlesu_tiles_published_through
+)
+file `../tile_probe.py`('NLESU:z11_1056_684,z11_1056_685,z11_1057_684,z11_1057_685,z11_1058_684,z11_1058_685');
+
+root datasource nlesu_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_684_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_685_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_684_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_685_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_684_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_685_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlesu_z11_1056_684_row string;
+root datasource z11_1056_684 (
+    tree_id: nlesu_z11_1056_684_row,
+)
+grain (nlesu_z11_1056_684_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_684_v{data_version}.parquet`;
+
+key nlesu_z11_1056_685_row string;
+root datasource z11_1056_685 (
+    tree_id: nlesu_z11_1056_685_row,
+)
+grain (nlesu_z11_1056_685_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_685_v{data_version}.parquet`;
+
+key nlesu_z11_1057_684_row string;
+root datasource z11_1057_684 (
+    tree_id: nlesu_z11_1057_684_row,
+)
+grain (nlesu_z11_1057_684_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_684_v{data_version}.parquet`;
+
+key nlesu_z11_1057_685_row string;
+root datasource z11_1057_685 (
+    tree_id: nlesu_z11_1057_685_row,
+)
+grain (nlesu_z11_1057_685_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_685_v{data_version}.parquet`;
+
+key nlesu_z11_1058_684_row string;
+root datasource z11_1058_684 (
+    tree_id: nlesu_z11_1058_684_row,
+)
+grain (nlesu_z11_1058_684_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_684_v{data_version}.parquet`;
+
+key nlesu_z11_1058_685_row string;
+root datasource z11_1058_685 (
+    tree_id: nlesu_z11_1058_685_row,
+)
+grain (nlesu_z11_1058_685_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_685_v{data_version}.parquet`;
+
+partial datasource echt_susteren_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlesu_published_data_updated_through: nlesu_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLESU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlesu_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlesu_tree_info_v{data_version}.parquet`
+where city = 'NLESU'
+freshness by nlesu_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

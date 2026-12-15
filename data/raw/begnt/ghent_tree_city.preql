@@ -1,0 +1,93 @@
+# Ghent's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit ghent_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.begnt_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource begnt_tile_files (
+    data_updated_through: begnt_tiles_published_through
+)
+file `../tile_probe.py`('BEGNT:z11_1044_683,z11_1044_684,z11_1044_685,z11_1045_683,z11_1045_684,z11_1045_685');
+
+root datasource begnt_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1044_683_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1044_684_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1044_685_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_683_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_684_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_685_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key begnt_z11_1044_683_row string;
+root datasource z11_1044_683 (
+    tree_id: begnt_z11_1044_683_row,
+)
+grain (begnt_z11_1044_683_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1044_683_v{data_version}.parquet`;
+
+key begnt_z11_1044_684_row string;
+root datasource z11_1044_684 (
+    tree_id: begnt_z11_1044_684_row,
+)
+grain (begnt_z11_1044_684_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1044_684_v{data_version}.parquet`;
+
+key begnt_z11_1044_685_row string;
+root datasource z11_1044_685 (
+    tree_id: begnt_z11_1044_685_row,
+)
+grain (begnt_z11_1044_685_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1044_685_v{data_version}.parquet`;
+
+key begnt_z11_1045_683_row string;
+root datasource z11_1045_683 (
+    tree_id: begnt_z11_1045_683_row,
+)
+grain (begnt_z11_1045_683_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_683_v{data_version}.parquet`;
+
+key begnt_z11_1045_684_row string;
+root datasource z11_1045_684 (
+    tree_id: begnt_z11_1045_684_row,
+)
+grain (begnt_z11_1045_684_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_684_v{data_version}.parquet`;
+
+key begnt_z11_1045_685_row string;
+root datasource z11_1045_685 (
+    tree_id: begnt_z11_1045_685_row,
+)
+grain (begnt_z11_1045_685_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_685_v{data_version}.parquet`;
+
+partial datasource ghent_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    begnt_published_data_updated_through: begnt_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'BEGNT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/begnt_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/begnt_tree_info_v{data_version}.parquet`
+where city = 'BEGNT'
+freshness by begnt_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

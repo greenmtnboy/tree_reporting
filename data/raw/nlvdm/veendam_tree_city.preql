@@ -1,0 +1,77 @@
+# Veendam's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit veendam_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlvdm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlvdm_tile_files (
+    data_updated_through: nlvdm_tiles_published_through
+)
+file `../tile_probe.py`('NLVDM:z11_1062_665,z11_1062_666,z11_1063_665,z11_1063_666');
+
+root datasource nlvdm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_665_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_665_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_666_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlvdm_z11_1062_665_row string;
+root datasource z11_1062_665 (
+    tree_id: nlvdm_z11_1062_665_row,
+)
+grain (nlvdm_z11_1062_665_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_665_v{data_version}.parquet`;
+
+key nlvdm_z11_1062_666_row string;
+root datasource z11_1062_666 (
+    tree_id: nlvdm_z11_1062_666_row,
+)
+grain (nlvdm_z11_1062_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1062_666_v{data_version}.parquet`;
+
+key nlvdm_z11_1063_665_row string;
+root datasource z11_1063_665 (
+    tree_id: nlvdm_z11_1063_665_row,
+)
+grain (nlvdm_z11_1063_665_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_665_v{data_version}.parquet`;
+
+key nlvdm_z11_1063_666_row string;
+root datasource z11_1063_666 (
+    tree_id: nlvdm_z11_1063_666_row,
+)
+grain (nlvdm_z11_1063_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1063_666_v{data_version}.parquet`;
+
+partial datasource veendam_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlvdm_published_data_updated_through: nlvdm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLVDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlvdm_tree_info_v{data_version}.parquet`
+where city = 'NLVDM'
+freshness by nlvdm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -29,7 +29,6 @@ from shared.ingest import (  # noqa: E402
     MUNICIPAL_DATA_SOURCES,
     NOTABLE_DATA_SOURCES,
     OSM_DATA_SOURCES,
-    PREDICTED_DATA_SOURCES,
     SATELLITE_DATA_SOURCES,
     community_source_for,
 )
@@ -71,9 +70,9 @@ def parsed(path: Path):
 
 
 def published_target(code: str):
-    """A city's published tree target, named after its model file."""
+    """A city's source target (`{slug}_tree_source`, which the world tiles read)."""
     path = city_models()[code]
-    return parsed(path).datasources[path.stem]
+    return parsed(path).datasources[path.stem.removesuffix("_tree_info") + "_tree_source"]
 
 
 def raw_partitions(code: str) -> list:
@@ -119,8 +118,8 @@ def test_preql_enum_matches_python_picklist(code: str):
         expected.append(OSM_DATA_SOURCES[code])
     if code in SATELLITE_DATA_SOURCES:
         expected.append(SATELLITE_DATA_SOURCES[code])
-    if code in PREDICTED_DATA_SOURCES:
-        expected.append(PREDICTED_DATA_SOURCES[code])
+    # No PREDICTED_ value: predictions reach a city through the world tiles,
+    # never a source of its model (docs/WORLD_TILES.md).
     if code in NOTABLE_DATA_SOURCES:
         expected.append(NOTABLE_DATA_SOURCES[code])
     assert sorted(enum_values(city_models()[code])) == sorted(expected)

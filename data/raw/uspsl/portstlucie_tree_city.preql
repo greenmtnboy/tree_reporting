@@ -1,0 +1,117 @@
+# Port St. Lucie's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit portstlucie_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uspsl_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uspsl_tile_files (
+    data_updated_through: uspsl_tiles_published_through
+)
+file `../tile_probe.py`('USPSL:z11_565_861,z11_565_862,z11_565_863,z11_566_861,z11_566_862,z11_566_863,z11_567_861,z11_567_862,z11_567_863');
+
+root datasource uspsl_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_861_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_862_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_863_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_566_861_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_566_862_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_566_863_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_567_861_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_567_862_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_567_863_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uspsl_z11_565_861_row string;
+root datasource z11_565_861 (
+    tree_id: uspsl_z11_565_861_row,
+)
+grain (uspsl_z11_565_861_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_861_v{data_version}.parquet`;
+
+key uspsl_z11_565_862_row string;
+root datasource z11_565_862 (
+    tree_id: uspsl_z11_565_862_row,
+)
+grain (uspsl_z11_565_862_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_862_v{data_version}.parquet`;
+
+key uspsl_z11_565_863_row string;
+root datasource z11_565_863 (
+    tree_id: uspsl_z11_565_863_row,
+)
+grain (uspsl_z11_565_863_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_565_863_v{data_version}.parquet`;
+
+key uspsl_z11_566_861_row string;
+root datasource z11_566_861 (
+    tree_id: uspsl_z11_566_861_row,
+)
+grain (uspsl_z11_566_861_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_566_861_v{data_version}.parquet`;
+
+key uspsl_z11_566_862_row string;
+root datasource z11_566_862 (
+    tree_id: uspsl_z11_566_862_row,
+)
+grain (uspsl_z11_566_862_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_566_862_v{data_version}.parquet`;
+
+key uspsl_z11_566_863_row string;
+root datasource z11_566_863 (
+    tree_id: uspsl_z11_566_863_row,
+)
+grain (uspsl_z11_566_863_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_566_863_v{data_version}.parquet`;
+
+key uspsl_z11_567_861_row string;
+root datasource z11_567_861 (
+    tree_id: uspsl_z11_567_861_row,
+)
+grain (uspsl_z11_567_861_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_567_861_v{data_version}.parquet`;
+
+key uspsl_z11_567_862_row string;
+root datasource z11_567_862 (
+    tree_id: uspsl_z11_567_862_row,
+)
+grain (uspsl_z11_567_862_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_567_862_v{data_version}.parquet`;
+
+key uspsl_z11_567_863_row string;
+root datasource z11_567_863 (
+    tree_id: uspsl_z11_567_863_row,
+)
+grain (uspsl_z11_567_863_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_567_863_v{data_version}.parquet`;
+
+partial datasource portstlucie_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uspsl_published_data_updated_through: uspsl_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USPSL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspsl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uspsl_tree_info_v{data_version}.parquet`
+where city = 'USPSL'
+freshness by uspsl_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

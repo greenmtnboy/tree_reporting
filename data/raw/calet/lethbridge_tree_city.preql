@@ -1,0 +1,93 @@
+# Lethbridge's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit lethbridge_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.calet_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource calet_tile_files (
+    data_updated_through: calet_tiles_published_through
+)
+file `../tile_probe.py`('CALET:z11_381_696,z11_381_697,z11_381_698,z11_382_696,z11_382_697,z11_382_698');
+
+root datasource calet_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_381_696_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_381_697_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_381_698_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_382_696_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_382_697_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_382_698_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key calet_z11_381_696_row string;
+root datasource z11_381_696 (
+    tree_id: calet_z11_381_696_row,
+)
+grain (calet_z11_381_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_381_696_v{data_version}.parquet`;
+
+key calet_z11_381_697_row string;
+root datasource z11_381_697 (
+    tree_id: calet_z11_381_697_row,
+)
+grain (calet_z11_381_697_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_381_697_v{data_version}.parquet`;
+
+key calet_z11_381_698_row string;
+root datasource z11_381_698 (
+    tree_id: calet_z11_381_698_row,
+)
+grain (calet_z11_381_698_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_381_698_v{data_version}.parquet`;
+
+key calet_z11_382_696_row string;
+root datasource z11_382_696 (
+    tree_id: calet_z11_382_696_row,
+)
+grain (calet_z11_382_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_382_696_v{data_version}.parquet`;
+
+key calet_z11_382_697_row string;
+root datasource z11_382_697 (
+    tree_id: calet_z11_382_697_row,
+)
+grain (calet_z11_382_697_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_382_697_v{data_version}.parquet`;
+
+key calet_z11_382_698_row string;
+root datasource z11_382_698 (
+    tree_id: calet_z11_382_698_row,
+)
+grain (calet_z11_382_698_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_382_698_v{data_version}.parquet`;
+
+partial datasource lethbridge_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    calet_published_data_updated_through: calet_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CALET'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/calet_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/calet_tree_info_v{data_version}.parquet`
+where city = 'CALET'
+freshness by calet_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

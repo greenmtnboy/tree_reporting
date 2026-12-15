@@ -1,0 +1,77 @@
+# Lisbon's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit lisbon_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ptlis_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ptlis_tile_files (
+    data_updated_through: ptlis_tiles_published_through
+)
+file `../tile_probe.py`('PTLIS:z11_971_784,z11_971_785,z11_972_784,z11_972_785');
+
+root datasource ptlis_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_971_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_971_785_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_972_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_972_785_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ptlis_z11_971_784_row string;
+root datasource z11_971_784 (
+    tree_id: ptlis_z11_971_784_row,
+)
+grain (ptlis_z11_971_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_971_784_v{data_version}.parquet`;
+
+key ptlis_z11_971_785_row string;
+root datasource z11_971_785 (
+    tree_id: ptlis_z11_971_785_row,
+)
+grain (ptlis_z11_971_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_971_785_v{data_version}.parquet`;
+
+key ptlis_z11_972_784_row string;
+root datasource z11_972_784 (
+    tree_id: ptlis_z11_972_784_row,
+)
+grain (ptlis_z11_972_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_972_784_v{data_version}.parquet`;
+
+key ptlis_z11_972_785_row string;
+root datasource z11_972_785 (
+    tree_id: ptlis_z11_972_785_row,
+)
+grain (ptlis_z11_972_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_972_785_v{data_version}.parquet`;
+
+partial datasource lisbon_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ptlis_published_data_updated_through: ptlis_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'PTLIS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ptlis_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ptlis_tree_info_v{data_version}.parquet`
+where city = 'PTLIS'
+freshness by ptlis_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

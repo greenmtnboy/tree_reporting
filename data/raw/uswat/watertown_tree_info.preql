@@ -8,9 +8,9 @@ import ..tree_dedup;
 # its territory drawn by the town's real boundary (boundaries/uswat.json).
 # Its `data_source` label, its tree ids and its ingest are what they were.
 
-auto uswat_published_data_updated_through <- greatest(uswat_data_updated_through, uswat_community_data_updated_through, uswat_osm_data_updated_through, uswat_satellite_data_updated_through, uswat_predicted_data_updated_through);
+auto uswat_published_data_updated_through <- greatest(uswat_data_updated_through, uswat_community_data_updated_through, uswat_osm_data_updated_through, uswat_satellite_data_updated_through);
 
-key uswat_source enum<string>['WATERTOWN', 'COMMUNITY_USWAT', 'OSM_USWAT', 'SATELLITE_USWAT', 'PREDICTED_USWAT']; # originating dataset for the row
+key uswat_source enum<string>['WATERTOWN', 'COMMUNITY_USWAT', 'OSM_USWAT', 'SATELLITE_USWAT']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -34,13 +34,6 @@ root datasource uswat_satellite_update_time (
     uswat_satellite_data_updated_through: uswat_satellite_data_updated_through
 )
 file `../satellite_update_time.py`;
-
-# Bulk imagery predictions: the publication time of the staged file this town
-# reads, which is the Boston metro run's (PREDICTED_STAGED_WITH).
-root datasource uswat_predicted_update_time (
-    uswat_predicted_data_updated_through: uswat_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -89,21 +82,6 @@ file `../satellite_tree_info.py`
 where city = 'USWAT';
 
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py): the rows of the Boston metro run that fall
-# inside Watertown.  The weakest class in the shared merge: any tree another
-# source has absorbs the prediction and takes none of its values.  No
-# `source_kept` guard: a new run at a stricter threshold may rightly shed a
-# quarter of them.
-root partial datasource uswat_predicted_tree_info extends tree_partition (
-    data_source: uswat_source,
-    species: ?raw_species,
-)
-complete where city = 'USWAT' and uswat_source = 'PREDICTED_USWAT'
-file `../predicted_tree_info.py`
-where city = 'USWAT';
-
-
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
 # -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
 # by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
@@ -137,13 +115,13 @@ merge merged_longitude into longitude;
 # the canonical columns, the prune, and the guard that refuses a build which
 # lost a quarter of the city.  The two `@source_kept` lines are the same guard
 # per bulk source (`test_every_city_refuses_a_collapsed_build`).
-partial datasource watertown_tree_info extends published_tree_info (
+partial datasource watertown_tree_source extends published_tree_info (
     data_source: uswat_source,
     ?species,
-    uswat_published_data_updated_through,
+    published_data_updated_through: uswat_published_data_updated_through,
 )
 complete where city = 'USWAT'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswat_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswat_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswat_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswat_tree_source_v{data_version}.parquet`
 freshness by uswat_published_data_updated_through
 assert @source_kept(tree_id, uswat_source, 'WATERTOWN', 0.75)
 assert @source_kept(tree_id, uswat_source, 'OSM_USWAT', 0.75);

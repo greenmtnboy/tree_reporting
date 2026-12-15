@@ -1,0 +1,173 @@
+# New York City's published parquet: its trees in the 16 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit nyc_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usnyc_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usnyc_tile_files (
+    data_updated_through: usnyc_tiles_published_through
+)
+file `../tile_probe.py`('USNYC:z11_601_768,z11_601_769,z11_601_770,z11_601_771,z11_602_768,z11_602_769,z11_602_770,z11_602_771,z11_603_768,z11_603_769,z11_603_770,z11_603_771,z11_604_768,z11_604_769,z11_604_770,z11_604_771');
+
+root datasource usnyc_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_768_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_769_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_771_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_768_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_769_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_771_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_768_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_769_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_771_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_768_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_769_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_770_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_771_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usnyc_z11_601_768_row string;
+root datasource z11_601_768 (
+    tree_id: usnyc_z11_601_768_row,
+)
+grain (usnyc_z11_601_768_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_768_v{data_version}.parquet`;
+
+key usnyc_z11_601_769_row string;
+root datasource z11_601_769 (
+    tree_id: usnyc_z11_601_769_row,
+)
+grain (usnyc_z11_601_769_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_769_v{data_version}.parquet`;
+
+key usnyc_z11_601_770_row string;
+root datasource z11_601_770 (
+    tree_id: usnyc_z11_601_770_row,
+)
+grain (usnyc_z11_601_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_770_v{data_version}.parquet`;
+
+key usnyc_z11_601_771_row string;
+root datasource z11_601_771 (
+    tree_id: usnyc_z11_601_771_row,
+)
+grain (usnyc_z11_601_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_601_771_v{data_version}.parquet`;
+
+key usnyc_z11_602_768_row string;
+root datasource z11_602_768 (
+    tree_id: usnyc_z11_602_768_row,
+)
+grain (usnyc_z11_602_768_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_768_v{data_version}.parquet`;
+
+key usnyc_z11_602_769_row string;
+root datasource z11_602_769 (
+    tree_id: usnyc_z11_602_769_row,
+)
+grain (usnyc_z11_602_769_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_769_v{data_version}.parquet`;
+
+key usnyc_z11_602_770_row string;
+root datasource z11_602_770 (
+    tree_id: usnyc_z11_602_770_row,
+)
+grain (usnyc_z11_602_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_770_v{data_version}.parquet`;
+
+key usnyc_z11_602_771_row string;
+root datasource z11_602_771 (
+    tree_id: usnyc_z11_602_771_row,
+)
+grain (usnyc_z11_602_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_602_771_v{data_version}.parquet`;
+
+key usnyc_z11_603_768_row string;
+root datasource z11_603_768 (
+    tree_id: usnyc_z11_603_768_row,
+)
+grain (usnyc_z11_603_768_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_768_v{data_version}.parquet`;
+
+key usnyc_z11_603_769_row string;
+root datasource z11_603_769 (
+    tree_id: usnyc_z11_603_769_row,
+)
+grain (usnyc_z11_603_769_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_769_v{data_version}.parquet`;
+
+key usnyc_z11_603_770_row string;
+root datasource z11_603_770 (
+    tree_id: usnyc_z11_603_770_row,
+)
+grain (usnyc_z11_603_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_770_v{data_version}.parquet`;
+
+key usnyc_z11_603_771_row string;
+root datasource z11_603_771 (
+    tree_id: usnyc_z11_603_771_row,
+)
+grain (usnyc_z11_603_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_603_771_v{data_version}.parquet`;
+
+key usnyc_z11_604_768_row string;
+root datasource z11_604_768 (
+    tree_id: usnyc_z11_604_768_row,
+)
+grain (usnyc_z11_604_768_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_768_v{data_version}.parquet`;
+
+key usnyc_z11_604_769_row string;
+root datasource z11_604_769 (
+    tree_id: usnyc_z11_604_769_row,
+)
+grain (usnyc_z11_604_769_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_769_v{data_version}.parquet`;
+
+key usnyc_z11_604_770_row string;
+root datasource z11_604_770 (
+    tree_id: usnyc_z11_604_770_row,
+)
+grain (usnyc_z11_604_770_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_770_v{data_version}.parquet`;
+
+key usnyc_z11_604_771_row string;
+root datasource z11_604_771 (
+    tree_id: usnyc_z11_604_771_row,
+)
+grain (usnyc_z11_604_771_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_604_771_v{data_version}.parquet`;
+
+partial datasource nyc_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usnyc_published_data_updated_through: usnyc_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USNYC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnyc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usnyc_tree_info_v{data_version}.parquet`
+where city = 'USNYC'
+freshness by usnyc_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

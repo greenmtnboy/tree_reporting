@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource zaanstad_tree_info extends published_tree_info (
+partial datasource zaanstad_tree_source extends published_tree_info (
     data_source: nlzst_source,
     ?species,
-    nlzst_published_data_updated_through,
+    published_data_updated_through: nlzst_published_data_updated_through,
 )
 complete where city = 'NLZST'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzst_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzst_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzst_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzst_tree_source_v{data_version}.parquet`
 freshness by nlzst_published_data_updated_through
 assert @source_kept(tree_id, nlzst_source, 'OSM_NLZST', 0.75);

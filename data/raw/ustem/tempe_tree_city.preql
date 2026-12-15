@@ -1,0 +1,77 @@
+# Tempe's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit tempe_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ustem_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ustem_tile_files (
+    data_updated_through: ustem_tiles_published_through
+)
+file `../tile_probe.py`('USTEM:z11_386_821,z11_386_822,z11_387_821,z11_387_822');
+
+root datasource ustem_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_386_821_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_386_822_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_821_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_822_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ustem_z11_386_821_row string;
+root datasource z11_386_821 (
+    tree_id: ustem_z11_386_821_row,
+)
+grain (ustem_z11_386_821_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_386_821_v{data_version}.parquet`;
+
+key ustem_z11_386_822_row string;
+root datasource z11_386_822 (
+    tree_id: ustem_z11_386_822_row,
+)
+grain (ustem_z11_386_822_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_386_822_v{data_version}.parquet`;
+
+key ustem_z11_387_821_row string;
+root datasource z11_387_821 (
+    tree_id: ustem_z11_387_821_row,
+)
+grain (ustem_z11_387_821_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_821_v{data_version}.parquet`;
+
+key ustem_z11_387_822_row string;
+root datasource z11_387_822 (
+    tree_id: ustem_z11_387_822_row,
+)
+grain (ustem_z11_387_822_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_822_v{data_version}.parquet`;
+
+partial datasource tempe_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ustem_published_data_updated_through: ustem_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USTEM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustem_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ustem_tree_info_v{data_version}.parquet`
+where city = 'USTEM'
+freshness by ustem_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

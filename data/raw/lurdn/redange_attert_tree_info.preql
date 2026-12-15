@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource redange_attert_tree_info extends published_tree_info (
+partial datasource redange_attert_tree_source extends published_tree_info (
     data_source: lurdn_source,
     ?species,
-    lurdn_published_data_updated_through,
+    published_data_updated_through: lurdn_published_data_updated_through,
 )
 complete where city = 'LURDN'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurdn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lurdn_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurdn_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lurdn_tree_source_v{data_version}.parquet`
 freshness by lurdn_published_data_updated_through
 assert @source_kept(tree_id, lurdn_source, 'OSM_LURDN', 0.75);

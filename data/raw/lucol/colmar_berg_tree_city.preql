@@ -1,0 +1,53 @@
+# Colmar-Berg's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit colmar_berg_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.lucol_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource lucol_tile_files (
+    data_updated_through: lucol_tiles_published_through
+)
+file `../tile_probe.py`('LUCOL:z11_1058_696');
+
+root datasource lucol_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_696_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key lucol_z11_1058_696_row string;
+root datasource z11_1058_696 (
+    tree_id: lucol_z11_1058_696_row,
+)
+grain (lucol_z11_1058_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_696_v{data_version}.parquet`;
+
+partial datasource colmar_berg_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    lucol_published_data_updated_through: lucol_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'LUCOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucol_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lucol_tree_info_v{data_version}.parquet`
+where city = 'LUCOL'
+freshness by lucol_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

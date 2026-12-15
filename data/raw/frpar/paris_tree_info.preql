@@ -24,8 +24,6 @@ root datasource frpar_community_update_time (
 file `../community_update_time.py`;
 
 
-
-
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource frpar_osm_update_time (
@@ -63,7 +61,6 @@ file `../community_tree_info.py`
 where city = 'FRPAR';
 
 
-
 # --- Cross-source dedup and attribute merge --------------------------------
 #
 # Shared: ../tree_dedup.preql groups the three partitions into one cluster per
@@ -81,12 +78,12 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource paris_tree_info extends published_tree_info (
+partial datasource paris_tree_source extends published_tree_info (
     data_source: frpar_source,
-    frpar_published_data_updated_through,
+    published_data_updated_through: frpar_published_data_updated_through,
 )
 complete where city = 'FRPAR'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/frpar_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/frpar_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/frpar_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/frpar_tree_source_v{data_version}.parquet`
 freshness by frpar_published_data_updated_through
 assert @source_kept(tree_id, frpar_source, 'PARIS_OPENDATA', 0.75)
 assert @source_kept(tree_id, frpar_source, 'OSM_FRPAR', 0.75);

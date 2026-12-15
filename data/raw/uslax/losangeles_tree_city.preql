@@ -1,0 +1,237 @@
+# Los Angeles's published parquet: its trees in the 24 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit losangeles_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uslax_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uslax_tile_files (
+    data_updated_through: uslax_tiles_published_through
+)
+file `../tile_probe.py`('USLAX:z11_348_815,z11_348_816,z11_348_817,z11_348_818,z11_348_819,z11_348_820,z11_349_815,z11_349_816,z11_349_817,z11_349_818,z11_349_819,z11_349_820,z11_350_815,z11_350_816,z11_350_817,z11_350_818,z11_350_819,z11_350_820,z11_351_815,z11_351_816,z11_351_817,z11_351_818,z11_351_819,z11_351_820');
+
+root datasource uslax_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_815_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_816_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_817_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_818_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_819_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_820_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_815_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_816_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_817_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_818_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_819_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_820_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_815_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_816_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_817_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_818_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_819_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_820_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_815_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_816_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_817_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_818_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_819_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_820_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uslax_z11_348_815_row string;
+root datasource z11_348_815 (
+    tree_id: uslax_z11_348_815_row,
+)
+grain (uslax_z11_348_815_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_815_v{data_version}.parquet`;
+
+key uslax_z11_348_816_row string;
+root datasource z11_348_816 (
+    tree_id: uslax_z11_348_816_row,
+)
+grain (uslax_z11_348_816_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_816_v{data_version}.parquet`;
+
+key uslax_z11_348_817_row string;
+root datasource z11_348_817 (
+    tree_id: uslax_z11_348_817_row,
+)
+grain (uslax_z11_348_817_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_817_v{data_version}.parquet`;
+
+key uslax_z11_348_818_row string;
+root datasource z11_348_818 (
+    tree_id: uslax_z11_348_818_row,
+)
+grain (uslax_z11_348_818_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_818_v{data_version}.parquet`;
+
+key uslax_z11_348_819_row string;
+root datasource z11_348_819 (
+    tree_id: uslax_z11_348_819_row,
+)
+grain (uslax_z11_348_819_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_819_v{data_version}.parquet`;
+
+key uslax_z11_348_820_row string;
+root datasource z11_348_820 (
+    tree_id: uslax_z11_348_820_row,
+)
+grain (uslax_z11_348_820_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_348_820_v{data_version}.parquet`;
+
+key uslax_z11_349_815_row string;
+root datasource z11_349_815 (
+    tree_id: uslax_z11_349_815_row,
+)
+grain (uslax_z11_349_815_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_815_v{data_version}.parquet`;
+
+key uslax_z11_349_816_row string;
+root datasource z11_349_816 (
+    tree_id: uslax_z11_349_816_row,
+)
+grain (uslax_z11_349_816_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_816_v{data_version}.parquet`;
+
+key uslax_z11_349_817_row string;
+root datasource z11_349_817 (
+    tree_id: uslax_z11_349_817_row,
+)
+grain (uslax_z11_349_817_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_817_v{data_version}.parquet`;
+
+key uslax_z11_349_818_row string;
+root datasource z11_349_818 (
+    tree_id: uslax_z11_349_818_row,
+)
+grain (uslax_z11_349_818_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_818_v{data_version}.parquet`;
+
+key uslax_z11_349_819_row string;
+root datasource z11_349_819 (
+    tree_id: uslax_z11_349_819_row,
+)
+grain (uslax_z11_349_819_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_819_v{data_version}.parquet`;
+
+key uslax_z11_349_820_row string;
+root datasource z11_349_820 (
+    tree_id: uslax_z11_349_820_row,
+)
+grain (uslax_z11_349_820_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_820_v{data_version}.parquet`;
+
+key uslax_z11_350_815_row string;
+root datasource z11_350_815 (
+    tree_id: uslax_z11_350_815_row,
+)
+grain (uslax_z11_350_815_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_815_v{data_version}.parquet`;
+
+key uslax_z11_350_816_row string;
+root datasource z11_350_816 (
+    tree_id: uslax_z11_350_816_row,
+)
+grain (uslax_z11_350_816_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_816_v{data_version}.parquet`;
+
+key uslax_z11_350_817_row string;
+root datasource z11_350_817 (
+    tree_id: uslax_z11_350_817_row,
+)
+grain (uslax_z11_350_817_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_817_v{data_version}.parquet`;
+
+key uslax_z11_350_818_row string;
+root datasource z11_350_818 (
+    tree_id: uslax_z11_350_818_row,
+)
+grain (uslax_z11_350_818_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_818_v{data_version}.parquet`;
+
+key uslax_z11_350_819_row string;
+root datasource z11_350_819 (
+    tree_id: uslax_z11_350_819_row,
+)
+grain (uslax_z11_350_819_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_819_v{data_version}.parquet`;
+
+key uslax_z11_350_820_row string;
+root datasource z11_350_820 (
+    tree_id: uslax_z11_350_820_row,
+)
+grain (uslax_z11_350_820_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_820_v{data_version}.parquet`;
+
+key uslax_z11_351_815_row string;
+root datasource z11_351_815 (
+    tree_id: uslax_z11_351_815_row,
+)
+grain (uslax_z11_351_815_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_815_v{data_version}.parquet`;
+
+key uslax_z11_351_816_row string;
+root datasource z11_351_816 (
+    tree_id: uslax_z11_351_816_row,
+)
+grain (uslax_z11_351_816_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_816_v{data_version}.parquet`;
+
+key uslax_z11_351_817_row string;
+root datasource z11_351_817 (
+    tree_id: uslax_z11_351_817_row,
+)
+grain (uslax_z11_351_817_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_817_v{data_version}.parquet`;
+
+key uslax_z11_351_818_row string;
+root datasource z11_351_818 (
+    tree_id: uslax_z11_351_818_row,
+)
+grain (uslax_z11_351_818_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_818_v{data_version}.parquet`;
+
+key uslax_z11_351_819_row string;
+root datasource z11_351_819 (
+    tree_id: uslax_z11_351_819_row,
+)
+grain (uslax_z11_351_819_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_819_v{data_version}.parquet`;
+
+key uslax_z11_351_820_row string;
+root datasource z11_351_820 (
+    tree_id: uslax_z11_351_820_row,
+)
+grain (uslax_z11_351_820_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_351_820_v{data_version}.parquet`;
+
+partial datasource losangeles_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uslax_published_data_updated_through: uslax_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USLAX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslax_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslax_tree_info_v{data_version}.parquet`
+where city = 'USLAX'
+freshness by uslax_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,141 @@
+# Toulouse's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit toulouse_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.frtls_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource frtls_tile_files (
+    data_updated_through: frtls_tiles_published_through
+)
+file `../tile_probe.py`('FRTLS:z11_1030_746,z11_1030_747,z11_1030_748,z11_1031_746,z11_1031_747,z11_1031_748,z11_1032_746,z11_1032_747,z11_1032_748,z11_1033_746,z11_1033_747,z11_1033_748');
+
+root datasource frtls_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1030_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1030_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1030_748_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1031_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1031_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1031_748_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_748_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1033_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1033_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1033_748_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key frtls_z11_1030_746_row string;
+root datasource z11_1030_746 (
+    tree_id: frtls_z11_1030_746_row,
+)
+grain (frtls_z11_1030_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1030_746_v{data_version}.parquet`;
+
+key frtls_z11_1030_747_row string;
+root datasource z11_1030_747 (
+    tree_id: frtls_z11_1030_747_row,
+)
+grain (frtls_z11_1030_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1030_747_v{data_version}.parquet`;
+
+key frtls_z11_1030_748_row string;
+root datasource z11_1030_748 (
+    tree_id: frtls_z11_1030_748_row,
+)
+grain (frtls_z11_1030_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1030_748_v{data_version}.parquet`;
+
+key frtls_z11_1031_746_row string;
+root datasource z11_1031_746 (
+    tree_id: frtls_z11_1031_746_row,
+)
+grain (frtls_z11_1031_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1031_746_v{data_version}.parquet`;
+
+key frtls_z11_1031_747_row string;
+root datasource z11_1031_747 (
+    tree_id: frtls_z11_1031_747_row,
+)
+grain (frtls_z11_1031_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1031_747_v{data_version}.parquet`;
+
+key frtls_z11_1031_748_row string;
+root datasource z11_1031_748 (
+    tree_id: frtls_z11_1031_748_row,
+)
+grain (frtls_z11_1031_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1031_748_v{data_version}.parquet`;
+
+key frtls_z11_1032_746_row string;
+root datasource z11_1032_746 (
+    tree_id: frtls_z11_1032_746_row,
+)
+grain (frtls_z11_1032_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_746_v{data_version}.parquet`;
+
+key frtls_z11_1032_747_row string;
+root datasource z11_1032_747 (
+    tree_id: frtls_z11_1032_747_row,
+)
+grain (frtls_z11_1032_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_747_v{data_version}.parquet`;
+
+key frtls_z11_1032_748_row string;
+root datasource z11_1032_748 (
+    tree_id: frtls_z11_1032_748_row,
+)
+grain (frtls_z11_1032_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_748_v{data_version}.parquet`;
+
+key frtls_z11_1033_746_row string;
+root datasource z11_1033_746 (
+    tree_id: frtls_z11_1033_746_row,
+)
+grain (frtls_z11_1033_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1033_746_v{data_version}.parquet`;
+
+key frtls_z11_1033_747_row string;
+root datasource z11_1033_747 (
+    tree_id: frtls_z11_1033_747_row,
+)
+grain (frtls_z11_1033_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1033_747_v{data_version}.parquet`;
+
+key frtls_z11_1033_748_row string;
+root datasource z11_1033_748 (
+    tree_id: frtls_z11_1033_748_row,
+)
+grain (frtls_z11_1033_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1033_748_v{data_version}.parquet`;
+
+partial datasource toulouse_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    frtls_published_data_updated_through: frtls_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'FRTLS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/frtls_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/frtls_tree_info_v{data_version}.parquet`
+where city = 'FRTLS'
+freshness by frtls_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

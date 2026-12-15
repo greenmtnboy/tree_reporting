@@ -1,0 +1,77 @@
+# Evanston's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit evanston_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usevn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usevn_tile_files (
+    data_updated_through: usevn_tiles_published_through
+)
+file `../tile_probe.py`('USEVN:z11_524_759,z11_524_760,z11_525_759,z11_525_760');
+
+root datasource usevn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_759_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_760_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_525_759_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_525_760_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usevn_z11_524_759_row string;
+root datasource z11_524_759 (
+    tree_id: usevn_z11_524_759_row,
+)
+grain (usevn_z11_524_759_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_759_v{data_version}.parquet`;
+
+key usevn_z11_524_760_row string;
+root datasource z11_524_760 (
+    tree_id: usevn_z11_524_760_row,
+)
+grain (usevn_z11_524_760_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_760_v{data_version}.parquet`;
+
+key usevn_z11_525_759_row string;
+root datasource z11_525_759 (
+    tree_id: usevn_z11_525_759_row,
+)
+grain (usevn_z11_525_759_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_525_759_v{data_version}.parquet`;
+
+key usevn_z11_525_760_row string;
+root datasource z11_525_760 (
+    tree_id: usevn_z11_525_760_row,
+)
+grain (usevn_z11_525_760_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_525_760_v{data_version}.parquet`;
+
+partial datasource evanston_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usevn_published_data_updated_through: usevn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USEVN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usevn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usevn_tree_info_v{data_version}.parquet`
+where city = 'USEVN'
+freshness by usevn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

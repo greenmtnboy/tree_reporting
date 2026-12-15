@@ -84,12 +84,12 @@ merge merged_longitude into longitude;
 # lost a quarter of the city.  The two `@source_kept` lines are the same guard
 # per bulk source; add one for every municipal or OSM label in the enum
 # (`test_every_city_refuses_a_collapsed_build`).
-partial datasource zoetermeer_tree_info extends published_tree_info (
+partial datasource zoetermeer_tree_source extends published_tree_info (
     data_source: nlztm_source,
-    nlztm_published_data_updated_through,
+    published_data_updated_through: nlztm_published_data_updated_through,
 )
 complete where city = 'NLZTM'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlztm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlztm_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlztm_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlztm_tree_source_v{data_version}.parquet`
 freshness by nlztm_published_data_updated_through
 assert @source_kept(tree_id, nlztm_source, 'ZOETERMEER_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlztm_source, 'OSM_NLZTM', 0.75);

@@ -211,15 +211,17 @@ merge merged_longitude into longitude;
 
 # The published target extends ../tree_dedup.preql's `published_tree_info`:
 # the canonical columns, the prune, and the guard that refuses a build which
-# lost a quarter of the city.  The two `@source_kept` lines are the same guard
+# lost a quarter of the city.  It is the city's sources only: the world tiles
+# add predictions and heights and publish {lc}_tree_info_v2 from it
+# (docs/WORLD_TILES.md; tools/sync_tiles.py writes {slug}_tree_city.preql).  The two `@source_kept` lines are the same guard
 # per bulk source; add one for every municipal or OSM label in the enum
 # (`test_every_city_refuses_a_collapsed_build`).
-partial datasource {slug}_tree_info extends published_tree_info (
+partial datasource {slug}_tree_source extends published_tree_info (
     data_source: {lc}_source,
-    {lc}_published_data_updated_through,
+    published_data_updated_through: {lc}_published_data_updated_through,
 )
 complete where city = '{code}'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/{lc}_tree_info_v{{data_version}}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/{lc}_tree_info_v{{data_version}}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/{lc}_tree_source_v{{data_version}}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/{lc}_tree_source_v{{data_version}}.parquet`
 freshness by {lc}_published_data_updated_through
 assert @source_kept(tree_id, {lc}_source, '{source}', 0.75)
 assert @source_kept(tree_id, {lc}_source, 'OSM_{code}', 0.75);

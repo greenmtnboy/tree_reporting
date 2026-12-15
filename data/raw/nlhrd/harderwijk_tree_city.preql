@@ -1,0 +1,77 @@
+# Harderwijk's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit harderwijk_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlhrd_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlhrd_tile_files (
+    data_updated_through: nlhrd_tiles_published_through
+)
+file `../tile_probe.py`('NLHRD:z11_1055_672,z11_1055_673,z11_1056_672,z11_1056_673');
+
+root datasource nlhrd_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_672_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_673_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_672_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_673_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlhrd_z11_1055_672_row string;
+root datasource z11_1055_672 (
+    tree_id: nlhrd_z11_1055_672_row,
+)
+grain (nlhrd_z11_1055_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_672_v{data_version}.parquet`;
+
+key nlhrd_z11_1055_673_row string;
+root datasource z11_1055_673 (
+    tree_id: nlhrd_z11_1055_673_row,
+)
+grain (nlhrd_z11_1055_673_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_673_v{data_version}.parquet`;
+
+key nlhrd_z11_1056_672_row string;
+root datasource z11_1056_672 (
+    tree_id: nlhrd_z11_1056_672_row,
+)
+grain (nlhrd_z11_1056_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_672_v{data_version}.parquet`;
+
+key nlhrd_z11_1056_673_row string;
+root datasource z11_1056_673 (
+    tree_id: nlhrd_z11_1056_673_row,
+)
+grain (nlhrd_z11_1056_673_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_673_v{data_version}.parquet`;
+
+partial datasource harderwijk_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlhrd_published_data_updated_through: nlhrd_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLHRD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrd_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhrd_tree_info_v{data_version}.parquet`
+where city = 'NLHRD'
+freshness by nlhrd_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

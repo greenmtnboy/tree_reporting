@@ -293,11 +293,11 @@ def test_assemble_refuses_tiles_predicted_in_context_and_alone(tmp_path):
         bulk_predict.main(["assemble", "--out", str(tmp_path / "out"), "--threshold", "0.35"])
 
 
-def test_the_staged_contract_is_the_ingest_contract():
-    """data/raw/predicted_tree_info.py documents the columns it reads."""
-    ingest = (Path(__file__).resolve().parents[2] / "data" / "raw" / "predicted_tree_info.py").read_text(encoding="utf-8")
+def test_the_staged_contract_is_what_a_tile_reads():
+    """data/raw/shared/tile_build.py documents the columns it reads."""
+    reader = (Path(__file__).resolve().parents[2] / "data" / "raw" / "shared" / "tile_build.py").read_text(encoding="utf-8")
     for column in STAGED_COLUMNS:
-        assert f"    {column} " in ingest, column
+        assert f"    {column} " in reader, column
 
 
 def test_boston_merge_cell_is_ten_metres():
@@ -372,22 +372,32 @@ def test_a_run_bundle_holds_what_predict_loads_and_one_checkpoint(tmp_path):
 
 
 def _staged(tmp_path: Path) -> Path:
-    (tmp_path / "plan.json").write_text(json.dumps({"city": "USBOS"}), encoding="utf-8")
-    (tmp_path / "usbos_predicted_staging.parquet").write_bytes(b"PAR1")
+    """An assembled run of one plan tile, two rows in it."""
+    (tmp_path / "plan.json").write_text(json.dumps({"city": "USBOS", "epsg": EPSG, "tileM": TILE_M}), encoding="utf-8")
+    rows = [base_row("pred-a", *tile_lonlat(I0, J0, 0.3, 0.3)), base_row("pred-b", *tile_lonlat(I0, J0, 0.7, 0.7))]
+    pq.write_table(base_table(rows), tmp_path / "usbos_predicted_staging.parquet")
+    (tmp_path / "coverage.json").write_text(json.dumps(
+        {"epsg": EPSG, "tileM": TILE_M, "seamRadiusM": 2.0, "tiles": [[I0, J0]]}), encoding="utf-8")
     return tmp_path
 
 
-def test_upload_freezes_confirmed_predictions_before_replacing_the_staged_file(tmp_path, monkeypatch):
+def _no_published_tiles(monkeypatch):
+    monkeypatch.setattr(bulk_predict, "published_tile", lambda name, work: bulk_predict.staged_table([]))
+
+
+def test_upload_freezes_confirmed_predictions_before_staging_the_tiles(tmp_path, monkeypatch):
     calls: list[tuple] = []
+    _no_published_tiles(monkeypatch)
     monkeypatch.setattr(bulk_predict, "freeze_confirmed", lambda reviewer: calls.append(("freeze", reviewer)) or {"frozenNow": 2})
     monkeypatch.setattr(bulk_predict, "_gcloud", lambda *args: calls.append(("gcloud", *args)))
 
-    assert bulk_predict.main(["upload", "--out", str(_staged(tmp_path))]) == 0
+    assert bulk_predict.main(["upload", "--out", str(_staged(tmp_path)), "--masks", "none"]) == 0
 
+    (tile,) = json.loads((tmp_path / "world-tiles.json").read_text())
     assert calls == [
         ("freeze", bulk_predict.DEFAULT_REVIEWER),
-        ("gcloud", "cp", str(tmp_path / "usbos_predicted_staging.parquet"),
-         f"{bulk_predict.DEFAULT_STAGING}/usbos_predicted_staging.parquet"),
+        ("gcloud", "cp", str(tmp_path / "world-tiles" / f"{tile}_predicted_staging.parquet"),
+         f"{bulk_predict.DEFAULT_STAGING}/"),
     ]
 
 
@@ -395,14 +405,66 @@ def test_upload_refuses_when_the_reviewer_cannot_freeze(tmp_path, monkeypatch):
     def unreachable(reviewer):
         raise bulk_predict.urllib.error.URLError("connection refused")
     uploads: list[tuple] = []
+    _no_published_tiles(monkeypatch)
     monkeypatch.setattr(bulk_predict, "freeze_confirmed", unreachable)
     monkeypatch.setattr(bulk_predict, "_gcloud", lambda *args: uploads.append(args))
 
-    assert bulk_predict.main(["upload", "--out", str(_staged(tmp_path))]) == 1
+    assert bulk_predict.main(["upload", "--out", str(_staged(tmp_path)), "--masks", "none"]) == 1
     assert uploads == []
 
-    assert bulk_predict.main(["upload", "--out", str(tmp_path), "--no-freeze"]) == 0
+    assert bulk_predict.main(["upload", "--out", str(tmp_path), "--no-freeze", "--masks", "none"]) == 0
     assert len(uploads) == 1
+
+
+def test_upload_needs_the_runs_coverage(tmp_path, monkeypatch):
+    _no_published_tiles(monkeypatch)
+    (_staged(tmp_path) / "coverage.json").unlink()
+    with pytest.raises(SystemExit, match="coverage.json"):
+        bulk_predict.main(["upload", "--out", str(tmp_path), "--dry-run"])
+
+
+def test_world_tiles_are_z11_web_mercator():
+    # tile.openstreetmap.org/11/619/757 holds Boston Common.
+    assert bulk_predict.world_tiles([42.355], [-71.066]).tolist() == ["z11_619_757"]
+
+
+def test_a_run_patches_each_world_tile_it_touches(tmp_path):
+    """Each tile keeps its published rows off the run's ground, and the run's
+    rows replace them on it; rows of the run outside its coverage (an older
+    run patched into the staged file) are not staged again."""
+    inside = base_row("pred-in", *tile_lonlat(I0, J0, 0.2, 0.2))
+    beside = base_row("pred-beside", *tile_lonlat(I0 + 3, J0))
+    new = {**base_row("pred-new", *tile_lonlat(I0, J0, 0.5, 0.5)), "run_id": "new"}
+    stray = base_row("pred-stray", *tile_lonlat(I0 + 6, J0))
+    (tile,) = bulk_predict.world_tiles([new["latitude"]], [new["longitude"]]).tolist()
+    published = {tile: base_table([inside, beside])}
+    coverage = {"epsg": EPSG, "tileM": TILE_M, "seamRadiusM": 2.0, "tiles": {(I0, J0)}}
+
+    counts = bulk_predict.stage_world_tiles(
+        base_table([new, stray]), coverage, [], tmp_path,
+        base=lambda name, work: published.get(name, bulk_predict.staged_table([])),
+    )
+    assert counts[tile] == {"published": 2, "replaced": 1, "new": 1, "rows": 2}
+    rows = pq.read_table(tmp_path / f"{tile}_predicted_staging.parquet").to_pylist()
+    assert sorted(r["run_id"] for r in rows) == ["new", "old"]
+    assert all(r["tree_id"] == prediction_id(r["run_id"], r["imagery_version"], r["latitude"], r["longitude"])
+               for r in rows)
+    assert all(bulk_predict.world_tiles([r["latitude"]], [r["longitude"]]).tolist() == [tile] for r in rows)
+
+
+def test_a_tile_masks_the_published_rows_it_keeps(tmp_path):
+    far = tile_lonlat(I0 + 3, J0)
+    keep = tile_lonlat(I0 + 3, J0 + 3)
+    new = {**base_row("pred-new", *tile_lonlat(I0, J0, 0.5, 0.5)), "run_id": "new"}
+    (tile,) = bulk_predict.world_tiles([new["latitude"]], [new["longitude"]]).tolist()
+    published = base_table([base_row("pred-far", *far), base_row("pred-keep", *keep)])
+    masks = bulk_predict.load_masks(_square_mask(tmp_path / "masks", *far, half=0.0002))
+    coverage = {"epsg": EPSG, "tileM": TILE_M, "tiles": {(I0, J0)}}
+    counts = bulk_predict.stage_world_tiles(base_table([new]), coverage, masks, tmp_path / "w",
+                                            base=lambda name, work: published)
+    rows = pq.read_table(tmp_path / "w" / f"{tile}_predicted_staging.parquet").to_pylist()
+    assert sorted((r["latitude"], r["longitude"]) for r in rows if r["run_id"] == "old") == [keep]
+    assert counts[tile]["rows"] == 2
 
 
 # ---------------------------------------------------------------------------
@@ -545,24 +607,17 @@ def test_a_crown_on_the_patch_edge_is_kept_once_with_the_higher_score():
     assert stats["edgeBaseDropped"] == 1
 
 
-def test_assemble_patches_onto_a_base_file(tmp_path):
+def test_assemble_records_the_ground_the_run_covered(tmp_path):
     out = tmp_path / "out"
     (out / "tiles").mkdir(parents=True)
     (out / "plan.json").write_text(json.dumps({"city": "USBOS", "run": "run-v19", "epsg": EPSG, "tileM": TILE_M}))
     lat, lon = tile_lonlat(I0, J0)
     record = {"status": "ok", "context": True, **bundle(predictions=[prediction("n", lat, lon, 0.5)], run="run-v19")}
     (out / "tiles" / f"{I0}_{J0}.json").write_text(json.dumps(record))
-    base = tmp_path / "base.parquet"
-    pq.write_table(base_table([base_row("pred-in", *tile_lonlat(I0, J0, 0.2, 0.2)),
-                               base_row("pred-far", *tile_lonlat(I0 + 9, J0))]), base)
-    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--patch-onto", str(base)]) == 0
-    rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
-    assert sorted(r["run_id"] for r in rows) == ["old", "run-v19"]
-    # The base's rows are re-minted with this run's: one id format per file.
-    assert all(r["tree_id"] == prediction_id(r["run_id"], r["imagery_version"], r["latitude"], r["longitude"])
-               for r in rows)
-    assert (out / "patch-base.parquet").exists()
-    assert json.loads((out / "patch.json").read_text())["replaced"] == 1
+    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--masks", "none"]) == 0
+    assert len(pq.read_table(out / "usbos_predicted_staging.parquet")) == 1
+    coverage = json.loads((out / "coverage.json").read_text())
+    assert coverage == {"epsg": EPSG, "tileM": TILE_M, "seamRadiusM": 2.0, "tiles": [[I0, J0]]}
 
 
 def test_a_city_trained_on_named_flights_takes_its_own_cohort_and_config(tmp_path):
@@ -788,15 +843,14 @@ def test_a_plan_records_its_margin_and_refuses_one_that_tiles_nothing_small(tmp_
         bulk_predict.main([*base, "--out", str(tmp_path / "c"), "--margin", "100"])
 
 
-def test_a_city_stages_the_towns_carved_out_of_it(tmp_path):
-    from tree_predictions.point_predict import staged_family
+def test_a_run_keeps_the_ground_of_every_predicting_city(tmp_path):
+    from tree_predictions.point_predict import predicted_cities
 
     ingest = tmp_path / "ingest.py"
-    ingest.write_text('PREDICTED_STAGED_WITH: dict[str, str] = {"USNWT": "USBOS", "USCAN": "USBOS"}\n')
-    assert staged_family("usbos", ingest) == {"USBOS", "USNWT", "USCAN"}
-    assert staged_family("USSFO", ingest) == {"USSFO"}
+    ingest.write_text('PREDICTED_DATA_SOURCES: dict[str, str] = {"USBOS": "PREDICTED_USBOS", "USNWT": "PREDICTED_USNWT"}\n')
+    assert predicted_cities(ingest) == {"USBOS", "USNWT"}
     # The real registry: Boston's run covers its towns.
-    assert {"USBOS", "USNWT", "USCAN"} <= staged_family("USBOS")
+    assert {"USBOS", "USNWT", "USCAN"} <= predicted_cities()
 
 
 def test_assemble_keeps_the_rows_of_towns_staged_with_the_city(tmp_path):
@@ -825,7 +879,7 @@ def _plan_run(tmp_path, monkeypatch):
     monkeypatch.setattr(bulk_predict, "published_points", lambda city: [(42.35, -71.06)])
     # All of the box is the town's, none of it Boston's.
     monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({"USNWT": (42.30, 42.32, -71.22, -71.19)}, {}))
-    monkeypatch.setattr(bulk_predict, "staged_family", lambda city: frozenset({"USBOS", "USNWT"}))
+    monkeypatch.setattr(bulk_predict, "predicted_cities", lambda: frozenset({"USBOS", "USNWT"}))
     boundary = tmp_path / "town.geojson"
     boundary.write_text(json.dumps({"type": "Polygon", "coordinates": [[
         [-71.215, 42.302], [-71.195, 42.302], [-71.195, 42.318], [-71.215, 42.318], [-71.215, 42.302],
@@ -881,32 +935,14 @@ def test_assemble_drops_detections_inside_a_mask(tmp_path):
     assert [(r["latitude"], r["longitude"]) for r in rows] == [(42.34, -71.08)]
     assert json.loads((out / "mask.json").read_text())["dropped"] == {"site#site": 1}
 
-    # Another city's mask, or none, leaves the rows be.
+    # A mask is ground: one drawn for another city masks these rows too.
     _square_mask(tmp_path / "other", 42.33, -71.08, city="USWAS")
-    for directory in (str(tmp_path / "other"), "none"):
-        assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35",
-                                  "--from-bundles", str(tiles), "--masks", directory]) == 0
-        assert len(pq.read_table(out / "usbos_predicted_staging.parquet")) == 2
-
-
-def test_a_patch_masks_the_base_rows_it_keeps(tmp_path):
-    """The mask applies to the whole staged file: a base row outside the patch is masked too."""
-    out = tmp_path / "out"
-    (out / "tiles").mkdir(parents=True)
-    (out / "plan.json").write_text(json.dumps({"city": "USBOS", "run": "run-v19", "epsg": EPSG, "tileM": TILE_M}))
-    lat, lon = tile_lonlat(I0, J0)
-    record = {"status": "ok", "context": True, **bundle(predictions=[prediction("n", lat, lon, 0.5)], run="run-v19")}
-    (out / "tiles" / f"{I0}_{J0}.json").write_text(json.dumps(record))
-    far = tile_lonlat(I0 + 9, J0)
-    base = tmp_path / "base.parquet"
-    pq.write_table(base_table([base_row("pred-far", *far), base_row("pred-keep", *tile_lonlat(I0 + 20, J0))]), base)
-    masks = _square_mask(tmp_path / "masks", *far, half=0.0002)
-    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35", "--patch-onto", str(base),
-                              "--masks", str(masks)]) == 0
-    rows = pq.read_table(out / "usbos_predicted_staging.parquet").to_pylist()
-    assert [(r["latitude"], r["longitude"]) for r in rows if r["run_id"] == "old"] == [tile_lonlat(I0 + 20, J0)]
-    patch = json.loads((out / "patch.json").read_text())
-    assert patch["masked"] == 1 and patch["rows"] == len(rows) == 2
+    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35",
+                              "--from-bundles", str(tiles), "--masks", str(tmp_path / "other")]) == 0
+    assert len(pq.read_table(out / "usbos_predicted_staging.parquet")) == 1
+    assert bulk_predict.main(["assemble", "--out", str(out), "--threshold", "0.35",
+                              "--from-bundles", str(tiles), "--masks", "none"]) == 0
+    assert len(pq.read_table(out / "usbos_predicted_staging.parquet")) == 2
 
 
 def test_mask_step_masks_a_staged_file_as_it_is(tmp_path):
@@ -1001,7 +1037,7 @@ def test_repo_masks_are_polygons_with_a_reason_and_a_source():
             props = feature["properties"]
             assert props.get("reason") and props.get("source"), path.name
             assert bulk_predict.boundary_polygons(feature), path.name
-    masks = bulk_predict.load_masks("USWAS")
+    masks = bulk_predict.load_masks()
     assert any(m["id"].startswith("uswas-rfk-stadium-bowl") for m in masks)
     lat0, lat1, lon0, lon1 = next(m["bbox"] for m in masks if m["id"].startswith("uswas-rfk"))
     assert lat0 < 38.8897 < lat1 and lon0 < -76.9719 < lon1  # the old stadium's centre

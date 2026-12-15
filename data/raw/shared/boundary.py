@@ -294,7 +294,7 @@ def _get_range(url: str, span: str) -> tuple[int, bytes]:
 
 class RangedFile(io.RawIOBase):
     """A published parquet as a seekable file: its tail is fetched once, and
-    anything before that is fetched as it is read.  `predicted_tree_info.py`
+    anything before that is fetched as it is read.  `tile_trees.py`
     reads its staged files through this too."""
 
     def __init__(self, url: str):

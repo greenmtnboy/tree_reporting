@@ -23,7 +23,6 @@ dedup_cell_metres = 10
 data_freshness = "none"
 satellite = true
 predicted = true
-predicted_staged_with = "USBAL"
 
 [[tree_sources]]
 label = "Community submissions, OpenStreetMap and the Baltimore aerial-imagery run (no municipal inventory)"

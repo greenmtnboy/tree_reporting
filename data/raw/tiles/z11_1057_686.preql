@@ -1,0 +1,100 @@
+# World tile z11_1057_686: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1057_686_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1057_686_inputs (
+    data_updated_through: z11_1057_686_inputs_through
+)
+file `../tile_probe.py`('z11_1057_686|NLBEE,NLBEQ,NLBRN,NLEIJ,NLGUL,NLHEN,NLMRN,NLSIG,NLSIM,NLVDL,NLVLK|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1057_686_nlbee_row string;
+root datasource beekdaelen_tree_source (
+    tree_id: z11_1057_686_nlbee_row,
+)
+grain (z11_1057_686_nlbee_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbee_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlbeq_row string;
+root datasource beek_tree_source (
+    tree_id: z11_1057_686_nlbeq_row,
+)
+grain (z11_1057_686_nlbeq_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbeq_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlbrn_row string;
+root datasource brunssum_tree_source (
+    tree_id: z11_1057_686_nlbrn_row,
+)
+grain (z11_1057_686_nlbrn_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrn_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nleij_row string;
+root datasource eijsden_margraten_tree_source (
+    tree_id: z11_1057_686_nleij_row,
+)
+grain (z11_1057_686_nleij_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nleij_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlgul_row string;
+root datasource gulpen_wittem_tree_source (
+    tree_id: z11_1057_686_nlgul_row,
+)
+grain (z11_1057_686_nlgul_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgul_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlhen_row string;
+root datasource heerlen_tree_source (
+    tree_id: z11_1057_686_nlhen_row,
+)
+grain (z11_1057_686_nlhen_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhen_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlmrn_row string;
+root datasource meerssen_tree_source (
+    tree_id: z11_1057_686_nlmrn_row,
+)
+grain (z11_1057_686_nlmrn_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmrn_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlsig_row string;
+root datasource sittard_geleen_tree_source (
+    tree_id: z11_1057_686_nlsig_row,
+)
+grain (z11_1057_686_nlsig_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsig_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlsim_row string;
+root datasource simpelveld_tree_source (
+    tree_id: z11_1057_686_nlsim_row,
+)
+grain (z11_1057_686_nlsim_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsim_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlvdl_row string;
+root datasource voerendaal_tree_source (
+    tree_id: z11_1057_686_nlvdl_row,
+)
+grain (z11_1057_686_nlvdl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdl_tree_source_v{data_version}.parquet`;
+
+key z11_1057_686_nlvlk_row string;
+root datasource valkenburg_aan_de_geul_tree_source (
+    tree_id: z11_1057_686_nlvlk_row,
+)
+grain (z11_1057_686_nlvlk_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvlk_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1057_686_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1057_686|NLBEE,NLBEQ,NLBRN,NLEIJ,NLGUL,NLHEN,NLMRN,NLSIG,NLSIM,NLVDL,NLVLK|');
+
+datasource z11_1057_686 extends world_tile_trees (
+    published_data_updated_through: z11_1057_686_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_686_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1057_686_v{data_version}.parquet`
+freshness by z11_1057_686_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

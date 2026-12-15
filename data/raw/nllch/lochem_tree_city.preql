@@ -1,0 +1,77 @@
+# Lochem's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit lochem_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nllch_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nllch_tile_files (
+    data_updated_through: nllch_tiles_published_through
+)
+file `../tile_probe.py`('NLLCH:z11_1059_674,z11_1059_675,z11_1060_674,z11_1060_675');
+
+root datasource nllch_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_674_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_675_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_674_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_675_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nllch_z11_1059_674_row string;
+root datasource z11_1059_674 (
+    tree_id: nllch_z11_1059_674_row,
+)
+grain (nllch_z11_1059_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_674_v{data_version}.parquet`;
+
+key nllch_z11_1059_675_row string;
+root datasource z11_1059_675 (
+    tree_id: nllch_z11_1059_675_row,
+)
+grain (nllch_z11_1059_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_675_v{data_version}.parquet`;
+
+key nllch_z11_1060_674_row string;
+root datasource z11_1060_674 (
+    tree_id: nllch_z11_1060_674_row,
+)
+grain (nllch_z11_1060_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_674_v{data_version}.parquet`;
+
+key nllch_z11_1060_675_row string;
+root datasource z11_1060_675 (
+    tree_id: nllch_z11_1060_675_row,
+)
+grain (nllch_z11_1060_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_675_v{data_version}.parquet`;
+
+partial datasource lochem_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nllch_published_data_updated_through: nllch_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLLCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllch_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nllch_tree_info_v{data_version}.parquet`
+where city = 'NLLCH'
+freshness by nllch_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

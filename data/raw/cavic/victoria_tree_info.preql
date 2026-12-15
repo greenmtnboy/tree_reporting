@@ -74,12 +74,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource victoria_tree_info extends published_tree_info (
+partial datasource victoria_tree_source extends published_tree_info (
     data_source: cavic_source,
-    cavic_published_data_updated_through,
+    published_data_updated_through: cavic_published_data_updated_through,
 )
 complete where city = 'CAVIC'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cavic_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cavic_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cavic_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cavic_tree_source_v{data_version}.parquet`
 freshness by cavic_published_data_updated_through
 assert @source_kept(tree_id, cavic_source, 'VICTORIA_OPENDATA', 0.75)
 assert @source_kept(tree_id, cavic_source, 'OSM_CAVIC', 0.75);

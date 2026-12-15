@@ -82,12 +82,12 @@ merge merged_longitude into longitude;
 # lost a quarter of the city.  The two `@source_kept` lines are the same guard
 # per bulk source; add one for every municipal or OSM label in the enum
 # (`test_every_city_refuses_a_collapsed_build`).
-partial datasource durham_tree_info extends published_tree_info (
+partial datasource durham_tree_source extends published_tree_info (
     data_source: usdur_source,
-    usdur_published_data_updated_through,
+    published_data_updated_through: usdur_published_data_updated_through,
 )
 complete where city = 'USDUR'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdur_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usdur_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdur_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usdur_tree_source_v{data_version}.parquet`
 freshness by usdur_published_data_updated_through
 assert @source_kept(tree_id, usdur_source, 'DURHAM_OPENDATA', 0.75)
 assert @source_kept(tree_id, usdur_source, 'OSM_USDUR', 0.75);

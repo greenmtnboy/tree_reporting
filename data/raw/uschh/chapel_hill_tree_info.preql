@@ -78,12 +78,12 @@ merge merged_longitude into longitude;
 # the canonical columns, the prune, and the guard that refuses a build which
 # lost a quarter of the city.  The `@source_kept` line is the same guard for
 # OSM (`test_every_city_refuses_a_collapsed_build`).
-partial datasource chapel_hill_tree_info extends published_tree_info (
+partial datasource chapel_hill_tree_source extends published_tree_info (
     data_source: uschh_source,
     ?species,
-    uschh_published_data_updated_through,
+    published_data_updated_through: uschh_published_data_updated_through,
 )
 complete where city = 'USCHH'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uschh_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uschh_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uschh_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uschh_tree_source_v{data_version}.parquet`
 freshness by uschh_published_data_updated_through
 assert @source_kept(tree_id, uschh_source, 'OSM_USCHH', 0.75);

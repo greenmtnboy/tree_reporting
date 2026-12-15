@@ -1,0 +1,107 @@
+# World tile z11_620_756: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_620_756_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_620_756_inputs (
+    data_updated_through: z11_620_756_inputs_through
+)
+file `../tile_probe.py`('z11_620_756|USBEV,USDAN,USLYF,USLYN,USMBH,USMLD,USNAH,USPEA,USREV,USSAL,USSAU,USSWA|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_620_756_usbev_row string;
+root datasource beverly_tree_source (
+    tree_id: z11_620_756_usbev_row,
+)
+grain (z11_620_756_usbev_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbev_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_usdan_row string;
+root datasource danvers_tree_source (
+    tree_id: z11_620_756_usdan_row,
+)
+grain (z11_620_756_usdan_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdan_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_uslyf_row string;
+root datasource lynnfield_tree_source (
+    tree_id: z11_620_756_uslyf_row,
+)
+grain (z11_620_756_uslyf_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslyf_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_uslyn_row string;
+root datasource lynn_tree_source (
+    tree_id: z11_620_756_uslyn_row,
+)
+grain (z11_620_756_uslyn_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslyn_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_usmbh_row string;
+root datasource marblehead_tree_source (
+    tree_id: z11_620_756_usmbh_row,
+)
+grain (z11_620_756_usmbh_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmbh_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_usmld_row string;
+root datasource malden_tree_source (
+    tree_id: z11_620_756_usmld_row,
+)
+grain (z11_620_756_usmld_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmld_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_usnah_row string;
+root datasource nahant_tree_source (
+    tree_id: z11_620_756_usnah_row,
+)
+grain (z11_620_756_usnah_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnah_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_uspea_row string;
+root datasource peabody_tree_source (
+    tree_id: z11_620_756_uspea_row,
+)
+grain (z11_620_756_uspea_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspea_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_usrev_row string;
+root datasource revere_tree_source (
+    tree_id: z11_620_756_usrev_row,
+)
+grain (z11_620_756_usrev_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrev_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_ussal_row string;
+root datasource salem_ma_tree_source (
+    tree_id: z11_620_756_ussal_row,
+)
+grain (z11_620_756_ussal_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussal_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_ussau_row string;
+root datasource saugus_tree_source (
+    tree_id: z11_620_756_ussau_row,
+)
+grain (z11_620_756_ussau_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussau_tree_source_v{data_version}.parquet`;
+
+key z11_620_756_usswa_row string;
+root datasource swampscott_tree_source (
+    tree_id: z11_620_756_usswa_row,
+)
+grain (z11_620_756_usswa_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usswa_tree_source_v{data_version}.parquet`;
+
+root datasource z11_620_756_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_620_756|USBEV,USDAN,USLYF,USLYN,USMBH,USMLD,USNAH,USPEA,USREV,USSAL,USSAU,USSWA|');
+
+datasource z11_620_756 extends world_tile_trees (
+    published_data_updated_through: z11_620_756_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_620_756_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_620_756_v{data_version}.parquet`
+freshness by z11_620_756_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

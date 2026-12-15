@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource s_gravenhage_tree_info extends published_tree_info (
+partial datasource s_gravenhage_tree_source extends published_tree_info (
     data_source: nlhag_source,
     ?species,
-    nlhag_published_data_updated_through,
+    published_data_updated_through: nlhag_published_data_updated_through,
 )
 complete where city = 'NLHAG'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhag_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhag_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhag_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhag_tree_source_v{data_version}.parquet`
 freshness by nlhag_published_data_updated_through
 assert @source_kept(tree_id, nlhag_source, 'DEN_HAAG_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlhag_source, 'OSM_NLHAG', 0.75);

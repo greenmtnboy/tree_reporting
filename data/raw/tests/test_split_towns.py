@@ -28,7 +28,6 @@ from shared.ingest import (  # noqa: E402
     COMMUNITY_DATA_SOURCES,
     MUNICIPAL_DATA_SOURCES,
     PREDICTED_DATA_SOURCES,
-    PREDICTED_STAGED_WITH,
     SATELLITE_DATA_SOURCES,
     carved_out_of,
     territory_family,
@@ -66,10 +65,8 @@ def load(name: str):
 
 community = load("community_tree_info")
 satellite = load("satellite_tree_info")
-predicted = load("predicted_tree_info")
 community_update_time = load("community_update_time")
 satellite_update_time = load("satellite_update_time")
-predicted_update_time = load("predicted_update_time")
 
 
 def points(*places) -> pa.Table:
@@ -110,7 +107,6 @@ def test_a_town_takes_every_class_of_row_boston_published_there(code: str):
     assert code in COMMUNITY_DATA_SOURCES
     assert SATELLITE_DATA_SOURCES[code] == f"SATELLITE_{code}"
     assert PREDICTED_DATA_SOURCES[code] == f"PREDICTED_{code}"
-    assert PREDICTED_STAGED_WITH[code] == "USBOS"
 
 
 # --- inventories are clipped to a polygon territory -------------------------
@@ -193,35 +189,19 @@ METRO_RUN = [
 ]
 
 
-def test_a_town_reads_the_metro_runs_staged_file():
-    assert predicted.staging_name("USCAM") == predicted.staging_name("USBOS") == "usbos_predicted_staging.parquet"
-    assert predicted.staging_name("USSFO") == "ussfo_predicted_staging.parquet"
+def test_each_prediction_of_the_metro_run_publishes_in_exactly_one_city():
+    """The tile gives each staged prediction to the one predicting city whose
+    territory holds it (shared/tile_build.py), whichever run staged it."""
+    from shared.tile_build import Tally, prediction_rows
 
-
-def test_each_prediction_of_the_metro_run_publishes_in_exactly_one_city(tmp_path, monkeypatch):
-    path = tmp_path / "usbos.parquet"
-    pq.write_table(pa.Table.from_pylist(METRO_RUN), path)
-    monkeypatch.setenv("PREDICTED_STAGING_URL", str(tmp_path / "{code}.parquet"))
-
-    published: dict[str, str] = {}
-    for code in ("USBOS", *TOWNS, *METRO_TOWNS):
-        for table in predicted.city_tables(code):
-            for row in table.to_pylist():
-                assert row["tree_id"] not in published, f"{row['tree_id']} published by two cities"
-                assert row["data_source"] == f"PREDICTED_{code}" and row["city"] == code
-                published[row["tree_id"]] = code
+    world = (-90.0, 90.0, -180.0, 180.0)
+    rows = prediction_rows(METRO_RUN, sorted(PREDICTED_DATA_SOURCES), world, datetime.now(timezone.utc),
+                           Tally.new(), set())
+    published = {row["tree_id"]: row["city"] for row in rows}
     assert published == {"pred-cam": "USCAM", "pred-som": "USSOM", "pred-bos": "USBOS"}, (
         "a prediction in a town that is not a city (Lexington) publishes nowhere"
     )
-
-
-def test_rows_far_from_a_town_are_dropped_before_they_become_records():
-    """A town keeps a few rows in a hundred of the metro file."""
-    near, far = predicted.near_territory(pa.Table.from_pylist(METRO_RUN), "USCAM")
-    assert far == 1 and set(near["tree_id"].to_pylist()) == {"pred-cam", "pred-som", "pred-bos"}
-    # Davis Square and Boston Common are inside Cambridge's envelope and
-    # outside its polygon: the row loop, not the envelope, decides.
-    assert predicted.records_to_table(near.to_pylist(), "USCAM")["tree_id"].to_pylist() == ["pred-cam"]
+    assert all(row["data_source"] == f"PREDICTED_{row['city']}" for row in rows)
 
 
 # --- freshness: a carved family moves together ------------------------------
@@ -233,19 +213,6 @@ def test_an_approval_recorded_as_boston_marks_the_towns_stale_too():
     for probe in (community_update_time, satellite_update_time):
         by_city = probe.with_family({"USBOS": approved, "USCAM": epoch, "USSOM": epoch, "USSFO": epoch})
         assert by_city == {"USBOS": approved, "USCAM": approved, "USSOM": approved, "USSFO": epoch}
-
-
-def test_a_towns_predicted_watermark_is_the_metro_files(monkeypatch):
-    asked: list[str] = []
-
-    def modified_at(name: str) -> datetime:
-        asked.append(name)
-        return datetime(2026, 11, 21, tzinfo=timezone.utc)
-
-    monkeypatch.setattr(predicted_update_time, "staging_modified_at", modified_at)
-    by_city = predicted_update_time.fetch_modified_by_city()
-    assert set(TOWNS + METRO_TOWNS) <= set(by_city)
-    assert asked.count("usbos_predicted_staging.parquet") == 1 + len(TOWNS) + len(METRO_TOWNS)
 
 
 def test_cambridge_reads_the_metros_canopy_table():

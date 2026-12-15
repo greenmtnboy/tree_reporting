@@ -1,0 +1,77 @@
+# Escondido's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit escondido_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usesc_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usesc_tile_files (
+    data_updated_through: usesc_tiles_published_through
+)
+file `../tile_probe.py`('USESC:z11_357_823,z11_357_824,z11_358_823,z11_358_824');
+
+root datasource usesc_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_357_823_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_357_824_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_358_823_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_358_824_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usesc_z11_357_823_row string;
+root datasource z11_357_823 (
+    tree_id: usesc_z11_357_823_row,
+)
+grain (usesc_z11_357_823_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_357_823_v{data_version}.parquet`;
+
+key usesc_z11_357_824_row string;
+root datasource z11_357_824 (
+    tree_id: usesc_z11_357_824_row,
+)
+grain (usesc_z11_357_824_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_357_824_v{data_version}.parquet`;
+
+key usesc_z11_358_823_row string;
+root datasource z11_358_823 (
+    tree_id: usesc_z11_358_823_row,
+)
+grain (usesc_z11_358_823_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_358_823_v{data_version}.parquet`;
+
+key usesc_z11_358_824_row string;
+root datasource z11_358_824 (
+    tree_id: usesc_z11_358_824_row,
+)
+grain (usesc_z11_358_824_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_358_824_v{data_version}.parquet`;
+
+partial datasource escondido_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usesc_published_data_updated_through: usesc_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USESC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usesc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usesc_tree_info_v{data_version}.parquet`
+where city = 'USESC'
+freshness by usesc_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

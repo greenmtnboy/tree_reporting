@@ -1,0 +1,61 @@
+# New Westminster's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit new_westminster_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.canwe_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource canwe_tile_files (
+    data_updated_through: canwe_tiles_published_through
+)
+file `../tile_probe.py`('CANWE:z11_324_701,z11_325_701');
+
+root datasource canwe_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_701_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_701_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key canwe_z11_324_701_row string;
+root datasource z11_324_701 (
+    tree_id: canwe_z11_324_701_row,
+)
+grain (canwe_z11_324_701_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_701_v{data_version}.parquet`;
+
+key canwe_z11_325_701_row string;
+root datasource z11_325_701 (
+    tree_id: canwe_z11_325_701_row,
+)
+grain (canwe_z11_325_701_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_701_v{data_version}.parquet`;
+
+partial datasource new_westminster_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    canwe_published_data_updated_through: canwe_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CANWE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/canwe_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/canwe_tree_info_v{data_version}.parquet`
+where city = 'CANWE'
+freshness by canwe_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

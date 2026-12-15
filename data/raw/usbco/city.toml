@@ -20,11 +20,9 @@ around DC, and their towns stay inside them. Baltimore city, an independent city
 territory = [[39.1566, 39.7214, -76.8956, -76.2876]]
 municipal_sources = []
 dedup_cell_metres = 10
-block_rows = [1557, 1558, 1559, 1560]
 data_freshness = "none"
 satellite = true
 predicted = true
-predicted_staged_with = "USBAL"
 
 [[tree_sources]]
 label = "Community submissions, OpenStreetMap and the Baltimore aerial-imagery run (no municipal inventory)"
@@ -42,9 +40,9 @@ Starts in the twice-weekly tier, placed the day after this city's OSM
 extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
 """
 memory_mb_note = """
-Each latitude band's job, the join's and the derived job's. Whole, the county
-is 12 million rows, more than the largest worker's 15 GB of scratch disk can
-merge (2026-12-14); a band of three million built in three minutes.
+The city file read back from its world tiles, and the derived job, which
+takes the same figure: 13.5 million trees with the county's predictions. Its
+source job, with no predictions, needs far less.
 """
 
 [jobs.osm]

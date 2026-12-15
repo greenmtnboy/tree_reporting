@@ -52,8 +52,6 @@ root datasource deber_community_update_time (
 file `../community_update_time.py`;
 
 
-
-
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource deber_osm_update_time (
@@ -91,7 +89,6 @@ file `../community_tree_info.py`
 where city = 'DEBER';
 
 
-
 # --- Cross-source dedup and attribute merge --------------------------------
 #
 # Shared: ../tree_dedup.preql groups the three partitions into one cluster per
@@ -109,12 +106,12 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource berlin_tree_info extends published_tree_info (
+partial datasource berlin_tree_source extends published_tree_info (
     data_source: deber_source,
-    deber_published_data_updated_through,
+    published_data_updated_through: deber_published_data_updated_through,
 )
 complete where city = 'DEBER'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/deber_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/deber_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/deber_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/deber_tree_source_v{data_version}.parquet`
 freshness by deber_published_data_updated_through
 assert @source_kept(tree_id, deber_source, 'BERLIN_OPENDATA', 0.75)
 assert @source_kept(tree_id, deber_source, 'OSM_DEBER', 0.75);

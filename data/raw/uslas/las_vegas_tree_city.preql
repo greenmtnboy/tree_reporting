@@ -1,0 +1,117 @@
+# Las Vegas's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit las_vegas_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uslas_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uslas_tile_files (
+    data_updated_through: uslas_tiles_published_through
+)
+file `../tile_probe.py`('USLAS:z11_367_801,z11_367_802,z11_367_803,z11_368_801,z11_368_802,z11_368_803,z11_369_801,z11_369_802,z11_369_803');
+
+root datasource uslas_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_367_801_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_367_802_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_367_803_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_368_801_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_368_802_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_368_803_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_369_801_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_369_802_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_369_803_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uslas_z11_367_801_row string;
+root datasource z11_367_801 (
+    tree_id: uslas_z11_367_801_row,
+)
+grain (uslas_z11_367_801_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_367_801_v{data_version}.parquet`;
+
+key uslas_z11_367_802_row string;
+root datasource z11_367_802 (
+    tree_id: uslas_z11_367_802_row,
+)
+grain (uslas_z11_367_802_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_367_802_v{data_version}.parquet`;
+
+key uslas_z11_367_803_row string;
+root datasource z11_367_803 (
+    tree_id: uslas_z11_367_803_row,
+)
+grain (uslas_z11_367_803_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_367_803_v{data_version}.parquet`;
+
+key uslas_z11_368_801_row string;
+root datasource z11_368_801 (
+    tree_id: uslas_z11_368_801_row,
+)
+grain (uslas_z11_368_801_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_368_801_v{data_version}.parquet`;
+
+key uslas_z11_368_802_row string;
+root datasource z11_368_802 (
+    tree_id: uslas_z11_368_802_row,
+)
+grain (uslas_z11_368_802_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_368_802_v{data_version}.parquet`;
+
+key uslas_z11_368_803_row string;
+root datasource z11_368_803 (
+    tree_id: uslas_z11_368_803_row,
+)
+grain (uslas_z11_368_803_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_368_803_v{data_version}.parquet`;
+
+key uslas_z11_369_801_row string;
+root datasource z11_369_801 (
+    tree_id: uslas_z11_369_801_row,
+)
+grain (uslas_z11_369_801_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_369_801_v{data_version}.parquet`;
+
+key uslas_z11_369_802_row string;
+root datasource z11_369_802 (
+    tree_id: uslas_z11_369_802_row,
+)
+grain (uslas_z11_369_802_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_369_802_v{data_version}.parquet`;
+
+key uslas_z11_369_803_row string;
+root datasource z11_369_803 (
+    tree_id: uslas_z11_369_803_row,
+)
+grain (uslas_z11_369_803_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_369_803_v{data_version}.parquet`;
+
+partial datasource las_vegas_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uslas_published_data_updated_through: uslas_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USLAS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslas_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslas_tree_info_v{data_version}.parquet`
+where city = 'USLAS'
+freshness by uslas_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

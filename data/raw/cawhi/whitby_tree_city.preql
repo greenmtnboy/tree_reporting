@@ -1,0 +1,85 @@
+# Whitby's published parquet: its trees in the 5 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit whitby_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cawhi_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cawhi_tile_files (
+    data_updated_through: cawhi_tiles_published_through
+)
+file `../tile_probe.py`('CAWHI:z11_574_744,z11_574_745,z11_574_746,z11_575_745,z11_575_746');
+
+root datasource cawhi_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_574_744_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_574_745_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_574_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_575_745_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_575_746_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cawhi_z11_574_744_row string;
+root datasource z11_574_744 (
+    tree_id: cawhi_z11_574_744_row,
+)
+grain (cawhi_z11_574_744_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_574_744_v{data_version}.parquet`;
+
+key cawhi_z11_574_745_row string;
+root datasource z11_574_745 (
+    tree_id: cawhi_z11_574_745_row,
+)
+grain (cawhi_z11_574_745_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_574_745_v{data_version}.parquet`;
+
+key cawhi_z11_574_746_row string;
+root datasource z11_574_746 (
+    tree_id: cawhi_z11_574_746_row,
+)
+grain (cawhi_z11_574_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_574_746_v{data_version}.parquet`;
+
+key cawhi_z11_575_745_row string;
+root datasource z11_575_745 (
+    tree_id: cawhi_z11_575_745_row,
+)
+grain (cawhi_z11_575_745_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_575_745_v{data_version}.parquet`;
+
+key cawhi_z11_575_746_row string;
+root datasource z11_575_746 (
+    tree_id: cawhi_z11_575_746_row,
+)
+grain (cawhi_z11_575_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_575_746_v{data_version}.parquet`;
+
+partial datasource whitby_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cawhi_published_data_updated_through: cawhi_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAWHI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cawhi_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cawhi_tree_info_v{data_version}.parquet`
+where city = 'CAWHI'
+freshness by cawhi_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

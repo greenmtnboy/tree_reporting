@@ -1,0 +1,117 @@
+# Oakland's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit oakland_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usoak_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usoak_tile_files (
+    data_updated_through: usoak_tiles_published_through
+)
+file `../tile_probe.py`('USOAK:z11_327_790,z11_327_791,z11_327_792,z11_328_790,z11_328_791,z11_328_792,z11_329_790,z11_329_791,z11_329_792');
+
+root datasource usoak_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_790_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_791_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_790_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_791_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_790_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_791_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_792_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usoak_z11_327_790_row string;
+root datasource z11_327_790 (
+    tree_id: usoak_z11_327_790_row,
+)
+grain (usoak_z11_327_790_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_790_v{data_version}.parquet`;
+
+key usoak_z11_327_791_row string;
+root datasource z11_327_791 (
+    tree_id: usoak_z11_327_791_row,
+)
+grain (usoak_z11_327_791_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_791_v{data_version}.parquet`;
+
+key usoak_z11_327_792_row string;
+root datasource z11_327_792 (
+    tree_id: usoak_z11_327_792_row,
+)
+grain (usoak_z11_327_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_792_v{data_version}.parquet`;
+
+key usoak_z11_328_790_row string;
+root datasource z11_328_790 (
+    tree_id: usoak_z11_328_790_row,
+)
+grain (usoak_z11_328_790_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_790_v{data_version}.parquet`;
+
+key usoak_z11_328_791_row string;
+root datasource z11_328_791 (
+    tree_id: usoak_z11_328_791_row,
+)
+grain (usoak_z11_328_791_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_791_v{data_version}.parquet`;
+
+key usoak_z11_328_792_row string;
+root datasource z11_328_792 (
+    tree_id: usoak_z11_328_792_row,
+)
+grain (usoak_z11_328_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_792_v{data_version}.parquet`;
+
+key usoak_z11_329_790_row string;
+root datasource z11_329_790 (
+    tree_id: usoak_z11_329_790_row,
+)
+grain (usoak_z11_329_790_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_790_v{data_version}.parquet`;
+
+key usoak_z11_329_791_row string;
+root datasource z11_329_791 (
+    tree_id: usoak_z11_329_791_row,
+)
+grain (usoak_z11_329_791_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_791_v{data_version}.parquet`;
+
+key usoak_z11_329_792_row string;
+root datasource z11_329_792 (
+    tree_id: usoak_z11_329_792_row,
+)
+grain (usoak_z11_329_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_792_v{data_version}.parquet`;
+
+partial datasource oakland_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usoak_published_data_updated_through: usoak_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USOAK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usoak_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usoak_tree_info_v{data_version}.parquet`
+where city = 'USOAK'
+freshness by usoak_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

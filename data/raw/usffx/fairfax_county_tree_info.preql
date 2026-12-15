@@ -8,9 +8,9 @@ import ..tree_dedup;
 # (boundaries/usffx.json), with satellite, predicted and OSM rows and no
 # municipal term in its watermark.
 
-auto usffx_published_data_updated_through <- greatest(usffx_community_data_updated_through, usffx_osm_data_updated_through, usffx_satellite_data_updated_through, usffx_predicted_data_updated_through);
+auto usffx_published_data_updated_through <- greatest(usffx_community_data_updated_through, usffx_osm_data_updated_through, usffx_satellite_data_updated_through);
 
-key usffx_source enum<string>['COMMUNITY_USFFX', 'OSM_USFFX', 'SATELLITE_USFFX', 'PREDICTED_USFFX']; # originating dataset for the row
+key usffx_source enum<string>['COMMUNITY_USFFX', 'OSM_USFFX', 'SATELLITE_USFFX']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -29,13 +29,6 @@ root datasource usffx_satellite_update_time (
     usffx_satellite_data_updated_through: usffx_satellite_data_updated_through
 )
 file `../satellite_update_time.py`;
-
-# Bulk imagery predictions: the publication time of the staged file this town
-# reads, which is the Washington, DC run's (PREDICTED_STAGED_WITH).
-root datasource usffx_predicted_update_time (
-    usffx_predicted_data_updated_through: usffx_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -77,21 +70,6 @@ file `../satellite_tree_info.py`
 where city = 'USFFX';
 
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py): the rows of the Washington, DC run that
-# fall inside Fairfax County.  The weakest class in the shared merge: any tree another
-# source has absorbs the prediction and takes none of its values.  No
-# `source_kept` guard: a new run at a stricter threshold may rightly shed a
-# quarter of them.
-root partial datasource usffx_predicted_tree_info extends tree_partition (
-    data_source: usffx_source,
-    species: ?raw_species,
-)
-complete where city = 'USFFX' and usffx_source = 'PREDICTED_USFFX'
-file `../predicted_tree_info.py`
-where city = 'USFFX';
-
-
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
 # -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
 # by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
@@ -120,12 +98,12 @@ merge merged_longitude into longitude;
 # the canonical columns, the prune, and the guard that refuses a build which
 # lost a quarter of the city.  The `@source_kept` line is the same guard for
 # OSM (`test_every_city_refuses_a_collapsed_build`); predicted rows carry none.
-partial datasource fairfax_county_tree_info extends published_tree_info (
+partial datasource fairfax_county_tree_source extends published_tree_info (
     data_source: usffx_source,
     ?species,
-    usffx_published_data_updated_through,
+    published_data_updated_through: usffx_published_data_updated_through,
 )
 complete where city = 'USFFX'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usffx_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usffx_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usffx_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usffx_tree_source_v{data_version}.parquet`
 freshness by usffx_published_data_updated_through
 assert @source_kept(tree_id, usffx_source, 'OSM_USFFX', 0.75);

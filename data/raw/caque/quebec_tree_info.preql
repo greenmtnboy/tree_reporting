@@ -74,12 +74,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource quebec_tree_info extends published_tree_info (
+partial datasource quebec_tree_source extends published_tree_info (
     data_source: caque_source,
-    caque_published_data_updated_through,
+    published_data_updated_through: caque_published_data_updated_through,
 )
 complete where city = 'CAQUE'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/caque_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/caque_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/caque_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/caque_tree_source_v{data_version}.parquet`
 freshness by caque_published_data_updated_through
 assert @source_kept(tree_id, caque_source, 'QUEBEC_OPENDATA', 0.75)
 assert @source_kept(tree_id, caque_source, 'OSM_CAQUE', 0.75);

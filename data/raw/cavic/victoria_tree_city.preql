@@ -1,0 +1,77 @@
+# Victoria's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit victoria_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cavic_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cavic_tile_files (
+    data_updated_through: cavic_tiles_published_through
+)
+file `../tile_probe.py`('CAVIC:z11_321_707,z11_321_708,z11_322_707,z11_322_708');
+
+root datasource cavic_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_321_707_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_321_708_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_707_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_708_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cavic_z11_321_707_row string;
+root datasource z11_321_707 (
+    tree_id: cavic_z11_321_707_row,
+)
+grain (cavic_z11_321_707_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_321_707_v{data_version}.parquet`;
+
+key cavic_z11_321_708_row string;
+root datasource z11_321_708 (
+    tree_id: cavic_z11_321_708_row,
+)
+grain (cavic_z11_321_708_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_321_708_v{data_version}.parquet`;
+
+key cavic_z11_322_707_row string;
+root datasource z11_322_707 (
+    tree_id: cavic_z11_322_707_row,
+)
+grain (cavic_z11_322_707_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_707_v{data_version}.parquet`;
+
+key cavic_z11_322_708_row string;
+root datasource z11_322_708 (
+    tree_id: cavic_z11_322_708_row,
+)
+grain (cavic_z11_322_708_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_322_708_v{data_version}.parquet`;
+
+partial datasource victoria_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cavic_published_data_updated_through: cavic_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAVIC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cavic_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cavic_tree_info_v{data_version}.parquet`
+where city = 'CAVIC'
+freshness by cavic_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

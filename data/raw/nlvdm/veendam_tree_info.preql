@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource veendam_tree_info extends published_tree_info (
+partial datasource veendam_tree_source extends published_tree_info (
     data_source: nlvdm_source,
     ?species,
-    nlvdm_published_data_updated_through,
+    published_data_updated_through: nlvdm_published_data_updated_through,
 )
 complete where city = 'NLVDM'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlvdm_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvdm_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlvdm_tree_source_v{data_version}.parquet`
 freshness by nlvdm_published_data_updated_through
 assert @source_kept(tree_id, nlvdm_source, 'VEENDAM_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlvdm_source, 'OSM_NLVDM', 0.75);

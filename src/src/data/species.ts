@@ -41,7 +41,7 @@ export const SHRUB_SPECIES = 'Shrub'
 export const CACTUS_SPECIES = 'Cactus'
 export const DEAD_SPECIES = 'Dead'
 // Bulk imagery predictions the model could not name, but whose top species
-// candidates all share one leaf habit (data/raw/predicted_tree_info.py).
+// candidates all share one leaf habit (data/raw/shared/tile_build.py).
 export const UNKNOWN_DECIDUOUS_SPECIES = 'Unknown deciduous'
 export const UNKNOWN_CONIFER_SPECIES = 'Unknown conifer'
 export const UNKNOWN_EVERGREEN_SPECIES = 'Unknown evergreen'

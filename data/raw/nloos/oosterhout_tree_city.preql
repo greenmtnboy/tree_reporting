@@ -1,0 +1,77 @@
+# Oosterhout's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit oosterhout_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nloos_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nloos_tile_files (
+    data_updated_through: nloos_tiles_published_through
+)
+file `../tile_probe.py`('NLOOS:z11_1051_679,z11_1051_680,z11_1052_679,z11_1052_680');
+
+root datasource nloos_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_680_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nloos_z11_1051_679_row string;
+root datasource z11_1051_679 (
+    tree_id: nloos_z11_1051_679_row,
+)
+grain (nloos_z11_1051_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_679_v{data_version}.parquet`;
+
+key nloos_z11_1051_680_row string;
+root datasource z11_1051_680 (
+    tree_id: nloos_z11_1051_680_row,
+)
+grain (nloos_z11_1051_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_680_v{data_version}.parquet`;
+
+key nloos_z11_1052_679_row string;
+root datasource z11_1052_679 (
+    tree_id: nloos_z11_1052_679_row,
+)
+grain (nloos_z11_1052_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_679_v{data_version}.parquet`;
+
+key nloos_z11_1052_680_row string;
+root datasource z11_1052_680 (
+    tree_id: nloos_z11_1052_680_row,
+)
+grain (nloos_z11_1052_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_680_v{data_version}.parquet`;
+
+partial datasource oosterhout_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nloos_published_data_updated_through: nloos_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLOOS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloos_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nloos_tree_info_v{data_version}.parquet`
+where city = 'NLOOS'
+freshness by nloos_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

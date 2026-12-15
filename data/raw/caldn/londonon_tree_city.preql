@@ -1,0 +1,141 @@
+# London, ON's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit londonon_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.caldn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource caldn_tile_files (
+    data_updated_through: caldn_tiles_published_through
+)
+file `../tile_probe.py`('CALDN:z11_560_751,z11_560_752,z11_560_753,z11_560_754,z11_561_751,z11_561_752,z11_561_753,z11_561_754,z11_562_751,z11_562_752,z11_562_753,z11_562_754');
+
+root datasource caldn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_751_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_752_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_753_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_754_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_751_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_752_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_753_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_754_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_751_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_752_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_753_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_754_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key caldn_z11_560_751_row string;
+root datasource z11_560_751 (
+    tree_id: caldn_z11_560_751_row,
+)
+grain (caldn_z11_560_751_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_751_v{data_version}.parquet`;
+
+key caldn_z11_560_752_row string;
+root datasource z11_560_752 (
+    tree_id: caldn_z11_560_752_row,
+)
+grain (caldn_z11_560_752_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_752_v{data_version}.parquet`;
+
+key caldn_z11_560_753_row string;
+root datasource z11_560_753 (
+    tree_id: caldn_z11_560_753_row,
+)
+grain (caldn_z11_560_753_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_753_v{data_version}.parquet`;
+
+key caldn_z11_560_754_row string;
+root datasource z11_560_754 (
+    tree_id: caldn_z11_560_754_row,
+)
+grain (caldn_z11_560_754_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_560_754_v{data_version}.parquet`;
+
+key caldn_z11_561_751_row string;
+root datasource z11_561_751 (
+    tree_id: caldn_z11_561_751_row,
+)
+grain (caldn_z11_561_751_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_751_v{data_version}.parquet`;
+
+key caldn_z11_561_752_row string;
+root datasource z11_561_752 (
+    tree_id: caldn_z11_561_752_row,
+)
+grain (caldn_z11_561_752_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_752_v{data_version}.parquet`;
+
+key caldn_z11_561_753_row string;
+root datasource z11_561_753 (
+    tree_id: caldn_z11_561_753_row,
+)
+grain (caldn_z11_561_753_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_753_v{data_version}.parquet`;
+
+key caldn_z11_561_754_row string;
+root datasource z11_561_754 (
+    tree_id: caldn_z11_561_754_row,
+)
+grain (caldn_z11_561_754_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_561_754_v{data_version}.parquet`;
+
+key caldn_z11_562_751_row string;
+root datasource z11_562_751 (
+    tree_id: caldn_z11_562_751_row,
+)
+grain (caldn_z11_562_751_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_751_v{data_version}.parquet`;
+
+key caldn_z11_562_752_row string;
+root datasource z11_562_752 (
+    tree_id: caldn_z11_562_752_row,
+)
+grain (caldn_z11_562_752_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_752_v{data_version}.parquet`;
+
+key caldn_z11_562_753_row string;
+root datasource z11_562_753 (
+    tree_id: caldn_z11_562_753_row,
+)
+grain (caldn_z11_562_753_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_753_v{data_version}.parquet`;
+
+key caldn_z11_562_754_row string;
+root datasource z11_562_754 (
+    tree_id: caldn_z11_562_754_row,
+)
+grain (caldn_z11_562_754_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_562_754_v{data_version}.parquet`;
+
+partial datasource londonon_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    caldn_published_data_updated_through: caldn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CALDN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/caldn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/caldn_tree_info_v{data_version}.parquet`
+where city = 'CALDN'
+freshness by caldn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

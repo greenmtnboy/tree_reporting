@@ -1,0 +1,77 @@
+# Frisange's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit frisange_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.lufrs_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource lufrs_tile_files (
+    data_updated_through: lufrs_tiles_published_through
+)
+file `../tile_probe.py`('LUFRS:z11_1058_698,z11_1058_699,z11_1059_698,z11_1059_699');
+
+root datasource lufrs_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_698_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_699_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_698_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_699_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key lufrs_z11_1058_698_row string;
+root datasource z11_1058_698 (
+    tree_id: lufrs_z11_1058_698_row,
+)
+grain (lufrs_z11_1058_698_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_698_v{data_version}.parquet`;
+
+key lufrs_z11_1058_699_row string;
+root datasource z11_1058_699 (
+    tree_id: lufrs_z11_1058_699_row,
+)
+grain (lufrs_z11_1058_699_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_699_v{data_version}.parquet`;
+
+key lufrs_z11_1059_698_row string;
+root datasource z11_1059_698 (
+    tree_id: lufrs_z11_1059_698_row,
+)
+grain (lufrs_z11_1059_698_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_698_v{data_version}.parquet`;
+
+key lufrs_z11_1059_699_row string;
+root datasource z11_1059_699 (
+    tree_id: lufrs_z11_1059_699_row,
+)
+grain (lufrs_z11_1059_699_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_699_v{data_version}.parquet`;
+
+partial datasource frisange_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    lufrs_published_data_updated_through: lufrs_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'LUFRS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufrs_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lufrs_tree_info_v{data_version}.parquet`
+where city = 'LUFRS'
+freshness by lufrs_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,61 @@
+# Stein's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit stein_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlsti_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlsti_tile_files (
+    data_updated_through: nlsti_tiles_published_through
+)
+file `../tile_probe.py`('NLSTI:z11_1056_685,z11_1056_686');
+
+root datasource nlsti_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_685_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_686_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlsti_z11_1056_685_row string;
+root datasource z11_1056_685 (
+    tree_id: nlsti_z11_1056_685_row,
+)
+grain (nlsti_z11_1056_685_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_685_v{data_version}.parquet`;
+
+key nlsti_z11_1056_686_row string;
+root datasource z11_1056_686 (
+    tree_id: nlsti_z11_1056_686_row,
+)
+grain (nlsti_z11_1056_686_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_686_v{data_version}.parquet`;
+
+partial datasource stein_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlsti_published_data_updated_through: nlsti_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLSTI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsti_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlsti_tree_info_v{data_version}.parquet`
+where city = 'NLSTI'
+freshness by nlsti_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,117 @@
+# Moncton's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit moncton_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.camon_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource camon_tile_files (
+    data_updated_through: camon_tiles_published_through
+)
+file `../tile_probe.py`('CAMON:z11_654_726,z11_654_727,z11_654_728,z11_655_726,z11_655_727,z11_655_728,z11_656_726,z11_656_727,z11_656_728');
+
+root datasource camon_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_654_726_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_654_727_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_654_728_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_655_726_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_655_727_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_655_728_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_656_726_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_656_727_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_656_728_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key camon_z11_654_726_row string;
+root datasource z11_654_726 (
+    tree_id: camon_z11_654_726_row,
+)
+grain (camon_z11_654_726_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_654_726_v{data_version}.parquet`;
+
+key camon_z11_654_727_row string;
+root datasource z11_654_727 (
+    tree_id: camon_z11_654_727_row,
+)
+grain (camon_z11_654_727_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_654_727_v{data_version}.parquet`;
+
+key camon_z11_654_728_row string;
+root datasource z11_654_728 (
+    tree_id: camon_z11_654_728_row,
+)
+grain (camon_z11_654_728_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_654_728_v{data_version}.parquet`;
+
+key camon_z11_655_726_row string;
+root datasource z11_655_726 (
+    tree_id: camon_z11_655_726_row,
+)
+grain (camon_z11_655_726_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_655_726_v{data_version}.parquet`;
+
+key camon_z11_655_727_row string;
+root datasource z11_655_727 (
+    tree_id: camon_z11_655_727_row,
+)
+grain (camon_z11_655_727_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_655_727_v{data_version}.parquet`;
+
+key camon_z11_655_728_row string;
+root datasource z11_655_728 (
+    tree_id: camon_z11_655_728_row,
+)
+grain (camon_z11_655_728_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_655_728_v{data_version}.parquet`;
+
+key camon_z11_656_726_row string;
+root datasource z11_656_726 (
+    tree_id: camon_z11_656_726_row,
+)
+grain (camon_z11_656_726_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_656_726_v{data_version}.parquet`;
+
+key camon_z11_656_727_row string;
+root datasource z11_656_727 (
+    tree_id: camon_z11_656_727_row,
+)
+grain (camon_z11_656_727_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_656_727_v{data_version}.parquet`;
+
+key camon_z11_656_728_row string;
+root datasource z11_656_728 (
+    tree_id: camon_z11_656_728_row,
+)
+grain (camon_z11_656_728_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_656_728_v{data_version}.parquet`;
+
+partial datasource moncton_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    camon_published_data_updated_through: camon_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAMON'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/camon_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/camon_tree_info_v{data_version}.parquet`
+where city = 'CAMON'
+freshness by camon_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

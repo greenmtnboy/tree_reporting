@@ -77,12 +77,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource new_westminster_tree_info extends published_tree_info (
+partial datasource new_westminster_tree_source extends published_tree_info (
     data_source: canwe_source,
-    canwe_published_data_updated_through,
+    published_data_updated_through: canwe_published_data_updated_through,
 )
 complete where city = 'CANWE'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/canwe_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/canwe_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/canwe_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/canwe_tree_source_v{data_version}.parquet`
 freshness by canwe_published_data_updated_through
 assert @source_kept(tree_id, canwe_source, 'NEWWESTMINSTER_OPENDATA', 0.75)
 assert @source_kept(tree_id, canwe_source, 'OSM_CANWE', 0.75);

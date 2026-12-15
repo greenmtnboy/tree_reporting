@@ -1,0 +1,69 @@
+# Nijkerk's published parquet: its trees in the 3 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit nijkerk_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlnkk_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlnkk_tile_files (
+    data_updated_through: nlnkk_tiles_published_through
+)
+file `../tile_probe.py`('NLNKK:z11_1054_674,z11_1055_674,z11_1056_674');
+
+root datasource nlnkk_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_674_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_674_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_674_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlnkk_z11_1054_674_row string;
+root datasource z11_1054_674 (
+    tree_id: nlnkk_z11_1054_674_row,
+)
+grain (nlnkk_z11_1054_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_674_v{data_version}.parquet`;
+
+key nlnkk_z11_1055_674_row string;
+root datasource z11_1055_674 (
+    tree_id: nlnkk_z11_1055_674_row,
+)
+grain (nlnkk_z11_1055_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_674_v{data_version}.parquet`;
+
+key nlnkk_z11_1056_674_row string;
+root datasource z11_1056_674 (
+    tree_id: nlnkk_z11_1056_674_row,
+)
+grain (nlnkk_z11_1056_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_674_v{data_version}.parquet`;
+
+partial datasource nijkerk_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlnkk_published_data_updated_through: nlnkk_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLNKK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnkk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlnkk_tree_info_v{data_version}.parquet`
+where city = 'NLNKK'
+freshness by nlnkk_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

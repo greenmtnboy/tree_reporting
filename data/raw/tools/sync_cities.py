@@ -10,20 +10,18 @@ adds files and edits none by hand:
 
   shared/city_registry.py         MUNICIPAL_DATA_SOURCES, OSM_DATA_SOURCES, CITY_BOUNDS,
                                   CITY_TERRITORY, DEDUP_CELL_METRES, OSM_CITY_NAMES,
-                                  SATELLITE_DATA_SOURCES, PREDICTED_DATA_SOURCES,
-                                  PREDICTED_STAGED_WITH
+                                  SATELLITE_DATA_SOURCES, PREDICTED_DATA_SOURCES
                                   (shared/ingest.py and shared/osm.py re-export them)
   core.preql                      the city enum
   city_ecoregion.preql            each city's home ecoregion
   city_country.preql              each city's country (its code's ISO prefix)
-  tree_common.preql               {lc}_data_updated_through, {lc}_osm_data_updated_through,
-                                  {lc}_predicted_data_updated_through
+  tree_common.preql               {lc}_data_updated_through, {lc}_osm_data_updated_through
   satellite_tree_info.preql       {lc}_satellite_data_updated_through
   community_tree_info.preql       {lc}_community_data_updated_through
   landmark_common.preql           {lc}_landmark_data_updated_through and their greatest()
   full_tree_publish.preql         the rollup's file list
   full_landmark_publish.preql     the landmark rollup's file list
-  ../trilogy.toml                 city-, osm- and refresh-landmarks- jobs
+  ../trilogy.toml                 source-, city-, osm- and refresh-landmarks- jobs
   src/src/cityConfig.json         + its homepage mirror, data/website/city_config.json
   src/src/data/dataSources.ts     the municipal data_source labels
   src/src/data/sourceCatalog.ts   tree and landmark attribution rows
@@ -33,7 +31,7 @@ Outside the one whole file, each output is a region between
 `>>> sync_cities: <name>` and `<<< sync_cities: <name>` comment markers; the
 text around the regions is hand-written and kept.  Then the generators that
 read these registries run in turn (sync_osm_territory, dedup_cells,
-sync_bands, sync_city_derived, sync_app_models), so one command brings every derived
+sync_tiles, sync_city_derived, sync_app_models), so one command brings every derived
 file up to date.
 
 **A merge conflict in a generated file is resolved by regenerating it.**
@@ -159,8 +157,6 @@ Box = tuple[float, float, float, float]
                       lambda c: f'"SATELLITE_{c.code}"'),
         imagery_block("PREDICTED_DATA_SOURCES", [c for c in cities if c.predicted],
                       lambda c: f'"PREDICTED_{c.code}"'),
-        imagery_block("PREDICTED_STAGED_WITH", [c for c in cities if c.predicted_staged_with],
-                      lambda c: py_str(c.predicted_staged_with)),
     ])
 
 
@@ -213,18 +209,7 @@ def tree_common(text: str, cities: list[City]) -> str:
             out.append(f"# property <*>.{c.lc}_data_updated_through datetime; # {c['data_freshness_comment']}\n")
         osm = c.get("osm_freshness_comment", f"GCS publication time of {c.name}'s staged OSM parquet")
         out.append(f"property <*>.{c.lc}_osm_data_updated_through datetime;{f' # {osm}' if osm else ''}\n")
-    text = put(text, "city freshness", "#", "".join(out))
-    by_code = {c.code: c for c in cities}
-    predicted = []
-    for c in cities:
-        if not c.predicted:
-            continue
-        host = c.predicted_staged_with
-        note = (f"GCS publication time of the {by_code[host].name} run {c.name} reads its predictions from "
-                "(PREDICTED_STAGED_WITH)" if host else
-                f"GCS publication time of {c.name}'s staged bulk imagery predictions (predicted_update_time.py)")
-        predicted.append(f"property <*>.{c.lc}_predicted_data_updated_through datetime; # {note}\n")
-    return put(text, "predicted freshness", "#", "".join(predicted))
+    return put(text, "city freshness", "#", "".join(out))
 
 
 def satellite(text: str, cities: list[City]) -> str:
@@ -257,6 +242,12 @@ def rollup(kind: str, stem: str):
 # trilogy.toml
 # ---------------------------------------------------------------------------
 
+from sync_tiles import TILE_SCHEDULE  # noqa: E402
+
+TILE_NOTE = """
+Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+its source job keeps the city's own cron.
+"""
 JOB = {
     "city": ("city-{lc}", "urban-tree-city-{lc}", "raw/{lc}/{slug}_tree_info.preql"),
     "osm": ("osm-{lc}", "urban-tree-osm-{lc}", "osm_staging/{lc}_osm_staging.preql"),
@@ -266,17 +257,21 @@ JOB = {
 
 def job(c: City, kind: str) -> str:
     named = tuple(s.format(lc=c.lc, slug=c.slug) for s in JOB[kind])
-    if kind != "city" or not c.bands:
+    if kind != "city":
         return job_entry(c, kind, *named)
-    # A banded city: its bands, then the join that publishes it (sync_bands.py).
-    bands = [(f"band{n}-{c.lc}", f"urban-tree-band{n}-{c.lc}", f"raw/{c.lc}/{c.slug}_band{n}.preql")
-             for n in range(1, len(c.bands) + 2)]
-    return "".join(job_entry(c, kind, *b) for b in bands) \
-        + job_entry(c, kind, *named[:2], f"raw/{c.lc}/{c.slug}_tree_join.preql")
+    # The city's own sources on its cron (source-{code}), and its published
+    # file read back from the world tiles (city-{code}) on theirs; the derived
+    # job copies the latter's cron and memory (docs/WORLD_TILES.md).
+    return job_entry(c, kind, f"source-{c.lc}", f"urban-tree-source-{c.lc}", named[2]) \
+        + job_entry(c, kind, *named[:2], f"raw/{c.lc}/{c.slug}_tree_city.preql",
+                    schedule=TILE_SCHEDULE, note=TILE_NOTE)
 
 
-def job_entry(c: City, kind: str, key: str, name: str, entrypoint: str) -> str:
-    j = c.job(kind)
+def job_entry(c: City, kind: str, key: str, name: str, entrypoint: str, *,
+              schedule: str | None = None, note: str | None = None) -> str:
+    j = dict(c.job(kind))
+    if schedule is not None:
+        j["schedule"], j["schedule_note"] = schedule, note
     out = [comment(j.get("note"), ""),
            f'[[cloud.job]]\nkey = "{key}"\nname = "{name}"\nentrypoint = "{entrypoint}"\noperation = "refresh"\n']
     for field in ("schedule", "timeout_seconds", "memory_mb"):
@@ -367,7 +362,7 @@ WHOLE = {
     DATA / "website" / "city_config.json": city_config,
 }
 # Run after this one, in order: each reads what the previous wrote.
-DOWNSTREAM = ("sync_osm_territory.py", "sync_bands.py", "dedup_cells.py", "sync_city_derived.py", "sync_app_models.py")
+DOWNSTREAM = ("sync_osm_territory.py", "sync_tiles.py", "dedup_cells.py", "sync_city_derived.py", "sync_app_models.py")
 DOWNSTREAM_WRITE = {"dedup_cells.py": ["--write"]}
 
 
@@ -390,8 +385,8 @@ CONFLICT = re.compile(
 )
 # Every generated region a conflict may sit in: this sync's, and the other
 # generators' it runs (the derived jobs block, the dedup grid).
-REGION_START = re.compile(r"^.*(?:>>> sync_cities: |>>> sync_city_derived: |# BEGIN dedup_cells).*\n", re.M)
-REGION_END = re.compile(r"^.*(?:<<< sync_cities: |<<< sync_city_derived: |# END dedup_cells).*\n", re.M)
+REGION_START = re.compile(r"^.*(?:>>> sync_cities: |>>> sync_city_derived: |>>> sync_tiles: |# BEGIN dedup_cells).*\n", re.M)
+REGION_END = re.compile(r"^.*(?:<<< sync_cities: |<<< sync_city_derived: |<<< sync_tiles: |# END dedup_cells).*\n", re.M)
 # Files some generator writes whole, beyond WHOLE.
 GENERATED_WHOLE = (RAW / "tree_info.preql", RAW / "tree_predictions_source.preql")
 GENERATED_REGIONS = (RAW / "tree_dedup.preql",)

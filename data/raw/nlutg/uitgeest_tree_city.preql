@@ -1,0 +1,61 @@
+# Uitgeest's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit uitgeest_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlutg_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlutg_tile_files (
+    data_updated_through: nlutg_tiles_published_through
+)
+file `../tile_probe.py`('NLUTG:z11_1050_671,z11_1051_671');
+
+root datasource nlutg_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_671_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_671_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlutg_z11_1050_671_row string;
+root datasource z11_1050_671 (
+    tree_id: nlutg_z11_1050_671_row,
+)
+grain (nlutg_z11_1050_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_671_v{data_version}.parquet`;
+
+key nlutg_z11_1051_671_row string;
+root datasource z11_1051_671 (
+    tree_id: nlutg_z11_1051_671_row,
+)
+grain (nlutg_z11_1051_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_671_v{data_version}.parquet`;
+
+partial datasource uitgeest_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlutg_published_data_updated_through: nlutg_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLUTG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlutg_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlutg_tree_info_v{data_version}.parquet`
+where city = 'NLUTG'
+freshness by nlutg_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

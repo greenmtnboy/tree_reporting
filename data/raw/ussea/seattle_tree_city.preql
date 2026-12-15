@@ -1,0 +1,93 @@
+# Seattle's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit seattle_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ussea_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ussea_tile_files (
+    data_updated_through: ussea_tiles_published_through
+)
+file `../tile_probe.py`('USSEA:z11_327_714,z11_327_715,z11_327_716,z11_328_714,z11_328_715,z11_328_716');
+
+root datasource ussea_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_714_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_715_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_716_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_714_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_715_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_716_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ussea_z11_327_714_row string;
+root datasource z11_327_714 (
+    tree_id: ussea_z11_327_714_row,
+)
+grain (ussea_z11_327_714_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_714_v{data_version}.parquet`;
+
+key ussea_z11_327_715_row string;
+root datasource z11_327_715 (
+    tree_id: ussea_z11_327_715_row,
+)
+grain (ussea_z11_327_715_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_715_v{data_version}.parquet`;
+
+key ussea_z11_327_716_row string;
+root datasource z11_327_716 (
+    tree_id: ussea_z11_327_716_row,
+)
+grain (ussea_z11_327_716_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_716_v{data_version}.parquet`;
+
+key ussea_z11_328_714_row string;
+root datasource z11_328_714 (
+    tree_id: ussea_z11_328_714_row,
+)
+grain (ussea_z11_328_714_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_714_v{data_version}.parquet`;
+
+key ussea_z11_328_715_row string;
+root datasource z11_328_715 (
+    tree_id: ussea_z11_328_715_row,
+)
+grain (ussea_z11_328_715_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_715_v{data_version}.parquet`;
+
+key ussea_z11_328_716_row string;
+root datasource z11_328_716 (
+    tree_id: ussea_z11_328_716_row,
+)
+grain (ussea_z11_328_716_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_328_716_v{data_version}.parquet`;
+
+partial datasource seattle_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ussea_published_data_updated_through: ussea_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USSEA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussea_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ussea_tree_info_v{data_version}.parquet`
+where city = 'USSEA'
+freshness by ussea_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

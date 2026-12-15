@@ -74,12 +74,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource lethbridge_tree_info extends published_tree_info (
+partial datasource lethbridge_tree_source extends published_tree_info (
     data_source: calet_source,
-    calet_published_data_updated_through,
+    published_data_updated_through: calet_published_data_updated_through,
 )
 complete where city = 'CALET'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/calet_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/calet_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/calet_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/calet_tree_source_v{data_version}.parquet`
 freshness by calet_published_data_updated_through
 assert @source_kept(tree_id, calet_source, 'LETHBRIDGE_OPENDATA', 0.75)
 assert @source_kept(tree_id, calet_source, 'OSM_CALET', 0.75);

@@ -39,9 +39,8 @@ from shared.canopy import (  # noqa: E402
 )
 from shared.ingest import SNAP_CELL_LAT_DEG, SNAP_CELL_LON_DEG, snap_cell_for  # noqa: E402
 from test_cloud_jobs import jobs_by_key, statements  # noqa: E402
-from test_data_sources import city_models, published_target, raw_partitions, stored  # noqa: E402
+from test_data_sources import city_models  # noqa: E402
 
-MODEL = RAW_DIR / "tree_height.preql"
 
 # Boston, a block of Commonwealth Ave; metres to degrees at this latitude.
 LAT0, LON0 = 42.35, -71.08
@@ -54,17 +53,16 @@ def at(east_m: float, north_m: float) -> tuple[float, float]:
     return LAT0 + north_m * M_LAT, LON0 + east_m * M_LON
 
 
-def model_constants() -> dict[str, float]:
-    return {
-        name: float(value)
-        for name, value in re.findall(r"^const (\w+) <- ([-\d.]+);", MODEL.read_text(encoding="utf-8"), re.M)
-    }
+def test_the_tiles_and_the_builder_agree_on_the_cell():
+    """A tile looks each tree up on the grid the tables are built on
+    (shared/tile_build.py); test_tile_build.py runs the lookup."""
+    from shared.tile_build import CANOPY_CELL_LAT_DEG, CANOPY_CELL_LON_DEG, CANOPY_LON_STRIDE, canopy_url
 
-
-def test_the_model_and_the_builder_agree_on_the_cell():
-    constants = model_constants()
-    assert constants["canopy_cell_lat_deg"] == SNAP_CELL_LAT_DEG
-    assert constants["canopy_cell_lon_deg"] == SNAP_CELL_LON_DEG
+    assert (CANOPY_CELL_LAT_DEG, CANOPY_CELL_LON_DEG) == (SNAP_CELL_LAT_DEG, SNAP_CELL_LON_DEG)
+    lat, lon = at(3, 4)
+    assert (math.floor(lon / CANOPY_CELL_LON_DEG) * CANOPY_LON_STRIDE
+            + math.floor(lat / CANOPY_CELL_LAT_DEG)) == snap_cell_for(lat, lon)
+    assert canopy_url("USBOS").endswith("/staging/" + height_staging_name("USBOS"))
 
 
 # --- the rasteriser -----------------------------------------------------------
@@ -153,153 +151,19 @@ def test_one_row_per_cell(raster):
     assert len(raster) == len(set(raster))
 
 
-# --- the model, over fixture rows -------------------------------------------
-
-CITY_MODEL = """
-import tree_common;
-import tree_height;
-
-key tst_source enum<string>['TST_OPENDATA', 'OSM_TST', 'PREDICTED_TST'];
-auto tst_source_label <- concat(tst_source, '');
-merge tst_source_label into source_label;
-
-root partial datasource tst_raw_tree_info extends tree_partition (data_source: tst_source)
-complete where city = 'USBOS' and tst_source = 'TST_OPENDATA'
-query '''
-SELECT {pad} FROM (VALUES
-    ('m-under',    'USBOS', 'TST_OPENDATA', 'Acer rubrum', {under_lat}, {under_lon}),
-    ('m-kerb',     'USBOS', 'TST_OPENDATA', 'Acer rubrum', {kerb_lat}, {kerb_lon}),
-    ('m-open',     'USBOS', 'TST_OPENDATA', 'Acer rubrum', {open_lat}, {open_lon}),
-    ('m-nowhere',  'USBOS', 'TST_OPENDATA', 'Acer rubrum', NULL, NULL)
-) AS v(tree_id, city, data_source, species, latitude, longitude)
-''';
-
-root partial datasource tst_osm_tree_info extends tree_partition (data_source: tst_source, species: ?raw_species)
-complete where city = 'USBOS' and tst_source = 'OSM_TST'
-query '''
-SELECT {pad} FROM (VALUES
-    ('o-alone', 'USBOS', 'OSM_TST', 'Unknown', {osm_lat}, {osm_lon})
-) AS v(tree_id, city, data_source, species, latitude, longitude)
-''';
-
-root partial datasource tst_predicted_tree_info extends tree_partition (data_source: tst_source, species: ?raw_species)
-complete where city = 'USBOS' and tst_source = 'PREDICTED_TST'
-query '''
-SELECT {pad} FROM (VALUES
-    -- absorbed by m-kerb (same dedup cell), but on the crown m-kerb misses
-    ('p-kerb',  'USBOS', 'PREDICTED_TST', 'Acer', {pkerb_lat}, {pkerb_lon}),
-    ('p-alone', 'USBOS', 'PREDICTED_TST', 'Acer', {palone_lat}, {palone_lon})
-) AS v(tree_id, city, data_source, species, latitude, longitude)
-''';
-
-root datasource tst_canopy_height (
-    canopy_cell: canopy_cell, canopy_height_m: canopy_height_m, canopy_crown_id: canopy_crown_id,
-    canopy_crown_radius_m: canopy_crown_radius_m, canopy_source: canopy_source,
-)
-grain (canopy_cell)
-query '''
-SELECT * FROM (VALUES
-    (CAST({under_cell} AS BIGINT), 15.5, 'TEST-1', 4.0, 'TEST_LIDAR'),
-    (CAST({pkerb_cell} AS BIGINT), 11.0, 'TEST-2', 3.0, 'TEST_LIDAR'),
-    (CAST({osm_cell} AS BIGINT),    9.0, 'TEST-3', 3.0, 'TEST_LIDAR'),
-    (CAST({palone_cell} AS BIGINT), 7.5, 'TEST-4', 2.0, 'TEST_LIDAR')
-) AS v(canopy_cell, canopy_height_m, canopy_crown_id, canopy_crown_radius_m, canopy_source)
-''';
-
-merge merged_dbh into diameter_at_breast_height;
-merge merged_latitude into latitude;
-merge merged_longitude into longitude;
-"""
-
-
-# Every column tree_partition binds; the fixtures carry only the ones under test.
-PAD = (
-    "tree_id, city, data_source, species, NULL::VARCHAR AS tree_name, NULL::DATE AS plant_date, "
-    "latitude, longitude, NULL::DOUBLE AS diameter_at_breast_height, NULL::VARCHAR AS submission_photo_url, "
-    "NULL::VARCHAR AS cultivar, NULL::DOUBLE AS crown_width_m"
-)
-
-
-@pytest.fixture(scope="module")
-def published() -> dict[str, dict]:
-    import duckdb
-    from trilogy import Dialects, Environment
-    from trilogy.dialect.config import DuckDBConfig
-
-    points = {
-        "under": at(0, 0),
-        "kerb": at(40, 0),
-        # 1.5 m from m-kerb: inside one 10 m dedup cell, a different 2 m canopy cell
-        "pkerb": at(41.5, 0),
-        "open": at(80, 0),
-        "osm": at(120, 0),
-        "palone": at(160, 0),
-    }
-    fmt = {"pad": PAD}
-    for name, (lat, lon) in points.items():
-        fmt[f"{name}_lat"], fmt[f"{name}_lon"], fmt[f"{name}_cell"] = lat, lon, snap_cell_for(lat, lon)
-    env = Environment(working_path=RAW_DIR)
-    env.parse(CITY_MODEL.format(**fmt))
-    executor = Dialects.DUCK_DB.default_executor(environment=env, conf=DuckDBConfig(enable_python_datasources=True))
-    (sql,) = executor.generate_sql(
-        "select tree_id, cluster_id, height_m where city = 'USBOS';"
-    )
-    # No approved tree reports in the fixture.
-    sql = re.sub(
-        r"uv_run\('[^']*tree_modification_info\.py'(?:,\s*args := '(?:[^']|'')*')?\)",
-        "(SELECT * FROM (VALUES (CAST(NULL AS VARCHAR), CAST(NULL AS VARCHAR), CAST(NULL AS DOUBLE), "
-        "CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BOOLEAN))) "
-        "AS t(tree_id, species, diameter_at_breast_height, latitude, longitude, missing) WHERE tree_id IS NOT NULL)",
-        sql,
-    )
-    assert "uv_run" not in sql, sql
-    for name, value in model_constants().items():
-        sql = re.sub(rf":{name}\b", repr(value), sql)
-    result = duckdb.connect().execute(sql)
-    columns = [d[0] for d in result.description]
-    rows = [dict(zip(columns, row)) for row in result.fetchall()]
-    clusters = {row["tree_id"]: row["cluster_id"] for row in rows}
-    survivors = {row["tree_id"]: row for row in rows if row["tree_id"] == row["cluster_id"]}
-    # `merged_sources` does not plan against these inline fixtures (it does in
-    # every city build), so absorption is read from the cluster ids instead.
-    return {"clusters": clusters, **survivors}
-
-
-def test_an_inventory_tree_under_a_crown_gets_its_height(published):
-    row = published["m-under"]
-    assert row["height_m"] == 15.5
-
-
-def test_an_absorbed_prediction_lends_its_crown(published):
-    """The inventory point misses; the prediction it absorbed is on the crown."""
-    assert published["clusters"]["p-kerb"] == "m-kerb"
-    row = published["m-kerb"]
-    assert row["height_m"] == 11.0
-
-
-def test_a_lone_prediction_and_a_lone_osm_node_get_theirs(published):
-    assert published["p-alone"]["height_m"] == 7.5
-    assert published["o-alone"]["height_m"] == 9.0
-
-
-def test_no_crown_and_no_coordinates_stay_null(published):
-    assert published["m-open"]["height_m"] is None
-    assert published["m-nowhere"]["height_m"] is None
-
-
 # --- the wiring ---------------------------------------------------------------
 
 
 def height_cities() -> list[str]:
-    return sorted(code for code, path in city_models().items() if "import ..tree_height;" in statements(path))
+    """The cities whose published file carries LIDAR heights (tools/sync_tiles.py)."""
+    sys.path.insert(0, str(RAW_DIR / "tools"))
+    from sync_tiles import has_heights
+
+    return sorted(code for code in city_models() if has_heights(code))
 
 
-def test_importing_and_staging_agree():
-    assert set(height_cities()) == set(CANOPY_LAYERS) | set(CANOPY_STAGED_WITH), (
-        "a city importing tree_height must have a survey in CANOPY_LAYERS or read "
-        "another city's table (CANOPY_STAGED_WITH) in shared/canopy.py, or the "
-        "lookup is either never built or never read"
-    )
+def test_surveyed_and_staging_agree():
+    assert set(height_cities()) == set(CANOPY_LAYERS) | set(CANOPY_STAGED_WITH)
     assert set(CANOPY_STAGED_WITH.values()) <= set(CANOPY_LAYERS), "a city reads a table nothing builds"
     assert not set(CANOPY_STAGED_WITH) & set(CANOPY_LAYERS), "a city both builds a table and reads another's"
 
@@ -307,26 +171,17 @@ def test_importing_and_staging_agree():
 @pytest.mark.parametrize("code", sorted({*CANOPY_LAYERS, *CANOPY_STAGED_WITH}))
 def test_a_height_city_is_fully_wired(code: str):
     lower = code.lower()
-    model = city_models()[code]
-    text = statements(model)
-    for partition in raw_partitions(code):
-        assert "canopy_cell" not in stored(partition), f"{code}: {partition.name} maps canopy_cell as a column"
-
-    assert f"root datasource {lower}_canopy_height (" in text
-    assert height_staging_name(code) in text
-
-    probe = f"{lower}_canopy_data_updated_through"
-    assert f"data_updated_through: {probe}" in text
-    assert probe in text.split(f"auto {lower}_published_data_updated_through <- greatest(", 1)[1].split(")", 1)[0]
-
-    target = stored(published_target(code))
-    assert "height_m" in target, f"{code}'s target does not publish height_m"
-    # provenance stays in staging; see "What the published parquet carries" in tree_height.preql
-    for column in ("height_source", "height_crown_id", "canopy_crown_id", "canopy_source"):
-        assert column not in target, f"{code}'s target publishes {column}"
-
+    city_file = next((RAW_DIR / lower).glob("*_tree_city.preql")).read_text(encoding="utf-8")
+    target = city_file.split(f"_tree_info (", 1)[1].split("\n)", 1)[0]
+    assert "?height_m," in target and "?height_crown_radius_m," in target
+    # Every tile over the city reads the table that covers it.
+    owner = CANOPY_STAGED_WITH.get(code, code)
+    tiles = re.findall(r"tiles/(z11_\d+_\d+)_v\{data_version\}\.parquet`,?\n", city_file)
+    assert tiles
+    for tile in tiles:
+        text = (RAW_DIR / "tiles" / f"{tile}.preql").read_text(encoding="utf-8")
+        assert re.search(rf"tile_trees\.py`\('{tile}\|[A-Z,]*\|[A-Z,]*{owner}", text), f"{tile} does not read {owner}'s table"
     if code in CANOPY_STAGED_WITH:
-        # It reads the table of the city it names, whose model and job build it.
         return
     staging = DATA_DIR / "canopy_staging" / f"{lower}_canopy_staging.preql"
     assert staging.exists(), f"{code} has no canopy staging model"
@@ -346,7 +201,6 @@ def test_the_height_consumers_list_every_height_city():
     and the height model is fitted on what it reads. A city missing from it
     keeps its LIDAR heights in its own parquet and nowhere else.
     """
-    cities = height_cities()
     source = statements(RAW_DIR / "tree_height_source.preql")
     listed = sorted(code.upper() for code in re.findall(r"/trees/(\w+)_tree_info_v\{data_version\}\.parquet", source))
-    assert listed == cities, "tree_height_source.preql's file list must be the cities importing tree_height"
+    assert listed == height_cities()

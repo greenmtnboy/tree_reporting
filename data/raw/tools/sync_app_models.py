@@ -14,8 +14,8 @@ city's parquet already carries `data_source`, `species`, `latitude` and the
 rest as plain columns.
 
 So it is written from the build instead. For each city in
-MUNICIPAL_DATA_SOURCES it takes the city's published target (the datasource
-that extends `published_tree_info`) as Trilogy composes it, and declares a
+MUNICIPAL_DATA_SOURCES it takes the city's published target (`{slug}_tree_info`
+in the `{slug}_tree_city.preql` tools/sync_tiles.py writes) as Trilogy composes it, and declares a
 root partial datasource over the same file with the same `complete where`,
 binding every column the target stores whose concept the consumer vocabulary
 (tree_common + tree_published_columns) declares. The city's own source enum
@@ -61,8 +61,14 @@ HEADER = """\
 
 
 def city_model(code: str) -> Path:
-    (path,) = sorted((RAW / code.lower()).glob("*_tree_info.preql"))
+    """The model that publishes the city's parquet: its file read back from
+    the world tiles (tools/sync_tiles.py)."""
+    (path,) = sorted((RAW / code.lower()).glob("*_tree_city.preql"))
     return path
+
+
+def target_name(code: str) -> str:
+    return city_model(code).stem.removesuffix("_tree_city") + "_tree_info"
 
 
 def _environment(text: str):
@@ -85,7 +91,7 @@ def published_targets() -> dict:
     env = _environment(
         "".join(f"import {code.lower()}.{city_model(code).stem};\n" for code in codes)
     )
-    return {code: env.datasources[city_model(code).stem] for code in codes}
+    return {code: env.datasources[target_name(code)] for code in codes}
 
 
 def complete_where(datasource) -> str:

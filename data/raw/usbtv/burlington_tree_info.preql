@@ -25,8 +25,6 @@ root datasource usbtv_community_update_time (
 file `../community_update_time.py`;
 
 
-
-
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource usbtv_osm_update_time (
@@ -108,16 +106,16 @@ merge merged_dbh into diameter_at_breast_height;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource burlington_tree_info extends published_tree_info (
+partial datasource burlington_tree_source extends published_tree_info (
     data_source: usbtv_source,
     ?source_latitude,
     ?source_longitude,
     ?position_adjustment,
     ?position_shift_m,
-    usbtv_published_data_updated_through,
+    published_data_updated_through: usbtv_published_data_updated_through,
 )
 complete where city = 'USBTV'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbtv_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbtv_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbtv_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbtv_tree_source_v{data_version}.parquet`
 freshness by usbtv_published_data_updated_through
 assert @source_kept(tree_id, usbtv_source, 'BURLINGTON_OPENDATA', 0.75)
 assert @source_kept(tree_id, usbtv_source, 'OSM_USBTV', 0.75);

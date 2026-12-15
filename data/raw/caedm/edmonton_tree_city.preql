@@ -1,0 +1,285 @@
+# Edmonton's published parquet: its trees in the 30 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit edmonton_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.caedm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource caedm_tile_files (
+    data_updated_through: caedm_tiles_published_through
+)
+file `../tile_probe.py`('CAEDM:z11_376_659,z11_376_660,z11_376_661,z11_376_662,z11_376_663,z11_376_664,z11_377_659,z11_377_660,z11_377_661,z11_377_662,z11_377_663,z11_377_664,z11_378_659,z11_378_660,z11_378_661,z11_378_662,z11_378_663,z11_378_664,z11_379_659,z11_379_660,z11_379_661,z11_379_662,z11_379_663,z11_379_664,z11_380_659,z11_380_660,z11_380_661,z11_380_662,z11_380_663,z11_380_664');
+
+root datasource caedm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_664_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_664_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_664_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_664_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_659_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_660_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_664_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key caedm_z11_376_659_row string;
+root datasource z11_376_659 (
+    tree_id: caedm_z11_376_659_row,
+)
+grain (caedm_z11_376_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_659_v{data_version}.parquet`;
+
+key caedm_z11_376_660_row string;
+root datasource z11_376_660 (
+    tree_id: caedm_z11_376_660_row,
+)
+grain (caedm_z11_376_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_660_v{data_version}.parquet`;
+
+key caedm_z11_376_661_row string;
+root datasource z11_376_661 (
+    tree_id: caedm_z11_376_661_row,
+)
+grain (caedm_z11_376_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_661_v{data_version}.parquet`;
+
+key caedm_z11_376_662_row string;
+root datasource z11_376_662 (
+    tree_id: caedm_z11_376_662_row,
+)
+grain (caedm_z11_376_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_662_v{data_version}.parquet`;
+
+key caedm_z11_376_663_row string;
+root datasource z11_376_663 (
+    tree_id: caedm_z11_376_663_row,
+)
+grain (caedm_z11_376_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_663_v{data_version}.parquet`;
+
+key caedm_z11_376_664_row string;
+root datasource z11_376_664 (
+    tree_id: caedm_z11_376_664_row,
+)
+grain (caedm_z11_376_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_664_v{data_version}.parquet`;
+
+key caedm_z11_377_659_row string;
+root datasource z11_377_659 (
+    tree_id: caedm_z11_377_659_row,
+)
+grain (caedm_z11_377_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_659_v{data_version}.parquet`;
+
+key caedm_z11_377_660_row string;
+root datasource z11_377_660 (
+    tree_id: caedm_z11_377_660_row,
+)
+grain (caedm_z11_377_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_660_v{data_version}.parquet`;
+
+key caedm_z11_377_661_row string;
+root datasource z11_377_661 (
+    tree_id: caedm_z11_377_661_row,
+)
+grain (caedm_z11_377_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_661_v{data_version}.parquet`;
+
+key caedm_z11_377_662_row string;
+root datasource z11_377_662 (
+    tree_id: caedm_z11_377_662_row,
+)
+grain (caedm_z11_377_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_662_v{data_version}.parquet`;
+
+key caedm_z11_377_663_row string;
+root datasource z11_377_663 (
+    tree_id: caedm_z11_377_663_row,
+)
+grain (caedm_z11_377_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_663_v{data_version}.parquet`;
+
+key caedm_z11_377_664_row string;
+root datasource z11_377_664 (
+    tree_id: caedm_z11_377_664_row,
+)
+grain (caedm_z11_377_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_664_v{data_version}.parquet`;
+
+key caedm_z11_378_659_row string;
+root datasource z11_378_659 (
+    tree_id: caedm_z11_378_659_row,
+)
+grain (caedm_z11_378_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_659_v{data_version}.parquet`;
+
+key caedm_z11_378_660_row string;
+root datasource z11_378_660 (
+    tree_id: caedm_z11_378_660_row,
+)
+grain (caedm_z11_378_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_660_v{data_version}.parquet`;
+
+key caedm_z11_378_661_row string;
+root datasource z11_378_661 (
+    tree_id: caedm_z11_378_661_row,
+)
+grain (caedm_z11_378_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_661_v{data_version}.parquet`;
+
+key caedm_z11_378_662_row string;
+root datasource z11_378_662 (
+    tree_id: caedm_z11_378_662_row,
+)
+grain (caedm_z11_378_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_662_v{data_version}.parquet`;
+
+key caedm_z11_378_663_row string;
+root datasource z11_378_663 (
+    tree_id: caedm_z11_378_663_row,
+)
+grain (caedm_z11_378_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_663_v{data_version}.parquet`;
+
+key caedm_z11_378_664_row string;
+root datasource z11_378_664 (
+    tree_id: caedm_z11_378_664_row,
+)
+grain (caedm_z11_378_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_378_664_v{data_version}.parquet`;
+
+key caedm_z11_379_659_row string;
+root datasource z11_379_659 (
+    tree_id: caedm_z11_379_659_row,
+)
+grain (caedm_z11_379_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_659_v{data_version}.parquet`;
+
+key caedm_z11_379_660_row string;
+root datasource z11_379_660 (
+    tree_id: caedm_z11_379_660_row,
+)
+grain (caedm_z11_379_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_660_v{data_version}.parquet`;
+
+key caedm_z11_379_661_row string;
+root datasource z11_379_661 (
+    tree_id: caedm_z11_379_661_row,
+)
+grain (caedm_z11_379_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_661_v{data_version}.parquet`;
+
+key caedm_z11_379_662_row string;
+root datasource z11_379_662 (
+    tree_id: caedm_z11_379_662_row,
+)
+grain (caedm_z11_379_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_662_v{data_version}.parquet`;
+
+key caedm_z11_379_663_row string;
+root datasource z11_379_663 (
+    tree_id: caedm_z11_379_663_row,
+)
+grain (caedm_z11_379_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_663_v{data_version}.parquet`;
+
+key caedm_z11_379_664_row string;
+root datasource z11_379_664 (
+    tree_id: caedm_z11_379_664_row,
+)
+grain (caedm_z11_379_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_379_664_v{data_version}.parquet`;
+
+key caedm_z11_380_659_row string;
+root datasource z11_380_659 (
+    tree_id: caedm_z11_380_659_row,
+)
+grain (caedm_z11_380_659_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_659_v{data_version}.parquet`;
+
+key caedm_z11_380_660_row string;
+root datasource z11_380_660 (
+    tree_id: caedm_z11_380_660_row,
+)
+grain (caedm_z11_380_660_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_660_v{data_version}.parquet`;
+
+key caedm_z11_380_661_row string;
+root datasource z11_380_661 (
+    tree_id: caedm_z11_380_661_row,
+)
+grain (caedm_z11_380_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_661_v{data_version}.parquet`;
+
+key caedm_z11_380_662_row string;
+root datasource z11_380_662 (
+    tree_id: caedm_z11_380_662_row,
+)
+grain (caedm_z11_380_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_662_v{data_version}.parquet`;
+
+key caedm_z11_380_663_row string;
+root datasource z11_380_663 (
+    tree_id: caedm_z11_380_663_row,
+)
+grain (caedm_z11_380_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_663_v{data_version}.parquet`;
+
+key caedm_z11_380_664_row string;
+root datasource z11_380_664 (
+    tree_id: caedm_z11_380_664_row,
+)
+grain (caedm_z11_380_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_380_664_v{data_version}.parquet`;
+
+partial datasource edmonton_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    caedm_published_data_updated_through: caedm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAEDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/caedm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/caedm_tree_info_v{data_version}.parquet`
+where city = 'CAEDM'
+freshness by caedm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

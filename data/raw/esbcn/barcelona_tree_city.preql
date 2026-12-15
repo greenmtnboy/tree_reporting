@@ -1,0 +1,77 @@
+# Barcelona's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit barcelona_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.esbcn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource esbcn_tile_files (
+    data_updated_through: esbcn_tiles_published_through
+)
+file `../tile_probe.py`('ESBCN:z11_1035_764,z11_1035_765,z11_1036_764,z11_1036_765');
+
+root datasource esbcn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1035_764_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1035_765_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1036_764_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1036_765_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key esbcn_z11_1035_764_row string;
+root datasource z11_1035_764 (
+    tree_id: esbcn_z11_1035_764_row,
+)
+grain (esbcn_z11_1035_764_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1035_764_v{data_version}.parquet`;
+
+key esbcn_z11_1035_765_row string;
+root datasource z11_1035_765 (
+    tree_id: esbcn_z11_1035_765_row,
+)
+grain (esbcn_z11_1035_765_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1035_765_v{data_version}.parquet`;
+
+key esbcn_z11_1036_764_row string;
+root datasource z11_1036_764 (
+    tree_id: esbcn_z11_1036_764_row,
+)
+grain (esbcn_z11_1036_764_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1036_764_v{data_version}.parquet`;
+
+key esbcn_z11_1036_765_row string;
+root datasource z11_1036_765 (
+    tree_id: esbcn_z11_1036_765_row,
+)
+grain (esbcn_z11_1036_765_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1036_765_v{data_version}.parquet`;
+
+partial datasource barcelona_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    esbcn_published_data_updated_through: esbcn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'ESBCN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/esbcn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/esbcn_tree_info_v{data_version}.parquet`
+where city = 'ESBCN'
+freshness by esbcn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

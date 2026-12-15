@@ -1,0 +1,77 @@
+# Vijfheerenlanden's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit vijfheerenlanden_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlvij_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlvij_tile_files (
+    data_updated_through: nlvij_tiles_published_through
+)
+file `../tile_probe.py`('NLVIJ:z11_1052_676,z11_1052_677,z11_1053_676,z11_1053_677');
+
+root datasource nlvij_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_676_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_676_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_677_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlvij_z11_1052_676_row string;
+root datasource z11_1052_676 (
+    tree_id: nlvij_z11_1052_676_row,
+)
+grain (nlvij_z11_1052_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_676_v{data_version}.parquet`;
+
+key nlvij_z11_1052_677_row string;
+root datasource z11_1052_677 (
+    tree_id: nlvij_z11_1052_677_row,
+)
+grain (nlvij_z11_1052_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_677_v{data_version}.parquet`;
+
+key nlvij_z11_1053_676_row string;
+root datasource z11_1053_676 (
+    tree_id: nlvij_z11_1053_676_row,
+)
+grain (nlvij_z11_1053_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_676_v{data_version}.parquet`;
+
+key nlvij_z11_1053_677_row string;
+root datasource z11_1053_677 (
+    tree_id: nlvij_z11_1053_677_row,
+)
+grain (nlvij_z11_1053_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_677_v{data_version}.parquet`;
+
+partial datasource vijfheerenlanden_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlvij_published_data_updated_through: nlvij_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLVIJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvij_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlvij_tree_info_v{data_version}.parquet`
+where city = 'NLVIJ'
+freshness by nlvij_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

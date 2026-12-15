@@ -1,0 +1,58 @@
+# World tile z11_1058_693: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1058_693_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1058_693_inputs (
+    data_updated_through: z11_1058_693_inputs_through
+)
+file `../tile_probe.py`('z11_1058_693|LUCEL,LUPRH,LUTRO,LUWEI,LUWNG|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1058_693_lucel_row string;
+root datasource clervaux_tree_source (
+    tree_id: z11_1058_693_lucel_row,
+)
+grain (z11_1058_693_lucel_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucel_tree_source_v{data_version}.parquet`;
+
+key z11_1058_693_luprh_row string;
+root datasource parc_hosingen_tree_source (
+    tree_id: z11_1058_693_luprh_row,
+)
+grain (z11_1058_693_luprh_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luprh_tree_source_v{data_version}.parquet`;
+
+key z11_1058_693_lutro_row string;
+root datasource troisvierges_tree_source (
+    tree_id: z11_1058_693_lutro_row,
+)
+grain (z11_1058_693_lutro_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lutro_tree_source_v{data_version}.parquet`;
+
+key z11_1058_693_luwei_row string;
+root datasource weiswampach_tree_source (
+    tree_id: z11_1058_693_luwei_row,
+)
+grain (z11_1058_693_luwei_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwei_tree_source_v{data_version}.parquet`;
+
+key z11_1058_693_luwng_row string;
+root datasource wincrange_tree_source (
+    tree_id: z11_1058_693_luwng_row,
+)
+grain (z11_1058_693_luwng_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwng_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1058_693_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1058_693|LUCEL,LUPRH,LUTRO,LUWEI,LUWNG|');
+
+datasource z11_1058_693 extends world_tile_trees (
+    published_data_updated_through: z11_1058_693_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_693_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1058_693_v{data_version}.parquet`
+freshness by z11_1058_693_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,77 @@
+# Salem's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit salem_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usslm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usslm_tile_files (
+    data_updated_through: usslm_tiles_published_through
+)
+file `../tile_probe.py`('USSLM:z11_323_736,z11_323_737,z11_324_736,z11_324_737');
+
+root datasource usslm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_736_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_737_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_736_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_737_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usslm_z11_323_736_row string;
+root datasource z11_323_736 (
+    tree_id: usslm_z11_323_736_row,
+)
+grain (usslm_z11_323_736_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_736_v{data_version}.parquet`;
+
+key usslm_z11_323_737_row string;
+root datasource z11_323_737 (
+    tree_id: usslm_z11_323_737_row,
+)
+grain (usslm_z11_323_737_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_323_737_v{data_version}.parquet`;
+
+key usslm_z11_324_736_row string;
+root datasource z11_324_736 (
+    tree_id: usslm_z11_324_736_row,
+)
+grain (usslm_z11_324_736_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_736_v{data_version}.parquet`;
+
+key usslm_z11_324_737_row string;
+root datasource z11_324_737 (
+    tree_id: usslm_z11_324_737_row,
+)
+grain (usslm_z11_324_737_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_737_v{data_version}.parquet`;
+
+partial datasource salem_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usslm_published_data_updated_through: usslm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USSLM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usslm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usslm_tree_info_v{data_version}.parquet`
+where city = 'USSLM'
+freshness by usslm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

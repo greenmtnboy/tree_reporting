@@ -1,0 +1,61 @@
+# Steinsel's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit steinsel_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.luste_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource luste_tile_files (
+    data_updated_through: luste_tiles_published_through
+)
+file `../tile_probe.py`('LUSTE:z11_1058_697,z11_1059_697');
+
+root datasource luste_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_697_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_697_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key luste_z11_1058_697_row string;
+root datasource z11_1058_697 (
+    tree_id: luste_z11_1058_697_row,
+)
+grain (luste_z11_1058_697_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_697_v{data_version}.parquet`;
+
+key luste_z11_1059_697_row string;
+root datasource z11_1059_697 (
+    tree_id: luste_z11_1059_697_row,
+)
+grain (luste_z11_1059_697_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_697_v{data_version}.parquet`;
+
+partial datasource steinsel_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    luste_published_data_updated_through: luste_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'LUSTE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luste_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luste_tree_info_v{data_version}.parquet`
+where city = 'LUSTE'
+freshness by luste_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

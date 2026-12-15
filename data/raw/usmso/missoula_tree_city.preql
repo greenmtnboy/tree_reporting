@@ -1,0 +1,93 @@
+# Missoula's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit missoula_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usmso_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usmso_tile_files (
+    data_updated_through: usmso_tiles_published_through
+)
+file `../tile_probe.py`('USMSO:z11_374_720,z11_374_721,z11_374_722,z11_375_720,z11_375_721,z11_375_722');
+
+root datasource usmso_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_374_720_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_374_721_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_374_722_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_375_720_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_375_721_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_375_722_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usmso_z11_374_720_row string;
+root datasource z11_374_720 (
+    tree_id: usmso_z11_374_720_row,
+)
+grain (usmso_z11_374_720_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_374_720_v{data_version}.parquet`;
+
+key usmso_z11_374_721_row string;
+root datasource z11_374_721 (
+    tree_id: usmso_z11_374_721_row,
+)
+grain (usmso_z11_374_721_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_374_721_v{data_version}.parquet`;
+
+key usmso_z11_374_722_row string;
+root datasource z11_374_722 (
+    tree_id: usmso_z11_374_722_row,
+)
+grain (usmso_z11_374_722_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_374_722_v{data_version}.parquet`;
+
+key usmso_z11_375_720_row string;
+root datasource z11_375_720 (
+    tree_id: usmso_z11_375_720_row,
+)
+grain (usmso_z11_375_720_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_375_720_v{data_version}.parquet`;
+
+key usmso_z11_375_721_row string;
+root datasource z11_375_721 (
+    tree_id: usmso_z11_375_721_row,
+)
+grain (usmso_z11_375_721_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_375_721_v{data_version}.parquet`;
+
+key usmso_z11_375_722_row string;
+root datasource z11_375_722 (
+    tree_id: usmso_z11_375_722_row,
+)
+grain (usmso_z11_375_722_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_375_722_v{data_version}.parquet`;
+
+partial datasource missoula_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usmso_published_data_updated_through: usmso_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USMSO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmso_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usmso_tree_info_v{data_version}.parquet`
+where city = 'USMSO'
+freshness by usmso_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

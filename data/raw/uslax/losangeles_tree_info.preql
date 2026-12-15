@@ -3,9 +3,9 @@ import ..community_tree_info;
 import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto uslax_published_data_updated_through <- greatest(uslax_data_updated_through, uslax_community_data_updated_through, uslax_osm_data_updated_through, uslax_satellite_data_updated_through, uslax_predicted_data_updated_through);
+auto uslax_published_data_updated_through <- greatest(uslax_data_updated_through, uslax_community_data_updated_through, uslax_osm_data_updated_through, uslax_satellite_data_updated_through);
 
-key uslax_source enum<string>['LOSANGELES_OPENDATA', 'COMMUNITY_USLAX', 'OSM_USLAX', 'SATELLITE_USLAX', 'PREDICTED_USLAX']; # originating dataset for the row
+key uslax_source enum<string>['LOSANGELES_OPENDATA', 'COMMUNITY_USLAX', 'OSM_USLAX', 'SATELLITE_USLAX']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -29,13 +29,6 @@ root datasource uslax_satellite_update_time (
     uslax_satellite_data_updated_through: uslax_satellite_data_updated_through
 )
 file `../satellite_update_time.py`;
-
-# Bulk imagery predictions: the GCS publication time of this city's staged
-# run file (../predicted_update_time.py).
-root datasource uslax_predicted_update_time (
-    uslax_predicted_data_updated_through: uslax_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
 
 
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
@@ -64,7 +57,6 @@ complete where city = 'USLAX' and uslax_source = 'LOSANGELES_OPENDATA'
 file `./losangeles_tree_info.py`;
 
 
-
 # Approved community submissions for this city. The shared ingest script
 # emits every city's rows; the `complete where` clause narrows it to USLAX
 # and makes it a disjoint partition alongside losangeles_raw_tree_info.
@@ -89,21 +81,6 @@ file `../satellite_tree_info.py`
 where city = 'USLAX';
 
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py).  The weakest class in the shared merge: any tree
-# another source has absorbs the prediction and takes none of its values, so
-# these rows only show where nothing else has a tree.  No `source_kept` guard:
-# a new run at a stricter threshold may rightly shed a quarter of them.  Until
-# a run is staged the file is absent and this partition is empty.
-root partial datasource uslax_predicted_tree_info extends tree_partition (
-    data_source: uslax_source,
-    species: ?raw_species,
-)
-complete where city = 'USLAX' and uslax_source = 'PREDICTED_USLAX'
-file `../predicted_tree_info.py`
-where city = 'USLAX';
-
-
 # --- Cross-source dedup and attribute merge --------------------------------
 #
 # Shared: ../tree_dedup.preql groups the partitions into one cluster per
@@ -121,12 +98,12 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource losangeles_tree_info extends published_tree_info (
+partial datasource losangeles_tree_source extends published_tree_info (
     data_source: uslax_source,
-    uslax_published_data_updated_through,
+    published_data_updated_through: uslax_published_data_updated_through,
 )
 complete where city = 'USLAX'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslax_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslax_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslax_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslax_tree_source_v{data_version}.parquet`
 freshness by uslax_published_data_updated_through
 assert @source_kept(tree_id, uslax_source, 'LOSANGELES_OPENDATA', 0.75)
 assert @source_kept(tree_id, uslax_source, 'OSM_USLAX', 0.75);
