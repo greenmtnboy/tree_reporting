@@ -14840,17 +14840,59 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
-key = "city-usmgc"
-name = "urban-tree-city-usmgc"
-entrypoint = "raw/usmgc/montgomery_county_tree_info.preql"
+key = "band1-usmgc"
+name = "urban-tree-band1-usmgc"
+entrypoint = "raw/usmgc/montgomery_county_band1.preql"
 operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
 schedule = "0 35 15 * * MON,THU"
 timeout_seconds = 3600
-# Sized for predictions over the whole county, 5.6 million rows. At 6 GB, Marin's
-# 6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
-# built at 14 GB. The derived job takes the same figure.
+# Each latitude band's job, the join's and the derived job's. With the hazy 2023
+# imagery swapped for 2021 (2026-12-15) the county is 9.8 million trees, as many
+# as Prince George's, which could not build whole.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band2-usmgc"
+name = "urban-tree-band2-usmgc"
+entrypoint = "raw/usmgc/montgomery_county_band2.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
+schedule = "0 35 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. With the hazy 2023
+# imagery swapped for 2021 (2026-12-15) the county is 9.8 million trees, as many
+# as Prince George's, which could not build whole.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band3-usmgc"
+name = "urban-tree-band3-usmgc"
+entrypoint = "raw/usmgc/montgomery_county_band3.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
+schedule = "0 35 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. With the hazy 2023
+# imagery swapped for 2021 (2026-12-15) the county is 9.8 million trees, as many
+# as Prince George's, which could not build whole.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "city-usmgc"
+name = "urban-tree-city-usmgc"
+entrypoint = "raw/usmgc/montgomery_county_tree_join.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
+schedule = "0 35 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. With the hazy 2023
+# imagery swapped for 2021 (2026-12-15) the county is 9.8 million trees, as many
+# as Prince George's, which could not build whole.
 memory_mb = 14336
 
 [[cloud.job]]
