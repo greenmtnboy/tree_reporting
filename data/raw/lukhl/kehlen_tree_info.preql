@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Kehlen publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lukhl.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lukhl_published_data_updated_through <- greatest(lukhl_community_data_updated_through, lukhl_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lukhl.json (the ACT's INSPIRE
+# units, CC0).
+auto lukhl_published_data_updated_through <- greatest(lukhl_data_updated_through, lukhl_community_data_updated_through, lukhl_osm_data_updated_through);
 
-key lukhl_source enum<string>['COMMUNITY_LUKHL', 'OSM_LUKHL']; # originating dataset for the row
+key lukhl_source enum<string>['ANF_LUKHL', 'COMMUNITY_LUKHL', 'OSM_LUKHL']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lukhl_source_label <- concat(lukhl_source, '');
 merge lukhl_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource kehlen_anf_update_time (
+    data_updated_through: lukhl_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUKHL');
 
 # Only this city's column, so an approval elsewhere does not mark LUKHL's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lukhl_osm_update_time (
     data_updated_through: lukhl_osm_data_updated_through
 )
 file `../osm_probe.py`('LUKHL');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource kehlen_anf_tree_info extends tree_partition (
+    data_source: lukhl_source,
+    species: ?raw_species,
+)
+complete where city = 'LUKHL' and lukhl_source = 'ANF_LUKHL'
+file `../anf_tree_info.py#trees`('LUKHL');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUKHL and the
@@ -73,4 +87,5 @@ partial datasource kehlen_tree_info extends published_tree_info (
 complete where city = 'LUKHL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukhl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lukhl_tree_info_v{data_version}.parquet`
 freshness by lukhl_published_data_updated_through
+assert @source_kept(tree_id, lukhl_source, 'ANF_LUKHL', 0.75)
 assert @source_kept(tree_id, lukhl_source, 'OSM_LUKHL', 0.75);

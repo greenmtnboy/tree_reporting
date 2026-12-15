@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Boulaide publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lubau.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lubau_published_data_updated_through <- greatest(lubau_community_data_updated_through, lubau_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lubau.json (the ACT's INSPIRE
+# units, CC0).
+auto lubau_published_data_updated_through <- greatest(lubau_data_updated_through, lubau_community_data_updated_through, lubau_osm_data_updated_through);
 
-key lubau_source enum<string>['COMMUNITY_LUBAU', 'OSM_LUBAU']; # originating dataset for the row
+key lubau_source enum<string>['ANF_LUBAU', 'COMMUNITY_LUBAU', 'OSM_LUBAU']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lubau_source_label <- concat(lubau_source, '');
 merge lubau_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource boulaide_anf_update_time (
+    data_updated_through: lubau_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUBAU');
 
 # Only this city's column, so an approval elsewhere does not mark LUBAU's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lubau_osm_update_time (
     data_updated_through: lubau_osm_data_updated_through
 )
 file `../osm_probe.py`('LUBAU');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource boulaide_anf_tree_info extends tree_partition (
+    data_source: lubau_source,
+    species: ?raw_species,
+)
+complete where city = 'LUBAU' and lubau_source = 'ANF_LUBAU'
+file `../anf_tree_info.py#trees`('LUBAU');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUBAU and the
@@ -73,4 +87,5 @@ partial datasource boulaide_tree_info extends published_tree_info (
 complete where city = 'LUBAU'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubau_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lubau_tree_info_v{data_version}.parquet`
 freshness by lubau_published_data_updated_through
+assert @source_kept(tree_id, lubau_source, 'ANF_LUBAU', 0.75)
 assert @source_kept(tree_id, lubau_source, 'OSM_LUBAU', 0.75);

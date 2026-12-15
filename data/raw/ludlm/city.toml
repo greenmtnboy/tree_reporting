@@ -16,19 +16,24 @@ boundaries/ludlm.json); this rectangle is its envelope.
 """
 territory = [[49.515, 49.5703, 6.2192, 6.325]]
 municipal_sources_note = """
-No tree inventory for Dalheim wired yet (the country was added as communes
-first, 2026-12-14); a city so the whole of Luxembourg is cities.
+No commune inventory (searched 2026-12-15).  The partition is the
+ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+on 2026-12-15.
 """
-municipal_sources = []
+municipal_sources = ["ANF_LUDLM"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+The ANF's trees are the anchors, and too few to calibrate on; an OSM
+tree in the cell of one is that tree.  Default.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+ANF_LUDLM = "Administration de la nature et des forêts"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Administration de la nature et des forêts - Arbres remarquables (CC0)"
+url = "https://data.public.lu/en/datasets/arbres-remarquables/"
 
 [[landmark_sources]]
 label = "Institut national pour le patrimoine architectural - Immeubles protégés par l'Etat (CC0), named by the national address register (BD-Adresses, CC0)"

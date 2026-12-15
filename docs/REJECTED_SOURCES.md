@@ -46,6 +46,9 @@ without stating them, is not one: free display is not selling.
 | Nunspeet NL, ArcGIS item `d91b7fb9a1c3421d8e3f7936fb055e74` | 2026-12-13 | The province's oak-processionary-moth survey of 2021, not an inventory. |
 | Hoeksche Waard NL, ArcGIS item `277bb8d52695453684d5ba58bb2af024` | 2026-12-13 | The water board's own trees, across several councils; not the council's inventory. |
 | Almere and Apeldoorn NL, several ArcGIS items | 2026-12-13 | Student and consultant copies. |
+| "Vergers communaux TUTTI FRUTTI" (Luxembourg, features.geoportail.lu collection 2603) | 2026-12-15 | 88 orchard polygons in the south's communes with a count of trees per fruit; no single tree has a position. |
+| Ville de Luxembourg `Hosted/30K_TREES` (maps.vdl.lu) | 2026-12-15 | 164 planting sites of the city's "30,000 trees" campaign, as polygons with a count per species (`Cerisiers`, 35); no single tree has a position. |
+| LiDAR 2019 and 2024 - Arbres (Luxembourg, ACT, CC0) | 2026-12-14 | Detected crowns, not surveyed trees: model training data, and a height lookup at most (docs/TREE_HEIGHT.md), never a tree source. |
 
 ## Parked for territory
 

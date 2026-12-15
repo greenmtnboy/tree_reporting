@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Tandel publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lutdl.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lutdl_published_data_updated_through <- greatest(lutdl_community_data_updated_through, lutdl_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lutdl.json (the ACT's INSPIRE
+# units, CC0).
+auto lutdl_published_data_updated_through <- greatest(lutdl_data_updated_through, lutdl_community_data_updated_through, lutdl_osm_data_updated_through);
 
-key lutdl_source enum<string>['COMMUNITY_LUTDL', 'OSM_LUTDL']; # originating dataset for the row
+key lutdl_source enum<string>['ANF_LUTDL', 'COMMUNITY_LUTDL', 'OSM_LUTDL']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lutdl_source_label <- concat(lutdl_source, '');
 merge lutdl_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource tandel_anf_update_time (
+    data_updated_through: lutdl_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUTDL');
 
 # Only this city's column, so an approval elsewhere does not mark LUTDL's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lutdl_osm_update_time (
     data_updated_through: lutdl_osm_data_updated_through
 )
 file `../osm_probe.py`('LUTDL');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource tandel_anf_tree_info extends tree_partition (
+    data_source: lutdl_source,
+    species: ?raw_species,
+)
+complete where city = 'LUTDL' and lutdl_source = 'ANF_LUTDL'
+file `../anf_tree_info.py#trees`('LUTDL');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUTDL and the
@@ -73,4 +87,5 @@ partial datasource tandel_tree_info extends published_tree_info (
 complete where city = 'LUTDL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lutdl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lutdl_tree_info_v{data_version}.parquet`
 freshness by lutdl_published_data_updated_through
+assert @source_kept(tree_id, lutdl_source, 'ANF_LUTDL', 0.75)
 assert @source_kept(tree_id, lutdl_source, 'OSM_LUTDL', 0.75);

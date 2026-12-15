@@ -2632,6 +2632,7 @@ NOTABLE_DATA_SOURCES: dict[str, str] = {
     "ITMIL": notable_source_for("ITMIL"),
     "USBOS": notable_source_for("USBOS"),
     "AUBAL": notable_source_for("AUBAL"),
+    "LULUX": notable_source_for("LULUX"),
 }
 
 DATA_SOURCES: tuple[str, ...] = tuple(

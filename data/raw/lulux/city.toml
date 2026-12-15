@@ -16,19 +16,38 @@ boundaries/lulux.json); this rectangle is its envelope.
 """
 territory = [[49.5609, 49.6549, 6.0691, 6.2037]]
 municipal_sources_note = """
-No tree inventory for Luxembourg City wired yet (the country was added as communes
-first, 2026-12-14); a city so the whole of Luxembourg is cities.
+The Service Parcs' tree register (maps.vdl.lu), 23,682 trees inside the line
+on 2026-12-15; no licence stated.  The ANF's national layers (ANF_{code}
+elsewhere) are not wired here: its 13 remarkable trees in the city are
+NOTABLE_LULUX, linked into the register, and no service tree stands in it.
 """
-municipal_sources = []
+municipal_sources = ["LUXEMBOURG_VDL"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-15 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 11,194 OSM nodes, 23,682 anchors.  4,757 OSM
+trees sit within 2 m of a register tree (OSM holds much of the cadastre).
+Mutual-NN 90.2% in 2-5 m, 26.9% in 5-10 m.  Marginal table: 4->6 removes 107
+duplicates for 20 hidden trees (5.35), 6->8 removes 34 for 59 (0.58), so 6 m.
+The first build absorbs ~5,200 OSM rows and trips the OSM @source_kept guard.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+LUXEMBOURG_VDL = "Ville de Luxembourg - Service Parcs"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Ville de Luxembourg - Service Parcs, Cadastre des arbres (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://maps.vdl.lu/portal/apps/sites/#/topo"
+
+[[tree_sources]]
+label = "Ville de Luxembourg - Arbres remarquables (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://maps.vdl.lu/portal/apps/sites/#/topo"
+
+[[tree_sources]]
+label = "Administration de la nature et des forêts - Arbres remarquables (CC0)"
+url = "https://data.public.lu/en/datasets/arbres-remarquables/"
 
 [[landmark_sources]]
 label = "Institut national pour le patrimoine architectural - Immeubles protégés par l'Etat (CC0), named by the national address register (BD-Adresses, CC0)"

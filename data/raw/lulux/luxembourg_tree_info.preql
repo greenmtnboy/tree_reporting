@@ -2,20 +2,29 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Luxembourg City publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lulux.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lulux_published_data_updated_through <- greatest(lulux_community_data_updated_through, lulux_osm_data_updated_through);
+# Four partitions: the Service Parcs' tree register (./luxembourg_tree_info.py
+# documents the source), its remarkable trees linked into it, approved
+# community submissions and the staged OSM extract.  The commune's line is
+# boundaries/lulux.json (the ACT's INSPIRE units, CC0).
+property <*>.lulux_remarkable_data_updated_through datetime; # when either remarkable-tree list was last published
+auto lulux_published_data_updated_through <- greatest(lulux_data_updated_through, lulux_community_data_updated_through, lulux_osm_data_updated_through, lulux_remarkable_data_updated_through);
 
-key lulux_source enum<string>['COMMUNITY_LULUX', 'OSM_LULUX']; # originating dataset for the row
+key lulux_source enum<string>['LUXEMBOURG_VDL', 'NOTABLE_LULUX', 'COMMUNITY_LULUX', 'OSM_LULUX']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lulux_source_label <- concat(lulux_source, '');
 merge lulux_source_label into source_label;
+
+root datasource luxembourg_update_time (
+    data_updated_through: lulux_data_updated_through
+)
+file `./luxembourg_update_time.py`;
+
+root datasource luxembourg_remarkable_update_time (
+    data_updated_through: lulux_remarkable_data_updated_through
+)
+file `./luxembourg_remarkable_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark LULUX's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +39,28 @@ root datasource lulux_osm_update_time (
     data_updated_through: lulux_osm_data_updated_through
 )
 file `../osm_probe.py`('LULUX');
+
+# The Service Parcs' register, clipped to the city's line by the ingest.
+root partial datasource luxembourg_raw_tree_info extends tree_partition (
+    data_source: lulux_source,
+    species: ?raw_species,
+)
+complete where city = 'LULUX' and lulux_source = 'LUXEMBOURG_VDL'
+file `./luxembourg_tree_info.py`;
+
+# The city's and the State's remarkable trees: a notable source
+# (../tree_dedup.preql).  Its ingest links each row to a register tree (by
+# GUID, else same genus within 30 m), which takes the reasons as its
+# significance; a row the register does not hold is dropped.  No
+# `@source_kept` guard: under two hundred rows are not a bulk source.
+root partial datasource luxembourg_remarkable_tree_info extends tree_partition (
+    data_source: lulux_source,
+    significance: ?raw_significance,
+    significance_source: ?raw_significance_source,
+    linked_tree_id: ?raw_linked_tree_id,
+)
+complete where city = 'LULUX' and lulux_source = 'NOTABLE_LULUX'
+file `./luxembourg_remarkable_trees.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LULUX and the
@@ -73,4 +104,5 @@ partial datasource luxembourg_tree_info extends published_tree_info (
 complete where city = 'LULUX'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lulux_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lulux_tree_info_v{data_version}.parquet`
 freshness by lulux_published_data_updated_through
+assert @source_kept(tree_id, lulux_source, 'LUXEMBOURG_VDL', 0.75)
 assert @source_kept(tree_id, lulux_source, 'OSM_LULUX', 0.75);

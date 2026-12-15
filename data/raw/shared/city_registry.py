@@ -113,306 +113,398 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRSEL": ("SEOUL_OPENDATA",),
-    # No tree inventory for Boulaide wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBAU": (),
-    # No tree inventory for Bech wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBCH": (),
-    # No tree inventory for Berdorf wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBDF": (),
-    # No tree inventory for Beaufort wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBEE": (),
-    # No tree inventory for Bettembourg wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBET": (),
-    # No tree inventory for Biwer wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBIW": (),
-    # No tree inventory for Beckerich wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBKE": (),
-    # No tree inventory for Bertrange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBRE": (),
-    # No tree inventory for Bissen wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBSN": (),
-    # No tree inventory for Bettendorf wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBTF": (),
-    # No tree inventory for Bous-Waldbredimus wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBUS": (),
-    # No tree inventory for Bourscheid wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBUU": (),
-    # No tree inventory for Betzdorf wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUBZF": (),
-    # No tree inventory for Clervaux wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUCEL": (),
-    # No tree inventory for Consdorf wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUCNS": (),
-    # No tree inventory for Colmar-Berg wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUCOL": (),
-    # No tree inventory for Contern wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUCTN": (),
-    # No tree inventory for Differdange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUDDE": (),
-    # No tree inventory for Diekirch wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUDIE": (),
-    # No tree inventory for Dippach wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUDIP": (),
-    # No tree inventory for Dalheim wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUDLM": (),
-    # No tree inventory for Dudelange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUDUD": (),
-    # No tree inventory for Echternach wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUECH": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUBAU": ("ANF_LUBAU",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUBCH": ("ANF_LUBCH",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUBDF": ("ANF_LUBDF",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 50 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBEE": ("ANF_LUBEE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 3 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBET": ("ANF_LUBET",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 2 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBIW": ("ANF_LUBIW",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 4 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBKE": ("ANF_LUBKE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUBRE": ("ANF_LUBRE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 11 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBSN": ("ANF_LUBSN",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 26 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBTF": ("ANF_LUBTF",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 8 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBUS": ("ANF_LUBUS",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 4 classed remarkable trees
+    # on 2026-12-15.
+    "LUBUU": ("ANF_LUBUU",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 9 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUBZF": ("ANF_LUBZF",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 8 classed remarkable trees and 25 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUCEL": ("ANF_LUCEL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUCNS": ("ANF_LUCNS",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 14 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUCOL": ("ANF_LUCOL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 7 classed remarkable trees
+    # on 2026-12-15.
+    "LUCTN": ("ANF_LUCTN",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUDDE": ("ANF_LUDDE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 3 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUDIE": ("ANF_LUDIE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUDIP": ("ANF_LUDIP",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUDLM": ("ANF_LUDLM",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUDUD": ("ANF_LUDUD",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 17 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUECH": ("ANF_LUECH",),
     # No tree inventory for Erpeldange-sur-Sûre wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUEDE": (),
-    # No tree inventory for Esch-sur-Sûre wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUESS": (),
-    # No tree inventory for Ettelbruck wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUETT": (),
-    # No tree inventory for Vallée de l'Ernz wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUEZD": (),
-    # No tree inventory for Esch-sur-Alzette wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUEZT": (),
-    # No tree inventory for Feulen wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUFEE": (),
-    # No tree inventory for Larochette wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUFLS": (),
-    # No tree inventory for Flaxweiler wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUFLW": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 4 classed remarkable trees
+    # on 2026-12-15.
+    "LUESS": ("ANF_LUESS",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUETT": ("ANF_LUETT",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 5 classed remarkable trees and 235 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUEZD": ("ANF_LUEZD",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUEZT": ("ANF_LUEZT",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUFEE": ("ANF_LUFEE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 6 classed remarkable trees and 14 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUFLS": ("ANF_LUFLS",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 7 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUFLW": ("ANF_LUFLW",),
     # No tree inventory for Frisange wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUFRS": (),
-    # No tree inventory for Fischbach wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUFSB": (),
-    # No tree inventory for Garnich wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUGAR": (),
-    # No tree inventory for Groussbus-Wal wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUGRB": (),
-    # No tree inventory for Goesdorf wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUGSD": (),
-    # No tree inventory for Grevenmacher wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUGVC": (),
-    # No tree inventory for Habscht wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUHAB": (),
-    # No tree inventory for Helperknapp wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUHEL": (),
-    # No tree inventory for Hesperange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUHES": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUFSB": ("ANF_LUFSB",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUGAR": ("ANF_LUGAR",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 3 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUGRB": ("ANF_LUGRB",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUGSD": ("ANF_LUGSD",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 139 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUGVC": ("ANF_LUGVC",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUHAB": ("ANF_LUHAB",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 7 classed remarkable trees
+    # on 2026-12-15.
+    "LUHEL": ("ANF_LUHEL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 30 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUHES": ("ANF_LUHES",),
     # No tree inventory for Heffingen wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUHFN": (),
-    # No tree inventory for Mersch wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUJEU": (),
-    # No tree inventory for Junglinster wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUJGG": (),
-    # No tree inventory for Kayl wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUKAY": (),
-    # No tree inventory for Kehlen wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUKHL": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 4 classed remarkable trees and 13 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUJEU": ("ANF_LUJEU",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 7 classed remarkable trees and 9 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUJGG": ("ANF_LUJGG",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUKAY": ("ANF_LUKAY",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 4 classed remarkable trees
+    # on 2026-12-15.
+    "LUKHL": ("ANF_LUKHL",),
     # No tree inventory for Kiischpelt wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUKII": (),
-    # No tree inventory for Kopstal wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUKOP": (),
-    # No tree inventory for Koerich wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUKRH": (),
-    # No tree inventory for Käerjeng wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUKRJ": (),
-    # No tree inventory for Leudelange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LULDL": (),
-    # No tree inventory for Ell wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LULEL": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUKOP": ("ANF_LUKOP",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 13 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUKRH": ("ANF_LUKRH",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 3 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUKRJ": ("ANF_LUKRJ",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 2 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LULDL": ("ANF_LULDL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LULEL": ("ANF_LULEL",),
     # No tree inventory for Lintgen wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LULIN": (),
-    # No tree inventory for Lenningen wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LULNG": (),
-    # No tree inventory for Luxembourg City wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LULUX": (),
-    # No tree inventory for Lorentzweiler wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LULWR": (),
-    # No tree inventory for Mondorf-les-Bains wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUMBS": (),
-    # No tree inventory for Mondercange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUMDC": (),
-    # No tree inventory for Mamer wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUMME": (),
-    # No tree inventory for Mertert wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUMRT": (),
-    # No tree inventory for Mertzig wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUMRZ": (),
-    # No tree inventory for Manternach wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUMTN": (),
-    # No tree inventory for Niederanven wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUNAN": (),
-    # No tree inventory for Nommern wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUNOU": (),
-    # No tree inventory for Parc Hosingen wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUPRH": (),
-    # No tree inventory for Préizerdaul wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUPRZ": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 2 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LULNG": ("ANF_LULNG",),
+    # The Service Parcs' tree register (maps.vdl.lu), 23,682 trees inside the line
+    # on 2026-12-15; no licence stated.  The ANF's national layers (ANF_{code}
+    # elsewhere) are not wired here: its 13 remarkable trees in the city are
+    # NOTABLE_LULUX, linked into the register, and no service tree stands in it.
+    "LULUX": ("LUXEMBOURG_VDL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 8 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LULWR": ("ANF_LULWR",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUMBS": ("ANF_LUMBS",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 5 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUMDC": ("ANF_LUMDC",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 4 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUMME": ("ANF_LUMME",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 2 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUMRT": ("ANF_LUMRT",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUMRZ": ("ANF_LUMRZ",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 26 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUMTN": ("ANF_LUMTN",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 8 classed remarkable trees and 7 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUNAN": ("ANF_LUNAN",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 52 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUNOU": ("ANF_LUNOU",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
+    # on 2026-12-15.
+    "LUPRH": ("ANF_LUPRH",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUPRZ": ("ANF_LUPRZ",),
     # No tree inventory for Pétange wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUPTN": (),
-    # No tree inventory for Putscheid wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUPTT": (),
-    # No tree inventory for Rambrouch wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LURBH": (),
-    # No tree inventory for Redange/Attert wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LURDN": (),
-    # No tree inventory for Reisdorf wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUREI": (),
-    # No tree inventory for Remich wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUREM": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUPTT": ("ANF_LUPTT",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 5 classed remarkable trees
+    # on 2026-12-15.
+    "LURBH": ("ANF_LURBH",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 23 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LURDN": ("ANF_LURDN",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 8 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUREI": ("ANF_LUREI",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUREM": ("ANF_LUREM",),
     # No tree inventory for Reckange-sur-Mess wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LURKM": (),
-    # No tree inventory for Roeser wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUROE": (),
-    # No tree inventory for Rosport-Mompach wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LURSP": (),
-    # No tree inventory for Rumelange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LURUM": (),
-    # No tree inventory for Sanem wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSAN": (),
-    # No tree inventory for Stadtbredimus wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSBD": (),
-    # No tree inventory for Schengen wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSCH": (),
-    # No tree inventory for Schieren wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSCR": (),
-    # No tree inventory for Saeul wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSEL": (),
-    # No tree inventory for Schifflange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSFG": (),
-    # No tree inventory for Steinfort wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSKK": (),
-    # No tree inventory for Lac de la Haute-Sûre wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSSG": (),
-    # No tree inventory for Steinsel wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSTE": (),
-    # No tree inventory for Schuttrange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUSTG": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUROE": ("ANF_LUROE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 35 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LURSP": ("ANF_LURSP",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 7 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LURUM": ("ANF_LURUM",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 7 classed remarkable trees
+    # on 2026-12-15.
+    "LUSAN": ("ANF_LUSAN",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 6 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUSBD": ("ANF_LUSBD",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 2 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUSCH": ("ANF_LUSCH",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 6 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUSCR": ("ANF_LUSCR",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 4 classed remarkable trees
+    # on 2026-12-15.
+    "LUSEL": ("ANF_LUSEL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUSFG": ("ANF_LUSFG",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUSKK": ("ANF_LUSKK",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUSSG": ("ANF_LUSSG",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 8 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUSTE": ("ANF_LUSTE",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUSTG": ("ANF_LUSTG",),
     # No tree inventory for Strassen wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUSTN": (),
     # No tree inventory for Sandweiler wired yet (the country was added as communes
     # first, 2026-12-14); a city so the whole of Luxembourg is cities.
     "LUSWL": (),
-    # No tree inventory for Tandel wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUTDL": (),
-    # No tree inventory for Troisvierges wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUTRO": (),
-    # No tree inventory for Useldange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUUSL": (),
-    # No tree inventory for Vianden wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUVIA": (),
-    # No tree inventory for Vichten wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUVIC": (),
-    # No tree inventory for Weiswampach wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWEI": (),
-    # No tree inventory for Weiler-la-Tour wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWET": (),
-    # No tree inventory for Wiltz wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWIL": (),
-    # No tree inventory for Waldbillig wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWLB": (),
-    # No tree inventory for Walferdange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWLF": (),
-    # No tree inventory for Wormeldange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWLG": (),
-    # No tree inventory for Wincrange wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWNG": (),
-    # No tree inventory for Winseler wired yet (the country was added as communes
-    # first, 2026-12-14); a city so the whole of Luxembourg is cities.
-    "LUWNS": (),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 5 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUTDL": ("ANF_LUTDL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 25 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUTRO": ("ANF_LUTRO",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUUSL": ("ANF_LUUSL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees
+    # on 2026-12-15.
+    "LUVIA": ("ANF_LUVIA",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUVIC": ("ANF_LUVIC",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees and 50 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUWEI": ("ANF_LUWEI",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 8 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUWET": ("ANF_LUWET",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUWIL": ("ANF_LUWIL",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree and 1 service tree (Sorbus domestica)
+    # on 2026-12-15.
+    "LUWLB": ("ANF_LUWLB",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUWLF": ("ANF_LUWLF",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 2 classed remarkable trees and 16 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUWLG": ("ANF_LUWLG",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 8 classed remarkable trees and 25 service trees (Sorbus domestica)
+    # on 2026-12-15.
+    "LUWNG": ("ANF_LUWNG",),
+    # No commune inventory (searched 2026-12-15).  The partition is the
+    # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
+    # on 2026-12-15.
+    "LUWNS": ("ANF_LUWNS",),
     # No tree inventory for Alphen-Chaam on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLAAC": (),
@@ -5416,260 +5508,265 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation 2026-11-23: dense street rows; 4 m flags 594,
     # 123 false (20.7%); 6 m adds 180 true for 163 false.
     "KRSEL": 4,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBAU": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBCH": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBDF": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBEE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBET": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBIW": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBKE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBRE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBSN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBTF": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBUS": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBUU": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUBZF": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUCEL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUCNS": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUCOL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUCTN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUDDE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUDIE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUDIP": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUDLM": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUDUD": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUECH": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LUEDE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUESS": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUETT": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUEZD": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUEZT": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUFEE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUFLS": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUFLW": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LUFRS": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUFSB": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUGAR": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUGRB": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUGSD": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUGVC": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUHAB": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUHEL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUHES": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LUHFN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUJEU": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUJGG": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUKAY": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUKHL": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LUKII": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUKOP": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUKRH": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUKRJ": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LULDL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LULEL": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LULIN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LULNG": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
-    "LULUX": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # Calibrated 2026-12-15 before the first build with the register
+    # (tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+    # against the staged extract: 11,194 OSM nodes, 23,682 anchors.  4,757 OSM
+    # trees sit within 2 m of a register tree (OSM holds much of the cadastre).
+    # Mutual-NN 90.2% in 2-5 m, 26.9% in 5-10 m.  Marginal table: 4->6 removes 107
+    # duplicates for 20 hidden trees (5.35), 6->8 removes 34 for 59 (0.58), so 6 m.
+    # The first build absorbs ~5,200 OSM rows and trips the OSM @source_kept guard.
+    "LULUX": 6,
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LULWR": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUMBS": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUMDC": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUMME": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUMRT": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUMRZ": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUMTN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUNAN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUNOU": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUPRH": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUPRZ": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LUPTN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUPTT": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LURBH": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LURDN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUREI": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUREM": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LURKM": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUROE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LURSP": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LURUM": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSAN": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSBD": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSCH": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSCR": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSEL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSFG": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSKK": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSSG": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSTE": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUSTG": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
@@ -5677,44 +5774,44 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "LUSWL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUTDL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUTRO": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUUSL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUVIA": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUVIC": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWEI": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWET": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWIL": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWLB": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWLF": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWLG": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWNG": 10,
-    # Community submissions are the only anchors; a match means someone
-    # recorded a tree OSM already maps, and the submission wins.  Default.
+    # The ANF's trees are the anchors, and too few to calibrate on; an OSM
+    # tree in the cell of one is that tree.  Default.
     "LUWNS": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.

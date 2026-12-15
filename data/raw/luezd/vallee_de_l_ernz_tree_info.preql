@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Vallée de l'Ernz publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/luezd.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto luezd_published_data_updated_through <- greatest(luezd_community_data_updated_through, luezd_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/luezd.json (the ACT's INSPIRE
+# units, CC0).
+auto luezd_published_data_updated_through <- greatest(luezd_data_updated_through, luezd_community_data_updated_through, luezd_osm_data_updated_through);
 
-key luezd_source enum<string>['COMMUNITY_LUEZD', 'OSM_LUEZD']; # originating dataset for the row
+key luezd_source enum<string>['ANF_LUEZD', 'COMMUNITY_LUEZD', 'OSM_LUEZD']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto luezd_source_label <- concat(luezd_source, '');
 merge luezd_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource vallee_de_l_ernz_anf_update_time (
+    data_updated_through: luezd_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUEZD');
 
 # Only this city's column, so an approval elsewhere does not mark LUEZD's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource luezd_osm_update_time (
     data_updated_through: luezd_osm_data_updated_through
 )
 file `../osm_probe.py`('LUEZD');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource vallee_de_l_ernz_anf_tree_info extends tree_partition (
+    data_source: luezd_source,
+    species: ?raw_species,
+)
+complete where city = 'LUEZD' and luezd_source = 'ANF_LUEZD'
+file `../anf_tree_info.py#trees`('LUEZD');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUEZD and the
@@ -73,4 +87,5 @@ partial datasource vallee_de_l_ernz_tree_info extends published_tree_info (
 complete where city = 'LUEZD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luezd_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luezd_tree_info_v{data_version}.parquet`
 freshness by luezd_published_data_updated_through
+assert @source_kept(tree_id, luezd_source, 'ANF_LUEZD', 0.75)
 assert @source_kept(tree_id, luezd_source, 'OSM_LUEZD', 0.75);

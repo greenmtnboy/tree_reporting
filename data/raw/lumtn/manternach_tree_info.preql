@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Manternach publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lumtn.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lumtn_published_data_updated_through <- greatest(lumtn_community_data_updated_through, lumtn_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lumtn.json (the ACT's INSPIRE
+# units, CC0).
+auto lumtn_published_data_updated_through <- greatest(lumtn_data_updated_through, lumtn_community_data_updated_through, lumtn_osm_data_updated_through);
 
-key lumtn_source enum<string>['COMMUNITY_LUMTN', 'OSM_LUMTN']; # originating dataset for the row
+key lumtn_source enum<string>['ANF_LUMTN', 'COMMUNITY_LUMTN', 'OSM_LUMTN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lumtn_source_label <- concat(lumtn_source, '');
 merge lumtn_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource manternach_anf_update_time (
+    data_updated_through: lumtn_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUMTN');
 
 # Only this city's column, so an approval elsewhere does not mark LUMTN's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lumtn_osm_update_time (
     data_updated_through: lumtn_osm_data_updated_through
 )
 file `../osm_probe.py`('LUMTN');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource manternach_anf_tree_info extends tree_partition (
+    data_source: lumtn_source,
+    species: ?raw_species,
+)
+complete where city = 'LUMTN' and lumtn_source = 'ANF_LUMTN'
+file `../anf_tree_info.py#trees`('LUMTN');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUMTN and the
@@ -73,4 +87,5 @@ partial datasource manternach_tree_info extends published_tree_info (
 complete where city = 'LUMTN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumtn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lumtn_tree_info_v{data_version}.parquet`
 freshness by lumtn_published_data_updated_through
+assert @source_kept(tree_id, lumtn_source, 'ANF_LUMTN', 0.75)
 assert @source_kept(tree_id, lumtn_source, 'OSM_LUMTN', 0.75);

@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Flaxweiler publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/luflw.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto luflw_published_data_updated_through <- greatest(luflw_community_data_updated_through, luflw_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/luflw.json (the ACT's INSPIRE
+# units, CC0).
+auto luflw_published_data_updated_through <- greatest(luflw_data_updated_through, luflw_community_data_updated_through, luflw_osm_data_updated_through);
 
-key luflw_source enum<string>['COMMUNITY_LUFLW', 'OSM_LUFLW']; # originating dataset for the row
+key luflw_source enum<string>['ANF_LUFLW', 'COMMUNITY_LUFLW', 'OSM_LUFLW']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto luflw_source_label <- concat(luflw_source, '');
 merge luflw_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource flaxweiler_anf_update_time (
+    data_updated_through: luflw_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUFLW');
 
 # Only this city's column, so an approval elsewhere does not mark LUFLW's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource luflw_osm_update_time (
     data_updated_through: luflw_osm_data_updated_through
 )
 file `../osm_probe.py`('LUFLW');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource flaxweiler_anf_tree_info extends tree_partition (
+    data_source: luflw_source,
+    species: ?raw_species,
+)
+complete where city = 'LUFLW' and luflw_source = 'ANF_LUFLW'
+file `../anf_tree_info.py#trees`('LUFLW');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUFLW and the
@@ -73,4 +87,5 @@ partial datasource flaxweiler_tree_info extends published_tree_info (
 complete where city = 'LUFLW'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luflw_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luflw_tree_info_v{data_version}.parquet`
 freshness by luflw_published_data_updated_through
+assert @source_kept(tree_id, luflw_source, 'ANF_LUFLW', 0.75)
 assert @source_kept(tree_id, luflw_source, 'OSM_LUFLW', 0.75);

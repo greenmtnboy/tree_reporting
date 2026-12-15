@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Biwer publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lubiw.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lubiw_published_data_updated_through <- greatest(lubiw_community_data_updated_through, lubiw_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lubiw.json (the ACT's INSPIRE
+# units, CC0).
+auto lubiw_published_data_updated_through <- greatest(lubiw_data_updated_through, lubiw_community_data_updated_through, lubiw_osm_data_updated_through);
 
-key lubiw_source enum<string>['COMMUNITY_LUBIW', 'OSM_LUBIW']; # originating dataset for the row
+key lubiw_source enum<string>['ANF_LUBIW', 'COMMUNITY_LUBIW', 'OSM_LUBIW']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lubiw_source_label <- concat(lubiw_source, '');
 merge lubiw_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource biwer_anf_update_time (
+    data_updated_through: lubiw_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUBIW');
 
 # Only this city's column, so an approval elsewhere does not mark LUBIW's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lubiw_osm_update_time (
     data_updated_through: lubiw_osm_data_updated_through
 )
 file `../osm_probe.py`('LUBIW');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource biwer_anf_tree_info extends tree_partition (
+    data_source: lubiw_source,
+    species: ?raw_species,
+)
+complete where city = 'LUBIW' and lubiw_source = 'ANF_LUBIW'
+file `../anf_tree_info.py#trees`('LUBIW');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUBIW and the
@@ -73,4 +87,5 @@ partial datasource biwer_tree_info extends published_tree_info (
 complete where city = 'LUBIW'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubiw_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lubiw_tree_info_v{data_version}.parquet`
 freshness by lubiw_published_data_updated_through
+assert @source_kept(tree_id, lubiw_source, 'ANF_LUBIW', 0.75)
 assert @source_kept(tree_id, lubiw_source, 'OSM_LUBIW', 0.75);
