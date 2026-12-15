@@ -445,6 +445,606 @@ root partial datasource seoul_tree_info extends app_city_trees (
 complete where city = 'KRSEL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krsel_tree_info_v{data_version}.parquet`;
 
+root partial datasource boulaide_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBAU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubau_tree_info_v{data_version}.parquet`;
+
+root partial datasource bech_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubch_tree_info_v{data_version}.parquet`;
+
+root partial datasource berdorf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBDF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubdf_tree_info_v{data_version}.parquet`;
+
+root partial datasource beaufort_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBEE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubee_tree_info_v{data_version}.parquet`;
+
+root partial datasource bettembourg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBET'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubet_tree_info_v{data_version}.parquet`;
+
+root partial datasource biwer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBIW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubiw_tree_info_v{data_version}.parquet`;
+
+root partial datasource beckerich_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBKE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubke_tree_info_v{data_version}.parquet`;
+
+root partial datasource bertrange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBRE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubre_tree_info_v{data_version}.parquet`;
+
+root partial datasource bissen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBSN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubsn_tree_info_v{data_version}.parquet`;
+
+root partial datasource bettendorf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBTF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubtf_tree_info_v{data_version}.parquet`;
+
+root partial datasource bous_waldbredimus_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBUS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubus_tree_info_v{data_version}.parquet`;
+
+root partial datasource bourscheid_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBUU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubuu_tree_info_v{data_version}.parquet`;
+
+root partial datasource betzdorf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUBZF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubzf_tree_info_v{data_version}.parquet`;
+
+root partial datasource clervaux_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUCEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucel_tree_info_v{data_version}.parquet`;
+
+root partial datasource consdorf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUCNS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucns_tree_info_v{data_version}.parquet`;
+
+root partial datasource colmar_berg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUCOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucol_tree_info_v{data_version}.parquet`;
+
+root partial datasource contern_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUCTN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luctn_tree_info_v{data_version}.parquet`;
+
+root partial datasource differdange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUDDE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludde_tree_info_v{data_version}.parquet`;
+
+root partial datasource diekirch_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUDIE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludie_tree_info_v{data_version}.parquet`;
+
+root partial datasource dippach_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUDIP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludip_tree_info_v{data_version}.parquet`;
+
+root partial datasource dalheim_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUDLM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludlm_tree_info_v{data_version}.parquet`;
+
+root partial datasource dudelange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUDUD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludud_tree_info_v{data_version}.parquet`;
+
+root partial datasource echternach_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUECH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luech_tree_info_v{data_version}.parquet`;
+
+root partial datasource erpeldange_sur_sure_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUEDE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luede_tree_info_v{data_version}.parquet`;
+
+root partial datasource esch_sur_sure_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUESS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luess_tree_info_v{data_version}.parquet`;
+
+root partial datasource ettelbruck_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUETT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luett_tree_info_v{data_version}.parquet`;
+
+root partial datasource vallee_de_l_ernz_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUEZD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luezd_tree_info_v{data_version}.parquet`;
+
+root partial datasource esch_sur_alzette_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUEZT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luezt_tree_info_v{data_version}.parquet`;
+
+root partial datasource feulen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUFEE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufee_tree_info_v{data_version}.parquet`;
+
+root partial datasource larochette_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUFLS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufls_tree_info_v{data_version}.parquet`;
+
+root partial datasource flaxweiler_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUFLW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luflw_tree_info_v{data_version}.parquet`;
+
+root partial datasource frisange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUFRS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufrs_tree_info_v{data_version}.parquet`;
+
+root partial datasource fischbach_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUFSB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufsb_tree_info_v{data_version}.parquet`;
+
+root partial datasource garnich_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUGAR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lugar_tree_info_v{data_version}.parquet`;
+
+root partial datasource groussbus_wal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUGRB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lugrb_tree_info_v{data_version}.parquet`;
+
+root partial datasource goesdorf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUGSD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lugsd_tree_info_v{data_version}.parquet`;
+
+root partial datasource grevenmacher_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUGVC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lugvc_tree_info_v{data_version}.parquet`;
+
+root partial datasource habscht_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUHAB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luhab_tree_info_v{data_version}.parquet`;
+
+root partial datasource helperknapp_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUHEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luhel_tree_info_v{data_version}.parquet`;
+
+root partial datasource hesperange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUHES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luhes_tree_info_v{data_version}.parquet`;
+
+root partial datasource heffingen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUHFN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luhfn_tree_info_v{data_version}.parquet`;
+
+root partial datasource mersch_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUJEU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lujeu_tree_info_v{data_version}.parquet`;
+
+root partial datasource junglinster_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUJGG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lujgg_tree_info_v{data_version}.parquet`;
+
+root partial datasource kayl_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUKAY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukay_tree_info_v{data_version}.parquet`;
+
+root partial datasource kehlen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUKHL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukhl_tree_info_v{data_version}.parquet`;
+
+root partial datasource kiischpelt_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUKII'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukii_tree_info_v{data_version}.parquet`;
+
+root partial datasource kopstal_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUKOP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukop_tree_info_v{data_version}.parquet`;
+
+root partial datasource koerich_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUKRH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukrh_tree_info_v{data_version}.parquet`;
+
+root partial datasource kaerjeng_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUKRJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukrj_tree_info_v{data_version}.parquet`;
+
+root partial datasource leudelange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LULDL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luldl_tree_info_v{data_version}.parquet`;
+
+root partial datasource ell_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LULEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lulel_tree_info_v{data_version}.parquet`;
+
+root partial datasource lintgen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LULIN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lulin_tree_info_v{data_version}.parquet`;
+
+root partial datasource lenningen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LULNG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lulng_tree_info_v{data_version}.parquet`;
+
+root partial datasource luxembourg_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LULUX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lulux_tree_info_v{data_version}.parquet`;
+
+root partial datasource lorentzweiler_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LULWR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lulwr_tree_info_v{data_version}.parquet`;
+
+root partial datasource mondorf_les_bains_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUMBS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumbs_tree_info_v{data_version}.parquet`;
+
+root partial datasource mondercange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUMDC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumdc_tree_info_v{data_version}.parquet`;
+
+root partial datasource mamer_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUMME'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumme_tree_info_v{data_version}.parquet`;
+
+root partial datasource mertert_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUMRT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumrt_tree_info_v{data_version}.parquet`;
+
+root partial datasource mertzig_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUMRZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumrz_tree_info_v{data_version}.parquet`;
+
+root partial datasource manternach_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUMTN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumtn_tree_info_v{data_version}.parquet`;
+
+root partial datasource niederanven_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUNAN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lunan_tree_info_v{data_version}.parquet`;
+
+root partial datasource nommern_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUNOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lunou_tree_info_v{data_version}.parquet`;
+
+root partial datasource parc_hosingen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUPRH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luprh_tree_info_v{data_version}.parquet`;
+
+root partial datasource preizerdaul_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUPRZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luprz_tree_info_v{data_version}.parquet`;
+
+root partial datasource petange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUPTN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luptn_tree_info_v{data_version}.parquet`;
+
+root partial datasource putscheid_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUPTT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luptt_tree_info_v{data_version}.parquet`;
+
+root partial datasource rambrouch_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LURBH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurbh_tree_info_v{data_version}.parquet`;
+
+root partial datasource redange_attert_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LURDN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurdn_tree_info_v{data_version}.parquet`;
+
+root partial datasource reisdorf_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUREI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurei_tree_info_v{data_version}.parquet`;
+
+root partial datasource remich_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUREM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurem_tree_info_v{data_version}.parquet`;
+
+root partial datasource reckange_sur_mess_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LURKM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurkm_tree_info_v{data_version}.parquet`;
+
+root partial datasource roeser_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUROE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luroe_tree_info_v{data_version}.parquet`;
+
+root partial datasource rosport_mompach_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LURSP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lursp_tree_info_v{data_version}.parquet`;
+
+root partial datasource rumelange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LURUM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurum_tree_info_v{data_version}.parquet`;
+
+root partial datasource sanem_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSAN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusan_tree_info_v{data_version}.parquet`;
+
+root partial datasource stadtbredimus_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSBD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusbd_tree_info_v{data_version}.parquet`;
+
+root partial datasource schengen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusch_tree_info_v{data_version}.parquet`;
+
+root partial datasource schieren_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSCR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luscr_tree_info_v{data_version}.parquet`;
+
+root partial datasource saeul_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusel_tree_info_v{data_version}.parquet`;
+
+root partial datasource schifflange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSFG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusfg_tree_info_v{data_version}.parquet`;
+
+root partial datasource steinfort_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSKK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luskk_tree_info_v{data_version}.parquet`;
+
+root partial datasource lac_de_la_haute_sure_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSSG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lussg_tree_info_v{data_version}.parquet`;
+
+root partial datasource steinsel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSTE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luste_tree_info_v{data_version}.parquet`;
+
+root partial datasource schuttrange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSTG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lustg_tree_info_v{data_version}.parquet`;
+
+root partial datasource strassen_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSTN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lustn_tree_info_v{data_version}.parquet`;
+
+root partial datasource sandweiler_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUSWL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luswl_tree_info_v{data_version}.parquet`;
+
+root partial datasource tandel_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUTDL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lutdl_tree_info_v{data_version}.parquet`;
+
+root partial datasource troisvierges_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUTRO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lutro_tree_info_v{data_version}.parquet`;
+
+root partial datasource useldange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUUSL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luusl_tree_info_v{data_version}.parquet`;
+
+root partial datasource vianden_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUVIA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luvia_tree_info_v{data_version}.parquet`;
+
+root partial datasource vichten_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUVIC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luvic_tree_info_v{data_version}.parquet`;
+
+root partial datasource weiswampach_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWEI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwei_tree_info_v{data_version}.parquet`;
+
+root partial datasource weiler_la_tour_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWET'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwet_tree_info_v{data_version}.parquet`;
+
+root partial datasource wiltz_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWIL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwil_tree_info_v{data_version}.parquet`;
+
+root partial datasource waldbillig_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwlb_tree_info_v{data_version}.parquet`;
+
+root partial datasource walferdange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWLF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwlf_tree_info_v{data_version}.parquet`;
+
+root partial datasource wormeldange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWLG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwlg_tree_info_v{data_version}.parquet`;
+
+root partial datasource wincrange_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWNG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwng_tree_info_v{data_version}.parquet`;
+
+root partial datasource winseler_tree_info extends app_city_trees (
+    species: ?species,
+)
+complete where city = 'LUWNS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwns_tree_info_v{data_version}.parquet`;
+
 root partial datasource alphen_chaam_tree_info extends app_city_trees (
     species: ?species,
 )

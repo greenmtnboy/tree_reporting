@@ -134,6 +134,7 @@ COUNTRIES = {
     "IT": "Italy",
     "JP": "Japan",
     "KR": "South Korea",
+    "LU": "Luxembourg",
     "NL": "Netherlands",
     "NZ": "New Zealand",
     "PT": "Portugal",

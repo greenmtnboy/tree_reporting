@@ -223,6 +223,7 @@ Currently has data from the following cities:
 - [Zoetermeer, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLZTM)
 - [Delft, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLDLF)
 - [Breda, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLBRD)
+- [Luxembourg City, Luxembourg](https://greenmtnboy.github.io/tree_reporting/#/?city=LULUX)
 
 **[Live page](https://greenmtnboy.github.io/tree_reporting/)**
 
@@ -454,6 +455,7 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Santorini | Community submissions (no municipal inventory published) | (contributed via the app) |
 | Newton, Milton, Peabody, Lynn, Medford, Quincy, Saugus, Needham, Swampscott, Waltham, Marblehead, Revere, Malden, Everett, Chelsea, Winthrop, Beverly, Lynnfield, Melrose, Wellesley, Nahant, Danvers, Winchester, Canton, Weymouth, Braintree, Hingham, Hull (MA) | Community submissions, OpenStreetMap and the Boston metro's aerial-imagery predictions (no municipal inventory published) | (contributed via the app) |
 | The other 331 Dutch municipalities (every gemeente not listed above, each drawn by its Kadaster boundary) | Community submissions and OpenStreetMap (no municipal inventory wired yet) | (contributed via the app); https://www.openstreetmap.org/ |
+| Luxembourg's 100 communes (each drawn by its boundary from the ACT's INSPIRE administrative units, CC0) | Community submissions and OpenStreetMap (no municipal inventory wired yet) | (contributed via the app); https://www.openstreetmap.org/ |
 | Chapel Hill (NC), Aurora (IL), Oswego (IL), Louisville (CO), Chula Vista (CA) | Community submissions and OpenStreetMap (no municipal inventory published) | (contributed via the app) |
 | All cities (supplemental) | © OpenStreetMap contributors (ODbL) | https://www.openstreetmap.org/copyright |
 | All cities | Community submissions, reviewed and approved before publication | (contributed via the app) |
@@ -687,6 +689,7 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Delft | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | Breda | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | The other 331 Dutch municipalities | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
+| Luxembourg's 100 communes | Institut national pour le patrimoine architectural - Immeubles protégés par l'Etat (CC0), clipped to the commune and named by the national address register (BD-Adresses, CC0) | https://data.public.lu/en/datasets/geometries-des-immeubles-proteges-par-letat-luxembourgeois/ |
 
 ### Species enrichment
 

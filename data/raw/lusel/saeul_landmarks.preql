@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# When the national register last changed on data.public.lu (shared/inpa.py):
+# the geoportal's feature service carries no edit date, so the stamp is
+# national and a change anywhere rebuilds every commune's landmarks.
+root datasource saeul_landmarks_update_time (
+    data_updated_through: lusel_landmark_data_updated_through
+)
+file `../landmarks_probe.py#inpa`('LUSEL', timeout := 60);
+
+# Saeul's protected buildings: the INPA register (monuments nationaux and the
+# inventaire supplementaire, CC0) inside the commune.  The register names
+# nothing, so each is named by its building type and national address.  The
+# register and its key ride along in existing landmark_common properties
+# (category, register_number).
+root partial datasource raw_saeul_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+)
+complete where city = 'LUSEL'
+file `./saeul_landmarks.py`;
+
+partial datasource saeul_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    lusel_landmark_data_updated_through,
+)
+complete where city = 'LUSEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/lusel_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/lusel_landmark_info_v{data_version}.parquet`
+freshness by lusel_landmark_data_updated_through;
