@@ -12521,9 +12521,10 @@ operation = "refresh"
 # extract. Measure before moving it: `portal_cadence.py --record --city USHWC`.
 schedule = "0 50 15 * * MON,THU"
 timeout_seconds = 3600
-# Sized for predictions over the whole county, several million rows: Boston's three
-# million staged rows need 6 GB. The derived job takes the same figure.
-memory_mb = 6144
+# Five million predicted trees once the hazy 2023 imagery was swapped for 2021
+# (2026-12-15). Marin's 6.4 million spilled past the worker's scratch disk at 6 GB
+# and built at 14 GB. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-uslan"
@@ -24894,7 +24895,7 @@ entrypoint = "raw/ushwc/howard_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 50 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 6144
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-uslan"
