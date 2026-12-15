@@ -307,13 +307,20 @@ def rijksmonumenten_table(city_code: str, gm_code: str, prefix: str, *, required
     )
 
 
+# How many of the newest features the freshness probe asks for.
+PROBE_PAGE = 100
+
+
 def rijksmonumenten_modified_at(city_code: str, timeout: int = 60) -> datetime:
     """The newest `versionid` among the register's features in the city's box.
 
-    One feature per layer, sorted descending; the later of the two.  Both
-    layers, because a city can hold only polygons (Zoetermeer's box has no
-    point).  The box keeps a mutation elsewhere in the country (the register
-    changes daily) from rebuilding the city.
+    The newest few per layer, sorted descending; the later of the two layers.
+    Both, because a city can hold only polygons (Zoetermeer's box has no
+    point).  Never `count=1`: the service takes its page first and drops the
+    features just outside the box afterwards, so a newest feature near the
+    box's edge answers an empty page (Groningen, December 2026).  The box
+    keeps a mutation elsewhere in the country (the register changes daily)
+    from rebuilding the city.
     """
     stamps = []
     for layer in RCE_LAYERS:
@@ -326,7 +333,7 @@ def rijksmonumenten_modified_at(city_code: str, timeout: int = 60) -> datetime:
                 "typeNames": layer,
                 "outputFormat": "application/json",
                 "srsName": "EPSG:4326",
-                "count": 1,
+                "count": PROBE_PAGE,
                 "sortBy": "versionid DESC",
                 "propertyName": "versionid",
                 "bbox": _bbox(city_code),

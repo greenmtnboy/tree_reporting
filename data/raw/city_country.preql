@@ -513,6 +513,7 @@ select * from (values
     ('USFFX', 'US'),
     ('USFMT', 'US'),
     ('USFSD', 'US'),
+    ('USFXC', 'US'),
     ('USGEG', 'US'),
     ('USGJT', 'US'),
     ('USHIN', 'US'),

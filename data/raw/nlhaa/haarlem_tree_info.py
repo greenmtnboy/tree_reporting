@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Haarlem's municipal trees: the Gemeente Haarlem "Bomenkaart".
 
@@ -61,13 +61,13 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.wfs import WfsLayer, iter_wfs_features
 from shared.ingest import (
     UNKNOWN_SPECIES,
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -310,7 +310,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(
         iter_wfs_features(LAYER, sort_by="id", properties=PROPERTIES, page_size=PAGE),
         transform, keep=keep, label="Haarlem Bomenkaart",
@@ -323,4 +323,8 @@ if __name__ == "__main__":
     check_parse_failures()
     table = validate_coordinates(table, city="Haarlem", city_code="NLHAA")
     table = enforce_tree_schema(table, city="Haarlem", data_source="HAARLEM_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

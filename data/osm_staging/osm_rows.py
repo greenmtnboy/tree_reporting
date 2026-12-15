@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Every city's OSM trees, as one datasource script for the scheduled extracts.
 
@@ -34,28 +34,18 @@ The extraction itself lives in raw/shared/osm.py, shared with the manual
 import sys
 from pathlib import Path
 
+import pyarrow as pa
+from trilogy.io import Filter, run
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "raw"))
-from shared.ingest import parse_pushdown_filters  # noqa: E402
+from shared.ingest import required_city  # noqa: E402
 from shared.osm import OSM_CITY_NAMES, stage_city_rows  # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> None:
-    filters = parse_pushdown_filters(list(sys.argv[1:] if argv is None else argv))
-    code = (filters.get("city") or "").upper()
-    if not code:
-        raise SystemExit(
-            "osm_rows.py needs a city: the staging model's datasource must "
-            "carry `where city = '<CODE>'`, which Trilogy pushes down as "
-            "--filter. Without it this script would query Overpass for every "
-            "city on every firing."
-        )
-    if code not in OSM_CITY_NAMES:
-        raise SystemExit(
-            f"{code} has no OSM extract configured; add it to OSM_DATA_SOURCES "
-            "and CITY_BOUNDS in raw/shared/ingest.py first"
-        )
-    stage_city_rows(code)
+def osm_rows(filters: tuple[Filter, ...] = ()) -> pa.Table:
+    code = required_city(filters, "osm_rows.py", OSM_CITY_NAMES, "add it to OSM_DATA_SOURCES and CITY_BOUNDS in raw/shared/ingest.py first")
+    return stage_city_rows(code)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(osm_rows))

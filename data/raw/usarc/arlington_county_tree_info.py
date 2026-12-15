@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Arlington County, VA's public tree inventory, from the county's ArcGIS Hub.
 
@@ -24,11 +24,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -93,9 +93,13 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     pages = iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True)
     table = stream_to_table(pages, transform, keep=is_tree, label="Arlington DPR Trees")
     table = validate_coordinates(table, city="Arlington County", city_code="USARC")
     table = enforce_tree_schema(table, city="Arlington County", data_source="ARLINGTON")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

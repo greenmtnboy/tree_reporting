@@ -366,8 +366,8 @@ def stage_city_rows(
     city_code: str,
     city_name: str | None = None,
     extra_null_columns: dict | None = None,
-) -> None:
-    """Fetch and normalise one city's OSM trees, emitted as an Arrow stream.
+) -> pa.Table:
+    """Fetch and normalise one city's OSM trees: the staging stream's table.
 
     The body of `osm_staging/osm_rows.py`, the one datasource script behind
     every city's scheduled extract job: `trilogy refresh` materialises the
@@ -383,8 +383,6 @@ def stage_city_rows(
     `OSM_EXTRA_NULL_COLUMNS` and are arguments only so a caller can override
     them; the shared script passes neither.
     """
-    from shared.ingest import emit
-
     if city_code not in OSM_DATA_SOURCES:
         raise ValueError(
             f"{city_code} is not in OSM_DATA_SOURCES; add it there and to that "
@@ -396,4 +394,4 @@ def stage_city_rows(
         if extra_null_columns is not None
         else OSM_EXTRA_NULL_COLUMNS.get(city_code)
     )
-    emit(build_table(fetch_osm_trees(city_code), city_code, name, extras))
+    return build_table(fetch_osm_trees(city_code), city_code, name, extras)

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["openpyxl", "pyarrow", "requests", "pytrilogy"]
+# dependencies = ["openpyxl", "pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Seoul's street trees, from Seoul Open Data Plaza (서울 열린데이터광장).
 
@@ -61,13 +61,13 @@ from html import unescape
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
     UpstreamUnavailable,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     get_with_retry,
     post_with_retry,
@@ -260,14 +260,14 @@ def build_table(rows) -> pa.Table:
     })
 
 
-def main() -> None:
+def main() -> pa.Table:
     file = current_data_file()
     table = build_table(read_rows(download(file)))
     table = drop_stacked_coordinates(table, label="Seoul OpenData", identical=("species",))
     table = validate_coordinates(table, city="Seoul", city_code="KRSEL")
     table = enforce_tree_schema(table, city="Seoul", data_source="SEOUL_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

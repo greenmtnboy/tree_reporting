@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Sarasota County, Florida's County-maintained trees, from the County's own ArcGIS Server.
 
@@ -64,11 +64,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features  # noqa: E402
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -202,7 +202,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Sarasota County OpenData")
     dropped = ", ".join(f"{n:,} {why}" for why, n in COUNTS.dropped.most_common())
     print(
@@ -228,4 +228,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Sarasota County", data_source="SARASOTA_COUNTY_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

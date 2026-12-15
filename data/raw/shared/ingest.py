@@ -8,7 +8,7 @@ Usage in each city script:
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).parent.parent))
-    from shared.ingest import emit, normalize_species, ...
+    from shared.ingest import enforce_tree_schema, normalize_species, ...
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import struct
 import sys
 import time
 import unicodedata
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from functools import lru_cache
@@ -28,9 +29,9 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 from shared import city_registry
-from trilogy.io.arrow import emit_arrow as emit  # noqa: F401  (re-exported)
+from trilogy.io import ContractError, Filter, run
 
-from shared.boundary import boundary_box, boundary_codes, city_boundary
+from shared.boundary import boundary_codes, city_boundary, has_boundary
 from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor
 
 if TYPE_CHECKING:
@@ -2128,6 +2129,151 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Gleditsa triacanthos": "Gleditsia triacanthos",  # Whitby
     "Tilia american": "Tilia americana",  # Whitby
     "Plantus occidentalis": "Platanus occidentalis",  # Whitby
+    # Dutch registers, December 2026 (tools/species_audit.py).
+    "Acer griceum": "Acer griseum",
+    "Acer pseodoplatanus": "Acer pseudoplatanus",
+    "Albizia jullibrissin": "Albizia julibrissin",
+    "Betula aleghaniensis": "Betula alleghaniensis",
+    "Euonymus europaea": "Euonymus europaeus",
+    "Hamamelis virginia": "Hamamelis virginiana",
+    "Heptcotium miconioides": "Heptacodium miconioides",
+    "Liquidambar stryraciflua": "Liquidambar styraciflua",
+    "Liriodendron tulipiferum": "Liriodendron tulipifera",
+    "Magnolia tripetale": "Magnolia tripetala",
+    "Malus sylvetris": "Malus sylvestris",
+    "Prunus cericifera": "Prunus cerasifera",
+    "Pseudotsuga mensziesii": "Pseudotsuga menziesii",
+    "Rhus typhyna": "Rhus typhina",
+    "Sequoiadendron gigantemum": "Sequoiadendron giganteum",
+    "Sorbus decorus": "Sorbus decora",
+    # Thirty-two more Dutch registers, December 2026.
+    "Abies nordmaniana": "Abies nordmanniana",
+    "Acer campester": "Acer campestre",
+    "Acer pseudoplanus": "Acer pseudoplatanus",
+    "Acer pseudoplatatnus": "Acer pseudoplatanus",
+    "Acer trunctutatum": "Acer truncatum",
+    "Acer x zoeschens": "Acer x zoeschense",
+    "Aesculus plava": "Aesculus flava",
+    "Albus glutinosa": "Alnus glutinosa",
+    "Amalanchier laevis": "Amelanchier laevis",
+    "Auracaria hetrophylla": "Araucaria heterophylla",
+    "Betula albochinensis": "Betula albosinensis",
+    "Betula albonisensis": "Betula albosinensis",
+    "Betula albonisinens": "Betula albosinensis",
+    "Betula emanii": "Betula ermanii",
+    "Betula ermani": "Betula ermanii",
+    "Betula pandula": "Betula pendula",
+    "Betula papyrifolia": "Betula papyrifera",
+    "Buddleya davidii": "Buddleja davidii",
+    "Camelli japonica": "Camellia japonica",
+    "Capinus": "Carpinus",
+    "Carpinus betuls": "Carpinus betulus",
+    "Carya illinoinenses": "Carya illinoinensis",
+    "Carya illionensis": "Carya illinoinensis",
+    "Carya lacinosa": "Carya laciniosa",
+    "Celtris australis": "Celtis australis",
+    "Cersis canadensis": "Cercis canadensis",
+    "Chaemacyparis nootkatensis": "Cupressus nootkatensis",
+    "Chamaecyparus": "Chamaecyparis",
+    "Clandrastis kentukea": "Cladrastis kentukea",
+    "Clerodendron trichotenum": "Clerodendrum trichotomum",
+    "Coryllus colurna": "Corylus colurna",
+    "Corylus colurnoides": "Corylus x colurnoides",
+    "Corylus colurnua": "Corylus colurna",
+    "Crataegus lavalleii": "Crataegus x lavalleei",
+    "Crataegus monogynar": "Crataegus monogyna",
+    "Crataegus x lavalleii": "Crataegus x lavalleei",
+    "Crateagus prunifolia": "Crataegus persimilis",
+    "Cuppresus sempervirens": "Cupressus sempervirens",
+    "Cytalpa": "Catalpa",
+    "Davidia involuctrata": "Davidia involucrata",
+    "Eleagnus": "Elaeagnus",
+    "Euonimus europaeus": "Euonymus europaeus",
+    "Euonymus europeus": "Euonymus europaeus",
+    "Fagus sylvanica": "Fagus sylvatica",
+    "Ficus carcia": "Ficus carica",
+    "Fraxinus angustifoila": "Fraxinus angustifolia",
+    "Gleditia triacanthos": "Gleditsia triacanthos",
+    "Hamamilis": "Hamamelis",
+    "Hedlundia thuringiaca": "Sorbus x thuringiaca",
+    "Heptacodium micnoioides": "Heptacodium miconioides",
+    "Heptacodium miconiodes": "Heptacodium miconioides",
+    "Heptocodium miconioides": "Heptacodium miconioides",
+    "Hybiscus syriacus": "Hibiscus syriacus",
+    "Ilex aquifolia": "Ilex aquifolium",
+    "Ilex x koehniana": "Ilex x koehneana",
+    "Juniperes": "Juniperus",
+    "Laburnum anagyriodes": "Laburnum anagyroides",
+    "Laburnum watererii": "Laburnum x watereri",
+    "Liqudamber styraciflua": "Liquidambar styraciflua",
+    "Liquidambar styraciflia": "Liquidambar styraciflua",
+    "Liridendron tulipiferum": "Liriodendron tulipifera",
+    "Liriodendon tulipifera": "Liriodendron tulipifera",
+    "Magnolia grandiforum": "Magnolia grandiflora",
+    "Magnolia loubneri": "Magnolia x loebneri",
+    "Magnolia macrohylla": "Magnolia macrophylla",
+    "Mallus": "Malus",
+    "Malus purpurea": "Malus x purpurea",
+    "Malus soulardii": "Malus x soulardii",
+    "Malus triolobata": "Malus trilobata",
+    "Malus x atrosanguineum": "Malus x atrosanguinea",
+    "Malys": "Malus",
+    "Mespilis germanica": "Mespilus germanica",
+    "Metasequoia glyptostroboades": "Metasequoia glyptostroboides",
+    "Metasequoia glyptostroboedes": "Metasequoia glyptostroboides",
+    "Metasequoia glyptostroboide": "Metasequoia glyptostroboides",
+    "Metasequoia glyptostroboodes": "Metasequoia glyptostroboides",
+    "Nothofagus antarctia": "Nothofagus antarctica",
+    "Nyssa sylcatica": "Nyssa sylvatica",
+    "Parottia persica": "Parrotia persica",
+    "Pauwlonia tomentosa": "Paulownia tomentosa",
+    "Pirus": "Pyrus",
+    "Platanus orientaluis": "Platanus orientalis",
+    "Polulus tremula": "Populus tremula",
+    "Populus canascens": "Populus x canescens",
+    "Populus euroamericana": "Populus x canadensis",
+    "Populus generosa": "Populus x generosa",
+    "Populus interamericana": "Populus x generosa",
+    "Populus jackii": "Populus x jackii",
+    "Populus tremela": "Populus tremula",
+    "Populus trichcarpa": "Populus trichocarpa",
+    "Popupus simonii": "Populus simonii",
+    "Prunus cerisifera": "Prunus cerasifera",
+    "Prunus effusa": "Prunus x gondouinii",
+    "Prunus eminensis": "Prunus x eminens",
+    "Prunus gondouini": "Prunus x gondouinii",
+    "Prunus serulata": "Prunus serrulata",
+    "Prunus spinoza": "Prunus spinosa",
+    "Prunus subhirtelle": "Prunus x subhirtella",
+    "Prunus subhirtilla": "Prunus x subhirtella",
+    "Prunus x gondounii": "Prunus x gondouinii",
+    "Prunus x smittii": "Prunus x schmittii",
+    "Pryrus": "Pyrus",
+    "Pseudolariks amabilis": "Pseudolarix amabilis",
+    "Ptelea trifolifiata": "Ptelea trifoliata",
+    "Pterocarya fraxinafolia": "Pterocarya fraxinifolia",
+    "Pyrus calleryna": "Pyrus calleryana",
+    "Pyrus caucacica": "Pyrus communis",
+    "Pyrus salicifolius": "Pyrus salicifolia",
+    "Quercus hickelii": "Quercus x hickelii",
+    "Quercus patraea": "Quercus petraea",
+    "Quercus rubur": "Quercus robur",
+    "Querucs x warei": "Quercus x warei",
+    "Robinia margarette": "Robinia x margaretta",
+    "Salix actifolia": "Salix acutifolia",
+    "Salix capraea": "Salix caprea",
+    "Salix pendulina": "Salix x pendulina",
+    "Sambuchus nigra": "Sambucus nigra",
+    "Seringa vulgaris": "Syringa vulgaris",
+    "Tetradium danielii": "Tetradium daniellii",
+    "Tetradium danielle": "Tetradium daniellii",
+    "Thuja occidendalis": "Thuja occidentalis",
+    "Tilia america": "Tilia americana",
+    "Tilia plataphyllos": "Tilia platyphyllos",
+    "Tilia varsaviensis": "Tilia x varsaviensis",
+    "Toona sinenis": "Toona sinensis",
+    "Ulmua": "Ulmus",
+    "Ziziphus ziziphus": "Ziziphus jujuba",
 }
 
 
@@ -2548,6 +2694,54 @@ CROWN_WIDTH_MAX_M = 40.0
 PLANT_DATE_MIN_YEAR = 1500
 
 
+@dataclass(frozen=True)
+class _SpeciesOutcome:
+    """What `enforce_tree_schema` makes of one raw species string."""
+
+    not_a_tree: bool
+    species: str  # the taxon, a growth-form sentinel, or UNKNOWN_SPECIES
+    cultivar: str | None  # read off the raw string, only when a taxon survived
+    taxon: bool
+    rewritten: bool
+    formed: bool
+    dropped: bool
+
+
+def _species_outcome(value: str | None) -> _SpeciesOutcome:
+    not_a_tree = is_not_a_tree(value)
+    keep = sanitize_species(value)
+    if keep is not None:
+        return _SpeciesOutcome(not_a_tree, keep, extract_cultivar(value), True, keep != value, False, False)
+    # Not a taxon.  Keep the growth form if the source named one -- "Palm"
+    # says less than a binomial but far more than "Unknown", and it is what
+    # the map icon is chosen from.
+    sentinel = form_sentinel_for(value)
+    if sentinel is not None:
+        return _SpeciesOutcome(not_a_tree, sentinel, None, False, False, True, False)
+    return _SpeciesOutcome(not_a_tree, UNKNOWN_SPECIES, None, False, False, False, value is not None)
+
+
+def _species_codes(column: pa.ChunkedArray) -> tuple[pa.Array, list[_SpeciesOutcome]]:
+    """Each row's index into the outcomes, one outcome per distinct value."""
+    import pyarrow.compute as pc
+
+    if pa.types.is_null(column.type):
+        column = column.cast(pa.string())
+    index: dict[object, int] = {}
+    outcomes: list[_SpeciesOutcome] = []
+    codes = []
+    for chunk in column.chunks:
+        encoded = pc.dictionary_encode(chunk, null_encoding="encode")
+        positions = []
+        for value in encoded.dictionary.to_pylist():
+            if value not in index:
+                index[value] = len(outcomes)
+                outcomes.append(_species_outcome(value))
+            positions.append(index[value])
+        codes.append(pc.take(pa.array(positions, pa.int32()), encoded.indices))
+    return (pa.concat_arrays(codes) if codes else pa.array([], pa.int32())), outcomes
+
+
 def enforce_tree_schema(
     table: pa.Table,
     *,
@@ -2666,56 +2860,53 @@ def enforce_tree_schema(
     species_col = resolved["species"]
     if species_col in names:
         sidx = table.schema.get_field_index(species_col)
-        raw_species = table.column(sidx).to_pylist()
+        # Every rule below is a pure function of the raw string, and an
+        # inventory repeats a few hundred names across a million rows (New
+        # York: 332), so each distinct value is judged once and the answers
+        # mapped back by index.  Per row in Python it was most of a big
+        # city's ingest time.
+        codes, verdicts = _species_codes(table.column(sidx))
         # An empty planting site or a stump is not a tree; there is nothing
         # to place on the map and nothing to count.  Drop the row rather than
         # publish it as an unidentified tree.
-        keep_rows = [not is_not_a_tree(v) for v in raw_species]
-        not_a_tree = len(keep_rows) - sum(keep_rows)
+        keep_rows = pc.invert(pc.take(pa.array([o.not_a_tree for o in verdicts], pa.bool_()), codes))
+        not_a_tree = len(codes) - pc.sum(keep_rows).as_py() if len(codes) else 0
         if not_a_tree:
-            table = table.filter(pa.array(keep_rows, type=pa.bool_()))
-            raw_species = table.column(sidx).to_pylist()
+            table = table.filter(keep_rows)
+            codes = codes.filter(keep_rows)
         # The cultivar comes off the raw string before the taxon rules see
         # it, and only stays when a taxon survived: a selection is a choice
         # *within* a taxon, so one attached to "Vacant" says nothing.  A
         # source with its own cultivar column keeps what it wrote.
         cultivar_col = resolved["cultivar"]
-        supplied: list[str | None] = (
-            table.column(table.schema.get_field_index(cultivar_col)).to_pylist()
-            if cultivar_col in table.schema.names
-            else [None] * table.num_rows
-        )
-        cultivars: list[str | None] = []
-        cleaned: list[str] = []
-        dropped = rewritten = formed = cultivared = 0
-        for value, given in zip(raw_species, supplied):
-            keep = sanitize_species(value)
-            cultivar = given.strip() if isinstance(given, str) and given.strip() else None
-            if keep is not None:
-                if keep != value:
-                    rewritten += 1
-                cleaned.append(keep)
-                cultivar = cultivar or extract_cultivar(value)
-                if cultivar is not None:
-                    cultivared += 1
-                cultivars.append(cultivar)
-                continue
-            cultivars.append(None)
-            # Not a taxon.  Keep the growth form if the source named one --
-            # "Palm" says less than a binomial but far more than "Unknown",
-            # and it is what the map icon is chosen from.
-            sentinel = form_sentinel_for(value)
-            if sentinel is not None:
-                formed += 1
-                cleaned.append(sentinel)
-                continue
-            if value is not None:
-                dropped += 1
-            cleaned.append(UNKNOWN_SPECIES)
-        table = table.set_column(
-            sidx, species_col, pa.array(cleaned, type=pa.string())
-        )
-        cultivar_array = pa.array(cultivars, type=pa.string())
+        cleaned = pc.take(pa.array([o.species for o in verdicts], pa.string()), codes)
+        extracted = pc.take(pa.array([o.cultivar for o in verdicts], pa.string()), codes)
+        if cultivar_col in table.schema.names:
+            supplied = table.column(table.schema.get_field_index(cultivar_col)).to_pylist()
+            cultivar_array = pa.array(
+                [
+                    (given.strip() if isinstance(given, str) and given.strip() else None) or own
+                    if taxon
+                    else None
+                    for given, own, taxon in zip(
+                        supplied,
+                        extracted.to_pylist(),
+                        pc.take(pa.array([o.taxon for o in verdicts], pa.bool_()), codes).to_pylist(),
+                    )
+                ],
+                type=pa.string(),
+            )
+        else:
+            cultivar_array = extracted
+        tally = pc.value_counts(codes) if len(codes) else []
+        dropped = rewritten = formed = 0
+        for entry in tally:
+            outcome, n = verdicts[entry["values"].as_py()], entry["counts"].as_py()
+            rewritten += n * outcome.rewritten
+            formed += n * outcome.formed
+            dropped += n * outcome.dropped
+        cultivared = len(cultivar_array) - cultivar_array.null_count
+        table = table.set_column(sidx, species_col, cleaned)
         if cultivar_col in table.schema.names:
             table = table.set_column(
                 table.schema.get_field_index(cultivar_col), cultivar_col, cultivar_array
@@ -3172,6 +3363,14 @@ def city_territory(city_code: str) -> tuple[Box, ...]:
     return CITY_TERRITORY[city_code]
 
 
+def _envelope(polygon_town: str) -> Box:
+    """A polygon town's one rectangle: its boundary's box rounded outward to
+    4 dp (`test_a_polygon_towns_rectangle_is_its_boundarys_envelope`).  Asked
+    in place of `city_boundary(...).box`, which on a worker is a download."""
+    (box,) = CITY_TERRITORY[polygon_town]
+    return box
+
+
 @lru_cache(maxsize=None)
 def carved_out_of(city_code: str) -> tuple[str, ...]:
     """The polygon towns whose ground is taken out of *city_code*'s rectangles.
@@ -3179,15 +3378,16 @@ def carved_out_of(city_code: str) -> tuple[str, ...]:
     Derived, not declared: every city with a boundary file whose envelope
     reaches into one of this city's boxes.  A polygon town carves nothing
     itself -- its neighbours are polygons of the same tessellation, which
-    already meet without overlapping.
+    already meet without overlapping.  The envelope is the town's own
+    CITY_TERRITORY box, so this reads no polygon.
     """
-    if city_boundary(city_code) is not None:
+    if has_boundary(city_code):
         return ()
     return tuple(
         other
         for other in boundary_codes()
         if other in CITY_TERRITORY
-        and any(boxes_intersect(box, boundary_box(other)) for box in CITY_TERRITORY[city_code])
+        and any(boxes_intersect(box, _envelope(other)) for box in CITY_TERRITORY[city_code])
     )
 
 
@@ -3222,13 +3422,12 @@ def territory_family(city_code: str) -> tuple[str, ...]:
 def _interlocked_with(city_code: str) -> frozenset[str]:
     neighbours = set(carved_out_of(city_code))
     neighbours.update(code for code in CITY_TERRITORY if city_code in carved_out_of(code))
-    boundary = city_boundary(city_code)
-    if boundary is not None:
+    if has_boundary(city_code):
         neighbours.update(
             other
             for other in boundary_codes()
             if other != city_code and other in CITY_TERRITORY
-            and boxes_intersect(boundary.box, boundary_box(other))
+            and boxes_intersect(_envelope(city_code), _envelope(other))
         )
     return frozenset(neighbours)
 
@@ -3553,7 +3752,7 @@ def clip_to_polygon_territory(table: pa.Table, city: str = "", city_code: str = 
     publishes it once.  The price is the tree one town maintains a few metres
     past its line that the neighbour does not record, logged here by count.
     """
-    if city_boundary(city_code) is None and not carved_out_of(city_code):
+    if not has_boundary(city_code) and not carved_out_of(city_code):
         return table
     inside = pa.array(
         [
@@ -3912,14 +4111,26 @@ def download_parquet(url: str, timeout: int = 300) -> io.BytesIO:
 STAGING_BASE_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/staging"
 STAGING_GCS_PREFIX = "gs://trilogy_public_models/duckdb/staging"
 
+# Staged files that live in the jobs' own bucket instead.  It is in us-east1,
+# where the jobs run, so reading it carries no transfer charge, and a city job
+# downloads its predictions (over 400 MB for Boston) on every build.  Nothing
+# here is read by a browser.  A staged file's bucket follows from its name, so
+# readers, probes and uploads cannot disagree.
+JOB_DATA_BUCKET = "trilogy_job_data_us_east1"
+JOB_DATA_STAGED_SUFFIXES = ("_predicted_staging.parquet",)
+
 
 def staging_url(name: str) -> str:
     """Public read URL for a staged parquet, for a preql `file` clause."""
+    if name.endswith(JOB_DATA_STAGED_SUFFIXES):
+        return f"https://storage.googleapis.com/{JOB_DATA_BUCKET}/duckdb/staging/{name}"
     return f"{STAGING_BASE_URL}/{name}"
 
 
 def staging_gcs_uri(name: str) -> str:
     """`gs://` write URI for a staged parquet."""
+    if name.endswith(JOB_DATA_STAGED_SUFFIXES):
+        return f"gs://{JOB_DATA_BUCKET}/duckdb/staging/{name}"
     return f"{STAGING_GCS_PREFIX}/{name}"
 
 
@@ -4162,32 +4373,38 @@ def iter_csv_row_chunks(
 # Pushdown filters
 # ---------------------------------------------------------------------------
 
-def parse_pushdown_filters(argv: list[str]) -> dict[str, str]:
-    """Read `--filter key=value` pairs Trilogy pushes down from the model.
+def pushdown_equals(filters: "Iterable[Filter]", column: str) -> str | None:
+    """The value an `=` filter Trilogy pushed down pins *column* to, if any.
 
     A datasource-level `where city = 'USTEM'` is compiled into both a SQL
-    predicate and a `--filter 'city=USTEM'` argument here, so honouring it is
-    an optimisation, not a correctness requirement: the SQL predicate filters
-    the rows either way.  That is why an unrecognised key is ignored rather
-    than fatal — a filter this script does not understand still gets applied
-    one layer up.
-
-    Every city's datasource runs this script, so without the pushdown all
-    fourteen read and emit the whole export to have thirteen fourteenths of it
-    discarded downstream.
+    predicate and a `--filter 'city=USTEM'` argument, which `trilogy.io.run`
+    parses and hands to a source that declares a `filters` parameter.  Such a
+    source owns its filters, so `run` does not re-apply them; honouring one is
+    still only an optimisation here, because the SQL predicate filters the
+    rows either way.  That is why any other filter is ignored rather than
+    fatal.
     """
-    filters: dict[str, str] = {}
-    i = 0
-    while i < len(argv):
-        if argv[i] == "--filter" and i + 1 < len(argv):
-            key, _, value = argv[i + 1].partition("=")
-            if value:
-                filters[key.strip().lower()] = value.strip()
-            i += 2
-        else:
-            i += 1
-    return filters
+    for f in filters:
+        if f.column.lower() == column and f.op == "=" and f.value is not None:
+            return str(f.value).strip()
+    return None
 
+
+def required_city(filters: "Iterable[Filter]", script: str, known: "Iterable[str]", configure: str) -> str:
+    """The city a staging script is pinned to: unlike `pushdown_equals`, mandatory.
+
+    These scripts fetch one city's rows from a shared upstream, so a missing
+    filter would mean fetching every city's on every firing.
+    """
+    code = (pushdown_equals(filters, "city") or "").upper()
+    if not code:
+        raise ContractError(
+            f"{script} needs a city: the staging model's datasource must carry "
+            "`where city = '<CODE>'`, which Trilogy pushes down as --filter."
+        )
+    if code not in set(known):
+        raise ContractError(f"{code} is not configured for {script}; {configure}")
+    return code
 
 
 # ---------------------------------------------------------------------------
@@ -4206,8 +4423,12 @@ def emit_freshness(
     *,
     label: str = "",
 ) -> None:
-    """Write `freshness_table` to stdout, for a probe that is not a `trilogy.io` source."""
-    emit(freshness_table(city_code, fetch, label=label))
+    """Serve `freshness_table` as this probe's `trilogy.io` source, and exit.
+
+    The fetch runs inside `run`, so a traced refresh sees the probe's own time,
+    rows and error.
+    """
+    raise SystemExit(run(lambda: freshness_table(city_code, fetch, label=label)))
 
 
 def freshness_table(

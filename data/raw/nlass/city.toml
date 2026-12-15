@@ -15,20 +15,24 @@ The municipality's polygon (GM0106, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlass.json); this rectangle is its envelope.
 """
 territory = [[52.9325, 53.062, 6.4839, 6.6327]]
-municipal_sources_note = """
-No tree inventory for Assen on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["ASSEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 5,364 OSM nodes, 47,284 anchors.  Mutual-NN
+89.3% in 2-5 m, 19.8% in 5-10 m.  Marginal table: 4->6 removes 147
+duplicates for 48 hidden trees (3.06), 6->8 removes 51 for 75 (0.68), so 6
+m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+ASSEN_OPENDATA = "Assen Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Assen - VTA Bomen 2025-26 (no licence stated on this edition; its predecessor is CC BY 4.0)"
+url = "https://www.arcgis.com/home/item.html?id=77d8edf07e764fbcac6243b98e1371e8"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

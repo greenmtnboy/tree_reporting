@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Wellington, NZ's scheduled historic heritage (2024 District Plan).
 
@@ -43,10 +43,10 @@ from collections import defaultdict
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
-from shared.ingest import emit
 
 BASE = "https://gis.wcc.govt.nz/arcgis/rest/services/2024DistrictPlan/2024DistrictPlan/MapServer"
 # (layer id, landmark_id letter)
@@ -131,4 +131,4 @@ def build() -> pa.Table:
 
 
 if __name__ == "__main__":
-    emit(build())
+    raise SystemExit(run(build))

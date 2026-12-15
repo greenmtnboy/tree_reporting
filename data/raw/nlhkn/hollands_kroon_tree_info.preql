@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Hollands Kroon (GM1911) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlhkn.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlhkn_published_data_updated_through <- greatest(nlhkn_community_data_updated_through, nlhkn_osm_data_updated_through);
+# Three partitions: the municipal register (./hollands_kroon_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlhkn_published_data_updated_through <- greatest(nlhkn_data_updated_through, nlhkn_community_data_updated_through, nlhkn_osm_data_updated_through);
 
-key nlhkn_source enum<string>['COMMUNITY_NLHKN', 'OSM_NLHKN']; # originating dataset for the row
+key nlhkn_source enum<string>['HOLLANDS_KROON_OPENDATA', 'COMMUNITY_NLHKN', 'OSM_NLHKN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlhkn_source_label <- concat(nlhkn_source, '');
 merge nlhkn_source_label into source_label;
+
+root datasource hollands_kroon_update_time (
+    data_updated_through: nlhkn_data_updated_through
+)
+file `./hollands_kroon_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLHKN's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlhkn_osm_update_time (
     data_updated_through: nlhkn_osm_data_updated_through
 )
 file `../osm_probe.py`('NLHKN');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource hollands_kroon_raw_tree_info extends tree_partition (
+    data_source: nlhkn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHKN' and nlhkn_source = 'HOLLANDS_KROON_OPENDATA'
+file `./hollands_kroon_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLHKN and the
@@ -73,4 +83,5 @@ partial datasource hollands_kroon_tree_info extends published_tree_info (
 complete where city = 'NLHKN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhkn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhkn_tree_info_v{data_version}.parquet`
 freshness by nlhkn_published_data_updated_through
+assert @source_kept(tree_id, nlhkn_source, 'HOLLANDS_KROON_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlhkn_source, 'OSM_NLHKN', 0.75);

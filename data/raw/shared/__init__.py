@@ -13,7 +13,7 @@ then an ordinary import:
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).parent.parent))
-    from shared.ingest import emit, enforce_tree_schema
+    from shared.ingest import enforce_tree_schema
 
 These modules carried a `_shared` suffix and a leading underscore while they
 sat loose beside the forty city directories, which is what marked them as

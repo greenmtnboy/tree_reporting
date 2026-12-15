@@ -10,8 +10,10 @@ community rows silently vanishing from a city's Parquet.
 
 from __future__ import annotations
 
+import ast
 import re
 import sys
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
@@ -519,15 +521,83 @@ def test_hardcoded_and_scripted_datasources_are_roots():
     non-root datasource tries to plan `city_home_ecoregion` from the model and
     fails, since nothing else relates `city` to `home.ecoregion_id`.
     """
+    unmarked = [
+        f"{source.model}: {source.name}"
+        for source in every_datasource()
+        if (source.is_query or source.script is not None) and not source.is_root
+    ]
+    assert not unmarked, f"mark these `root datasource`: {sorted(set(unmarked))}"
+
+
+@dataclass(frozen=True)
+class DeclaredSource:
+    model: str
+    name: str
+    script: Path | None
+    is_query: bool
+    is_root: bool
+
+
+@cache
+def every_datasource() -> tuple[DeclaredSource, ...]:
+    """Every datasource every model under data/ declares, as Trilogy reads it."""
     from trilogy import Environment
 
-    unmarked = []
+    found = []
     for path in sorted(RAW_DIR.parent.rglob("*.preql")):
         env = Environment(working_path=path.parent)
         env.parse(path.read_text(encoding="utf-8"))
         for name, ds in env.datasources.items():
             address = ds.address
             scripted = address.is_file and str(address.location).endswith(".py")
-            if (address.is_query or scripted) and not ds.is_root:
-                unmarked.append(f"{path.relative_to(RAW_DIR.parent)}: {name}")
-    assert not unmarked, f"mark these `root datasource`: {sorted(set(unmarked))}"
+            found.append(
+                DeclaredSource(
+                    model=str(path.relative_to(RAW_DIR.parent)),
+                    name=name,
+                    script=Path(address.location) if scripted else None,
+                    is_query=address.is_query,
+                    is_root=ds.is_root,
+                )
+            )
+    return tuple(found)
+
+
+# Serves through `trilogy.io.run` by calling one of these shared helpers.
+SERVING_HELPERS = frozenset({"emit_freshness", "publish", "publish_town"})
+# Its own command line (`--limit` is species to enrich, `--output` a local
+# checkpoint) collides with the contract's flags of the same names.
+NOT_SERVED_BY_RUN = frozenset({"tree_enrichment.py"})
+
+
+def serves_through_run(script: Path) -> bool:
+    """Its `__main__` block is `raise SystemExit(run(...))` or a serving helper."""
+    tree = ast.parse(script.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.If) and "__main__" in ast.unparse(node.test):
+            body = node.body
+            if len(body) != 1:
+                return False
+            (stmt,) = body
+            if isinstance(stmt, ast.Raise):
+                return ast.unparse(stmt.exc).startswith("SystemExit(run(")
+            return (
+                isinstance(stmt, ast.Expr)
+                and isinstance(stmt.value, ast.Call)
+                and isinstance(stmt.value.func, ast.Name)
+                and stmt.value.func.id in SERVING_HELPERS
+            )
+    return False
+
+
+def test_every_script_datasource_serves_through_trilogy_io_run():
+    """A script that writes its own Arrow stream (`emit_arrow`, `pa.ipc`) runs,
+    but a traced refresh sees only its launch and exit: no rows, no error, no
+    start-up gap. `trilogy.io.run` reports all three, and applies the
+    `--filter`/`--limit`/`--columns` Trilogy pushes down."""
+    scripts = {s.script for s in every_datasource() if s.script is not None}
+    stray = sorted(
+        str(script.relative_to(RAW_DIR.parent))
+        for script in scripts
+        if script.name not in NOT_SERVED_BY_RUN and not serves_through_run(script)
+    )
+    assert not stray, f"serve these with `raise SystemExit(run(fn))`: {stray}"

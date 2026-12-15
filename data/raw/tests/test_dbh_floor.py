@@ -7,6 +7,7 @@ import sys
 
 import pyarrow as pa
 import pytest
+import trilogy.io
 
 RAW = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAW))
@@ -130,8 +131,10 @@ def test_sf_entrypoint_enables_shared_policy_before_emitting(monkeypatch):
     emitted = []
     monkeypatch.setattr(socrata, "iter_rows", lambda *args, **kwargs: iter([rows]))
     monkeypatch.setattr(ingest, "validate_coordinates", lambda value, **kwargs: value)
-    monkeypatch.setattr(ingest, "emit", emitted.append)
-    runpy.run_path(str(RAW / "ussfo/sf_tree_info.py"), run_name="__main__")
+    monkeypatch.setattr(trilogy.io, "run", lambda source: emitted.append(source()) or 0)
+    with pytest.raises(SystemExit) as exited:
+        runpy.run_path(str(RAW / "ussfo/sf_tree_info.py"), run_name="__main__")
+    assert exited.value.code == 0
     assert len(emitted) == 1
     assert emitted[0]["diameter_at_breast_height"].to_pylist() == [None, 3]
     assert emitted[0]["plant_date"].to_pylist() == [date(2004, 3, 1), None]

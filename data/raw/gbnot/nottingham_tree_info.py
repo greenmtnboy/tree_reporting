@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Nottingham's council-maintained trees, from the city council's ArcGIS Online.
 
@@ -75,12 +75,12 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     UNKNOWN_CONIFER_SPECIES,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -227,7 +227,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(
         iter_row_chunks(), transform, keep=is_tree, label="Nottingham OpenData"
     )
@@ -242,4 +242,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Nottingham", data_source="NOTTINGHAM_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

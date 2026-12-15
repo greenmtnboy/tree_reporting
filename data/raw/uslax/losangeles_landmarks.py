@@ -1,16 +1,16 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 
 QUERY_URL = (
     "https://services5.arcgis.com/7nsPwEMP38bSkCjy/ArcGIS/rest/services/"
@@ -155,5 +155,9 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(fetch_all_features())
+
+
 if __name__ == "__main__":
-    emit(transform(fetch_all_features()))
+    raise SystemExit(run(landmarks))

@@ -15,20 +15,24 @@ The municipality's polygon (GM0150, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nldev.json); this rectangle is its envelope.
 """
 territory = [[52.2174, 52.3212, 6.1013, 6.382]]
-municipal_sources_note = """
-No tree inventory for Deventer on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["DEVENTER_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 17,741 OSM nodes, 71,279 anchors.  Mutual-NN
+83.8% in 2-5 m, 18.9% in 5-10 m.  Marginal table: 4->6 removes 192
+duplicates for 100 hidden trees (1.92), 6->8 removes 53 for 138 (0.38), so 6
+m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+DEVENTER_OPENDATA = "Deventer Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Deventer - Bomen bestand Deventer openbaar (open data)"
+url = "https://www.arcgis.com/home/item.html?id=583e82076279445cbfa92b3c2eb85f12"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

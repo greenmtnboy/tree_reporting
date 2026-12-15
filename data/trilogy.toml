@@ -254,7 +254,7 @@ exclude = [
     # CSV's content hash, so the 178 KB source never needs to reach a worker.
     "raw/crown_width_coefficients.csv",
     # The towns' boundary files: tens of kilobytes a town, read by a worker
-    # from the parquet `tools/publish_boundaries.py` uploads under their hash
+    # from the parquets `tools/publish_boundaries.py` uploads under their hash
     # (shared/boundary.py).  A file shipped here would be read instead.
     "raw/boundaries/*",
 ]
@@ -455,7 +455,7 @@ name = "urban-tree-world-blocks"
 entrypoint = "world_tree_blocks.preql"
 operation = "run"
 schedule = "0 0 6 * * *"
-timeout_seconds = 1800
+timeout_seconds = 3600
 memory_mb = 4096
 
 # The dashboard summary: tree counts at (city, species), the grain most of
@@ -1211,9 +1211,11 @@ name = "urban-tree-landmarks-refresh-chzur"
 entrypoint = "raw/chzur/zurich_landmarks.preql"
 operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
-# union (tests/test_cloud_jobs.py).
+# union (tests/test_cloud_jobs.py). The Zürich WFS can be slow; 1800 s gives it
+# room to finish (and the bounded retries in zurich_landmarks.py room to give up
+# cleanly) before the job is killed.
 schedule = "0 4 2 * * SUN"
-timeout_seconds = 900
+timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
@@ -5913,6 +5915,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 22 0 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-usfxc"
+name = "urban-tree-landmarks-refresh-usfxc"
+entrypoint = "raw/usfxc/fairfax_city_landmarks.preql"
+operation = "refresh"
+# A free Sunday slot; every one must land before the 12:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 50 10 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -11792,15 +11805,74 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
-key = "city-usaac"
-name = "urban-tree-city-usaac"
-entrypoint = "raw/usaac/anne_arundel_county_tree_info.preql"
+key = "band1-usaac"
+name = "urban-tree-band1-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_band1.preql"
 operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
 schedule = "0 45 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 11.3 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band2-usaac"
+name = "urban-tree-band2-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_band2.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 11.3 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band3-usaac"
+name = "urban-tree-band3-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_band3.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 11.3 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band4-usaac"
+name = "urban-tree-band4-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_band4.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 11.3 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "city-usaac"
+name = "urban-tree-city-usaac"
+entrypoint = "raw/usaac/anne_arundel_county_tree_join.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USAAC`.
+schedule = "0 45 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 11.3 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usaco"
@@ -11891,15 +11963,88 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
-key = "city-usbco"
-name = "urban-tree-city-usbco"
-entrypoint = "raw/usbco/baltimore_county_tree_info.preql"
+key = "band1-usbco"
+name = "urban-tree-band1-usbco"
+entrypoint = "raw/usbco/baltimore_county_band1.preql"
 operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
 schedule = "0 40 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band2-usbco"
+name = "urban-tree-band2-usbco"
+entrypoint = "raw/usbco/baltimore_county_band2.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band3-usbco"
+name = "urban-tree-band3-usbco"
+entrypoint = "raw/usbco/baltimore_county_band3.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band4-usbco"
+name = "urban-tree-band4-usbco"
+entrypoint = "raw/usbco/baltimore_county_band4.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band5-usbco"
+name = "urban-tree-band5-usbco"
+entrypoint = "raw/usbco/baltimore_county_band5.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "city-usbco"
+name = "urban-tree-city-usbco"
+entrypoint = "raw/usbco/baltimore_county_tree_join.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USBCO`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 12 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usbel"
@@ -12278,8 +12423,11 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USFFX`.
 schedule = "0 20 16 * * TUE,FRI"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, 5.8 million rows. At 6 GB, Marin's
+# 6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
+# built at 14 GB. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usfmt"
@@ -12300,6 +12448,17 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USFSD`.
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-usfxc"
+name = "urban-tree-city-usfxc"
+entrypoint = "raw/usfxc/fairfax_city_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USFXC`.
+schedule = "0 10 16 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -12366,8 +12525,11 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USHWC`.
 schedule = "0 50 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Five million predicted trees once the hazy 2023 imagery was swapped for 2021
+# (2026-12-15). Marin's 6.4 million spilled past the worker's scratch disk at 6 GB
+# and built at 14 GB. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-uslan"
@@ -12485,8 +12647,11 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USMGC`.
 schedule = "0 35 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, 5.6 million rows. At 6 GB, Marin's
+# 6.4 million spilled past the worker's 12.5 GB of scratch disk (2026-12-14); they
+# built at 14 GB. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usmhd"
@@ -12529,8 +12694,11 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USMRN`.
 schedule = "0 55 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, 6.4 million rows. At 6 GB the build
+# spilled past the worker's 12.5 GB of scratch disk (2026-12-14); San Mateo
+# County's 5 million fit. The derived job takes the same figure.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usmrs"
@@ -12729,15 +12897,60 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
-key = "city-uspgc"
-name = "urban-tree-city-uspgc"
-entrypoint = "raw/uspgc/prince_georges_tree_info.preql"
+key = "band1-uspgc"
+name = "urban-tree-band1-uspgc"
+entrypoint = "raw/uspgc/prince_georges_band1.preql"
 operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
 schedule = "0 40 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 9.9 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band2-uspgc"
+name = "urban-tree-band2-uspgc"
+entrypoint = "raw/uspgc/prince_georges_band2.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 9.9 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "band3-uspgc"
+name = "urban-tree-band3-uspgc"
+entrypoint = "raw/uspgc/prince_georges_band3.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 9.9 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
+
+[[cloud.job]]
+key = "city-uspgc"
+name = "urban-tree-city-uspgc"
+entrypoint = "raw/uspgc/prince_georges_tree_join.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USPGC`.
+schedule = "0 40 15 * * MON,THU"
+timeout_seconds = 3600
+# Each latitude band's job, the join's and the derived job's. Whole, the county
+# is 9.9 million rows, more than the largest worker's 15 GB of scratch disk can
+# merge (2026-12-14); a band of three million built in three minutes.
+memory_mb = 14336
 
 [[cloud.job]]
 key = "city-usphl"
@@ -13023,8 +13236,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USSMQ`.
 schedule = "0 0 12 * * SUN,WED"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# The ingest downloads San Francisco's whole staged file, 630 MB with the Bay
+# counties in it, to keep the rows inside San Mateo.
+memory_mb = 4096
 
 [[cloud.job]]
 key = "city-ussmt"
@@ -13034,8 +13249,10 @@ operation = "refresh"
 # Starts in the twice-weekly tier, placed the day after this city's OSM
 # extract. Measure before moving it: `portal_cadence.py --record --city USSMT`.
 schedule = "0 57 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+# Sized for predictions over the whole county, several million rows: Boston's three
+# million staged rows need 6 GB. The derived job takes the same figure.
+memory_mb = 6144
 
 [[cloud.job]]
 key = "city-ussom"
@@ -19118,6 +19335,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-usfxc"
+name = "urban-tree-osm-usfxc"
+entrypoint = "osm_staging/usfxc_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 23 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-usgeg"
 name = "urban-tree-osm-usgeg"
 entrypoint = "osm_staging/usgeg_osm_staging.preql"
@@ -24203,7 +24432,7 @@ entrypoint = "raw/usaac/anne_arundel_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 45 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usaco"
@@ -24284,7 +24513,7 @@ entrypoint = "raw/usbco/baltimore_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usbel"
@@ -24590,7 +24819,7 @@ entrypoint = "raw/usffx/fairfax_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 20 16 * * TUE,FRI"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usfmt"
@@ -24607,6 +24836,15 @@ name = "urban-tree-derived-usfsd"
 entrypoint = "raw/usfsd/siouxfalls_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-usfxc"
+name = "urban-tree-derived-usfxc"
+entrypoint = "raw/usfxc/fairfax_city_tree_derived.preql"
+operation = "refresh"
+schedule = "0 10 16 * * MON,THU"
 timeout_seconds = 1800
 memory_mb = 2048
 
@@ -24662,7 +24900,7 @@ entrypoint = "raw/ushwc/howard_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 50 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-uslan"
@@ -24761,7 +24999,7 @@ entrypoint = "raw/usmgc/montgomery_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 35 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usmhd"
@@ -24797,7 +25035,7 @@ entrypoint = "raw/usmrn/marin_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 55 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usmrs"
@@ -24968,7 +25206,7 @@ entrypoint = "raw/uspgc/prince_georges_tree_derived.preql"
 operation = "refresh"
 schedule = "0 40 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 14336
 
 [[cloud.job]]
 key = "derived-usphl"
@@ -25202,7 +25440,7 @@ entrypoint = "raw/ussmq/sanmateo_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 12 * * SUN,WED"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 4096
 
 [[cloud.job]]
 key = "derived-ussmt"
@@ -25211,7 +25449,7 @@ entrypoint = "raw/ussmt/sanmateo_county_tree_derived.preql"
 operation = "refresh"
 schedule = "0 57 15 * * MON,THU"
 timeout_seconds = 1800
-memory_mb = 2048
+memory_mb = 6144
 
 [[cloud.job]]
 key = "derived-ussom"

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy", "tzdata"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580", "tzdata"]
 # ///
 """Salem, Oregon's public trees, from the City of Salem's ArcGIS Online organisation.
 
@@ -69,6 +69,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (  # noqa: E402
@@ -78,7 +79,6 @@ from shared.platforms.arcgis import (  # noqa: E402
     iter_features,
 )
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     stream_to_table,
@@ -424,11 +424,15 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     check_ids()
     salem = Salem()
     table = stream_to_table(iter_row_chunks(), salem, keep=salem.keep, label="Salem OpenData")
     salem.report()
     table = validate_coordinates(table, city="Salem", city_code="USSLM")
     table = enforce_tree_schema(table, city="Salem", data_source="SALEM_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

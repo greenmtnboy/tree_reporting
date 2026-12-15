@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Charlotte's designated historic landmarks.
 
@@ -34,6 +34,7 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -42,7 +43,7 @@ from shared.platforms.arcgis import (
     esri_ms_to_date,
     iter_features,
 )
-from shared.ingest import CITY_BOUNDS, emit
+from shared.ingest import CITY_BOUNDS
 
 LAYER = FeatureLayer(
     "https://meckgis.mecklenburgcountync.gov/server/rest/services/"
@@ -119,7 +120,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features: list[dict] = []
     for page in iter_features(
         LAYER,
@@ -129,4 +130,8 @@ if __name__ == "__main__":
         order_by="objectid",
     ):
         features.extend(page)
-    emit(transform(features))
+    return transform(features)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

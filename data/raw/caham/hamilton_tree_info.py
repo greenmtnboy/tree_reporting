@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Hamilton's city-owned tree inventory, from Open Hamilton.
 
@@ -55,12 +55,12 @@ import time
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, max_record_count
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     UpstreamUnavailable,
@@ -207,7 +207,7 @@ def has_id(feature: dict) -> bool:
     return bool(str((feature.get("attributes") or {}).get("GLOBALID") or "").strip())
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(
         iter_pages(), transform, keep=has_id, label="Hamilton OpenData"
     )
@@ -215,4 +215,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Hamilton", data_source="HAMILTON_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

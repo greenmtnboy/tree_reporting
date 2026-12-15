@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Somerville MA public trees, from the city's TreeKeeper inventory.
 
@@ -23,10 +23,10 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     normalize_species,
@@ -104,11 +104,15 @@ def build_table(rows: list[dict]) -> tuple[pa.Table, dict[str, int]]:
     return table, dropped
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table, dropped = build_table(fetch_sites(SITE))
     for reason, count in dropped.items():
         if count:
             print(f"Somerville ingest: dropped {count} sites with {reason}", file=sys.stderr)
     table = validate_coordinates(table, city="Somerville", city_code="USSOM")
     table = enforce_tree_schema(table, city="Somerville", data_source="SOMERVILLE")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

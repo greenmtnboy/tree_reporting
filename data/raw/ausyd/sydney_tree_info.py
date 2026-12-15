@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Sydney's public trees: the City of Sydney's street and park tree register.
 
@@ -70,12 +70,12 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     SHRUB_SPECIES,
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     stream_to_table,
@@ -277,14 +277,14 @@ def iter_pages():
     )
 
 
-def main() -> None:
+def main() -> pa.Table:
     sydney = Sydney()
     table = stream_to_table(iter_pages(), sydney, keep=sydney.keep, label="Sydney OpenData")
     sydney.report()
     table = validate_coordinates(table, city="Sydney", city_code="AUSYD")
     table = enforce_tree_schema(table, city="Sydney", data_source="SYDNEY_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

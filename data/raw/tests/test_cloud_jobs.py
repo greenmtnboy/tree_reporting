@@ -211,7 +211,8 @@ def test_city_refresh_entrypoints_are_the_city_models():
         assert entrypoint.startswith(f"raw/{code.lower()}/"), (
             f"city-{code.lower()} does not point at {code}'s own directory"
         )
-        assert entrypoint.endswith("_tree_info.preql")
+        # A city built in latitude bands publishes from their join (test_bands.py).
+        assert entrypoint.endswith(("_tree_info.preql", "_tree_join.preql"))
         text = statements(DATA_DIR / entrypoint)
         assert "into data_source" not in text, (
             f"{entrypoint} merges a source enum into data_source; the city's "
@@ -735,9 +736,9 @@ def test_workspace_bundle_fits_the_api_with_headroom():
 
 def test_no_boundary_file_ships_in_the_bundle():
     """Every town's polygon is tens of kilobytes and the sync caps its body,
-    so a worker reads the one published parquet instead (shared/boundary.py,
+    so a worker reads the published parquets instead (shared/boundary.py,
     `test_the_published_boundaries_are_the_files`).  A file that shipped would
-    also be read in place of the parquet: a worker with some files and not
+    also be read in place of the parquets: a worker with some files and not
     others would see only those towns."""
     from shared.boundary import boundary_files
 

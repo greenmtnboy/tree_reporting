@@ -69,6 +69,31 @@ def test_probe_emits_one_column_per_wired_city(monkeypatch):
     assert set(by_city.values()) == {stamp}
 
 
+def test_predictions_are_staged_in_the_jobs_bucket():
+    """Read, write and the imagery uploader name one us-east1 object: an
+    upload anywhere else is a file no city ever reads."""
+    import predicted_tree_info as predicted
+    from shared.ingest import staging_gcs_uri, staging_url
+
+    name = predicted.staging_name("USBOS")
+    path = f"trilogy_job_data_us_east1/duckdb/staging/{name}"
+    assert staging_url(name) == f"https://storage.googleapis.com/{path}"
+    assert staging_gcs_uri(name) == f"gs://{path}"
+    uploader = (RAW_DIR.parents[1] / "imagery_model/src/tree_predictions/bulk_predict.py").read_text(encoding="utf-8")
+    assert f'DEFAULT_STAGING = "{staging_gcs_uri(name).rsplit("/", 1)[0]}"' in uploader
+    assert f'PUBLISHED_STAGING_URL = "{staging_url("{code}_predicted_staging.parquet")}"' in uploader
+
+
+def test_other_staged_files_stay_in_the_public_bucket():
+    """The models name these by literal URL."""
+    from shared.ingest import staging_gcs_uri, staging_url
+
+    for name in ("usbos_osm_staging.parquet", "usbos_canopy_height.parquet"):
+        path = f"trilogy_public_models/duckdb/staging/{name}"
+        assert staging_url(name) == f"https://storage.googleapis.com/{path}"
+        assert staging_gcs_uri(name) == f"gs://{path}"
+
+
 def test_the_shared_merge_classes_the_predicted_partition():
     """Without its own class a prediction reads as municipal: it owns its
     cluster, absorbs the city's real inventory row, and its genus wins."""
@@ -191,3 +216,67 @@ def test_a_staged_file_is_read_in_batches_with_one_report(tmp_path, monkeypatch,
     pq.write_table(pa.Table.from_pylist(records[:4] + records[:1]), path)
     with pytest.raises(Exception, match="pred-0"):
         list(predicted.city_tables("USBOS"))
+
+
+def test_a_row_group_outside_the_city_is_never_read(tmp_path, monkeypatch, capsys):
+    """Seven cities read the Washington, DC run; a small one fetches only the
+    row groups that reach its envelope.  One with a missing coordinate is read,
+    so the row loop still reports it."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    import predicted_tree_info as predicted
+
+    groups = [
+        [record(tree_id="pred-in")],
+        [record(tree_id="pred-far", latitude=40.0), record(tree_id="pred-far2", latitude=40.1)],
+        [record(tree_id="pred-null", latitude=None), record(tree_id="pred-far3", latitude=40.0)],
+    ]
+    schema = pa.Table.from_pylist(groups[0]).schema
+    with pq.ParquetWriter(tmp_path / "usbos.parquet", schema) as writer:
+        for rows in groups:
+            writer.write_table(pa.Table.from_pylist(rows, schema=schema))
+    monkeypatch.setenv("PREDICTED_STAGING_URL", str(tmp_path / "{code}.parquet"))
+
+    staged = predicted.staged_file("USBOS")
+    assert [predicted.may_reach(staged.metadata.row_group(i), "USBOS") for i in range(3)] == [True, False, True]
+    tables = list(predicted.city_tables("USBOS"))
+    assert [row["tree_id"] for table in tables for row in table.to_pylist()] == ["pred-in"]
+    report = capsys.readouterr().err
+    assert "skipped 3 USBOS rows: outside USBOS" in report
+    assert "skipped 1 USBOS rows: invalid coordinates" in report
+
+
+def test_a_published_staged_file_is_read_by_range(tmp_path, monkeypatch):
+    """Never whole, and pinned to the generation the first request saw."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    import predicted_tree_info as predicted
+    from shared import boundary
+
+    path = tmp_path / "usbos.parquet"
+    pq.write_table(pa.Table.from_pylist([record(tree_id=f"pred-{n}") for n in range(50)]), path, row_group_size=10)
+    data, asked = path.read_bytes(), []
+
+    class Head:
+        status_code = 200
+        headers = {"x-goog-generation": "42"}
+
+        def raise_for_status(self):
+            pass
+
+    def get_range(url, span):
+        asked.append(url)
+        if span.startswith("-"):
+            start = max(0, len(data) - int(span[1:]))
+            return start, data[start:]
+        first, last = map(int, span.split("-"))
+        return first, data[first : last + 1]
+
+    monkeypatch.delenv("PREDICTED_STAGING_URL", raising=False)
+    monkeypatch.setattr(boundary, "FOOTER_BYTES", 2048)
+    monkeypatch.setattr(boundary, "_get_range", get_range)
+    monkeypatch.setattr(predicted.requests, "head", lambda url, timeout: Head())
+
+    rows = [row for table in predicted.city_tables("USBOS") for row in table.to_pylist()]
+    assert len(rows) == 50
+    assert len(asked) > 1 and all(url.endswith("usbos_predicted_staging.parquet?generation=42") for url in asked)

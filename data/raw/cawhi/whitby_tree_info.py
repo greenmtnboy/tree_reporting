@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Whitby's (Ontario) boulevard tree inventory, from the Town of Whitby.
 
@@ -69,13 +69,13 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.species.english import species_from_common_name
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     stream_to_table,
@@ -290,7 +290,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, label="Whitby OpenData")
     print(f"Whitby: dropped {DROPPED}", file=sys.stderr)
     print(f"Whitby: species cleanup {CLEANED}", file=sys.stderr)
@@ -301,4 +301,8 @@ if __name__ == "__main__":
         )
     table = validate_coordinates(table, city="Whitby", city_code="CAWHI")
     table = enforce_tree_schema(table, city="Whitby", data_source="WHITBY_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

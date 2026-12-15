@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Bogotá's declared monuments and named heritage buildings.
 
@@ -42,10 +42,11 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
-from shared.ingest import emit, make_point_wkt
+from shared.ingest import make_point_wkt
 
 SERVICE = "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/recreaciondeporte/bienesinterescultural/MapServer"
 MONUMENTS = FeatureLayer(f"{SERVICE}/0", timeout=180)
@@ -201,5 +202,9 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(read_monuments() + read_buildings())
+
+
 if __name__ == "__main__":
-    emit(transform(read_monuments() + read_buildings()))
+    raise SystemExit(run(landmarks))

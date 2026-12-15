@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb", "pyarrow", "pytrilogy", "requests"]
+# dependencies = ["duckdb", "pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Every city's LIDAR canopy-height lookup, as one datasource script.
 
@@ -16,23 +16,18 @@ without one.  The build lives in raw/shared/canopy.py.
 import sys
 from pathlib import Path
 
+import pyarrow as pa
+from trilogy.io import Filter, run
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "raw"))
-from shared.canopy import CANOPY_LAYERS, stage_city_height  # noqa: E402
-from shared.ingest import parse_pushdown_filters  # noqa: E402
+from shared.canopy import CANOPY_LAYERS, build_height_table  # noqa: E402
+from shared.ingest import required_city  # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> None:
-    filters = parse_pushdown_filters(list(sys.argv[1:] if argv is None else argv))
-    code = (filters.get("city") or "").upper()
-    if not code:
-        raise SystemExit(
-            "canopy_height_rows.py needs a city: the staging model's datasource "
-            "must carry `where city = '<CODE>'`, which Trilogy pushes down as --filter."
-        )
-    if code not in CANOPY_LAYERS:
-        raise SystemExit(f"{code} has no canopy survey configured; add it to CANOPY_LAYERS in raw/shared/canopy.py")
-    stage_city_height(code)
+def canopy_height_rows(filters: tuple[Filter, ...] = ()) -> pa.Table:
+    code = required_city(filters, "canopy_height_rows.py", CANOPY_LAYERS, "add it to CANOPY_LAYERS in raw/shared/canopy.py")
+    return build_height_table(code)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(canopy_height_rows))

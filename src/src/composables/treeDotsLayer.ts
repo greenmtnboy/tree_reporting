@@ -12,7 +12,7 @@ import {
 import { DEFAULT_CROWN_WIDTH, MAX_CROWN_WIDTH, REACH_FADE, TREE_RIM_DARKEN } from '../lib/treeCrowns'
 import { NOTABLE_GLOW_ALPHA, NOTABLE_GLOW_PX, NOTABLE_GLOW_RGB } from '../lib/notableGlow'
 import { dayOfYear, isBare, seasonTable, type SeasonTable } from '../lib/foliageSeason'
-import { mapDate } from '../lib/mapDate'
+import { mapSeasonDate } from '../lib/mapDate'
 
 /** A bare dot: the alpha of its wash. */
 const BARE_DOT_WASH = 0.4
@@ -774,7 +774,7 @@ export class TreeDotsLayer implements CustomLayerInterface {
 
   // --- Drawing ---
 
-  private upload(gl: GL2, chunk: Chunk, day: number, season: SeasonTable) {
+  private upload(gl: GL2, chunk: Chunk, day: number, season: SeasonTable | null) {
     if (!chunk.gpu) {
       chunk.gpu = this.createGpu(gl)
       chunk.uploadPoints = chunk.uploadColors = true
@@ -792,7 +792,7 @@ export class TreeDotsLayer implements CustomLayerInterface {
       const attr = new Uint8Array(chunk.count * 4)
       for (let i = 0; i < chunk.count; i++) { attr[i * 4] = chunk.color[i]; attr[i * 4 + 1] = chunk.dbh[i]; attr[i * 4 + 2] = chunk.crown[i] }
       for (const i of chunk.notable) attr[i * 4 + 3] = 1
-      for (let i = 0; i < chunk.count; i++) if (isBare(chunk.leafOff[i], season)) attr[i * 4 + 3] += 2
+      if (season) for (let i = 0; i < chunk.count; i++) if (isBare(chunk.leafOff[i], season)) attr[i * 4 + 3] += 2
       chunk.day = day
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu.attr)
       gl.bufferData(gl.ARRAY_BUFFER, attr, gl.STATIC_DRAW)
@@ -846,7 +846,8 @@ export class TreeDotsLayer implements CustomLayerInterface {
     const g = gl as GL2
     this.freeDropped(g)
     if (!this.map || !this.circleProgram) return
-    const date = mapDate(), day = dayOfYear(date), season = seasonTable(date)
+    // No date while the chat's colours are up: every tree in leaf, keyed apart from any day.
+    const date = mapSeasonDate(), day = date ? dayOfYear(date) : -2, season = date ? seasonTable(date) : null
     for (const chunk of this.chunks.values()) this.upload(g, chunk, day, season)
   }
 

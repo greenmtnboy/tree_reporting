@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import sys
@@ -12,8 +12,8 @@ import pyarrow.compute as pc
 import pyarrow.csv as pv
 from datetime import date
 from pathlib import Path
+from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit
 
 RESOURCE_ID = "fb53d967-ead6-4b4e-ab17-506521434038"
 DATASET_URL = (
@@ -96,8 +96,12 @@ def add_city_column(table: pa.Table) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     csv_bytes = download_csv()
     table = load_arrow_table(csv_bytes)
     table = add_city_column(table)
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

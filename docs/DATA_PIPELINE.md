@@ -121,6 +121,33 @@ Rules:
 - **A missing job is silent.** `test_cloud_jobs.py` is the only thing that
   notices. Run the data tests after touching the job table.
 
+### Cities built in latitude bands
+
+A city's dedup joins and aggregates every row it has, and past some nine million
+rows that spills more than the largest worker's 15 GB of scratch disk holds
+(Prince George's County, 9.9 million, 2026-12-14; six million fit). Such a city
+is cut along the map's own grid: its manifest's `block_rows = [1567, 1569]`
+names the Web Mercator z12 rows (the rows of the world's geo blocks) that start
+each band after the first, north to south, so a band is whole rows of blocks.
+`tools/split_city.py` picks them from the city's tree counts (its published
+parquet, or `--staged` for a prediction run not yet published) and writes them;
+`tools/sync_bands.py` (run by `sync_cities.py`) then writes, from the city's one
+hand-written tree model:
+
+- `{slug}_band{n}.preql`, the model over one band, published to
+  `{code}_tree_info_band{n}_v2.parquet`. It reads 0.005 degrees past each cut
+  and publishes only the trees inside it, so a tree near a cut meets every row
+  it would have met in one build.
+- `{slug}_tree_join.preql`, which reads the bands as one multi-file scan and
+  publishes the city's usual `{code}_tree_info_v2.parquet`. Nothing downstream
+  knows about the bands.
+
+Their jobs are `band{n}-{code}` and `city-{code}` (now the join), on the city's
+one cron; the platform orders bands, join and `derived-{code}` by datasource
+name. The whole-city model is no longer scheduled but stays the source: edit it,
+not a band. `split_city.py` aims at four million rows a band; rerun it when a city grows. A city gaining bands needs
+each band built once before its join can run. `tests/test_bands.py` holds this.
+
 ## The species feed (`website/publish_species.py`)
 
 Current per-city heat/water observations publish to stable `duckdb/context/`
@@ -318,16 +345,26 @@ and only there:
   in `shared/osm.py`); the model's read of the staged extract filters by the
   envelope only (`tools/sync_osm_territory.py`). No model carries a polygon.
   After changing a boundary file, force the town's `osm-{code}` job.
-- **A worker reads the polygons from one parquet**, not the files: the cloud
+- **A worker reads the polygons from one parquet per country**, not the files: the cloud
   bundle excludes `raw/boundaries/*` (a polygon is tens of kilobytes and the
   sync caps its body), and `tools/publish_boundaries.py --publish` uploads
-  them under their content hash and names it in `shared/boundary.py`
-  (`BOUNDARY_PARQUET`). `test_the_published_boundaries_are_the_files` fails
+  them under their content hash and names them in `shared/boundary.py`
+  (`BOUNDARY_PARQUETS`, with the cities each holds). Every ingest and probe
+  is its own process, so a read here is paid hundreds of times a day: which
+  cities are polygons and whose envelopes meet is answered from the bundle,
+  and a polygon is two ranged requests (the country's footer, then the city's
+  own row group). Ask `has_boundary`, never `city_boundary(...) is None`, when
+  the polygon itself is not wanted. `test_the_published_boundaries_are_the_files` fails
   until a new or edited file is published.
 
 A prediction run and a LIDAR table cover ground, not a city, so a carved town
 reads the metro's staged file for each (`PREDICTED_STAGED_WITH`,
-`CANOPY_STAGED_WITH`) and keeps what falls in its own territory.
+`CANOPY_STAGED_WITH`) and keeps what falls in its own territory. A staged
+prediction file holds one parquet row group per Web Mercator z13 tile (about
+4 km across; `bulk_predict` writes it so), and an ingest fetches only the row
+groups whose coordinates reach its city: Alexandria reads 30 MB of the DC
+area's 1.1 GB. The file stays one object, so an upload replaces a run in one
+step. `bulk_predict retile` rewrites a file that was staged before this.
 
 ## Position correction (`raw/tree_position.preql`)
 

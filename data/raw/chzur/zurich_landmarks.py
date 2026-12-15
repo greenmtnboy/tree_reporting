@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Zürich's heritage inventory (Denkmalpflege-Inventar), from the city's WFS.
 
@@ -45,14 +45,21 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, get_json_with_retry, get_with_retry
+from shared.ingest import get_json_with_retry, get_with_retry
 from shared.platforms.wfs import geojson_to_wkt
 
 SOURCE_URL = "https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Denkmalpflege_Inventar"
 TYPE_NAME = "denkmalpflege_inventar_p"
-TIMEOUT = 180
+# Bounded so an unresponsive portal raises UpstreamUnavailable inside the job's
+# timeout instead of hanging it: (connect, read) seconds per request, and few
+# enough attempts that both requests' worst case (2 x (3 x 130 s + 6 s backoff),
+# ~13 min) fits.  The read timeout is between bytes, so a slow-but-working
+# download still finishes.
+TIMEOUT = (10, 120)
+MAX_RETRIES = 3
 # The inventory classes that publish (see the module docstring).
 KEPT_LEVELS = frozenset({"regional", "kantonal"})
 
@@ -107,6 +114,7 @@ def feature_count() -> int:
         params={"service": "WFS", "version": "1.1.0", "request": "GetFeature",
                 "typename": TYPE_NAME, "resultType": "hits"},
         timeout=TIMEOUT,
+        max_retries=MAX_RETRIES,
     )
     match = re.search(r'numberOfFeatures="(\d+)"', response.text)
     if match is None:
@@ -121,6 +129,7 @@ def read_inventory() -> list[dict]:
         params={"service": "WFS", "version": "1.1.0", "request": "GetFeature",
                 "typename": TYPE_NAME, "outputFormat": "GeoJSON", "srsName": "EPSG:4326"},
         timeout=TIMEOUT,
+        max_retries=MAX_RETRIES,
     )
     features = payload.get("features")
     if features is None:
@@ -187,5 +196,9 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(read_inventory())
+
+
 if __name__ == "__main__":
-    emit(transform(read_inventory()))
+    raise SystemExit(run(landmarks))

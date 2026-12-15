@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 import io
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.csv as pv
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     normalize_species,
     stream_table_batches,
@@ -72,7 +72,7 @@ def transform(table: pa.Table) -> pa.Table:
     })
 
 
-if __name__ == '__main__':
+def tree_info() -> pa.Table:
     # Batched: the Arrow table is compact, but `transform` calls
     # `.to_pylist()` on each column, materialising a Python object per
     # value across all ~355k rows. See shared.ingest.stream_table_batches.
@@ -81,4 +81,8 @@ if __name__ == '__main__':
     )
     table = validate_coordinates(table, city='Buenos Aires', city_code='ARBUE')
     table = enforce_tree_schema(table, city='Buenos Aires', data_source="BUENOSAIRES_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

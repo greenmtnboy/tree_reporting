@@ -40,6 +40,12 @@ without stating them, is not one: free display is not selling.
 | Minneapolis, Ann Arbor, Lincoln NE leads | 2026-11-19 | University or personal accounts, not the city's. |
 | Barcelona protected-heritage catalogue `patrimoni-arquitectonic-protegit` (landmarks for ESBCN) | 2026-11-22 | CC BY 4.0, but published only as SHP/DGN/WMS file downloads, which Open Data BCN answers with 403 to scripted clients. ESBCN uses the cultural points of interest (datastore API) instead. The same 403 blocks the street-tree file `arbrat-viari`; ESBCN reads every tree from the Biodiversity Atlas datastore instead. | 
 | Brisbane, data.brisbane.qld.gov.au `botanic-collection-sherwood-arboretum` | 2026-11-22 | One arboretum's botanic collection, not a city inventory; Brisbane City Council publishes no street or park tree inventory (only street-tree species lists and vegetation overlays). Wire Brisbane if the council releases one. |
+| Helmond NL, ArcGIS item `4a82243cb1ba4fe681be3d0433b0bf54`; Oost Gelre NL, `56933b23ddda4dafab59981f1f258a1c` | 2026-12-13 | A tree-care contractor's uploads (Bomenbank), no licence; the councils publish no layer of their own. |
+| Rijswijk, Coevorden, Dronten, Zwijndrecht, Geldrop-Mierlo, Aa en Hunze, Best and Reusel-De Mierden NL, ArcGIS layers | 2026-12-13 | Uploads by contractors, consultants and private accounts (Werkwijzer, Terra Nostra, idverde, Orbis and others), no licence; not the councils' own. |
+| Lansingerland NL, ArcGIS item `e6cd06eb769e40019ceeeb2e31a1b29a` | 2026-12-13 | The province's layer, which mixes in NEO's commercial Boomregister; no licence. |
+| Nunspeet NL, ArcGIS item `d91b7fb9a1c3421d8e3f7936fb055e74` | 2026-12-13 | The province's oak-processionary-moth survey of 2021, not an inventory. |
+| Hoeksche Waard NL, ArcGIS item `277bb8d52695453684d5ba58bb2af024` | 2026-12-13 | The water board's own trees, across several councils; not the council's inventory. |
+| Almere and Apeldoorn NL, several ArcGIS items | 2026-12-13 | Student and consultant copies. |
 
 ## Parked for territory
 

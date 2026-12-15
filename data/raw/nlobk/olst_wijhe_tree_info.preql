@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Olst-Wijhe (GM1773) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlobk.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlobk_published_data_updated_through <- greatest(nlobk_community_data_updated_through, nlobk_osm_data_updated_through);
+# Three partitions: the municipal register (./olst_wijhe_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlobk_published_data_updated_through <- greatest(nlobk_data_updated_through, nlobk_community_data_updated_through, nlobk_osm_data_updated_through);
 
-key nlobk_source enum<string>['COMMUNITY_NLOBK', 'OSM_NLOBK']; # originating dataset for the row
+key nlobk_source enum<string>['OLST_WIJHE_OPENDATA', 'COMMUNITY_NLOBK', 'OSM_NLOBK']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlobk_source_label <- concat(nlobk_source, '');
 merge nlobk_source_label into source_label;
+
+root datasource olst_wijhe_update_time (
+    data_updated_through: nlobk_data_updated_through
+)
+file `./olst_wijhe_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLOBK's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlobk_osm_update_time (
     data_updated_through: nlobk_osm_data_updated_through
 )
 file `../osm_probe.py`('NLOBK');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource olst_wijhe_raw_tree_info extends tree_partition (
+    data_source: nlobk_source,
+    species: ?raw_species,
+)
+complete where city = 'NLOBK' and nlobk_source = 'OLST_WIJHE_OPENDATA'
+file `./olst_wijhe_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLOBK and the
@@ -73,4 +83,5 @@ partial datasource olst_wijhe_tree_info extends published_tree_info (
 complete where city = 'NLOBK'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlobk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlobk_tree_info_v{data_version}.parquet`
 freshness by nlobk_published_data_updated_through
+assert @source_kept(tree_id, nlobk_source, 'OLST_WIJHE_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlobk_source, 'OSM_NLOBK', 0.75);

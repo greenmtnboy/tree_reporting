@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Zwolle (GM0193) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlzwo.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlzwo_published_data_updated_through <- greatest(nlzwo_community_data_updated_through, nlzwo_osm_data_updated_through);
+# Three partitions: the municipal register (./zwolle_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlzwo_published_data_updated_through <- greatest(nlzwo_data_updated_through, nlzwo_community_data_updated_through, nlzwo_osm_data_updated_through);
 
-key nlzwo_source enum<string>['COMMUNITY_NLZWO', 'OSM_NLZWO']; # originating dataset for the row
+key nlzwo_source enum<string>['ZWOLLE_OPENDATA', 'COMMUNITY_NLZWO', 'OSM_NLZWO']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlzwo_source_label <- concat(nlzwo_source, '');
 merge nlzwo_source_label into source_label;
+
+root datasource zwolle_update_time (
+    data_updated_through: nlzwo_data_updated_through
+)
+file `./zwolle_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLZWO's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlzwo_osm_update_time (
     data_updated_through: nlzwo_osm_data_updated_through
 )
 file `../osm_probe.py`('NLZWO');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource zwolle_raw_tree_info extends tree_partition (
+    data_source: nlzwo_source,
+    species: ?raw_species,
+)
+complete where city = 'NLZWO' and nlzwo_source = 'ZWOLLE_OPENDATA'
+file `./zwolle_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLZWO and the
@@ -73,4 +83,5 @@ partial datasource zwolle_tree_info extends published_tree_info (
 complete where city = 'NLZWO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`
 freshness by nlzwo_published_data_updated_through
+assert @source_kept(tree_id, nlzwo_source, 'ZWOLLE_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlzwo_source, 'OSM_NLZWO', 0.75);

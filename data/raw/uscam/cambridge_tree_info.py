@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Cambridge MA street and park trees, from the city's Socrata portal.
 
@@ -23,10 +23,10 @@ from pathlib import Path
 
 import pyarrow as pa
 import requests
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species,
     validate_coordinates,
@@ -404,7 +404,7 @@ def build_table(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     records = fetch_all()
     records, mit_rows = drop_mit_campus_rows(records)
     if mit_rows:
@@ -467,4 +467,8 @@ if __name__ == "__main__":
         )
     table = validate_coordinates(table, city="Cambridge", city_code="USCAM")
     table = enforce_tree_schema(table, city="Cambridge", data_source="CAMBRIDGE")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

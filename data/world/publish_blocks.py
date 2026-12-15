@@ -112,6 +112,11 @@ KEPT_RATIO = 0.75
 RETAIN_DAYS = 3
 #: DuckDB's memory limit for the build; the job's container has 4 GiB.
 DEFAULT_MEMORY_LIMIT = "2500MB"
+#: The blocks are sorted a strip of the world at a time, whole blocks of about
+#: this many trees together. Sorting all 67 million at once filled the
+#: worker's scratch disk (2026-12-14, 11.2 GiB spilled); a strip's sort spills
+#: about a gigabyte however many trees the map holds.
+STRIP_ROWS = 4_000_000
 MANIFEST_CACHE_CONTROL = "public,max-age=300"
 IMMUTABLE_CACHE_CONTROL = "public,max-age=31536000,immutable"
 
@@ -322,7 +327,8 @@ def gone(exc: Exception) -> bool:
 
 
 def load_rows(con, sources: dict[str, str], repin=None) -> dict[str, int]:
-    """Every source's positioned rows into `staged`, with their z20 tile.
+    """Every source's positioned rows into `staged`, with their block and their
+    z-order key in it.
     Returns the rows read per city code.
 
     *repin(code)* -> source, when given, is asked for a city's live source
@@ -331,7 +337,7 @@ def load_rows(con, sources: dict[str, str], repin=None) -> dict[str, int]:
     con.execute(
         "CREATE OR REPLACE TABLE staged ("
         + ", ".join(f"{name} {kind}" for name, kind in COLUMNS)
-        + ", xt INTEGER, yt INTEGER)"
+        + ", block INTEGER, morton INTEGER)"
     )
     con.execute(
         "CREATE OR REPLACE TABLE notable_staged (" + ", ".join(f"{name} {kind}" for name, kind in NOTABLE_COLUMNS) + ")"
@@ -364,9 +370,12 @@ def load_source(con, code: str, source: str) -> None:
     select = ", ".join(
         f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in COLUMNS
     )
+    shift = INDEX_ZOOM - BLOCK_ZOOM
     con.execute(
-        f"INSERT INTO staged SELECT {select}, {x} AS xt, {y} AS yt FROM read_parquet('{source}') "
-        "WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL"
+        f"INSERT INTO staged SELECT * EXCLUDE (xt, yt), (xt >> {shift}) * {2 ** BLOCK_ZOOM} + (yt >> {shift}) AS block, "
+        f"{morton_sql('xt', 'yt', shift)} AS morton "
+        f"FROM (SELECT {select}, {x} AS xt, {y} AS yt FROM read_parquet('{source}') "
+        "WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL)"
     )
     if "notable" in have:
         notable = ", ".join(
@@ -379,24 +388,41 @@ def load_source(con, code: str, source: str) -> None:
 
 
 def build_world(con) -> None:
-    """`world`: one row per tree id, keyed and ordered by block.
+    """`world`: `staged` with one row per tree id.
 
     A tree id two cities publish is one tree (an OpenStreetMap node inside
     two territories); the first city by code keeps it, so a rebuild keeps
-    the same one."""
-    shift = INDEX_ZOOM - BLOCK_ZOOM
-    per_axis = 2 ** BLOCK_ZOOM
-    names = ", ".join(name for name, _ in COLUMNS)
-    con.execute(f"""
-        CREATE OR REPLACE TABLE world AS
-        SELECT {names},
-            (xt >> {shift}) * {per_axis} + (yt >> {shift}) AS block,
-            {morton_sql('xt', 'yt', shift)} AS morton
-        FROM staged
-        QUALIFY row_number() OVER (PARTITION BY tree_id ORDER BY city, latitude, longitude) = 1
-        ORDER BY block, morton, tree_id
+    the same one. Few rows are repeated, so they are found by a hash of the
+    id and only they are ranked: ranking every row would sort the world."""
+    con.execute("""
+        CREATE OR REPLACE TEMP TABLE repeated AS
+        SELECT hash(tree_id) AS h FROM staged GROUP BY 1 HAVING count(*) > 1
     """)
-    con.execute("DROP TABLE staged")
+    con.execute("""
+        DELETE FROM staged WHERE rowid IN (
+            SELECT row FROM (
+                SELECT rowid AS row,
+                    row_number() OVER (PARTITION BY tree_id ORDER BY city, latitude, longitude, rowid) AS place
+                FROM staged WHERE hash(tree_id) IN (SELECT h FROM repeated)
+            ) WHERE place > 1
+        )
+    """)
+    con.execute("DROP TABLE repeated")
+    con.execute("DROP TABLE IF EXISTS world")
+    con.execute("ALTER TABLE staged RENAME TO world")
+
+
+def strips(blocks: list[dict], rows: int) -> list[list[dict]]:
+    """*blocks* (in key order) cut into runs of about *rows* trees; a block is never split."""
+    runs: list[list[dict]] = []
+    held = 0
+    for block in blocks:
+        if not runs or held + block["rows"] > rows:
+            runs.append([])
+            held = 0
+        runs[-1].append(block)
+        held += block["rows"]
+    return runs
 
 
 def write_files(con, out: Path) -> tuple[list[dict], str, str]:
@@ -425,13 +451,19 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
         entry["cities"][city] = rows
 
     scratch = out / "blocks" / "_writing.parquet"
-    for key, entry in by_block.items():
+    for strip in strips(list(by_block.values()), STRIP_ROWS):
         con.execute(
-            f"COPY (SELECT {names} FROM world WHERE block = {key} ORDER BY morton, tree_id) "
-            f"TO '{scratch.as_posix()}' ({block_options})"
+            "CREATE OR REPLACE TABLE strip AS SELECT * FROM world "
+            f"WHERE block BETWEEN {strip[0]['key']} AND {strip[-1]['key']} ORDER BY block, morton, tree_id"
         )
-        entry["hash"] = hashlib.sha256(scratch.read_bytes()).hexdigest()[:16]
-        scratch.replace(out / block_name(key, entry["hash"]))
+        for entry in strip:
+            con.execute(
+                f"COPY (SELECT {names} FROM strip WHERE block = {entry['key']} ORDER BY morton, tree_id) "
+                f"TO '{scratch.as_posix()}' ({block_options})"
+            )
+            entry["hash"] = hashlib.sha256(scratch.read_bytes()).hexdigest()[:16]
+            scratch.replace(out / block_name(entry["key"], entry["hash"]))
+    con.execute("DROP TABLE IF EXISTS strip")
 
     vocab_scratch = out / "_vocab.parquet"
     union = " UNION ALL ".join(

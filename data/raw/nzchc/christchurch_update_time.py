@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests", "tzdata"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests", "tzdata"]
 # ///
 """Freshness probe for Christchurch's tree inventory.
 

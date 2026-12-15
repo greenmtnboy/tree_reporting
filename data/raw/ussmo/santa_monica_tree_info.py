@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Santa Monica, CA's public trees, from the City's Public Landscape Division.
 
@@ -64,12 +64,12 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     stream_to_table,
@@ -223,7 +223,7 @@ def iter_row_chunks():
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     santa_monica = SantaMonica()
     table = stream_to_table(
         iter_row_chunks(), santa_monica, keep=santa_monica.keep, label="Santa Monica OpenData"
@@ -233,4 +233,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Santa Monica", data_source="SANTA_MONICA_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

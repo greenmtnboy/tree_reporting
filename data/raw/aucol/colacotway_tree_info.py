@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Colac Otway Shire, VIC's municipal tree inventory.
 
@@ -66,10 +66,10 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     normalize_species,
     normalize_species_parts,
@@ -262,10 +262,14 @@ def transform(rows: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     rows = read_csv_rows(RESOURCE)
     print(f"Colac Otway ingest: {len(rows)} records in the CSV", file=sys.stderr)
     table = transform(rows)
     table = validate_coordinates(table, city="Colac Otway", city_code=CITY_CODE)
     table = enforce_tree_schema(table, city="Colac Otway", data_source="COLAC_OTWAY_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

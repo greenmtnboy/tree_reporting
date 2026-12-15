@@ -228,7 +228,7 @@ assert @source_kept(tree_id, {lc}_source, 'OSM_{code}', 0.75);
 TREE_INGEST = '''#!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """{name}'s municipal tree inventory.  STUB -- fill in the field mapping.
 
@@ -239,7 +239,7 @@ that are not optional:
     or combine separate genus/epithet fields with `normalize_species_parts`.
   * `plant_date` is a real `date32` even when every value is null; an untyped
     `pa.null()` column lands in the parquet as INT32 and breaks `year()`.
-  * `enforce_tree_schema` immediately before `emit`, always.  It is the single
+  * `enforce_tree_schema` immediately before the source returns, always.  It is the single
     chokepoint for column types and species hygiene.
   * `validate_coordinates` before it, so a wrong-hemisphere geocode is caught
     here rather than as a dot in the ocean.
@@ -256,10 +256,10 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species,
     stream_to_table,
@@ -296,19 +296,20 @@ def transform(rows: list[dict]) -> pa.Table:
     }})
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_row_chunks(), transform, label="{name} OpenData")
     table = validate_coordinates(table, city="{name}", city_code="{code}")
-    table = enforce_tree_schema(
-        table, city="{name}", data_source="{source}"
-    )
-    emit(table)
+    return enforce_tree_schema(table, city="{name}", data_source="{source}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))
 '''
 
 UPDATE_TIME = '''#!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "pytrilogy", "requests"]
+# dependencies = ["pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Freshness probe for {name}'s tree inventory.  STUB -- point it at the portal.
 

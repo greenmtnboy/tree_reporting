@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Greater Bendigo, VIC's municipal tree inventory.
 
@@ -62,10 +62,10 @@ import zipfile
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     get_with_retry,
     normalize_species,
@@ -379,10 +379,14 @@ def transform(rows: list[dict], points: list[tuple[float | None, float | None]])
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     _, rows, points = download()
     print(f"Bendigo ingest: {len(rows)} records in the shapefile", file=sys.stderr)
     table = transform(rows, points)
     table = validate_coordinates(table, city="Bendigo", city_code="AUBXG")
     table = enforce_tree_schema(table, city="Bendigo", data_source="BENDIGO_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

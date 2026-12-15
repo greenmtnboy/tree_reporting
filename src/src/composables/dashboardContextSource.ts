@@ -2973,6 +2973,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
+  USFXC: {
+    ecoregionId: 330, // Appalachian Piedmont forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USGEG: {
     ecoregionId: 361, // Northern Rockies conifer forests
     usdaZone: 6,

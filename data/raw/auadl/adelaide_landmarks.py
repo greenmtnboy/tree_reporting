@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Adelaide's heritage places: the SA Heritage Register and the City of
 Adelaide's local heritage list, from the state's "SA Heritage Places" layer.
@@ -50,9 +50,10 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, get_with_retry
+from shared.ingest import get_with_retry
 
 # Kept in step with adelaide_landmarks_probe.py, which HEADs the same object.
 SOURCE_URL = "https://www.dptiapps.com.au/dataportal/SAHeritagePlaces_geojson.zip"
@@ -173,7 +174,11 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     table = transform(read_features())
     print(f"Adelaide landmarks: {table.num_rows} heritage places", file=sys.stderr)
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

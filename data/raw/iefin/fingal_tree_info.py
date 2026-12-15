@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Fingal County Council's tree inventory ("Trees_FCC").
 
@@ -69,12 +69,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     DEAD_SPECIES,
     SHRUB_SPECIES,
-    emit,
     enforce_tree_schema,
     validate_coordinates,
 )
@@ -327,8 +327,12 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = transform(fetch())
     table = validate_coordinates(table, city="Fingal", city_code="IEFIN")
     table = enforce_tree_schema(table, city="Fingal", data_source="FINGAL_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

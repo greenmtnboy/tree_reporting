@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Singapore's National Monuments and Historic Sites, from the National
 Heritage Board on data.gov.sg.
@@ -35,9 +35,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import UpstreamUnavailable, emit, get_json_with_retry, make_point_wkt  # noqa: E402
+from shared.ingest import UpstreamUnavailable, get_json_with_retry, make_point_wkt  # noqa: E402
 
 POLL_URL = "https://api-open.data.gov.sg/v1/public/api/datasets/{dataset}/poll-download"
 
@@ -134,5 +135,9 @@ def transform(records: list[dict]) -> pa.Table:
     )
 
 
+def landmarks() -> pa.Table:
+    return transform(read_landmarks())
+
+
 if __name__ == "__main__":
-    emit(transform(read_landmarks()))
+    raise SystemExit(run(landmarks))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Adelaide's municipal street trees, from the City of Adelaide's open data.
 
@@ -50,11 +50,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     circumference_cm_to_dbh_inches,
-    emit,
     enforce_tree_schema,
     iter_csv_row_chunks,
     normalize_species,
@@ -196,7 +196,7 @@ def check_parse_failures() -> None:
             )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(
         iter_row_chunks(), transform, keep=has_asset_id, label="Adelaide OpenData"
     )
@@ -205,4 +205,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Adelaide", data_source="ADELAIDE_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

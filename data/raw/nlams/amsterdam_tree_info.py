@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 """
@@ -32,9 +32,9 @@ from collections.abc import Iterator
 import pyarrow as pa
 from datetime import date
 from pathlib import Path
+from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     iter_link_pages,
@@ -216,7 +216,8 @@ def transform(rows: list[dict]) -> pa.Table:
 # Validate
 # ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
+
+def tree_info() -> pa.Table:
     # Drop stumps, not unidentified trees.
     #
     # This used to filter on a null `species`, which conflated two very
@@ -252,4 +253,8 @@ if __name__ == "__main__":
         print(message, file=sys.stderr)
     table = validate_coordinates(table, city="Amsterdam", city_code="NLAMS")
     table = enforce_tree_schema(table, city="Amsterdam", data_source="AMSTERDAM_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

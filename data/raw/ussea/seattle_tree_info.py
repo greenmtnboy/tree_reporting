@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Seattle, WA's public trees: SDOT's street trees and Seattle Parks' trees.
 
@@ -95,6 +95,7 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -107,7 +108,6 @@ from shared.platforms.arcgis import (
 )
 from shared.ingest import (
     DEAD_SPECIES,
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     is_not_a_tree,
@@ -526,7 +526,7 @@ class Seattle:
             )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     seattle = Seattle()
     street = stream_to_table(
         iter_features(SDOT, out_fields=SDOT_FIELDS, where=SDOT_IN_SERVICE,
@@ -541,4 +541,8 @@ if __name__ == "__main__":
     table = pa.concat_tables([street, parks])
     table = validate_coordinates(table, city="Seattle", city_code="USSEA")
     table = enforce_tree_schema(table, city="Seattle", data_source="SEATTLE_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

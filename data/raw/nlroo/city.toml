@@ -15,20 +15,23 @@ The municipality's polygon (GM1674, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlroo.json); this rectangle is its envelope.
 """
 territory = [[51.4514, 51.5693, 4.3068, 4.5232]]
-municipal_sources_note = """
-No tree inventory for Roosendaal on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["ROOSENDAAL_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 358 OSM nodes, 52,509 anchors.  Mutual-NN 96.6%
+in 2-5 m, 48.1% in 5-10 m.  Marginal table: 4->6 removes 18 duplicates for 1
+hidden trees, 6->8 removes -1 for 3, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+ROOSENDAAL_OPENDATA = "Gemeente Roosendaal"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Roosendaal - Boomregistraties (iAsset) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=3ed197b3051f4ec9b3331b131f50898b"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

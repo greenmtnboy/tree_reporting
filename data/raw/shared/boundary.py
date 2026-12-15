@@ -20,12 +20,19 @@ box it sits in, and the OSM extract keeps only the nodes inside it.
 **The files never reach a worker.**  Every polygon is a few tens of kilobytes
 and the cloud sync caps its body, so the directory is excluded from the
 bundle (`[cloud] exclude` in trilogy.toml).  `tools/publish_boundaries.py`
-uploads them as one parquet named by their content hash and writes that name
-into `BOUNDARY_PARQUET` below; a worker, which has no `boundaries/` directory,
-reads the parquet, and a checkout reads the files.  The hash keeps the two
-the same: `test_the_published_boundaries_are_the_files` fails until the files
-are republished.  The parquet also carries each polygon as WKT, for anything
-outside Python that wants the lines.
+uploads them as one parquet per country, each named by its files' content
+hash, and writes `BOUNDARY_PARQUETS` below; a worker, which has no
+`boundaries/` directory, reads those, and a checkout reads the files.  The
+hash keeps the two the same: `test_the_published_boundaries_are_the_files`
+fails until the files are republished.
+
+**A worker downloads the polygon it asks about, not the world's.**  Every
+ingest and probe is its own process, so whatever one reads is read hundreds
+of times a day.  Which cities have a boundary is answered from
+`BOUNDARY_PARQUETS` with no read (`boundary_codes`, `has_boundary`), a
+polygon's envelope is the city's `CITY_TERRITORY` entry, and a polygon is two
+ranged requests: its country's footer (`FOOTER_BYTES`), then the city's own
+row group.
 
 No dependency beyond the standard library (pyarrow only on a worker, to read
 the parquet): this is imported by every ingest,
@@ -36,9 +43,9 @@ only the edges that cross the point's latitude band.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import json
-import os
 import time
 import urllib.request
 from functools import lru_cache
@@ -46,9 +53,68 @@ from pathlib import Path
 
 BOUNDARY_DIR = Path(__file__).resolve().parents[1] / "boundaries"
 
-# Written by tools/publish_boundaries.py --publish; do not edit by hand.
-BOUNDARY_PARQUET = "boundaries_7b5b06926817.parquet"
 BOUNDARY_PUBLIC_PREFIX = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees/reference"
+
+# Country (the first two letters of a city code) to its parquet and the cities
+# in it, each a row group.  Written by tools/publish_boundaries.py --publish;
+# do not edit by hand.
+# publish_boundaries:begin
+BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
+    "DE": (
+        "boundaries_de_62f9fb54caad.parquet",
+        "DEBER DECGN DEFRA DEHAM DELEJ",
+    ),
+    "FR": (
+        "boundaries_fr_b15ca3323a6e.parquet",
+        "FRBES FRBOD FRGNB FRLYO FRMPL FRNTE FRPAR FRRNS FRSXB FRTLS",
+    ),
+    "NL": (
+        "boundaries_nl_85a7bd29b3f1.parquet",
+        "NLAAC NLAAH NLAAM NLABL NLACK NLAER NLALK NLALM NLALT NLAME NLAML NLAMS NLAMV NLAPE "
+        "NLAPN NLARN NLASS NLAST NLAWD NLBAA NLBAR NLBCK NLBEE NLBEL NLBEQ NLBER NLBEV NLBEY "
+        "NLBGN NLBLA NLBLL NLBMD NLBNN NLBNS NLBOO NLBOR NLBRD NLBRE NLBRM NLBRN NLBRR NLBRW "
+        "NLBRX NLBSL NLBST NLBUK NLBUN NLBUR NLBXT NLBZM NLCAS NLCOE NLCPI NLCRK NLCUB NLDAL "
+        "NLDAN NLDBI NLDEU NLDEV NLDFM NLDHR NLDIJ NLDIM NLDLF NLDOE NLDOI NLDON NLDOR NLDRE "
+        "NLDRM NLDRO NLDRU NLDUI NLEDE NLEEM NLEES NLEEZ NLEIJ NLEIN NLELB NLEMM NLENK NLENS "
+        "NLEPE NLERM NLESU NLETT NLEVO NLGBA NLGEN NLGIZ NLGOE NLGOF NLGOI NLGOM NLGOO NLGOR "
+        "NLGOU NLGRQ NLGTB NLGUL NLHAA NLHAG NLHAR NLHBG NLHDB NLHDE NLHEL NLHEN NLHES NLHEZ "
+        "NLHGL NLHIA NLHIL NLHKE NLHKH NLHKN NLHLM NLHLO NLHMS NLHOE NLHOG NLHOU NLHOV NLHRD "
+        "NLHRL NLHRN NLHRV NLHSA NLHTB NLHTM NLHTW NLHUI NLHUL NLHUM NLHVK NLHVS NLHXG NLIJI "
+        "NLIKL NLKAA NLKAI NLKAM NLKER NLKLL NLKOL NLKPL NLKRI NLKWK NLLAA NLLAF NLLAM NLLAN "
+        "NLLAR NLLCH NLLDD NLLDL NLLEU NLLEY NLLID NLLIR NLLOS NLLOZ NLLPK NLLSG NLLSV NLLTE "
+        "NLLWR NLMAA NLMDD NLMDF NLMDL NLMDM NLMDR NLMEI NLMEP NLMGW NLMID NLMNT NLMOE NLMOL "
+        "NLMOO NLMRN NLMSL NLMST NLMTL NLNBN NLNBW NLNIJ NLNKK NLNOA NLNOO NLNOP NLNOQ NLNOV "
+        "NLNRW NLNUE NLNUN NLNWG NLNWK NLOAT NLOBK NLODW NLOGE NLOIH NLOIW NLOLB NLOLZ NLOMD "
+        "NLOMM NLOOL NLOOS NLOPT NLOSS NLOSZ NLOUD NLOUT NLOVE NLOWI NLPAP NLPEE NLPEK NLPIN "
+        "NLPTN NLPUM NLQCT NLQDG NLQDS NLRCP NLRDM NLREW NLRHD NLRHE NLRID NLRIH NLRNK NLROE "
+        "NLROO NLRTM NLRVE NLRWD NLRYS NLRZD NLSBC NLSBR NLSCH NLSCI NLSEW NLSIG NLSIM NLSIN "
+        "NLSLD NLSLS NLSML NLSMO NLSOE NLSOM NLSRP NLSTE NLSTH NLSTI NLSTK NLSUD NLSVT NLSWD "
+        "NLTBB NLTEX NLTEY NLTHO NLTIE NLTLB NLTNO NLTNZ NLTSL NLTWT NLTYT NLUIT NLURK NLUTC "
+        "NLUTG NLUTR NLVAL NLVDH NLVDL NLVDM NLVEE NLVEL NLVEN NLVER NLVGT NLVIJ NLVLA NLVLI "
+        "NLVLK NLVLL NLVLS NLVNR NLVOO NLVOS NLVRS NLWAA NLWAD NLWBD NLWCH NLWDB NLWDH NLWES "
+        "NLWET NLWEV NLWGW NLWID NLWIM NLWLK NLWMW NLWOD NLWOE NLWOM NLWOR NLWRT NLWSB NLWSS "
+        "NLWST NLWSW NLWTL NLWTV NLWTW NLZBQ NLZDP NLZDV NLZEV NLZEW NLZIT NLZLB NLZOU NLZST "
+        "NLZTM NLZUD NLZUT NLZWA NLZWI NLZWO",
+    ),
+    "US": (
+        "boundaries_us_6d44088e5f2a.parquet",
+        "USAAC USACO USALX USARC USARL USATL USAUR USAUS USBAL USBCO USBEL USBEV USBIS USBKL "
+        "USBND USBOI USBOS USBOU USBRA USBRK USBTR USBTV USBVN USBZN USCAM USCAN USCHE USCHH "
+        "USCHV USCLT USCOL USCRS USDAN USDED USDEN USDUR USDVN USELN USESC USEUG USEVE USEVN "
+        "USFCH USFFX USFMT USFSD USFXC USGEG USGJT USHIN USHOU USHUL USHWC USLAN USLAS USLAX "
+        "USLOU USLSV USLVL USLYF USLYN USMBH USMED USMGC USMHD USMIL USMLD USMRN USMRS USMSN "
+        "USMSO USMTV USNAH USNAP USNEE USNOL USNPV USNWT USNYC USOAK USONT USOPK USOSW USOXR "
+        "USPAS USPEA USPGC USPHL USPIE USPIT USPLF USPLN USPOR USPSL USPVD USPWM USQCY USRAL "
+        "USRDL USREV USRIC USROC USSAC USSAL USSAN USSAU USSEA USSFO USSJC USSLM USSLP USSMO "
+        "USSMQ USSMT USSOM USSPF USSRQ USSTO USSWA USSYR USTEM USVEN USWAS USWAT USWEL USWEY "
+        "USWHO USWLT USWNC USWNT",
+    ),
+}
+# publish_boundaries:end
+
+# The first request for a country asks for this much of the file's end, which
+# must hold its footer (`publish_boundaries.py` refuses one that outgrows it).
+FOOTER_BYTES = 96 * 1024
 
 Ring = list[tuple[float, float]]  # (longitude, latitude), closed
 Edge = tuple[float, float, float, float]  # lon0, lat0, lon1, lat1
@@ -177,73 +243,128 @@ def boundary_digest(files: list[Path] | None = None) -> str:
     return digest.hexdigest()[:12]
 
 
-def published_boundary_name(files: list[Path] | None = None) -> str:
-    return f"boundaries_{boundary_digest(files)}.parquet"
+def boundary_files_by_country() -> dict[str, list[Path]]:
+    countries: dict[str, list[Path]] = {}
+    for path in boundary_files():
+        countries.setdefault(path.stem[:2].upper(), []).append(path)
+    return countries
 
 
-def _published_geometries() -> dict[str, str]:
-    """The published parquet's polygons, by city, as unparsed GeoJSON text:
-    what a worker reads."""
-    import pyarrow.parquet as pq
+def published_boundary_parquets() -> dict[str, tuple[str, str]]:
+    """What BOUNDARY_PARQUETS must say for the files as they are."""
+    return {
+        country: (
+            f"boundaries_{country.lower()}_{boundary_digest(files)}.parquet",
+            " ".join(path.stem.upper() for path in files),
+        )
+        for country, files in boundary_files_by_country().items()
+    }
 
-    url = os.environ.get("BOUNDARY_PARQUET_URL") or f"{BOUNDARY_PUBLIC_PREFIX}/{BOUNDARY_PARQUET}"
-    request = urllib.request.Request(url, headers={"User-Agent": "urban-tree-reporting boundaries"})
+
+def _get_range(url: str, span: str) -> tuple[int, bytes]:
+    """(first byte's offset, the bytes) of one `Range: bytes={span}` request."""
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "urban-tree-reporting boundaries", "Range": f"bytes={span}"}
+    )
     for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
                 data = response.read()
-            break
-        except OSError:
+                if response.status != 206:
+                    return 0, data  # the server ignored the range: this is the whole file
+                # Content-Range: bytes 100-199/5000
+                return int(response.headers["Content-Range"].split()[1].split("-")[0]), data
+        except (OSError, http.client.HTTPException):  # a cut body is IncompleteRead, not an OSError
             if attempt == 3:
                 raise
             time.sleep(5 * (attempt + 1))
-    table = pq.read_table(io.BytesIO(data), columns=["city", "geometry"])
-    return dict(zip(*(table[c].to_pylist() for c in ("city", "geometry"))))
+    raise AssertionError("unreachable")
 
 
-# Every city's geometry stays unparsed -- a boundary file's path, or the
-# published parquet's GeoJSON text -- and is parsed one city at a time, when
-# that city is asked for.  Parsing all of them at once held ~400 MB of Python
-# floats in every ingest script, and building a `Boundary` for each (all an
-# envelope test needed) another ~300 MB; with three council scripts running
-# side by side that OOM-killed urban-tree-city-aumel in a 3 GB container.
+class RangedFile(io.RawIOBase):
+    """A published parquet as a seekable file: its tail is fetched once, and
+    anything before that is fetched as it is read.  `predicted_tree_info.py`
+    reads its staged files through this too."""
+
+    def __init__(self, url: str):
+        self._url = url
+        self._tail_start, self._tail = _get_range(url, f"-{FOOTER_BYTES}")
+        self._size = self._tail_start + len(self._tail)
+        self._position = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self._position
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        self._position = offset + {io.SEEK_SET: 0, io.SEEK_CUR: self._position, io.SEEK_END: self._size}[whence]
+        return self._position
+
+    def read(self, size: int = -1) -> bytes:
+        start = self._position
+        stop = self._size if size is None or size < 0 else min(self._size, start + size)
+        if start >= stop:
+            return b""
+        head = b""
+        if start < self._tail_start:
+            first, data = _get_range(self._url, f"{start}-{min(stop, self._tail_start) - 1}")
+            head = data[start - first :][: min(stop, self._tail_start) - start]
+        data = head + self._tail[max(0, start - self._tail_start) : max(0, stop - self._tail_start)]
+        if len(data) != stop - start:
+            raise OSError(f"{self._url}: {len(data)} bytes of {stop - start} at {start}")
+        self._position = stop
+        return data
+
+
+@lru_cache(maxsize=None)
+def _published_country(country: str):
+    """The country's parquet, opened (its footer read), and each city's row group."""
+    import pyarrow.parquet as pq
+
+    name, _ = BOUNDARY_PARQUETS[country]
+    parquet = pq.ParquetFile(RangedFile(f"{BOUNDARY_PUBLIC_PREFIX}/{name}"))
+    groups = {
+        parquet.metadata.row_group(i).column(0).statistics.min: i for i in range(parquet.metadata.num_row_groups)
+    }
+    return parquet, groups
+
+
+def _published_geometry(city_code: str) -> dict:
+    """One city's polygon out of its country's parquet: what a worker reads."""
+    parquet, groups = _published_country(city_code[:2])
+    table = parquet.read_row_group(groups[city_code], columns=["geometry"])
+    return json.loads(table["geometry"][0].as_py())
+
+
 @lru_cache(maxsize=1)
-def _geometry_sources() -> dict[str, Path | str]:
+def _codes() -> frozenset[str]:
     files = boundary_files()
     if files:
-        return {path.stem.upper(): path for path in files}
-    return _published_geometries()
-
-
-def _geometry(city_code: str) -> dict | None:
-    source = _geometry_sources().get(city_code.upper())
-    if source is None:
-        return None
-    if isinstance(source, Path):
-        return boundary_feature(source)["geometry"]
-    return json.loads(source)
+        return frozenset(path.stem.upper() for path in files)
+    return frozenset(code for _, codes in BOUNDARY_PARQUETS.values() for code in codes.split())
 
 
 def boundary_codes() -> tuple[str, ...]:
-    """Every city with a boundary, sorted."""
-    return tuple(sorted(_geometry_sources()))
+    """Every city with a boundary, sorted.  Reads no polygon."""
+    return tuple(sorted(_codes()))
+
+
+def has_boundary(city_code: str) -> bool:
+    """Whether the city is a polygon.  Reads no polygon."""
+    return city_code.upper() in _codes()
 
 
 @lru_cache(maxsize=None)
 def city_boundary(city_code: str) -> Boundary | None:
     """The city's polygon, or None for a city that is rectangles only."""
-    geometry = _geometry(city_code)
-    return None if geometry is None else Boundary(rings_of(geometry))
-
-
-@lru_cache(maxsize=None)
-def boundary_box(city_code: str) -> tuple[float, float, float, float] | None:
-    """`city_boundary(city_code).box` without keeping the polygon: for the
-    envelope tests that compare a city against every other boundary."""
-    geometry = _geometry(city_code)
-    if geometry is None:
+    city_code = city_code.upper()
+    if not has_boundary(city_code):
         return None
-    rings = rings_of(geometry)
-    lons = [lon for ring in rings for lon, _ in ring]
-    lats = [lat for ring in rings for _, lat in ring]
-    return (min(lats), max(lats), min(lons), max(lons))
+    path = boundary_path(city_code)
+    geometry = boundary_feature(path)["geometry"] if path.exists() else _published_geometry(city_code)
+    return Boundary(rings_of(geometry))

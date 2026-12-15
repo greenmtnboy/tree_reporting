@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Barrie's (Ontario) tree inventory, from the City of Barrie.
 
@@ -103,13 +103,13 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.compute as pc
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     cm_to_inches,
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -438,7 +438,7 @@ def check_dbh_readable() -> None:
         )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_pages(), transform, keep=keep, label="Barrie OpenData")
     check_dbh_readable()
     unresolved = sorted(UNRESOLVED_COMMON.items(), key=lambda kv: -kv[1])
@@ -453,4 +453,8 @@ if __name__ == "__main__":
     table = table.filter(pc.is_valid(table["latitude"]))
     table = validate_coordinates(table, city="Barrie", city_code="CABAR")
     table = enforce_tree_schema(table, city="Barrie", data_source="BARRIE_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Austin, TX's designated historic landmarks.
 
@@ -30,9 +30,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, make_point_wkt
+from shared.ingest import make_point_wkt
 from shared.platforms.socrata import SocrataDataset, iter_rows, point_lon_lat
 
 DATASET = SocrataDataset("data.austintexas.gov", "8k49-bptr")
@@ -106,8 +107,12 @@ def transform(rows: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     rows: list[dict] = []
     for page in iter_rows(DATASET, select=SELECT, order="landmark_id"):
         rows.extend(page)
-    emit(transform(rows))
+    return transform(rows)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

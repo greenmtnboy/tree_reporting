@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Evanston, Illinois's public trees, from the City's own ArcGIS Server.
 
@@ -62,11 +62,11 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     stream_to_table,
@@ -292,7 +292,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     check_ids()
     evanston = Evanston()
     table = stream_to_table(
@@ -301,4 +301,8 @@ if __name__ == "__main__":
     evanston.report()
     table = validate_coordinates(table, city="Evanston", city_code="USEVN")
     table = enforce_tree_schema(table, city="Evanston", data_source="EVANSTON_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

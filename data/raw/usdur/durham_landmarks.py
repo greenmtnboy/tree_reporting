@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Durham, NC's designated historic landmarks.
 
@@ -37,6 +37,7 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -45,7 +46,6 @@ from shared.platforms.arcgis import (
     esri_ms_to_date,
     iter_features,
 )
-from shared.ingest import emit
 
 PLANNING = (
     "https://webgis2.durhamnc.gov/server/rest/services/PublicServices/Planning/MapServer"
@@ -164,10 +164,14 @@ def transform(local: list[dict], national: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
-    emit(
+def landmarks() -> pa.Table:
+    return (
         transform(
             read(LOCAL_LANDMARKS, LOCAL_FIELDS),
             read(NATIONAL_REGISTER, NATIONAL_FIELDS),
         )
     )
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

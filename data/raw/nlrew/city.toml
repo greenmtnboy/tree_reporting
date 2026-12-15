@@ -15,20 +15,23 @@ The municipality's polygon (GM0703, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlrew.json); this rectangle is its envelope.
 """
 territory = [[51.3497, 51.5383, 3.9353, 4.2775]]
-municipal_sources_note = """
-No tree inventory for Reimerswaal on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["REIMERSWAAL_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 2,270 OSM nodes, 10,134 anchors.  Mutual-NN
+93.1% in 2-5 m, 30.6% in 5-10 m.  Marginal table: 6->8 removes 22 duplicates
+for 18 hidden trees, 8->10 removes 8 for 25, so 8 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+REIMERSWAAL_OPENDATA = "Gemeente Reimerswaal"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Reimerswaal - Bomen (IMBOR 2025) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=32baf857c08b47b1bf00e7083db48985"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

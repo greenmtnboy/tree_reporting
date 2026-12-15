@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Brest Métropole's tree inventory ("Les arbres").
 
@@ -87,10 +87,10 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (  # noqa: E402
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     normalize_species_parts,
@@ -343,7 +343,7 @@ class Brest:
             )
 
 
-def main() -> None:
+def main() -> pa.Table:
     brest = Brest()
     table = stream_to_table(
         iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326),
@@ -354,8 +354,8 @@ def main() -> None:
     brest.report()
     table = validate_coordinates(table, city="Brest", city_code="FRBES")
     table = enforce_tree_schema(table, city="Brest", data_source="BREST_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

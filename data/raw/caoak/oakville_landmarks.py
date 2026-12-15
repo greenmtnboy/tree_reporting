@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Oakville's Municipal Heritage Register.
 
@@ -43,10 +43,10 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
-from shared.ingest import emit
 
 LAYER = FeatureLayer(
     "https://maps.oakville.ca/oakgis/rest/services/ArcGISOnline/"
@@ -152,7 +152,7 @@ def transform(features: list[dict]) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     features: list[dict] = []
     for page in iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True):
         features.extend(page)
@@ -163,4 +163,8 @@ if __name__ == "__main__":
     )
     if table.num_rows == 0:
         raise RuntimeError("Oakville heritage register produced no landmarks")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

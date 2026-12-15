@@ -34,11 +34,16 @@ url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_
 
 [jobs.city]
 schedule = "0 50 15 * * MON,THU"
-timeout_seconds = 1800
-memory_mb = 2048
+timeout_seconds = 3600
+memory_mb = 14336
 schedule_note = """
 Starts in the twice-weekly tier, placed the day after this city's OSM
 extract. Measure before moving it: `portal_cadence.py --record --city USHWC`.
+"""
+memory_mb_note = """
+Five million predicted trees once the hazy 2023 imagery was swapped for 2021
+(2026-12-15). Marin's 6.4 million spilled past the worker's scratch disk at 6 GB
+and built at 14 GB. The derived job takes the same figure.
 """
 
 [jobs.osm]

@@ -15,20 +15,23 @@ The municipality's polygon (GM0518, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlhag.json); this rectangle is its envelope.
 """
 territory = [[52.0148, 52.1351, 4.1849, 4.4225]]
-municipal_sources_note = """
-No tree inventory for The Hague on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["DEN_HAAG_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 15,190 OSM nodes, 159,806 anchors.  Mutual-NN
+79.9% in 2-5 m, 27.6% in 5-10 m.  Marginal table: 4->6 removes 277
+duplicates for 133 hidden trees, 6->8 removes 88 for 170, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+DEN_HAAG_OPENDATA = "Gemeente Den Haag"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Den Haag - Bomen (November 2025) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=6119015c3a954389b4cdbee66e3fc63f"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

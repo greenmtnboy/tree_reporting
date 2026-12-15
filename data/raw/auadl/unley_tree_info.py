@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """City of Unley street and reserve trees, from the council's ArcGIS Online.
 
@@ -66,12 +66,12 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     is_not_a_tree,
     normalize_species,
@@ -278,7 +278,7 @@ def report_and_check() -> None:
             )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     pages = iter_features(
         LAYER, out_fields=OUT_FIELDS, return_geometry=True, order_by="FID"
     )
@@ -286,4 +286,8 @@ if __name__ == "__main__":
     report_and_check()
     table = validate_coordinates(table, city="Adelaide", city_code="AUADL")
     table = enforce_tree_schema(table, city="Adelaide", data_source="UNLEY")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -55,9 +55,11 @@ no trees in OSM. This minute must be used by no other extract job.
 
 [jobs.landmarks]
 schedule = "0 4 2 * * SUN"
-timeout_seconds = 900
+timeout_seconds = 1800
 memory_mb = 2048
 schedule_note = """
 The next free two-minute Sunday slot; every one must land before the 05:00
-union (tests/test_cloud_jobs.py).
+union (tests/test_cloud_jobs.py). The Zürich WFS can be slow; 1800 s gives it
+room to finish (and the bounded retries in zurich_landmarks.py room to give up
+cleanly) before the job is killed.
 """

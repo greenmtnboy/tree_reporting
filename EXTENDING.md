@@ -231,9 +231,9 @@ national line from PDOK (CC BY 4.0) instead. The file is the whole registration
 - the town's OSM extract keeps only the nodes inside the polygon, and
   `tools/sync_osm_territory.py` writes the envelope into its model's OSM
   `where` (no model carries a polygon);
-- **publish it**: `uv run tools/publish_boundaries.py --publish` uploads every
-  boundary file as one parquet named by their hash and writes that name into
-  `shared/boundary.py`. The files never reach a worker (the cloud bundle
+- **publish it**: `uv run tools/publish_boundaries.py --publish` uploads each
+  country's boundary files as one parquet named by their hash and writes the
+  names into `shared/boundary.py`. The files never reach a worker (the cloud bundle
   excludes them), so an unpublished boundary is a town the cloud does not
   know; `test_the_published_boundaries_are_the_files` catches it.
 
@@ -264,7 +264,13 @@ the city re-downloads on every tick.
 metres if the portal records a crown spread -- few do; the schema emits it as
 null otherwise), calls
 `enforce_tree_schema(table, city=..., data_source="{LABEL}_OPENDATA",
-columns={...})` last, and writes an Arrow IPC stream to stdout.
+columns={...})` last, and returns the table from a function it serves with
+`raise SystemExit(run(tree_info))` (`from trilogy.io import run`). Never write
+the stream with `emit_arrow` or by hand: `run` is what gives a traced refresh
+the script's own time, rows and error, and what honours the `--filter`,
+`--limit` and `--columns` Trilogy pushes down. The fetch goes inside the
+function, not before it, or the trace shows the script's time as start-up.
+`test_script_datasources.py` holds every script datasource to this.
 
 A portal's common-name column is not mapped: common names come from the
 enrichment table. `tree_name` is a tree's own proper name ("The Senator"),
@@ -280,6 +286,14 @@ of remarkable trees is never mapped into its inventory ingest; see
   the string `"NaN"` for a missing geometry). OpenDataSoft has no module.
   Write a shared module (platform or common-name table) when the third
   city needs it, not the first.
+- **A Dutch register uses `shared/dutch.py`**: names with their cultivars,
+  planting seasons, trunk-diameter classes, and ids that fall back to the
+  position where a number is missing or repeated. The city's script holds only
+  its layer, its columns and which rows are not trees (`nloss/` is the
+  shortest; `nldev/` uses the fallback). `TrunkReader` takes a class column
+  that mixes metres and centimetres, `planted_at_age` a tree's age. One
+  register shared by two councils is a shared module (`shared/bar_trees.py`,
+  `shared/woerden_trees.py`).
 - **Types are enforced, not inferred.** `enforce_tree_schema` casts every
   canonical column and raises on a lossy cast. An all-null `plant_date` is
   still `date32`.
@@ -287,7 +301,7 @@ of remarkable trees is never mapped into its inventory ingest; see
   suffix; concatenate genus and epithet; leave a quoted cultivar in (the
   schema moves it to `cultivar`). A portal that publishes common names gets a
   `shared/species/{language}.py` table (English, Japanese, Spanish,
-  Chinese and Czech exist); curate it against POWO, never derive it from the
+  Chinese, Czech, Korean and Dutch exist); curate it against POWO, never derive it from the
   enrichment parquet.
 - **Null a portal's stamped default planting date** in the ingest
   (`PLACEHOLDER_PLANT_DATE`). `enforce_tree_schema` already nulls dates
@@ -514,8 +528,9 @@ pattern for any curated CSV.
 
 A US city can always fall back to the National Register of Historic Places:
 `shared/nrhp.py` reads the NPS layers within `CITY_BOUNDS` and keeps the
-listings whose `City` is the city. A city with no register of its own is three
-lines, `emit(national_register_table("{CODE}", "{City}", "{prefix}"))`, and
+listings whose `City` is the city. A city with no register of its own is a
+`landmarks()` returning `national_register_table("{CODE}", "{City}", "{prefix}")`,
+served with `raise SystemExit(run(landmarks))`, and
 its probe is `file \`../landmarks_probe.py#nrhp\`('{CODE}')` (Belmont's pair is the model); a
 city with a register of its own adds `national_register(...)` beside it
 (Columbus).

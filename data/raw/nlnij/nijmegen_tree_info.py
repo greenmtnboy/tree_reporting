@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Nijmegen's municipal trees: Gemeente Nijmegen's "Bomen" register.
 
@@ -57,12 +57,12 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
     UNKNOWN_SPECIES,
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     parse_plant_date_year,
     stream_to_table,
@@ -240,7 +240,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     pages = iter_wfs_features(LAYER, sort_by="ID", properties=PROPERTIES, page_size=25_000)
     table = stream_to_table(pages, transform, keep=keep, label="Nijmegen Bomen")
     if dropped:
@@ -251,4 +251,8 @@ if __name__ == "__main__":
     check_dbh_classes()
     table = validate_coordinates(table, city="Nijmegen", city_code="NLNIJ")
     table = enforce_tree_schema(table, city="Nijmegen", data_source="NIJMEGEN_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

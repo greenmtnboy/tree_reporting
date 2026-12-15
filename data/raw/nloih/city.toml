@@ -15,20 +15,24 @@ The municipality's polygon (GM0823, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nloih.json); this rectangle is its envelope.
 """
 territory = [[51.425, 51.5529, 5.191, 5.3912]]
-municipal_sources_note = """
-No tree inventory for Oirschot on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["OIRSCHOT_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 380 OSM nodes, 35,418 anchors.  Mutual-NN 100.0%
+in 2-5 m.  Marginal table: 8->10 removes 0 duplicates for 0 hidden trees,
+10->20 removes 1 for 0, so 10 m.  Five matches in all: too few to calibrate
+on, and nothing is hidden up to 10 m, so the default stands.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+OIRSCHOT_OPENDATA = "Gemeente Oirschot"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Oirschot, published by SSC De Kempen - Bomen Oirschot (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=7192a02053c44e7d8573f6c2137bc78f"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

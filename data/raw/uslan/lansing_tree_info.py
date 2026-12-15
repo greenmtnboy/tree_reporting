@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Lansing, Michigan's City tree inventory.
 
@@ -78,11 +78,11 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -325,7 +325,7 @@ def iter_chunks():
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     repeated = repeated_ids()
     table = stream_to_table(
         iter_chunks(), make_transform(repeated), keep=keep, label="Lansing OpenData"
@@ -355,4 +355,8 @@ if __name__ == "__main__":
         )
     table = validate_coordinates(table, city="Lansing", city_code="USLAN")
     table = enforce_tree_schema(table, city="Lansing", data_source="LANSING_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

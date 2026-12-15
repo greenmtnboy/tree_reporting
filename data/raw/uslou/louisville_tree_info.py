@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Louisville, KY's Urban Forestry trees: the trees Louisville Metro planted.
 
@@ -70,6 +70,7 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
@@ -82,7 +83,6 @@ from shared.platforms.arcgis import (
 from shared.ingest import (
     DEAD_SPECIES,
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
@@ -247,7 +247,7 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     louisville = Louisville()
     table = stream_to_table(
         iter_row_chunks(), louisville, keep=louisville.keep, label="Louisville OpenData"
@@ -257,4 +257,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Louisville", data_source="LOUISVILLE_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -15,20 +15,24 @@ The municipality's polygon (GM0828, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nloss.json); this rectangle is its envelope.
 """
 territory = [[51.7258, 51.8308, 5.3535, 5.7113]]
-municipal_sources_note = """
-No tree inventory for Oss on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["OSS_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,206 OSM nodes, 79,070 anchors.  Mutual-NN
+94.3% in 2-5 m, 75.3% in 5-10 m.  Marginal table: 8->10 removes 18
+duplicates for 7 hidden trees (2.57), 10->14 removes 28 for 7 (4.00) but is
+outside the sizes the model supports below 20 m, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+OSS_OPENDATA = "Oss Open Data"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Oss - Bomenkaart (CC BY 4.0)"
+url = "https://data.overheid.nl/dataset/oss-bomenkaart"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Ontario, California's street trees, from the City's own ArcGIS Enterprise server.
 
@@ -61,13 +61,13 @@ from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
     coordinate_key,
-    emit,
     enforce_tree_schema,
     sanitize_species,
     stream_to_table,
@@ -263,7 +263,7 @@ def refuse_unreadable(what: str, bad: Counter, total: int) -> None:
         )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Ontario, CA OpenData")
     table = drop_conflicted(table)
     dropped = ", ".join(f"{n:,} {why}" for why, n in COUNTS.dropped.most_common())
@@ -281,4 +281,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Ontario, CA", data_source="ONTARIO_CA_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Kitchener's city tree inventory, from the City of Kitchener's open data.
 
@@ -23,10 +23,12 @@ error, and is filtered server-side.  `OWNERSHIP` is CITY (98,378) or CITY
 SHARED (1,353) on every row -- the domain's PRIVATE is never used -- so
 nothing is dropped for ownership.
 
-**The id is `GLOBALID`** (`kit-{guid}`), the layer's system-maintained
-GlobalID: non-null and unique over all 99,731 rows (checked 2026-11-18).
-`TREEID`, the forestry asset number, was also unique and non-null then, but
-the GlobalID is the publisher-guaranteed key, so it is the grain.
+**The id is `GLOBALID_1`** (`kit-{guid}`), the layer's system-maintained
+GlobalID (`globalIdFieldName`).  Until December 2026 it was `GLOBALID`; the
+City republished the layer, which renamed the field to `GLOBALID_1`, minted
+new GUIDs (none of the old ids survive) and dropped `YEAR_PLANTED`.
+`TREEID`, the forestry asset number, is no longer unique (100,006 distinct
+over 100,084 rows), so the GlobalID stays the grain.
 `enforce_tree_schema` still raises on a repeat or a null.
 
 **Species is `SPECIES_LATIN`**, a coded-value domain whose codes and names
@@ -55,9 +57,9 @@ the inventory did not settle; the shared schema publishes it as `Acer`.
 "not measured" and is nulled here; keying errors above the schema's 200-inch
 ceiling (the layer's maximum is 2,022) are nulled there.
 
-**`YEAR_PLANTED`** is filled for about a fifth of the ACTIVE rows, all
-2006 onwards; eleven rows hold `6`, a keying error that falls to the
-schema's 1500 floor.
+**No planting year.**  `YEAR_PLANTED` was removed in the December 2026
+republish and nothing replaces it (`CREATE_DATE` is the record's, not the
+tree's), so `plant_date` publishes null.
 
 Geometry is stored in NAD83 / UTM 17N (EPSG:26917) and requested in WGS84
 (`outSR=4326`).
@@ -67,14 +69,13 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
-    parse_plant_date_year,
     stream_to_table,
     validate_coordinates,
 )
@@ -84,7 +85,7 @@ LAYER = FeatureLayer(
     "Tree_Inventory/FeatureServer/0",
     timeout=300,
 )
-OUT_FIELDS = "OBJECTID,GLOBALID,SPECIES_LATIN,SPECIES_GENUS,MAP_DBH_CM,YEAR_PLANTED"
+OUT_FIELDS = "OBJECTID,GLOBALID_1,SPECIES_LATIN,SPECIES_GENUS,MAP_DBH_CM"
 WHERE = "STATUS = 'ACTIVE'"
 
 # Domain values that name no taxon.  Compared lowercased.
@@ -153,11 +154,11 @@ def transform(features: list[dict]) -> pa.Table:
 
     for feature in features:
         rec = feature.get("attributes") or {}
-        raw_id = str(rec.get("GLOBALID") or "").strip().strip("{}").lower()
+        raw_id = str(rec.get("GLOBALID_1") or "").strip().strip("{}").lower()
         lat, lon = esri_point(feature.get("geometry"))
         tree_id.append(f"kit-{raw_id}")
         species.append(scientific_name(rec.get("SPECIES_LATIN"), rec.get("SPECIES_GENUS")))
-        plant_date.append(parse_plant_date_year(rec.get("YEAR_PLANTED")))
+        plant_date.append(None)
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(diameter_inches(rec.get("MAP_DBH_CM")))
@@ -177,10 +178,10 @@ def transform(features: list[dict]) -> pa.Table:
 
 
 def has_id(feature: dict) -> bool:
-    return bool(str((feature.get("attributes") or {}).get("GLOBALID") or "").strip())
+    return bool(str((feature.get("attributes") or {}).get("GLOBALID_1") or "").strip())
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     pages = iter_features(
         LAYER,
         out_fields=OUT_FIELDS,
@@ -193,4 +194,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Kitchener", data_source="KITCHENER_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

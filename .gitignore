@@ -51,10 +51,8 @@ scripts/*_renders/
 scripts/boston_treelines_*.json
 scripts/usbos_*.json
 
-# Generated imagery/model artifacts. The training scaffold and its configs are
-# committed; downloaded rasters, materialized chips, checkpoints, and run logs
-# are not.
-imagery_model/artifacts/
+# Ignore generated imagery in both the default and named artifact directories.
+imagery_model/artifacts*/
 # Curation belongs in the private training-data repository, including fallback saves.
 imagery_model/annotations/**
 !imagery_model/annotations/README.md

@@ -22,3 +22,15 @@ export const mapDateChoice = ref<string | null>(null)
 export function mapDate(): Date {
   return parseMapDate(mapDateChoice.value) ?? new Date()
 }
+
+/**
+ * True while the chat's colours are on the map (TreeMap keeps it in step): every tree is then
+ * drawn in leaf, whatever the date, because a bare tree's sprite is its brown branches and its
+ * dot a faint wash, and neither would show the colour the chat published.
+ */
+export const mapCustomColors = ref(false)
+
+/** The date the renderers draw bare trees for, or null when every tree is drawn in leaf. */
+export function mapSeasonDate(): Date | null {
+  return mapCustomColors.value ? null : mapDate()
+}

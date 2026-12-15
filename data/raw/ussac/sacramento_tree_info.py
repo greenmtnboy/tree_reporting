@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Sacramento, CA's city-maintained trees, from the city's own ArcGIS Online.
 
@@ -85,12 +85,12 @@ from functools import cache
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.species.english import common_name_key, species_from_common_name
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     get_json_with_retry,
     is_not_a_tree,
@@ -478,7 +478,7 @@ def iter_row_chunks():
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     sacramento = Sacramento()
     table = stream_to_table(
         iter_row_chunks(), sacramento, keep=sacramento.keep, label="Sacramento OpenData"
@@ -488,4 +488,8 @@ if __name__ == "__main__":
     table = enforce_tree_schema(
         table, city="Sacramento", data_source="SACRAMENTO_OPENDATA"
     )
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

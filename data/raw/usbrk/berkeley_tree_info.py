@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Berkeley, California's City tree inventory, from the City's own ArcGIS server.
 
@@ -72,6 +72,7 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features  # noqa: E402
@@ -82,7 +83,6 @@ from shared.ingest import (  # noqa: E402
     UNKNOWN_DECIDUOUS_SPECIES,
     UNKNOWN_EVERGREEN_SPECIES,
     UNKNOWN_SPECIES,
-    emit,
     enforce_tree_schema,
     extract_cultivar,
     get_json_with_retry,
@@ -407,7 +407,7 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Berkeley OpenData")
     dropped = ", ".join(f"{n:,} {why}" for why, n in COUNTS.dropped.most_common())
     print(
@@ -437,4 +437,8 @@ if __name__ == "__main__":
         )
     table = validate_coordinates(table, city="Berkeley", city_code="USBRK")
     table = enforce_tree_schema(table, city="Berkeley", data_source="BERKELEY_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

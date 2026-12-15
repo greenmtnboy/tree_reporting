@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 """
@@ -24,9 +24,9 @@ from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    emit,
     enforce_tree_schema,
     normalize_species,
     validate_coordinates,
@@ -147,10 +147,14 @@ def transform(table: pa.Table) -> pa.Table:
     )
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     buf = download_parquet()
     raw = pq.read_table(buf)
     table = transform(raw)
     table = validate_coordinates(table, city="Paris", city_code="FRPAR")
     table = enforce_tree_schema(table, city="Paris", data_source="PARIS_OPENDATA")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

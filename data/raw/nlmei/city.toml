@@ -15,20 +15,23 @@ The municipality's polygon (GM1948, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlmei.json); this rectangle is its envelope.
 """
 territory = [[51.5212, 51.6558, 5.3709, 5.6566]]
-municipal_sources_note = """
-No tree inventory for Meierijstad on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["MEIERIJSTAD_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 1,524 OSM nodes, 133,706 anchors.  Mutual-NN
+91.8% in 2-5 m, 46.8% in 5-10 m.  Marginal table: 8->10 removes 14
+duplicates for 12 hidden trees, 10->20 removes 26 for 57, so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "none"
+data_freshness = "probe"
+
+[labels]
+MEIERIJSTAD_OPENDATA = "Gemeente Meierijstad"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Meierijstad - Beheer Openbare Ruimte (BOR) bomen (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=f5398dbfac474239aad585716a7f480e"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

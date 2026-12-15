@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Taipei's street and park trees, from the Parks and Street Lights Office.
 
@@ -60,12 +60,12 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.species.chinese import species_from_chinese_name
 from shared.ingest import (
     cm_to_inches,
-    emit,
     enforce_tree_schema,
     get_with_retry,
     twd97_to_wgs84,
@@ -181,14 +181,14 @@ def drop_repeated_ids(table: pa.Table) -> pa.Table:
     return table.filter(pa.array(keep, type=pa.bool_()))
 
 
-def main() -> None:
+def main() -> pa.Table:
     street = transform(read_csv(STREET_TREES, "Taipei OpenData (street trees)"), "Taipei street trees")
     park = transform(read_csv(PARK_TREES, "Taipei OpenData (park trees)"), "Taipei park trees")
     table = drop_repeated_ids(pa.concat_tables([street, park]))
     table = validate_coordinates(table, city="Taipei", city_code="TWTPE")
     table = enforce_tree_schema(table, city="Taipei", data_source="TAIPEI_OPENDATA")
-    emit(table)
+    return table
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

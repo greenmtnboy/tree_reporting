@@ -2,20 +2,21 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Haaksbergen (GM0158) publishes no tree inventory on an open portal that this
-# project reads; it is a city so that the whole of the Netherlands is cities,
-# each drawn by its municipal line (boundaries/nlhkh.json, Kadaster via PDOK).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the council's register here when one is published.
-auto nlhkh_published_data_updated_through <- greatest(nlhkh_community_data_updated_through, nlhkh_osm_data_updated_through);
+# Three partitions: the municipal register (./haaksbergen_tree_info.py documents the
+# source), approved community submissions and the staged OSM extract.
+auto nlhkh_published_data_updated_through <- greatest(nlhkh_data_updated_through, nlhkh_community_data_updated_through, nlhkh_osm_data_updated_through);
 
-key nlhkh_source enum<string>['COMMUNITY_NLHKH', 'OSM_NLHKH']; # originating dataset for the row
+key nlhkh_source enum<string>['HAAKSBERGEN_OPENDATA', 'COMMUNITY_NLHKH', 'OSM_NLHKH']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto nlhkh_source_label <- concat(nlhkh_source, '');
 merge nlhkh_source_label into source_label;
+
+root datasource haaksbergen_update_time (
+    data_updated_through: nlhkh_data_updated_through
+)
+file `./haaksbergen_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark NLHKH's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +31,15 @@ root datasource nlhkh_osm_update_time (
     data_updated_through: nlhkh_osm_data_updated_through
 )
 file `../osm_probe.py`('NLHKH');
+
+# The municipal register. Species is null-free after the schema, and bound `?`
+# like the other partitions' because the union's column is nullable.
+root partial datasource haaksbergen_raw_tree_info extends tree_partition (
+    data_source: nlhkh_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHKH' and nlhkh_source = 'HAAKSBERGEN_OPENDATA'
+file `./haaksbergen_tree_info.py`;
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to NLHKH and the
@@ -73,4 +83,5 @@ partial datasource haaksbergen_tree_info extends published_tree_info (
 complete where city = 'NLHKH'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhkh_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhkh_tree_info_v{data_version}.parquet`
 freshness by nlhkh_published_data_updated_through
+assert @source_kept(tree_id, nlhkh_source, 'HAAKSBERGEN_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlhkh_source, 'OSM_NLHKH', 0.75);

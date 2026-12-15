@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 
 """
@@ -30,9 +30,10 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.compute as pc
 import requests
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit, make_point_wkt, rd_to_wgs84
+from shared.ingest import make_point_wkt, rd_to_wgs84
 
 BASE_URL = "https://api.data.amsterdam.nl/v1/monumenten/monumenten/"
 PAGE_SIZE = 10000
@@ -127,7 +128,7 @@ def validate(table: pa.Table) -> None:
             )
 
 
-if __name__ == "__main__":
+def landmarks() -> pa.Table:
     table = transform(load_rows(download_csv_text()))
     before = table.num_rows
     table = table.filter(
@@ -149,4 +150,8 @@ if __name__ == "__main__":
             file=sys.stderr,
         )
     validate(table)
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(landmarks))

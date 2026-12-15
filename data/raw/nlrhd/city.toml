@@ -15,20 +15,23 @@ The municipality's polygon (GM0275, Kadaster Bestuurlijke Gebieden via PDOK,
 boundaries/nlrhd.json); this rectangle is its envelope.
 """
 territory = [[51.9744, 52.0883, 5.9515, 6.1375]]
-municipal_sources_note = """
-No tree inventory for Rheden on an open portal (searched 2026-12-12 with the
-rest of the country); a city so the whole of the Netherlands is cities.
-"""
-municipal_sources = []
+municipal_sources = ["RHEDEN_OPENDATA"]
 dedup_note = """
-Community submissions are the only anchors; a match means someone
-recorded a tree OSM already maps, and the submission wins.  Default.
+Calibrated 2026-12-13 before the first build with the register
+(tools/osm_dedup_validation.py --inventory-parquet on a local ingest run)
+against the staged extract: 3,487 OSM nodes, 16,905 anchors.  Mutual-NN
+83.5% in 2-5 m, 13.8% in 5-10 m.  Marginal table: 4->6 removes 55 duplicates
+for 22 hidden trees, 6->8 removes 14 for 33, so 6 m.
 """
-dedup_cell_metres = 10
-data_freshness = "none"
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+RHEDEN_OPENDATA = "Gemeente Rheden"
 
 [[tree_sources]]
-label = "Community submissions and OpenStreetMap (no municipal inventory)"
+label = "Gemeente Rheden - Bomen Rheden (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=20e8d92abf0848f0990fbe8dd6a84e7e"
 
 [[landmark_sources]]
 label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0)"

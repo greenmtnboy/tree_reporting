@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy"]
+# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
 """Manningham City Council street trees, from data.gov.au.
 
@@ -49,13 +49,13 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, read_csv_rows  # noqa: E402
 from shared.ingest import (  # noqa: E402
     coordinate_tree_id,
     drop_stacked_coordinates,
-    emit,
     enforce_tree_schema,
     normalize_species,
     validate_coordinates,
@@ -209,7 +209,7 @@ def transform(rows: list[dict]) -> pa.Table:
     })
 
 
-if __name__ == "__main__":
+def tree_info() -> pa.Table:
     rows = read_csv_rows(RESOURCE)
     if not rows:
         raise RuntimeError("Manningham: the CSV resource has no rows")
@@ -221,4 +221,8 @@ if __name__ == "__main__":
     table = drop_stacked_coordinates(table, label="Manningham", identical=("species",))
     table = validate_coordinates(table, city="Melbourne", city_code="AUMEL")
     table = enforce_tree_schema(table, city="Melbourne", data_source="MANNINGHAM")
-    emit(table)
+    return table
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(tree_info))

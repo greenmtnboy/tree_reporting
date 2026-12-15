@@ -64,3 +64,11 @@ def newest_input_publication(city_code: str) -> datetime:
 
 def derived_freshness(city_code: str) -> pa.Table:
     return freshness_table(city_code, lambda: newest_input_publication(city_code), label=f"{city_code} derived inputs")
+
+
+def band_freshness(city_code: str, bands: int) -> pa.Table:
+    """The newest of a banded city's band parquets (tools/sync_bands.py)."""
+    urls = {f"band {n}": f"{TREES_BASE_URL}/{city_code.lower()}_tree_info_band{n}_v{DATA_VERSION}.parquet"
+            for n in range(1, bands + 1)}
+    return freshness_table(city_code, lambda: max(published_at(label, url) for label, url in urls.items()),
+                           label=f"{city_code} bands")
