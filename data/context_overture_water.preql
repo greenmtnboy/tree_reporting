@@ -1,0 +1,14 @@
+# Caches Overture's water and bathymetry around every city, run by the
+# `context-overture-water` [[cloud.job]] in trilogy.toml.
+#
+# Overture keeps only its two latest releases online; this copies each one's
+# `base/water` and `base/bathymetry` into the bucket, cut into Web Mercator z8
+# tiles keyed by the tree blocks' z12 cells, so a city reads only the files
+# and row groups under it (docs/CONTEXT_DATA.md). A set of files keyed by an
+# expression is not a Trilogy target yet (docs/TRILOGY_BUCKETED_OUTPUT_SPEC.md),
+# so the script builds, validates and uploads, latest.json last.
+#
+# At the root of data/ for the reason world_tree_blocks.preql is: a `call`
+# target resolves against the entry file's directory and then runs from it.
+
+call `./context/overture_water.py`;

@@ -25653,6 +25653,20 @@ schedule = "0 0 5 2 * *"
 timeout_seconds = 7200
 memory_mb = 3072
 
+# Overture water and bathymetry, cached per release in z8 tiles keyed by the
+# tree blocks' z12 cells (context/overture_water.py). Overture keeps only two
+# releases online, so a release is copied while it can be and never deleted.
+# Weekly: a run that finds the latest release cached for every city exits
+# `up_to_date` after a catalog read and a listing.
+[[cloud.job]]
+key = "context-overture-water"
+name = "urban-tree-context-overture-water"
+entrypoint = "context_overture_water.preql"
+operation = "run"
+schedule = "0 20 4 * * WED"
+timeout_seconds = 7200
+memory_mb = 4096
+
 # City inventory rankings for badges and missions; reads published inputs only.
 [[cloud.job]]
 key = "refresh-rankings"
