@@ -1,5 +1,5 @@
-"""The Overture water cache, offline: the tile grid, the clip into the tree
-blocks' cells, the guards, latest.json and a city's read back. The S3 read and
+"""The Overture water source, offline: the tile grid, the clip into the tree
+blocks' cells, the guard and a city's read back. The S3 read and
 the upload are exercised by a real dry run, not here."""
 
 from __future__ import annotations
@@ -108,16 +108,16 @@ def test_fetch_dissolves_a_citys_pieces(tmp_path):
     across = box_wkt(east - 0.001, south + 0.001, east + 0.001, south + 0.002)
     out, tiles = build(tmp_path, [("water", "b", across, None)])
     manifest = ow.build_manifest("2026-11-18.0", tiles, "2026-12-15T00:00:00+00:00")
-    sql = ow.fetch_sql((out / "manifest.json").as_posix(), manifest, "USBOS")
+    sql = ow.fetch_sql(out.as_posix(), manifest, "USBOS")
     con = ow.connect(remote=False)
     (fid, area), = con.execute(f"SELECT id, ST_Area(geometry) FROM ({sql})").fetchall()
     assert fid == "b" and area == pytest.approx(0.002 * 0.001, rel=1e-6)
-    assert len(con.execute(ow.fetch_sql((out / "m.json").as_posix(), manifest, "USBOS", pieces=True)).fetchall()) == 2
+    assert len(con.execute(ow.fetch_sql(out.as_posix(), manifest, "USBOS", pieces=True)).fetchall()) == 2
 
 
-def test_fetch_refuses_a_city_not_cached():
+def test_fetch_refuses_a_city_not_published():
     with pytest.raises(PublishError):
-        ow.fetch_sql("https://x/m.json", {"release": "r", "tiles": {}}, "USBOS")
+        ow.fetch_sql("https://x", {"release": "r", "tiles": {}}, "USBOS")
 
 
 def manifest(release: str, water: int, bathymetry: int, names=("tiles/8-1-1.parquet",)) -> dict:
@@ -127,28 +127,24 @@ def manifest(release: str, water: int, bathymetry: int, names=("tiles/8-1-1.parq
 
 
 def test_a_release_losing_a_quarter_of_a_type_is_refused():
-    before = manifest("2026-10-21.0", 100, 100)
-    ow.validate(manifest("2026-11-18.0", 80, 100), before)
+    live = manifest("2026-10-21.0", 100, 100)
+    ow.validate(manifest("2026-11-18.0", 80, 100), live)
     with pytest.raises(PublishError, match="bathymetry"):
-        ow.validate(manifest("2026-11-18.0", 100, 70), before)
-    ow.validate(manifest("2026-11-18.0", 100, 70), before, force=True)
+        ow.validate(manifest("2026-11-18.0", 100, 70), live)
+    ow.validate(manifest("2026-11-18.0", 100, 70), live, force=True)
     with pytest.raises(PublishError):
         ow.validate(manifest("2026-11-18.0", 0, 0), None)
 
 
-def test_new_tiles_do_not_count_against_the_previous_release():
-    before = manifest("2026-10-21.0", 100, 100)
-    ow.validate(manifest("2026-11-18.0", 100, 100, names=("tiles/8-1-1.parquet", "tiles/8-2-2.parquet")), before)
+def test_new_tiles_do_not_count_against_the_live_ones():
+    live = manifest("2026-10-21.0", 100, 100)
+    ow.validate(manifest("2026-11-18.0", 100, 100, names=("tiles/8-1-1.parquet", "tiles/8-2-2.parquet")), live)
 
 
-def test_latest_keeps_every_release_newest_first():
-    latest = ow.merge_latest(None, manifest("2026-10-21.0", 1, 1))
-    latest = ow.merge_latest(latest, manifest("2026-11-18.0", 2, 2))
-    latest = ow.merge_latest(latest, manifest("2026-10-21.0", 3, 3))
-    assert latest["release"] == "2026-11-18.0"
-    assert [r["release"] for r in latest["releases"]] == ["2026-11-18.0", "2026-10-21.0"]
-    assert latest["releases"][1]["rows"] == {"water": 3, "bathymetry": 3}
-    assert latest["manifest"].endswith(f"{ow.PREFIX}/2026-11-18.0/manifest.json")
+def test_tiles_live_at_stable_paths():
+    x, y = ow.tile_of(*BOSTON, ow.TILE_ZOOM)
+    assert ow.tile_name(x, y) == f"tiles/8-{x}-{y}.parquet"
+    assert ow.MANIFEST == f"{ow.PREFIX}/manifest.json"
 
 
 def test_the_job_calls_the_script():

@@ -100,22 +100,23 @@ Primary sources: [USGS surface temperature](https://www.usgs.gov/landsat-mission
 [Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2),
 [MassGIS hydrography](https://www.mass.gov/info-details/massgis-data-massdep-hydrography-125000).
 
-## Overture water and bathymetry, cached by world tile
+## The standard water source: Overture water and bathymetry by world tile
 
-Overture keeps only its two latest releases online (on 2026-12-15:
-`2026-10-21.0` and `2026-11-18.0`). A release it drops cannot be read again:
-`2026-09-23.1`, which the first city studies' water was cut from, is gone, and
-the clipped GeoJSON those studies kept is the only copy of it. So
+One water geometry source for every city, at stable paths, refreshed on
+Overture's cadence: point a map, study or model at these URLs and it reads
+current water without knowing which release that is.
 `context/overture_water.py` (the weekly `context-overture-water` job, through
-`context_overture_water.preql`) copies `theme=base/type=water` and
-`type=bathymetry` around every city into the bucket while a release is online,
-and never deletes one:
+`context_overture_water.preql`) reads Overture's `theme=base/type=water` and
+`type=bathymetry` and, when Overture publishes a release (about monthly),
+rebuilds every tile from it in place.
 
 | Object, under `gs://trilogy_public_models/duckdb/context/overture_water/v1/` | Contract |
 | --- | --- |
-| `latest.json` | The newest cached release, its manifest URL, and every cached release with its tile and row counts. Written last; the commit point. |
-| `{release}/manifest.json` | The release, `tile_zoom` (8), `block_zoom` (12), each tile's rows per type, bytes and sha256, the source datasets, attribution and licence. |
-| `{release}/tiles/8-{x}-{y}.parquet` | One GeoParquet per Web Mercator z8 tile any city's registry box (`CITY_BOUNDS`) touches: the whole tile, whichever city asked. Immutable. |
+| `manifest.json` | The Overture release the tiles were built from, `tile_zoom` (8), `block_zoom` (12), each tile's rows per type, bytes, sha256 and generation, the source datasets, attribution and licence. Written last. |
+| `tiles/8-{x}-{y}.parquet` | One GeoParquet per Web Mercator z8 tile any city's registry box (`CITY_BOUNDS`) touches: the whole tile, whichever city asked. 220 tiles, 2.0 GB (2026-12). |
+
+Public base URL:
+`https://storage.googleapis.com/trilogy_public_models/duckdb/context/overture_water/v1/`.
 
 A tile's row is one feature's piece in one z12 cell: `block_key`
 (`x * 4096 + y` at z12, the tree blocks' key, data/world/publish_blocks.py),
@@ -126,7 +127,7 @@ A tile's row is one feature's piece in one z12 cell: `block_key`
 Water keeps its lines (streams, canals) as well as its polygons; a polygon
 only touching a cell's edge has no row there. Rows are in `block_key` order,
 2,048 to a row group, so a reader that filters on a city's keys fetches the
-row groups under it and not the tile. A feature crossing cells is a piece per
+row groups under it, not the tile. A feature crossing cells is a piece per
 cell: dissolve by `id` for the whole shape.
 
 Reading a city (its keys, the one to four tiles they fall in, dissolved by
@@ -134,19 +135,23 @@ feature; `.geojson` or `.parquet`):
 
 ```bash
 uv run data/context/overture_water.py fetch USBOS usbos_water.geojson
-uv run data/context/overture_water.py fetch USBOS usbos_water.parquet --release 2026-11-18.0 --pieces
+uv run data/context/overture_water.py fetch USBOS usbos_water.parquet --pieces
 ```
 
 A run reads the current release from the STAC catalog (`OVERTURE_RELEASE`
-pins one still online) and builds only the tiles that release lacks, so a new
-city extends the cached release instead of rebuilding it, and a run with
-nothing to add exits `up_to_date`. The z8 tiles under one z5 tile are read
-from S3 with one bounding-box query; each tile is then cut a quadtree level at
-a time (z8 to z12), so a 400,000-vertex bay is intersected with four boxes per
-level rather than with 256 cells. A new release whose water or bathymetry
-pieces on the previous release's tiles fall below 75% of that release's is
-refused (`--force` to publish it). Water is ODbL (OpenStreetMap through
-Overture): credit "© Overture Maps Foundation; © OpenStreetMap contributors".
+pins one still online). If the manifest already names it, the run builds only
+the tiles a new city adds and exits `up_to_date` when there are none; on a new
+release it rebuilds every tile. The z8 tiles under one z5 tile are read from
+S3 with one bounding-box query; each tile is then cut a quadtree level at a
+time (z8 to z12), so a 400,000-vertex bay is intersected with four boxes per
+level rather than with 256 cells. The whole set builds in about 11 minutes.
+A build whose water or bathymetry pieces on the live tiles fall below 75% of
+the live ones is refused and the live tiles keep serving (`--force` to
+publish it). Each upload is atomic, but a refresh is not a transaction: while
+one runs some tiles are the new release, so a reader that needs one release
+throughout compares each tile's generation with the manifest's. Water is ODbL
+(OpenStreetMap through Overture): credit "© Overture Maps Foundation;
+© OpenStreetMap contributors".
 
 ```bash
 uv run data/context/overture_water.py build --dry-run --output-dir /tmp/water --cities USBOS NLAMS

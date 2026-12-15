@@ -4,20 +4,19 @@
 # dependencies = ["duckdb>=1.4,<2"]
 # ///
 
-"""Cache Overture's water and bathymetry around every city, cut into world tiles.
+"""Publish a standard water source around every city, in stable world tiles.
 
-    gs://trilogy_public_models/duckdb/context/overture_water/v1/latest.json
-    gs://trilogy_public_models/duckdb/context/overture_water/v1/{release}/manifest.json
-    gs://trilogy_public_models/duckdb/context/overture_water/v1/{release}/tiles/{z}-{x}-{y}.parquet
+    gs://trilogy_public_models/duckdb/context/overture_water/v1/manifest.json
+    gs://trilogy_public_models/duckdb/context/overture_water/v1/tiles/{z}-{x}-{y}.parquet
 
-Run by the `context-overture-water` [[cloud.job]] (context_overture_water.preql
-`call`s this script). Overture keeps only its two latest releases online, and
-a release it drops cannot be read again (2026-09-23.1 is gone already), so
-this job copies the two `base` types a city's map or study needs into the
-bucket, one release at a time, and never deletes one: a release's files are
-the cache of that release.
+Run weekly by the `context-overture-water` [[cloud.job]]
+(context_overture_water.preql `call`s this script). The source is Overture's
+`base/water` and `base/bathymetry`; when Overture publishes a release the
+next run rebuilds every tile from it and replaces the files at the same
+paths, so maps, studies and models point at one stable asset and get current
+water without changing where they read.
 
-What it writes, for each release:
+What it writes:
 
 - **Tiles.** One GeoParquet per Web Mercator z8 tile (TILE_ZOOM) that any
   city's registry box (`CITY_BOUNDS`) touches, holding every water feature
@@ -27,23 +26,24 @@ What it writes, for each release:
   by `block_key` in small row groups, so a reader asking for a city's keys
   fetches the row groups under it and nothing else. A feature spanning cells
   is a piece per cell: dissolve by `id` for the whole shape (`fetch` does).
-  A tile is the whole tile, not the part a city covers, so it is the same
-  file whichever city asked for it.
-- **The manifest.** The release, the zooms, each tile's rows per type, bytes
-  and sha256, and the datasets and licences the rows came from (water is
-  ODbL, from OpenStreetMap). Written after its tiles.
-- **latest.json.** The newest complete release and every release cached.
-  Written last, on the generation this run read: it is the commit point.
+  A tile is the whole tile, so it is the same file whichever city asked.
+- **The manifest.** The Overture release, the zooms, each tile's path, rows
+  per type, bytes, sha256 and generation, and the datasets and licences the
+  rows came from (water is ODbL, from OpenStreetMap). Written last.
 
-A release already cached is extended, not rebuilt: a run builds only the
-tiles a new city adds, and exits `up_to_date` when there are none. A release
-whose water or bathymetry pieces on the previous release's tiles fall below
-KEPT_RATIO of that release's is refused (`--force` overrides it).
+Each upload is atomic but a refresh is not a transaction: while one runs,
+some tiles are the new release and some the old. A reader needing one
+release throughout checks each tile's generation against the manifest.
+
+A run on the release already published builds only the tiles a new city
+adds, and exits `up_to_date` when there are none. A release whose water or
+bathymetry pieces on the live tiles fall below KEPT_RATIO of the live ones is
+refused and the live tiles keep serving (`--force` overrides it).
 
 Locally, writing nothing to the bucket:
 
     uv run context/overture_water.py build --dry-run --output-dir /tmp/water --cities USBOS
-    uv run context/overture_water.py fetch USBOS /tmp/usbos_water.parquet
+    uv run context/overture_water.py fetch USBOS /tmp/usbos_water.geojson
 """
 
 from __future__ import annotations
@@ -67,14 +67,14 @@ sys.path.insert(0, str(DATA / "website"))
 sys.path.insert(0, str(DATA / "raw"))
 
 from publish_blocks import BLOCK_ZOOM, Bucket  # noqa: E402
-from publish_homepage import BUCKET, PUBLIC_HOST, HmacClient, PublishError, now_iso  # noqa: E402
+from publish_homepage import BUCKET, PUBLIC_HOST, HmacClient, PublishError, now_iso, pinned  # noqa: E402
 from shared.city_registry import CITY_BOUNDS  # noqa: E402
 
 FORMAT = 1
 PREFIX = "duckdb/context/overture_water/v1"
-LATEST = f"{PREFIX}/latest.json"
+MANIFEST = f"{PREFIX}/manifest.json"
 PUBLIC = f"{PUBLIC_HOST}/{BUCKET}/{PREFIX}"
-#: The file grid. 220 tiles cover every city (2026-12); a city reads one to four.
+#: The file grid. 220 tiles cover every city (2026-12, 2.0 GB); a city reads one to four.
 TILE_ZOOM = 8
 #: z12 cells per z8 tile side.
 CELLS = 2 ** (BLOCK_ZOOM - TILE_ZOOM)
@@ -88,7 +88,7 @@ READ_GROUP_ZOOM = 5
 KEPT_RATIO = 0.75
 DEFAULT_MEMORY_LIMIT = "2500MB"
 MANIFEST_CACHE_CONTROL = "public,max-age=300"
-IMMUTABLE_CACHE_CONTROL = "public,max-age=31536000,immutable"
+TILE_CACHE_CONTROL = "public,max-age=3600"
 
 #: A tile's columns: Overture's, flattened. `depth` is bathymetry's (metres,
 #: the band's shallow edge), the rest water's; `dataset` is the first source.
@@ -158,6 +158,7 @@ def city_keys(code: str) -> list[int]:
 
 
 def tile_name(x: int, y: int) -> str:
+    """A tile's stable path under PREFIX."""
     return f"tiles/{TILE_ZOOM}-{x}-{y}.parquet"
 
 
@@ -366,35 +367,21 @@ def build_manifest(release: str, tiles: dict[str, dict], built_at: str) -> dict:
     }
 
 
-def validate(manifest: dict, previous: dict | None, *, force: bool = False) -> None:
-    """Refuse an empty release, or one whose pieces on the previous release's
-    tiles fall below KEPT_RATIO of that release's, per type."""
+def validate(manifest: dict, live: dict | None, *, force: bool = False) -> None:
+    """Refuse an empty build, or one whose pieces on the live tiles fall below
+    KEPT_RATIO of the live ones, per type."""
     if not manifest["tiles"] or not sum(manifest["rows"].values()):
-        raise PublishError("no water or bathymetry in any tile; refusing an empty release")
-    if previous is None or previous["release"] == manifest["release"] or force:
+        raise PublishError("no water or bathymetry in any tile; refusing an empty build")
+    if live is None or force:
         return
-    shared = sorted(set(manifest["tiles"]) & set(previous["tiles"]))
-    now, before = totals(manifest["tiles"], shared), totals(previous["tiles"], shared)
+    shared = sorted(set(manifest["tiles"]) & set(live["tiles"]))
+    now, before = totals(manifest["tiles"], shared), totals(live["tiles"], shared)
     for kind in TYPES:
         if before[kind] and now[kind] < KEPT_RATIO * before[kind]:
             raise PublishError(
-                f"{manifest['release']} has {now[kind]:,} {kind} pieces on {len(shared)} tiles where "
-                f"{previous['release']} had {before[kind]:,}: under {KEPT_RATIO:.0%}; --force to publish it"
+                f"{manifest['release']} has {now[kind]:,} {kind} pieces on {len(shared)} tiles where the live "
+                f"{live['release']} has {before[kind]:,}: under {KEPT_RATIO:.0%}; --force to publish it"
             )
-
-
-def merge_latest(latest: dict | None, manifest: dict) -> dict:
-    """latest.json after this release: the newest release, every one cached."""
-    releases = {r["release"]: r for r in (latest or {}).get("releases", [])}
-    releases[manifest["release"]] = {
-        "release": manifest["release"],
-        "manifest": f"{PUBLIC}/{manifest['release']}/manifest.json",
-        "tiles": len(manifest["tiles"]),
-        "rows": manifest["rows"],
-    }
-    ordered = sorted(releases.values(), key=lambda r: r["release"], reverse=True)
-    return {"format": FORMAT, "release": ordered[0]["release"], "manifest": ordered[0]["manifest"],
-            "tile_zoom": TILE_ZOOM, "block_zoom": BLOCK_ZOOM, "releases": ordered}
 
 
 def dumps(payload: dict) -> bytes:
@@ -413,29 +400,29 @@ def build(args) -> int:
     bucket = Bucket(client) if client and not args.dry_run else None
     release = args.release or latest_release()
     listed = bucket.listing(f"{PREFIX}/") if bucket else {}
-    latest_generation = listed.get(LATEST, {}).get("generation", 0)
-    latest = read_json(f"{PUBLIC_HOST}/{BUCKET}/{LATEST}")
-    cached = read_json(f"{PUBLIC}/{release}/manifest.json") if any(
-        r["release"] == release for r in (latest or {}).get("releases", [])) else None
-    previous_entry = next((r for r in (latest or {}).get("releases", []) if r["release"] < release), None)
-    previous = cached or (read_json(previous_entry["manifest"]) if previous_entry else None)
+    # Pinned to the listed generation: an unpinned read can be five minutes stale.
+    generation = listed.get(MANIFEST, {}).get("generation")
+    live = read_json(pinned(f"{PUBLIC}/manifest.json", generation) if generation else f"{PUBLIC}/manifest.json")
 
     wanted = coverage(args.cities)
-    have = dict((cached or {}).get("tiles", {}))
-    missing = [t for t in wanted if tile_name(*t) not in have]
-    log(f"release {release}: {len(wanted)} tiles cover the cities, {len(have)} cached, {len(missing)} to build")
-    if not missing and latest and latest["release"] >= release:
+    names = {tile_name(*t): t for t in wanted}
+    have = {n: e for n, e in (live or {}).get("tiles", {}).items()
+            if live["release"] == release and n in names}
+    missing = [t for n, t in names.items() if n not in have]
+    log(f"release {release} (live: {live['release'] if live else 'none'}): {len(wanted)} tiles cover the cities, "
+        f"{len(missing)} to build")
+    if not missing:
         print("::trilogy-output name=overture_water kind=status value=up_to_date")
         return 0
 
     with tempfile.TemporaryDirectory(prefix="overture-water-") as tmp:
         workdir = Path(tmp)
-        out = (args.output_dir or workdir / "out") / release
+        out = args.output_dir or workdir / "out"
         con = connect(workdir)
         built = build_tiles(con, release, missing, out)
         con.close()
         manifest = build_manifest(release, {**have, **built}, now_iso())
-        validate(manifest, previous, force=args.force)
+        validate(manifest, live, force=args.force)
         (out / "manifest.json").write_bytes(dumps(manifest))
         log(f"{manifest['rows']['water']:,} water and {manifest['rows']['bathymetry']:,} bathymetry pieces "
             f"in {len(manifest['tiles'])} tiles")
@@ -443,30 +430,25 @@ def build(args) -> int:
             log(f"dry run: nothing uploaded; files in {out}")
             return 0
         for name in sorted(built):
-            key = f"{PREFIX}/{release}/{name}"
-            if key not in listed:
-                bucket.put(key, (out / name).read_bytes(), content_type="application/vnd.apache.parquet",
-                           cache_control=IMMUTABLE_CACHE_CONTROL, if_generation_match=0)
-        key = f"{PREFIX}/{release}/manifest.json"
-        bucket.put(key, dumps(manifest), content_type="application/json", cache_control=MANIFEST_CACHE_CONTROL,
-                   if_generation_match=listed.get(key, {}).get("generation", 0))
-        bucket.put(LATEST, dumps(merge_latest(latest, manifest)), content_type="application/json",
-                   cache_control=MANIFEST_CACHE_CONTROL, if_generation_match=latest_generation)
-    print(f"::trilogy-output name=overture_water kind=link value={PUBLIC}/{release}/manifest.json")
+            key = f"{PREFIX}/{name}"
+            manifest["tiles"][name]["generation"] = bucket.put(
+                key, (out / name).read_bytes(), content_type="application/vnd.apache.parquet",
+                cache_control=TILE_CACHE_CONTROL, if_generation_match=listed.get(key, {}).get("generation", 0))
+        bucket.put(MANIFEST, dumps(manifest), content_type="application/json", cache_control=MANIFEST_CACHE_CONTROL,
+                   if_generation_match=listed.get(MANIFEST, {}).get("generation", 0))
+    print(f"::trilogy-output name=overture_water kind=link value={PUBLIC}/manifest.json")
     return 0
 
 
-def fetch_sql(manifest_url: str, manifest: dict, code: str, *, pieces: bool = False) -> str:
-    """A city's water and bathymetry from the cache: the tiles its keys fall
-    in, the row groups of those keys, dissolved by feature unless `pieces`."""
+def fetch_sql(base: str, manifest: dict, code: str, *, pieces: bool = False) -> str:
+    """A city's water and bathymetry: the tiles its keys fall in, the row
+    groups of those keys, dissolved by feature unless `pieces`."""
     keys = city_keys(code)
-    base = manifest_url.rsplit("/", 1)[0]
     files = [f"{base}/{name}" for name in sorted({tile_name(*tile_of_key(k)) for k in keys})
              if name in manifest["tiles"]]
     if not files:
-        raise PublishError(f"{code} is not in {manifest['release']}'s tiles; it joins on the next run")
-    lo, hi = keys[0], keys[-1]
-    scan = (f"SELECT * FROM read_parquet({files!r}) WHERE block_key BETWEEN {lo} AND {hi} "
+        raise PublishError(f"{code} is in none of the published tiles; it joins on the next run")
+    scan = (f"SELECT * FROM read_parquet({files!r}) WHERE block_key BETWEEN {keys[0]} AND {keys[-1]} "
             f"AND block_key IN ({', '.join(map(str, keys))})")
     if pieces:
         return scan
@@ -476,18 +458,14 @@ def fetch_sql(manifest_url: str, manifest: dict, code: str, *, pieces: bool = Fa
 
 
 def fetch(args) -> int:
-    latest = read_json(f"{PUBLIC_HOST}/{BUCKET}/{LATEST}")
-    if latest is None:
-        raise PublishError("nothing cached yet")
-    entry = next((r for r in latest["releases"] if r["release"] == (args.release or latest["release"])), None)
-    if entry is None:
-        raise PublishError(f"{args.release} is not cached; cached: {[r['release'] for r in latest['releases']]}")
-    manifest = read_json(entry["manifest"])
+    manifest = read_json(f"{PUBLIC}/manifest.json")
+    if manifest is None:
+        raise PublishError("nothing published yet")
     con = connect(remote=False)
     con.execute("INSTALL httpfs; LOAD httpfs;")
     target = args.output.as_posix()
     options = "(FORMAT gdal, DRIVER 'GeoJSON')" if target.endswith(".geojson") else "(FORMAT parquet)"
-    con.execute(f"COPY ({fetch_sql(entry['manifest'], manifest, args.city, pieces=args.pieces)}) TO '{target}' {options}")
+    con.execute(f"COPY ({fetch_sql(PUBLIC, manifest, args.city, pieces=args.pieces)}) TO '{target}' {options}")
     log(f"{args.city} from {manifest['release']} written to {target}")
     return 0
 
@@ -495,16 +473,15 @@ def fetch(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command")
-    b = commands.add_parser("build", help="cache the current release's tiles (the default)")
-    b.add_argument("--release", help="an Overture release still online; default the latest")
+    b = commands.add_parser("build", help="refresh the tiles from the current release (the default)")
+    b.add_argument("--release", help="an Overture release still online; default the latest (OVERTURE_RELEASE pins one too)")
     b.add_argument("--cities", nargs="+", choices=sorted(CITY_BOUNDS), help="only these cities' tiles")
     b.add_argument("--dry-run", action="store_true", help="build and validate, never upload")
-    b.add_argument("--output-dir", type=Path, help="keep the built files here, under {release}/")
+    b.add_argument("--output-dir", type=Path, help="keep the built files here")
     b.add_argument("--force", action="store_true", help="publish a release the kept-ratio guard refuses")
-    f = commands.add_parser("fetch", help="one city's water and bathymetry from the cache")
+    f = commands.add_parser("fetch", help="one city's water and bathymetry from the published tiles")
     f.add_argument("city", choices=sorted(CITY_BOUNDS))
     f.add_argument("output", type=Path, help=".parquet or .geojson")
-    f.add_argument("--release", help="a cached release; default the latest")
     f.add_argument("--pieces", action="store_true", help="keep the per-cell pieces, undissolved")
     args = parser.parse_args(argv or sys.argv[1:] or ["build"])
     if args.command == "build" and args.cities and not args.dry_run:
