@@ -30001,6 +30001,20 @@ schedule = "0 0 5 2 * *"
 timeout_seconds = 7200
 memory_mb = 3072
 
+# The standard water source: Overture water and bathymetry around every city
+# at stable paths, z8 tiles keyed by the tree blocks' z12 cells
+# (context/overture_water.py). Weekly: a run that finds the live tiles built
+# from the current Overture release exits `up_to_date` after a catalog read
+# and a listing; a new release rebuilds every tile in place.
+[[cloud.job]]
+key = "context-overture-water"
+name = "urban-tree-context-overture-water"
+entrypoint = "context_overture_water.preql"
+operation = "run"
+schedule = "0 20 4 * * WED"
+timeout_seconds = 7200
+memory_mb = 4096
+
 # City inventory rankings for badges and missions; reads published inputs only.
 [[cloud.job]]
 key = "refresh-rankings"
