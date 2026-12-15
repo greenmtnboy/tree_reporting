@@ -121,6 +121,29 @@ Rules:
 - **A missing job is silent.** `test_cloud_jobs.py` is the only thing that
   notices. Run the data tests after touching the job table.
 
+### Cities built in latitude bands
+
+A city's dedup joins and aggregates every row it has, and past some nine million
+rows that spills more than the largest worker's 15 GB of scratch disk holds
+(Prince George's County, 9.9 million, 2026-12-14; six million fit). Such a city
+names cut latitudes in its manifest, `bands = [38.73, 38.885]`, and
+`tools/sync_bands.py` (run by `sync_cities.py`) writes, from the city's one
+hand-written tree model:
+
+- `{slug}_band{n}.preql`, the model over one band, published to
+  `{code}_tree_info_band{n}_v2.parquet`. It reads 0.005 degrees past each cut
+  and publishes only the trees inside it, so a tree near a cut meets every row
+  it would have met in one build.
+- `{slug}_tree_join.preql`, which reads the bands as one multi-file scan and
+  publishes the city's usual `{code}_tree_info_v2.parquet`. Nothing downstream
+  knows about the bands.
+
+Their jobs are `band{n}-{code}` and `city-{code}` (now the join), on the city's
+one cron; the platform orders bands, join and `derived-{code}` by datasource
+name. The whole-city model is no longer scheduled but stays the source: edit it,
+not a band. Aim for at most four million rows a band. A city gaining bands needs
+each band built once before its join can run. `tests/test_bands.py` holds this.
+
 ## The species feed (`website/publish_species.py`)
 
 Current per-city heat/water observations publish to stable `duckdb/context/`

@@ -211,7 +211,8 @@ def test_city_refresh_entrypoints_are_the_city_models():
         assert entrypoint.startswith(f"raw/{code.lower()}/"), (
             f"city-{code.lower()} does not point at {code}'s own directory"
         )
-        assert entrypoint.endswith("_tree_info.preql")
+        # A city built in latitude bands publishes from their join (test_bands.py).
+        assert entrypoint.endswith(("_tree_info.preql", "_tree_join.preql"))
         text = statements(DATA_DIR / entrypoint)
         assert "into data_source" not in text, (
             f"{entrypoint} merges a source enum into data_source; the city's "

@@ -33,7 +33,7 @@ Outside the one whole file, each output is a region between
 `>>> sync_cities: <name>` and `<<< sync_cities: <name>` comment markers; the
 text around the regions is hand-written and kept.  Then the generators that
 read these registries run in turn (sync_osm_territory, dedup_cells,
-sync_city_derived, sync_app_models), so one command brings every derived
+sync_bands, sync_city_derived, sync_app_models), so one command brings every derived
 file up to date.
 
 **A merge conflict in a generated file is resolved by regenerating it.**
@@ -265,7 +265,17 @@ JOB = {
 
 
 def job(c: City, kind: str) -> str:
-    key, name, entrypoint = (s.format(lc=c.lc, slug=c.slug) for s in JOB[kind])
+    named = tuple(s.format(lc=c.lc, slug=c.slug) for s in JOB[kind])
+    if kind != "city" or not c.bands:
+        return job_entry(c, kind, *named)
+    # A banded city: its bands, then the join that publishes it (sync_bands.py).
+    bands = [(f"band{n}-{c.lc}", f"urban-tree-band{n}-{c.lc}", f"raw/{c.lc}/{c.slug}_band{n}.preql")
+             for n in range(1, len(c.bands) + 2)]
+    return "".join(job_entry(c, kind, *b) for b in bands) \
+        + job_entry(c, kind, *named[:2], f"raw/{c.lc}/{c.slug}_tree_join.preql")
+
+
+def job_entry(c: City, kind: str, key: str, name: str, entrypoint: str) -> str:
     j = c.job(kind)
     out = [comment(j.get("note"), ""),
            f'[[cloud.job]]\nkey = "{key}"\nname = "{name}"\nentrypoint = "{entrypoint}"\noperation = "refresh"\n']
@@ -357,7 +367,7 @@ WHOLE = {
     DATA / "website" / "city_config.json": city_config,
 }
 # Run after this one, in order: each reads what the previous wrote.
-DOWNSTREAM = ("sync_osm_territory.py", "dedup_cells.py", "sync_city_derived.py", "sync_app_models.py")
+DOWNSTREAM = ("sync_osm_territory.py", "sync_bands.py", "dedup_cells.py", "sync_city_derived.py", "sync_app_models.py")
 DOWNSTREAM_WRITE = {"dedup_cells.py": ["--write"]}
 
 

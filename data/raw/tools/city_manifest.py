@@ -34,6 +34,8 @@ Schema (every key is required unless marked optional):
     predicted = true                  # optional; a PREDICTED_{code} partition (bulk imagery)
     predicted_staged_with = "USBOS"   # optional; read predictions from that city's staged
                                       # run file (PREDICTED_STAGED_WITH); needs predicted
+    bands = [38.73, 38.885]           # optional; cut latitudes, south to north: the city
+                                      # is built in bands and joined (tools/sync_bands.py)
     *_note = '''...'''                # optional; written as comments above the entry
                                       # (bounds_note, territory_note,
                                       # municipal_sources_note, dedup_note,
@@ -104,6 +106,10 @@ class City:
     def predicted_staged_with(self) -> str | None:
         return self.data.get("predicted_staged_with")
 
+    @property
+    def bands(self) -> list[float]:
+        return self.data.get("bands", [])
+
     def job(self, kind: str) -> dict[str, Any]:
         return self.data["jobs"][kind]
 
@@ -135,6 +141,9 @@ def validate(city: City) -> None:
     host = city.predicted_staged_with
     if host is not None and (not city.predicted or not re.fullmatch(r"[A-Z]{5}", host) or host == city.code):
         raise ValueError(f"{city.path}: predicted_staged_with names another city and needs predicted = true")
+    if city.bands != sorted(set(city.bands)) or any(
+            not city["bounds"][0] < cut < city["bounds"][1] for cut in city.bands):
+        raise ValueError(f"{city.path}: bands are latitudes inside bounds, south to north")
     for box in city["territory"]:
         if not isinstance(box, str) and len(box) != 4:
             raise ValueError(f"{city.path}: territory box {box!r} is not four numbers")
