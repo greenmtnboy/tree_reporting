@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Feulen publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lufee.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lufee_published_data_updated_through <- greatest(lufee_community_data_updated_through, lufee_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lufee.json (the ACT's INSPIRE
+# units, CC0).
+auto lufee_published_data_updated_through <- greatest(lufee_data_updated_through, lufee_community_data_updated_through, lufee_osm_data_updated_through);
 
-key lufee_source enum<string>['COMMUNITY_LUFEE', 'OSM_LUFEE']; # originating dataset for the row
+key lufee_source enum<string>['ANF_LUFEE', 'COMMUNITY_LUFEE', 'OSM_LUFEE']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lufee_source_label <- concat(lufee_source, '');
 merge lufee_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource feulen_anf_update_time (
+    data_updated_through: lufee_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUFEE');
 
 # Only this city's column, so an approval elsewhere does not mark LUFEE's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lufee_osm_update_time (
     data_updated_through: lufee_osm_data_updated_through
 )
 file `../osm_probe.py`('LUFEE');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource feulen_anf_tree_info extends tree_partition (
+    data_source: lufee_source,
+    species: ?raw_species,
+)
+complete where city = 'LUFEE' and lufee_source = 'ANF_LUFEE'
+file `../anf_tree_info.py#trees`('LUFEE');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUFEE and the
@@ -73,4 +87,5 @@ partial datasource feulen_tree_info extends published_tree_info (
 complete where city = 'LUFEE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufee_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lufee_tree_info_v{data_version}.parquet`
 freshness by lufee_published_data_updated_through
+assert @source_kept(tree_id, lufee_source, 'ANF_LUFEE', 0.75)
 assert @source_kept(tree_id, lufee_source, 'OSM_LUFEE', 0.75);

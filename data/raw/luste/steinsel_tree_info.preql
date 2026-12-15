@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Steinsel publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/luste.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto luste_published_data_updated_through <- greatest(luste_community_data_updated_through, luste_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/luste.json (the ACT's INSPIRE
+# units, CC0).
+auto luste_published_data_updated_through <- greatest(luste_data_updated_through, luste_community_data_updated_through, luste_osm_data_updated_through);
 
-key luste_source enum<string>['COMMUNITY_LUSTE', 'OSM_LUSTE']; # originating dataset for the row
+key luste_source enum<string>['ANF_LUSTE', 'COMMUNITY_LUSTE', 'OSM_LUSTE']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto luste_source_label <- concat(luste_source, '');
 merge luste_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource steinsel_anf_update_time (
+    data_updated_through: luste_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUSTE');
 
 # Only this city's column, so an approval elsewhere does not mark LUSTE's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource luste_osm_update_time (
     data_updated_through: luste_osm_data_updated_through
 )
 file `../osm_probe.py`('LUSTE');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource steinsel_anf_tree_info extends tree_partition (
+    data_source: luste_source,
+    species: ?raw_species,
+)
+complete where city = 'LUSTE' and luste_source = 'ANF_LUSTE'
+file `../anf_tree_info.py#trees`('LUSTE');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUSTE and the
@@ -73,4 +87,5 @@ partial datasource steinsel_tree_info extends published_tree_info (
 complete where city = 'LUSTE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luste_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luste_tree_info_v{data_version}.parquet`
 freshness by luste_published_data_updated_through
+assert @source_kept(tree_id, luste_source, 'ANF_LUSTE', 0.75)
 assert @source_kept(tree_id, luste_source, 'OSM_LUSTE', 0.75);

@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Differdange publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/ludde.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto ludde_published_data_updated_through <- greatest(ludde_community_data_updated_through, ludde_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/ludde.json (the ACT's INSPIRE
+# units, CC0).
+auto ludde_published_data_updated_through <- greatest(ludde_data_updated_through, ludde_community_data_updated_through, ludde_osm_data_updated_through);
 
-key ludde_source enum<string>['COMMUNITY_LUDDE', 'OSM_LUDDE']; # originating dataset for the row
+key ludde_source enum<string>['ANF_LUDDE', 'COMMUNITY_LUDDE', 'OSM_LUDDE']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto ludde_source_label <- concat(ludde_source, '');
 merge ludde_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource differdange_anf_update_time (
+    data_updated_through: ludde_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUDDE');
 
 # Only this city's column, so an approval elsewhere does not mark LUDDE's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource ludde_osm_update_time (
     data_updated_through: ludde_osm_data_updated_through
 )
 file `../osm_probe.py`('LUDDE');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource differdange_anf_tree_info extends tree_partition (
+    data_source: ludde_source,
+    species: ?raw_species,
+)
+complete where city = 'LUDDE' and ludde_source = 'ANF_LUDDE'
+file `../anf_tree_info.py#trees`('LUDDE');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUDDE and the
@@ -73,4 +87,5 @@ partial datasource differdange_tree_info extends published_tree_info (
 complete where city = 'LUDDE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludde_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ludde_tree_info_v{data_version}.parquet`
 freshness by ludde_published_data_updated_through
+assert @source_kept(tree_id, ludde_source, 'ANF_LUDDE', 0.75)
 assert @source_kept(tree_id, ludde_source, 'OSM_LUDDE', 0.75);

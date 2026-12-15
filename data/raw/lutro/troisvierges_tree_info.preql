@@ -2,20 +2,25 @@ import ..tree_common;
 import ..community_tree_info;
 import ..tree_dedup;
 
-# Troisvierges publishes no tree inventory on an open portal that this project
-# reads; it is a city so that the whole of Luxembourg is cities, each drawn by
-# its commune line (boundaries/lutro.json, the ACT's INSPIRE units, CC0).
-# Its partitions are approved community submissions and the staged OSM
-# extract, and the watermark combines those two columns with no municipal
-# term.  Wire the commune's register here when one is published.
-auto lutro_published_data_updated_through <- greatest(lutro_community_data_updated_through, lutro_osm_data_updated_through);
+# Three partitions: the ANF's national tree layers inside the commune
+# (../anf_tree_info.py; shared/anf.py documents them and why they are a
+# municipal partition), approved community submissions and the staged OSM
+# extract.  The commune's line is boundaries/lutro.json (the ACT's INSPIRE
+# units, CC0).
+auto lutro_published_data_updated_through <- greatest(lutro_data_updated_through, lutro_community_data_updated_through, lutro_osm_data_updated_through);
 
-key lutro_source enum<string>['COMMUNITY_LUTRO', 'OSM_LUTRO']; # originating dataset for the row
+key lutro_source enum<string>['ANF_LUTRO', 'COMMUNITY_LUTRO', 'OSM_LUTRO']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto lutro_source_label <- concat(lutro_source, '');
 merge lutro_source_label into source_label;
+
+# When the ANF last published either layer (data.public.lu), national.
+root datasource troisvierges_anf_update_time (
+    data_updated_through: lutro_data_updated_through
+)
+file `../anf_tree_info.py#updated`('LUTRO');
 
 # Only this city's column, so an approval elsewhere does not mark LUTRO's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -30,6 +35,15 @@ root datasource lutro_osm_update_time (
     data_updated_through: lutro_osm_data_updated_through
 )
 file `../osm_probe.py`('LUTRO');
+
+# The ANF's remarkable trees and service trees inside the commune, clipped
+# to its line by the ingest.
+root partial datasource troisvierges_anf_tree_info extends tree_partition (
+    data_source: lutro_source,
+    species: ?raw_species,
+)
+complete where city = 'LUTRO' and lutro_source = 'ANF_LUTRO'
+file `../anf_tree_info.py#trees`('LUTRO');
 
 # Approved community submissions for this city. The shared ingest script emits
 # every city's rows; the `where` clause narrows it to LUTRO and the
@@ -73,4 +87,5 @@ partial datasource troisvierges_tree_info extends published_tree_info (
 complete where city = 'LUTRO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lutro_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lutro_tree_info_v{data_version}.parquet`
 freshness by lutro_published_data_updated_through
+assert @source_kept(tree_id, lutro_source, 'ANF_LUTRO', 0.75)
 assert @source_kept(tree_id, lutro_source, 'OSM_LUTRO', 0.75);

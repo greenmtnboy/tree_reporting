@@ -231,105 +231,196 @@ property <*>.jptyo_data_updated_through datetime; # when Tokyo data is through
 property <*>.jptyo_osm_data_updated_through datetime; # GCS publication time of Tokyo's staged OSM parquet
 property <*>.krsel_data_updated_through datetime; # when Seoul data is through
 property <*>.krsel_osm_data_updated_through datetime; # GCS publication time of Seoul's staged OSM parquet
+property <*>.lubau_data_updated_through datetime; # when Boulaide data is through
 property <*>.lubau_osm_data_updated_through datetime; # GCS publication time of Boulaide's staged OSM parquet
+property <*>.lubch_data_updated_through datetime; # when Bech data is through
 property <*>.lubch_osm_data_updated_through datetime; # GCS publication time of Bech's staged OSM parquet
+property <*>.lubdf_data_updated_through datetime; # when Berdorf data is through
 property <*>.lubdf_osm_data_updated_through datetime; # GCS publication time of Berdorf's staged OSM parquet
+property <*>.lubee_data_updated_through datetime; # when Beaufort data is through
 property <*>.lubee_osm_data_updated_through datetime; # GCS publication time of Beaufort's staged OSM parquet
+property <*>.lubet_data_updated_through datetime; # when Bettembourg data is through
 property <*>.lubet_osm_data_updated_through datetime; # GCS publication time of Bettembourg's staged OSM parquet
+property <*>.lubiw_data_updated_through datetime; # when Biwer data is through
 property <*>.lubiw_osm_data_updated_through datetime; # GCS publication time of Biwer's staged OSM parquet
+property <*>.lubke_data_updated_through datetime; # when Beckerich data is through
 property <*>.lubke_osm_data_updated_through datetime; # GCS publication time of Beckerich's staged OSM parquet
+property <*>.lubre_data_updated_through datetime; # when Bertrange data is through
 property <*>.lubre_osm_data_updated_through datetime; # GCS publication time of Bertrange's staged OSM parquet
+property <*>.lubsn_data_updated_through datetime; # when Bissen data is through
 property <*>.lubsn_osm_data_updated_through datetime; # GCS publication time of Bissen's staged OSM parquet
+property <*>.lubtf_data_updated_through datetime; # when Bettendorf data is through
 property <*>.lubtf_osm_data_updated_through datetime; # GCS publication time of Bettendorf's staged OSM parquet
+property <*>.lubus_data_updated_through datetime; # when Bous-Waldbredimus data is through
 property <*>.lubus_osm_data_updated_through datetime; # GCS publication time of Bous-Waldbredimus's staged OSM parquet
+property <*>.lubuu_data_updated_through datetime; # when Bourscheid data is through
 property <*>.lubuu_osm_data_updated_through datetime; # GCS publication time of Bourscheid's staged OSM parquet
+property <*>.lubzf_data_updated_through datetime; # when Betzdorf data is through
 property <*>.lubzf_osm_data_updated_through datetime; # GCS publication time of Betzdorf's staged OSM parquet
+property <*>.lucel_data_updated_through datetime; # when Clervaux data is through
 property <*>.lucel_osm_data_updated_through datetime; # GCS publication time of Clervaux's staged OSM parquet
+property <*>.lucns_data_updated_through datetime; # when Consdorf data is through
 property <*>.lucns_osm_data_updated_through datetime; # GCS publication time of Consdorf's staged OSM parquet
+property <*>.lucol_data_updated_through datetime; # when Colmar-Berg data is through
 property <*>.lucol_osm_data_updated_through datetime; # GCS publication time of Colmar-Berg's staged OSM parquet
+property <*>.luctn_data_updated_through datetime; # when Contern data is through
 property <*>.luctn_osm_data_updated_through datetime; # GCS publication time of Contern's staged OSM parquet
+property <*>.ludde_data_updated_through datetime; # when Differdange data is through
 property <*>.ludde_osm_data_updated_through datetime; # GCS publication time of Differdange's staged OSM parquet
+property <*>.ludie_data_updated_through datetime; # when Diekirch data is through
 property <*>.ludie_osm_data_updated_through datetime; # GCS publication time of Diekirch's staged OSM parquet
+property <*>.ludip_data_updated_through datetime; # when Dippach data is through
 property <*>.ludip_osm_data_updated_through datetime; # GCS publication time of Dippach's staged OSM parquet
+property <*>.ludlm_data_updated_through datetime; # when Dalheim data is through
 property <*>.ludlm_osm_data_updated_through datetime; # GCS publication time of Dalheim's staged OSM parquet
+property <*>.ludud_data_updated_through datetime; # when Dudelange data is through
 property <*>.ludud_osm_data_updated_through datetime; # GCS publication time of Dudelange's staged OSM parquet
+property <*>.luech_data_updated_through datetime; # when Echternach data is through
 property <*>.luech_osm_data_updated_through datetime; # GCS publication time of Echternach's staged OSM parquet
 property <*>.luede_osm_data_updated_through datetime; # GCS publication time of Erpeldange-sur-Sûre's staged OSM parquet
+property <*>.luess_data_updated_through datetime; # when Esch-sur-Sûre data is through
 property <*>.luess_osm_data_updated_through datetime; # GCS publication time of Esch-sur-Sûre's staged OSM parquet
+property <*>.luett_data_updated_through datetime; # when Ettelbruck data is through
 property <*>.luett_osm_data_updated_through datetime; # GCS publication time of Ettelbruck's staged OSM parquet
+property <*>.luezd_data_updated_through datetime; # when Vallée de l'Ernz data is through
 property <*>.luezd_osm_data_updated_through datetime; # GCS publication time of Vallée de l'Ernz's staged OSM parquet
+property <*>.luezt_data_updated_through datetime; # when Esch-sur-Alzette data is through
 property <*>.luezt_osm_data_updated_through datetime; # GCS publication time of Esch-sur-Alzette's staged OSM parquet
+property <*>.lufee_data_updated_through datetime; # when Feulen data is through
 property <*>.lufee_osm_data_updated_through datetime; # GCS publication time of Feulen's staged OSM parquet
+property <*>.lufls_data_updated_through datetime; # when Larochette data is through
 property <*>.lufls_osm_data_updated_through datetime; # GCS publication time of Larochette's staged OSM parquet
+property <*>.luflw_data_updated_through datetime; # when Flaxweiler data is through
 property <*>.luflw_osm_data_updated_through datetime; # GCS publication time of Flaxweiler's staged OSM parquet
 property <*>.lufrs_osm_data_updated_through datetime; # GCS publication time of Frisange's staged OSM parquet
+property <*>.lufsb_data_updated_through datetime; # when Fischbach data is through
 property <*>.lufsb_osm_data_updated_through datetime; # GCS publication time of Fischbach's staged OSM parquet
+property <*>.lugar_data_updated_through datetime; # when Garnich data is through
 property <*>.lugar_osm_data_updated_through datetime; # GCS publication time of Garnich's staged OSM parquet
+property <*>.lugrb_data_updated_through datetime; # when Groussbus-Wal data is through
 property <*>.lugrb_osm_data_updated_through datetime; # GCS publication time of Groussbus-Wal's staged OSM parquet
+property <*>.lugsd_data_updated_through datetime; # when Goesdorf data is through
 property <*>.lugsd_osm_data_updated_through datetime; # GCS publication time of Goesdorf's staged OSM parquet
+property <*>.lugvc_data_updated_through datetime; # when Grevenmacher data is through
 property <*>.lugvc_osm_data_updated_through datetime; # GCS publication time of Grevenmacher's staged OSM parquet
+property <*>.luhab_data_updated_through datetime; # when Habscht data is through
 property <*>.luhab_osm_data_updated_through datetime; # GCS publication time of Habscht's staged OSM parquet
+property <*>.luhel_data_updated_through datetime; # when Helperknapp data is through
 property <*>.luhel_osm_data_updated_through datetime; # GCS publication time of Helperknapp's staged OSM parquet
+property <*>.luhes_data_updated_through datetime; # when Hesperange data is through
 property <*>.luhes_osm_data_updated_through datetime; # GCS publication time of Hesperange's staged OSM parquet
 property <*>.luhfn_osm_data_updated_through datetime; # GCS publication time of Heffingen's staged OSM parquet
+property <*>.lujeu_data_updated_through datetime; # when Mersch data is through
 property <*>.lujeu_osm_data_updated_through datetime; # GCS publication time of Mersch's staged OSM parquet
+property <*>.lujgg_data_updated_through datetime; # when Junglinster data is through
 property <*>.lujgg_osm_data_updated_through datetime; # GCS publication time of Junglinster's staged OSM parquet
+property <*>.lukay_data_updated_through datetime; # when Kayl data is through
 property <*>.lukay_osm_data_updated_through datetime; # GCS publication time of Kayl's staged OSM parquet
+property <*>.lukhl_data_updated_through datetime; # when Kehlen data is through
 property <*>.lukhl_osm_data_updated_through datetime; # GCS publication time of Kehlen's staged OSM parquet
 property <*>.lukii_osm_data_updated_through datetime; # GCS publication time of Kiischpelt's staged OSM parquet
+property <*>.lukop_data_updated_through datetime; # when Kopstal data is through
 property <*>.lukop_osm_data_updated_through datetime; # GCS publication time of Kopstal's staged OSM parquet
+property <*>.lukrh_data_updated_through datetime; # when Koerich data is through
 property <*>.lukrh_osm_data_updated_through datetime; # GCS publication time of Koerich's staged OSM parquet
+property <*>.lukrj_data_updated_through datetime; # when Käerjeng data is through
 property <*>.lukrj_osm_data_updated_through datetime; # GCS publication time of Käerjeng's staged OSM parquet
+property <*>.luldl_data_updated_through datetime; # when Leudelange data is through
 property <*>.luldl_osm_data_updated_through datetime; # GCS publication time of Leudelange's staged OSM parquet
+property <*>.lulel_data_updated_through datetime; # when Ell data is through
 property <*>.lulel_osm_data_updated_through datetime; # GCS publication time of Ell's staged OSM parquet
 property <*>.lulin_osm_data_updated_through datetime; # GCS publication time of Lintgen's staged OSM parquet
+property <*>.lulng_data_updated_through datetime; # when Lenningen data is through
 property <*>.lulng_osm_data_updated_through datetime; # GCS publication time of Lenningen's staged OSM parquet
+property <*>.lulux_data_updated_through datetime; # when Luxembourg City data is through
 property <*>.lulux_osm_data_updated_through datetime; # GCS publication time of Luxembourg City's staged OSM parquet
+property <*>.lulwr_data_updated_through datetime; # when Lorentzweiler data is through
 property <*>.lulwr_osm_data_updated_through datetime; # GCS publication time of Lorentzweiler's staged OSM parquet
+property <*>.lumbs_data_updated_through datetime; # when Mondorf-les-Bains data is through
 property <*>.lumbs_osm_data_updated_through datetime; # GCS publication time of Mondorf-les-Bains's staged OSM parquet
+property <*>.lumdc_data_updated_through datetime; # when Mondercange data is through
 property <*>.lumdc_osm_data_updated_through datetime; # GCS publication time of Mondercange's staged OSM parquet
+property <*>.lumme_data_updated_through datetime; # when Mamer data is through
 property <*>.lumme_osm_data_updated_through datetime; # GCS publication time of Mamer's staged OSM parquet
+property <*>.lumrt_data_updated_through datetime; # when Mertert data is through
 property <*>.lumrt_osm_data_updated_through datetime; # GCS publication time of Mertert's staged OSM parquet
+property <*>.lumrz_data_updated_through datetime; # when Mertzig data is through
 property <*>.lumrz_osm_data_updated_through datetime; # GCS publication time of Mertzig's staged OSM parquet
+property <*>.lumtn_data_updated_through datetime; # when Manternach data is through
 property <*>.lumtn_osm_data_updated_through datetime; # GCS publication time of Manternach's staged OSM parquet
+property <*>.lunan_data_updated_through datetime; # when Niederanven data is through
 property <*>.lunan_osm_data_updated_through datetime; # GCS publication time of Niederanven's staged OSM parquet
+property <*>.lunou_data_updated_through datetime; # when Nommern data is through
 property <*>.lunou_osm_data_updated_through datetime; # GCS publication time of Nommern's staged OSM parquet
+property <*>.luprh_data_updated_through datetime; # when Parc Hosingen data is through
 property <*>.luprh_osm_data_updated_through datetime; # GCS publication time of Parc Hosingen's staged OSM parquet
+property <*>.luprz_data_updated_through datetime; # when Préizerdaul data is through
 property <*>.luprz_osm_data_updated_through datetime; # GCS publication time of Préizerdaul's staged OSM parquet
 property <*>.luptn_osm_data_updated_through datetime; # GCS publication time of Pétange's staged OSM parquet
+property <*>.luptt_data_updated_through datetime; # when Putscheid data is through
 property <*>.luptt_osm_data_updated_through datetime; # GCS publication time of Putscheid's staged OSM parquet
+property <*>.lurbh_data_updated_through datetime; # when Rambrouch data is through
 property <*>.lurbh_osm_data_updated_through datetime; # GCS publication time of Rambrouch's staged OSM parquet
+property <*>.lurdn_data_updated_through datetime; # when Redange/Attert data is through
 property <*>.lurdn_osm_data_updated_through datetime; # GCS publication time of Redange/Attert's staged OSM parquet
+property <*>.lurei_data_updated_through datetime; # when Reisdorf data is through
 property <*>.lurei_osm_data_updated_through datetime; # GCS publication time of Reisdorf's staged OSM parquet
+property <*>.lurem_data_updated_through datetime; # when Remich data is through
 property <*>.lurem_osm_data_updated_through datetime; # GCS publication time of Remich's staged OSM parquet
 property <*>.lurkm_osm_data_updated_through datetime; # GCS publication time of Reckange-sur-Mess's staged OSM parquet
+property <*>.luroe_data_updated_through datetime; # when Roeser data is through
 property <*>.luroe_osm_data_updated_through datetime; # GCS publication time of Roeser's staged OSM parquet
+property <*>.lursp_data_updated_through datetime; # when Rosport-Mompach data is through
 property <*>.lursp_osm_data_updated_through datetime; # GCS publication time of Rosport-Mompach's staged OSM parquet
+property <*>.lurum_data_updated_through datetime; # when Rumelange data is through
 property <*>.lurum_osm_data_updated_through datetime; # GCS publication time of Rumelange's staged OSM parquet
+property <*>.lusan_data_updated_through datetime; # when Sanem data is through
 property <*>.lusan_osm_data_updated_through datetime; # GCS publication time of Sanem's staged OSM parquet
+property <*>.lusbd_data_updated_through datetime; # when Stadtbredimus data is through
 property <*>.lusbd_osm_data_updated_through datetime; # GCS publication time of Stadtbredimus's staged OSM parquet
+property <*>.lusch_data_updated_through datetime; # when Schengen data is through
 property <*>.lusch_osm_data_updated_through datetime; # GCS publication time of Schengen's staged OSM parquet
+property <*>.luscr_data_updated_through datetime; # when Schieren data is through
 property <*>.luscr_osm_data_updated_through datetime; # GCS publication time of Schieren's staged OSM parquet
+property <*>.lusel_data_updated_through datetime; # when Saeul data is through
 property <*>.lusel_osm_data_updated_through datetime; # GCS publication time of Saeul's staged OSM parquet
+property <*>.lusfg_data_updated_through datetime; # when Schifflange data is through
 property <*>.lusfg_osm_data_updated_through datetime; # GCS publication time of Schifflange's staged OSM parquet
+property <*>.luskk_data_updated_through datetime; # when Steinfort data is through
 property <*>.luskk_osm_data_updated_through datetime; # GCS publication time of Steinfort's staged OSM parquet
+property <*>.lussg_data_updated_through datetime; # when Lac de la Haute-Sûre data is through
 property <*>.lussg_osm_data_updated_through datetime; # GCS publication time of Lac de la Haute-Sûre's staged OSM parquet
+property <*>.luste_data_updated_through datetime; # when Steinsel data is through
 property <*>.luste_osm_data_updated_through datetime; # GCS publication time of Steinsel's staged OSM parquet
+property <*>.lustg_data_updated_through datetime; # when Schuttrange data is through
 property <*>.lustg_osm_data_updated_through datetime; # GCS publication time of Schuttrange's staged OSM parquet
 property <*>.lustn_osm_data_updated_through datetime; # GCS publication time of Strassen's staged OSM parquet
 property <*>.luswl_osm_data_updated_through datetime; # GCS publication time of Sandweiler's staged OSM parquet
+property <*>.lutdl_data_updated_through datetime; # when Tandel data is through
 property <*>.lutdl_osm_data_updated_through datetime; # GCS publication time of Tandel's staged OSM parquet
+property <*>.lutro_data_updated_through datetime; # when Troisvierges data is through
 property <*>.lutro_osm_data_updated_through datetime; # GCS publication time of Troisvierges's staged OSM parquet
+property <*>.luusl_data_updated_through datetime; # when Useldange data is through
 property <*>.luusl_osm_data_updated_through datetime; # GCS publication time of Useldange's staged OSM parquet
+property <*>.luvia_data_updated_through datetime; # when Vianden data is through
 property <*>.luvia_osm_data_updated_through datetime; # GCS publication time of Vianden's staged OSM parquet
+property <*>.luvic_data_updated_through datetime; # when Vichten data is through
 property <*>.luvic_osm_data_updated_through datetime; # GCS publication time of Vichten's staged OSM parquet
+property <*>.luwei_data_updated_through datetime; # when Weiswampach data is through
 property <*>.luwei_osm_data_updated_through datetime; # GCS publication time of Weiswampach's staged OSM parquet
+property <*>.luwet_data_updated_through datetime; # when Weiler-la-Tour data is through
 property <*>.luwet_osm_data_updated_through datetime; # GCS publication time of Weiler-la-Tour's staged OSM parquet
+property <*>.luwil_data_updated_through datetime; # when Wiltz data is through
 property <*>.luwil_osm_data_updated_through datetime; # GCS publication time of Wiltz's staged OSM parquet
+property <*>.luwlb_data_updated_through datetime; # when Waldbillig data is through
 property <*>.luwlb_osm_data_updated_through datetime; # GCS publication time of Waldbillig's staged OSM parquet
+property <*>.luwlf_data_updated_through datetime; # when Walferdange data is through
 property <*>.luwlf_osm_data_updated_through datetime; # GCS publication time of Walferdange's staged OSM parquet
+property <*>.luwlg_data_updated_through datetime; # when Wormeldange data is through
 property <*>.luwlg_osm_data_updated_through datetime; # GCS publication time of Wormeldange's staged OSM parquet
+property <*>.luwng_data_updated_through datetime; # when Wincrange data is through
 property <*>.luwng_osm_data_updated_through datetime; # GCS publication time of Wincrange's staged OSM parquet
+property <*>.luwns_data_updated_through datetime; # when Winseler data is through
 property <*>.luwns_osm_data_updated_through datetime; # GCS publication time of Winseler's staged OSM parquet
 property <*>.nlaac_osm_data_updated_through datetime; # GCS publication time of Alphen-Chaam's staged OSM parquet
 property <*>.nlaah_osm_data_updated_through datetime; # GCS publication time of Aa en Hunze's staged OSM parquet
