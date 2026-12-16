@@ -25,6 +25,7 @@ datasource z11_1032_748 extends world_tile_trees (
     published_data_updated_through: z11_1032_748_inputs_through,
 )
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1032_748_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1032_748_v{data_version}.parquet`
+where tree_id is not null
 freshness by z11_1032_748_inputs_through
 assert @sources_kept(tree_id, 0.75)
 assert @predictions_kept(tree_id, 0.25);

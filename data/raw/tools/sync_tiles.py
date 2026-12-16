@@ -204,6 +204,7 @@ datasource {name} extends world_tile_trees (
     published_data_updated_through: {name}_inputs_through,
 )
 {published(f"tiles/{name}_v{{data_version}}.parquet")}
+where tree_id is not null
 freshness by {name}_inputs_through
 assert @sources_kept(tree_id, 0.75)
 assert @predictions_kept(tree_id, 0.25);

@@ -18,7 +18,6 @@ property tree_id.source_longitude numeric(10,7);
 property tree_id.position_adjustment string; # why a position was moved, or null
 property tree_id.position_shift_m float; # about how far it moved, in metres
 property tree_id.border_duplicate bool; # the {code}_border_duplicate of the two cities that compute one; false once published
-property tree_id.tree_published_through datetime; # the watermark of the city build, or of the staged predictions, a row came from
 
 # A tile or a city file that would lose a quarter of its sources' trees is
 # refused, keeping the published file. Predictions are left out of the count,
@@ -59,6 +58,5 @@ template datasource world_tile_trees (
     border_duplicate: ?border_duplicate,
     height_m: ?height_m,
     height_crown_radius_m: ?height_crown_radius_m,
-    published_data_updated_through: tree_published_through,
 )
 grain (tree_id);
