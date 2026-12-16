@@ -1,0 +1,61 @@
+# Betzdorf's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit betzdorf_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.lubzf_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource lubzf_tile_files (
+    data_updated_through: lubzf_tiles_published_through
+)
+file `../tile_probe.py`('LUBZF:z11_1059_697,z11_1060_697');
+
+root datasource lubzf_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_697_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_697_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key lubzf_z11_1059_697_row string;
+root datasource z11_1059_697 (
+    tree_id: lubzf_z11_1059_697_row,
+)
+grain (lubzf_z11_1059_697_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_697_v{data_version}.parquet`;
+
+key lubzf_z11_1060_697_row string;
+root datasource z11_1060_697 (
+    tree_id: lubzf_z11_1060_697_row,
+)
+grain (lubzf_z11_1060_697_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_697_v{data_version}.parquet`;
+
+partial datasource betzdorf_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    lubzf_published_data_updated_through: lubzf_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'LUBZF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubzf_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lubzf_tree_info_v{data_version}.parquet`
+where city = 'LUBZF'
+freshness by lubzf_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

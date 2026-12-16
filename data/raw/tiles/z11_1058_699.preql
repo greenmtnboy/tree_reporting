@@ -1,0 +1,86 @@
+# World tile z11_1058_699: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1058_699_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1058_699_inputs (
+    data_updated_through: z11_1058_699_inputs_through
+)
+file `../tile_probe.py`('z11_1058_699|LUBET,LUDUD,LUEZT,LUFRS,LUKAY,LUROE,LURUM,LUSAN,LUSFG|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1058_699_lubet_row string;
+root datasource bettembourg_tree_source (
+    tree_id: z11_1058_699_lubet_row,
+)
+grain (z11_1058_699_lubet_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubet_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_ludud_row string;
+root datasource dudelange_tree_source (
+    tree_id: z11_1058_699_ludud_row,
+)
+grain (z11_1058_699_ludud_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludud_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_luezt_row string;
+root datasource esch_sur_alzette_tree_source (
+    tree_id: z11_1058_699_luezt_row,
+)
+grain (z11_1058_699_luezt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luezt_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_lufrs_row string;
+root datasource frisange_tree_source (
+    tree_id: z11_1058_699_lufrs_row,
+)
+grain (z11_1058_699_lufrs_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lufrs_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_lukay_row string;
+root datasource kayl_tree_source (
+    tree_id: z11_1058_699_lukay_row,
+)
+grain (z11_1058_699_lukay_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lukay_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_luroe_row string;
+root datasource roeser_tree_source (
+    tree_id: z11_1058_699_luroe_row,
+)
+grain (z11_1058_699_luroe_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luroe_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_lurum_row string;
+root datasource rumelange_tree_source (
+    tree_id: z11_1058_699_lurum_row,
+)
+grain (z11_1058_699_lurum_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lurum_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_lusan_row string;
+root datasource sanem_tree_source (
+    tree_id: z11_1058_699_lusan_row,
+)
+grain (z11_1058_699_lusan_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusan_tree_source_v{data_version}.parquet`;
+
+key z11_1058_699_lusfg_row string;
+root datasource schifflange_tree_source (
+    tree_id: z11_1058_699_lusfg_row,
+)
+grain (z11_1058_699_lusfg_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lusfg_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1058_699_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1058_699|LUBET,LUDUD,LUEZT,LUFRS,LUKAY,LUROE,LURUM,LUSAN,LUSFG|');
+
+datasource z11_1058_699 extends world_tile_trees (
+    published_data_updated_through: z11_1058_699_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_699_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1058_699_v{data_version}.parquet`
+freshness by z11_1058_699_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

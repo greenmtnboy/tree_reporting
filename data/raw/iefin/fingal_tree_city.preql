@@ -1,0 +1,117 @@
+# Fingal's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit fingal_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.iefin_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource iefin_tile_files (
+    data_updated_through: iefin_tiles_published_through
+)
+file `../tile_probe.py`('IEFIN:z11_987_661,z11_987_662,z11_987_663,z11_988_661,z11_988_662,z11_988_663,z11_989_661,z11_989_662,z11_989_663');
+
+root datasource iefin_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_987_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_987_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_987_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_988_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_988_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_988_663_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_989_661_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_989_662_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_989_663_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key iefin_z11_987_661_row string;
+root datasource z11_987_661 (
+    tree_id: iefin_z11_987_661_row,
+)
+grain (iefin_z11_987_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_987_661_v{data_version}.parquet`;
+
+key iefin_z11_987_662_row string;
+root datasource z11_987_662 (
+    tree_id: iefin_z11_987_662_row,
+)
+grain (iefin_z11_987_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_987_662_v{data_version}.parquet`;
+
+key iefin_z11_987_663_row string;
+root datasource z11_987_663 (
+    tree_id: iefin_z11_987_663_row,
+)
+grain (iefin_z11_987_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_987_663_v{data_version}.parquet`;
+
+key iefin_z11_988_661_row string;
+root datasource z11_988_661 (
+    tree_id: iefin_z11_988_661_row,
+)
+grain (iefin_z11_988_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_988_661_v{data_version}.parquet`;
+
+key iefin_z11_988_662_row string;
+root datasource z11_988_662 (
+    tree_id: iefin_z11_988_662_row,
+)
+grain (iefin_z11_988_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_988_662_v{data_version}.parquet`;
+
+key iefin_z11_988_663_row string;
+root datasource z11_988_663 (
+    tree_id: iefin_z11_988_663_row,
+)
+grain (iefin_z11_988_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_988_663_v{data_version}.parquet`;
+
+key iefin_z11_989_661_row string;
+root datasource z11_989_661 (
+    tree_id: iefin_z11_989_661_row,
+)
+grain (iefin_z11_989_661_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_989_661_v{data_version}.parquet`;
+
+key iefin_z11_989_662_row string;
+root datasource z11_989_662 (
+    tree_id: iefin_z11_989_662_row,
+)
+grain (iefin_z11_989_662_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_989_662_v{data_version}.parquet`;
+
+key iefin_z11_989_663_row string;
+root datasource z11_989_663 (
+    tree_id: iefin_z11_989_663_row,
+)
+grain (iefin_z11_989_663_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_989_663_v{data_version}.parquet`;
+
+partial datasource fingal_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    iefin_published_data_updated_through: iefin_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'IEFIN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/iefin_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/iefin_tree_info_v{data_version}.parquet`
+where city = 'IEFIN'
+freshness by iefin_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

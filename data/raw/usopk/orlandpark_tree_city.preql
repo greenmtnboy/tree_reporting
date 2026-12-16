@@ -1,0 +1,77 @@
+# Orland Park's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit orlandpark_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usopk_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usopk_tile_files (
+    data_updated_through: usopk_tiles_published_through
+)
+file `../tile_probe.py`('USOPK:z11_523_762,z11_523_763,z11_524_762,z11_524_763');
+
+root datasource usopk_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_523_762_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_523_763_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_762_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_763_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usopk_z11_523_762_row string;
+root datasource z11_523_762 (
+    tree_id: usopk_z11_523_762_row,
+)
+grain (usopk_z11_523_762_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_523_762_v{data_version}.parquet`;
+
+key usopk_z11_523_763_row string;
+root datasource z11_523_763 (
+    tree_id: usopk_z11_523_763_row,
+)
+grain (usopk_z11_523_763_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_523_763_v{data_version}.parquet`;
+
+key usopk_z11_524_762_row string;
+root datasource z11_524_762 (
+    tree_id: usopk_z11_524_762_row,
+)
+grain (usopk_z11_524_762_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_762_v{data_version}.parquet`;
+
+key usopk_z11_524_763_row string;
+root datasource z11_524_763 (
+    tree_id: usopk_z11_524_763_row,
+)
+grain (usopk_z11_524_763_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_524_763_v{data_version}.parquet`;
+
+partial datasource orlandpark_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usopk_published_data_updated_through: usopk_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USOPK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usopk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usopk_tree_info_v{data_version}.parquet`
+where city = 'USOPK'
+freshness by usopk_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

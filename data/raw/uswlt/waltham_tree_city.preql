@@ -1,0 +1,61 @@
+# Waltham's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit waltham_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uswlt_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uswlt_tile_files (
+    data_updated_through: uswlt_tiles_published_through
+)
+file `../tile_probe.py`('USWLT:z11_618_756,z11_618_757');
+
+root datasource uswlt_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_756_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_757_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uswlt_z11_618_756_row string;
+root datasource z11_618_756 (
+    tree_id: uswlt_z11_618_756_row,
+)
+grain (uswlt_z11_618_756_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_756_v{data_version}.parquet`;
+
+key uswlt_z11_618_757_row string;
+root datasource z11_618_757 (
+    tree_id: uswlt_z11_618_757_row,
+)
+grain (uswlt_z11_618_757_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_757_v{data_version}.parquet`;
+
+partial datasource waltham_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uswlt_published_data_updated_through: uswlt_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USWLT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswlt_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswlt_tree_info_v{data_version}.parquet`
+where city = 'USWLT'
+freshness by uswlt_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

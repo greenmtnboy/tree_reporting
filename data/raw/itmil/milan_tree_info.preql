@@ -106,12 +106,12 @@ merge merged_longitude into longitude;
 # lost a quarter of the city.  The two `@source_kept` lines are the same guard
 # per bulk source; add one for every municipal or OSM label in the enum
 # (`test_every_city_refuses_a_collapsed_build`).
-partial datasource milan_tree_info extends published_tree_info (
+partial datasource milan_tree_source extends published_tree_info (
     data_source: itmil_source,
-    itmil_published_data_updated_through,
+    published_data_updated_through: itmil_published_data_updated_through,
 )
 complete where city = 'ITMIL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/itmil_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/itmil_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/itmil_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/itmil_tree_source_v{data_version}.parquet`
 freshness by itmil_published_data_updated_through
 assert @source_kept(tree_id, itmil_source, 'MILAN_OPENDATA', 0.75)
 assert @source_kept(tree_id, itmil_source, 'OSM_ITMIL', 0.75);

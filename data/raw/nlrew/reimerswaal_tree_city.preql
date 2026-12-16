@@ -1,0 +1,117 @@
+# Reimerswaal's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit reimerswaal_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlrew_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlrew_tile_files (
+    data_updated_through: nlrew_tiles_published_through
+)
+file `../tile_probe.py`('NLREW:z11_1046_680,z11_1046_681,z11_1046_682,z11_1047_680,z11_1047_681,z11_1047_682,z11_1048_680,z11_1048_681,z11_1048_682');
+
+root datasource nlrew_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_681_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_682_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_681_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_682_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_681_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_682_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlrew_z11_1046_680_row string;
+root datasource z11_1046_680 (
+    tree_id: nlrew_z11_1046_680_row,
+)
+grain (nlrew_z11_1046_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_680_v{data_version}.parquet`;
+
+key nlrew_z11_1046_681_row string;
+root datasource z11_1046_681 (
+    tree_id: nlrew_z11_1046_681_row,
+)
+grain (nlrew_z11_1046_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_681_v{data_version}.parquet`;
+
+key nlrew_z11_1046_682_row string;
+root datasource z11_1046_682 (
+    tree_id: nlrew_z11_1046_682_row,
+)
+grain (nlrew_z11_1046_682_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1046_682_v{data_version}.parquet`;
+
+key nlrew_z11_1047_680_row string;
+root datasource z11_1047_680 (
+    tree_id: nlrew_z11_1047_680_row,
+)
+grain (nlrew_z11_1047_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_680_v{data_version}.parquet`;
+
+key nlrew_z11_1047_681_row string;
+root datasource z11_1047_681 (
+    tree_id: nlrew_z11_1047_681_row,
+)
+grain (nlrew_z11_1047_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_681_v{data_version}.parquet`;
+
+key nlrew_z11_1047_682_row string;
+root datasource z11_1047_682 (
+    tree_id: nlrew_z11_1047_682_row,
+)
+grain (nlrew_z11_1047_682_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_682_v{data_version}.parquet`;
+
+key nlrew_z11_1048_680_row string;
+root datasource z11_1048_680 (
+    tree_id: nlrew_z11_1048_680_row,
+)
+grain (nlrew_z11_1048_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_680_v{data_version}.parquet`;
+
+key nlrew_z11_1048_681_row string;
+root datasource z11_1048_681 (
+    tree_id: nlrew_z11_1048_681_row,
+)
+grain (nlrew_z11_1048_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_681_v{data_version}.parquet`;
+
+key nlrew_z11_1048_682_row string;
+root datasource z11_1048_682 (
+    tree_id: nlrew_z11_1048_682_row,
+)
+grain (nlrew_z11_1048_682_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_682_v{data_version}.parquet`;
+
+partial datasource reimerswaal_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlrew_published_data_updated_through: nlrew_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLREW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrew_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlrew_tree_info_v{data_version}.parquet`
+where city = 'NLREW'
+freshness by nlrew_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

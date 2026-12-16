@@ -88,7 +88,7 @@ def published(tmp_path_factory) -> dict[str, dict]:
     conn.execute("INSTALL spatial; LOAD spatial;")
     scripts = [
         "cambridge_tree_info.py", "mit_tree_info.py", "community_tree_info.py",
-        "satellite_tree_info.py", "predicted_tree_info.py", "uscam_osm_staging.parquet",
+        "satellite_tree_info.py", "uscam_osm_staging.parquet",
     ]
     fixtures = {}
     for script in scripts:
@@ -102,7 +102,7 @@ def published(tmp_path_factory) -> dict[str, dict]:
     executor = Dialects.DUCK_DB.default_executor(
         environment=env, conf=DuckDBConfig(enable_python_datasources=True)
     )
-    sql = executor.update_datasource(env.datasources["cambridge_tree_info"], dry_run=True)
+    sql = executor.update_datasource(env.datasources["cambridge_tree_source"], dry_run=True)
     assert sql is not None
     sql = re.sub(r'^.*?INSERT INTO "[^"]*"\s*', "", sql, count=1, flags=re.S)
     assert sql.lstrip().upper().startswith("WITH"), sql[:200]
@@ -131,17 +131,6 @@ def published(tmp_path_factory) -> dict[str, dict]:
         f"read_parquet('{fixtures['uscam_osm_staging.parquet'].as_posix()}')",
         sql,
     )
-    # The LIDAR height lookup: empty here (test_tree_height.py covers it).
-    sql = re.sub(
-        r"read_parquet\('[^']*usbos_canopy_height\.parquet[^']*'\)",
-        "(SELECT CAST(NULL AS BIGINT) AS canopy_cell, CAST(NULL AS VARCHAR) AS canopy_crown_id, "
-        "CAST(NULL AS DOUBLE) AS canopy_height_m, CAST(NULL AS DOUBLE) AS canopy_crown_radius_m, "
-        "CAST(NULL AS VARCHAR) AS canopy_source WHERE false)",
-        sql,
-    )
-    height_model = (RAW_DIR / "tree_height.preql").read_text(encoding="utf-8")
-    for name, value in re.findall(r"^const (\w+) <- ([-\d.]+);", height_model, re.M):
-        sql = re.sub(rf":{name}\b", value, sql)
     assert "uv_run" not in sql and "storage.googleapis.com" not in sql, sql
     cursor = conn.execute(sql)
     columns = [d[0] for d in cursor.description]

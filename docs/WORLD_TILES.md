@@ -1,0 +1,95 @@
+# Trees settled by world tile
+
+Every tree the map draws is settled in one place: a Web Mercator **z11 tile**
+(four of the map's z12 blocks). A city's own sources are merged by the city;
+everything that is about ground rather than a city (bulk imagery predictions,
+LIDAR heights) is joined to those trees by the tile; and the per-city files
+every consumer reads are rebuilt from the tiles. The published contract does
+not change: `{code}_tree_info_v2` and the four derived files keep their names,
+columns and meaning.
+
+This replaces the per-city prediction partition and the latitude bands that
+the largest predicted counties needed (Prince George's 9.9M trees could not
+merge in one job; a tile holds at most 2.9M, 2026-12-15).
+
+## The flow
+
+```
+source-{code}    city sources (municipal, community, satellite, OSM, notable)
+                 -> tree_dedup -> {code}_tree_source_v2.parquet
+                                       |
+staged predictions, one file a tile ---+--- canopy staging, per survey
+                                       |
+tile-{x}-{y}     the source rows inside the tile, the tile's predictions
+                 not absorbed by a source tree, LIDAR height for every row
+                 -> tiles/z11_{x}_{y}_v2.parquet
+                                       |
+city-{code}      the tiles of the city, `where city = '{code}'`
+                 -> {code}_tree_info_v2.parquet          (the contract)
+                                       |
+derived-{code}   unchanged: predictions, browser, vocab, review
+```
+
+`publish-full`, the world blocks, the homepage and species feeds, the app's
+model and the imagery tools read the per-city files as before.
+
+## The tile
+
+- **The grid.** z11 is the map's z12 blocks two by two, so the blocks job only
+  ever cuts a tile, never joins across one. The tiles are every z11 tile a
+  city's territory touches (2,180 on 2026-12-15, 1,603 of them holding trees);
+  `tools/sync_tiles.py` writes one model and one job for each.
+- **Sources.** A tile reads the source file of every city whose territory
+  touches the tile or its margin, limited to the tile plus `MARGIN` (0.005
+  degrees, some 550 m, far past any dedup cell), and publishes the source rows
+  strictly inside it. Source rows are never merged with each other here: two
+  neighbouring cities' inventories stay two inventories, as the city
+  boundaries already guarantee.
+- **Predictions.** The tile's staged predictions are given the city whose
+  territory holds them (`in_city_territory`, only cities that set
+  `predicted = true`; a detection in no such city is dropped, as before) and
+  are dropped where a source tree shares any of the four staggered dedup cells
+  of that city's `DEDUP_CELL_METRES` with them: `tree_dedup.preql`'s rule for
+  a prediction, which is absorbed by any other tree and lends it nothing. A
+  surviving prediction publishes as a one-row cluster, as it always has
+  (`cluster_id = tree_id`, `merged_sources = data_source`).
+- **Heights.** Every row in the tile, source or prediction, takes the LIDAR
+  crown over its published position from the canopy tables that touch the
+  tile (the snap-grid cell lookup of `shared/tile_build.py`), so a survey
+  covers ground, not a city. Only the cities a survey covers publish the two
+  height columns (`has_heights` in `tools/sync_tiles.py`).
+
+What changes in the values: an inventory tree no longer lists the predictions
+it absorbed in `merged_sources`/`merged_tree_ids`; a prediction is matched
+against the source trees' published (corrected) positions rather than their
+raw ones; and a height is the crown over the published tree, not the best
+crown over any member of its cluster.
+
+## Staging
+
+Bulk predictions are staged one file per tile,
+`staging/z11_{x}_{y}_predicted_staging.parquet` in the jobs' us-east1 bucket
+(`staged_tile_name`), one row group per z13 map tile inside it. A row's `city`
+names the run that predicted it, never who publishes it; the tile decides that
+by territory. A missing file is a tile with no predictions.
+
+`bulk_predict upload` writes them (`imagery_model`): `assemble` records the
+plan tiles the run predicted (`coverage.json`), and `upload` patches each world
+tile the run touches, replacing the published rows on that ground with the
+run's and keeping the rest, so two runs (or two cities' runs) share a tile.
+The masks (`imagery_model/prediction_masks/`) are ground too and apply to every
+tile they cover. Then the tile jobs rebuild on their next tick; a forced run
+of `tile-{x}-{y}` publishes at once.
+
+## Jobs and order
+
+| job | cron | reads | writes |
+|---|---|---|---|
+| `source-{code}` | the city's own | its sources | `{code}_tree_source_v2` |
+| `tile-{x}-{y}` | daily | sources, staged tile, canopy | `tiles/z11_{x}_{y}_v2` |
+| `city-{code}` | daily | its tiles | `{code}_tree_info_v2` |
+| `derived-{code}` | daily | `{code}_tree_info_v2` | the four derived files |
+
+Tiles, cities and derived share one cron, so the platform orders them by the
+datasources they name. A tile is stale when a source, its staged predictions
+or a canopy table it reads moved; a city when one of its tiles did.

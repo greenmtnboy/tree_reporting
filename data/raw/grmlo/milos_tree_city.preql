@@ -1,0 +1,173 @@
+# Milos's published parquet: its trees in the 16 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit milos_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.grmlo_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource grmlo_tile_files (
+    data_updated_through: grmlo_tiles_published_through
+)
+file `../tile_probe.py`('GRMLO:z11_1161_797,z11_1161_798,z11_1161_799,z11_1161_800,z11_1162_797,z11_1162_798,z11_1162_799,z11_1162_800,z11_1163_797,z11_1163_798,z11_1163_799,z11_1163_800,z11_1164_797,z11_1164_798,z11_1164_799,z11_1164_800');
+
+root datasource grmlo_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_797_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_798_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_799_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_800_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_797_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_798_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_799_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_800_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_797_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_798_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_799_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_800_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_797_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_798_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_799_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_800_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key grmlo_z11_1161_797_row string;
+root datasource z11_1161_797 (
+    tree_id: grmlo_z11_1161_797_row,
+)
+grain (grmlo_z11_1161_797_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_797_v{data_version}.parquet`;
+
+key grmlo_z11_1161_798_row string;
+root datasource z11_1161_798 (
+    tree_id: grmlo_z11_1161_798_row,
+)
+grain (grmlo_z11_1161_798_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_798_v{data_version}.parquet`;
+
+key grmlo_z11_1161_799_row string;
+root datasource z11_1161_799 (
+    tree_id: grmlo_z11_1161_799_row,
+)
+grain (grmlo_z11_1161_799_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_799_v{data_version}.parquet`;
+
+key grmlo_z11_1161_800_row string;
+root datasource z11_1161_800 (
+    tree_id: grmlo_z11_1161_800_row,
+)
+grain (grmlo_z11_1161_800_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1161_800_v{data_version}.parquet`;
+
+key grmlo_z11_1162_797_row string;
+root datasource z11_1162_797 (
+    tree_id: grmlo_z11_1162_797_row,
+)
+grain (grmlo_z11_1162_797_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_797_v{data_version}.parquet`;
+
+key grmlo_z11_1162_798_row string;
+root datasource z11_1162_798 (
+    tree_id: grmlo_z11_1162_798_row,
+)
+grain (grmlo_z11_1162_798_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_798_v{data_version}.parquet`;
+
+key grmlo_z11_1162_799_row string;
+root datasource z11_1162_799 (
+    tree_id: grmlo_z11_1162_799_row,
+)
+grain (grmlo_z11_1162_799_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_799_v{data_version}.parquet`;
+
+key grmlo_z11_1162_800_row string;
+root datasource z11_1162_800 (
+    tree_id: grmlo_z11_1162_800_row,
+)
+grain (grmlo_z11_1162_800_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1162_800_v{data_version}.parquet`;
+
+key grmlo_z11_1163_797_row string;
+root datasource z11_1163_797 (
+    tree_id: grmlo_z11_1163_797_row,
+)
+grain (grmlo_z11_1163_797_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_797_v{data_version}.parquet`;
+
+key grmlo_z11_1163_798_row string;
+root datasource z11_1163_798 (
+    tree_id: grmlo_z11_1163_798_row,
+)
+grain (grmlo_z11_1163_798_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_798_v{data_version}.parquet`;
+
+key grmlo_z11_1163_799_row string;
+root datasource z11_1163_799 (
+    tree_id: grmlo_z11_1163_799_row,
+)
+grain (grmlo_z11_1163_799_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_799_v{data_version}.parquet`;
+
+key grmlo_z11_1163_800_row string;
+root datasource z11_1163_800 (
+    tree_id: grmlo_z11_1163_800_row,
+)
+grain (grmlo_z11_1163_800_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1163_800_v{data_version}.parquet`;
+
+key grmlo_z11_1164_797_row string;
+root datasource z11_1164_797 (
+    tree_id: grmlo_z11_1164_797_row,
+)
+grain (grmlo_z11_1164_797_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_797_v{data_version}.parquet`;
+
+key grmlo_z11_1164_798_row string;
+root datasource z11_1164_798 (
+    tree_id: grmlo_z11_1164_798_row,
+)
+grain (grmlo_z11_1164_798_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_798_v{data_version}.parquet`;
+
+key grmlo_z11_1164_799_row string;
+root datasource z11_1164_799 (
+    tree_id: grmlo_z11_1164_799_row,
+)
+grain (grmlo_z11_1164_799_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_799_v{data_version}.parquet`;
+
+key grmlo_z11_1164_800_row string;
+root datasource z11_1164_800 (
+    tree_id: grmlo_z11_1164_800_row,
+)
+grain (grmlo_z11_1164_800_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1164_800_v{data_version}.parquet`;
+
+partial datasource milos_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    grmlo_published_data_updated_through: grmlo_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'GRMLO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/grmlo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/grmlo_tree_info_v{data_version}.parquet`
+where city = 'GRMLO'
+freshness by grmlo_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

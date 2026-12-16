@@ -1,0 +1,141 @@
+# Columbus's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit columbus_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uscol_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uscol_tile_files (
+    data_updated_through: uscol_tiles_published_through
+)
+file `../tile_probe.py`('USCOL:z11_550_774,z11_550_775,z11_550_776,z11_551_774,z11_551_775,z11_551_776,z11_552_774,z11_552_775,z11_552_776,z11_553_774,z11_553_775,z11_553_776');
+
+root datasource uscol_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_550_774_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_550_775_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_550_776_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_551_774_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_551_775_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_551_776_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_552_774_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_552_775_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_552_776_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_774_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_775_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_776_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uscol_z11_550_774_row string;
+root datasource z11_550_774 (
+    tree_id: uscol_z11_550_774_row,
+)
+grain (uscol_z11_550_774_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_550_774_v{data_version}.parquet`;
+
+key uscol_z11_550_775_row string;
+root datasource z11_550_775 (
+    tree_id: uscol_z11_550_775_row,
+)
+grain (uscol_z11_550_775_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_550_775_v{data_version}.parquet`;
+
+key uscol_z11_550_776_row string;
+root datasource z11_550_776 (
+    tree_id: uscol_z11_550_776_row,
+)
+grain (uscol_z11_550_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_550_776_v{data_version}.parquet`;
+
+key uscol_z11_551_774_row string;
+root datasource z11_551_774 (
+    tree_id: uscol_z11_551_774_row,
+)
+grain (uscol_z11_551_774_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_551_774_v{data_version}.parquet`;
+
+key uscol_z11_551_775_row string;
+root datasource z11_551_775 (
+    tree_id: uscol_z11_551_775_row,
+)
+grain (uscol_z11_551_775_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_551_775_v{data_version}.parquet`;
+
+key uscol_z11_551_776_row string;
+root datasource z11_551_776 (
+    tree_id: uscol_z11_551_776_row,
+)
+grain (uscol_z11_551_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_551_776_v{data_version}.parquet`;
+
+key uscol_z11_552_774_row string;
+root datasource z11_552_774 (
+    tree_id: uscol_z11_552_774_row,
+)
+grain (uscol_z11_552_774_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_552_774_v{data_version}.parquet`;
+
+key uscol_z11_552_775_row string;
+root datasource z11_552_775 (
+    tree_id: uscol_z11_552_775_row,
+)
+grain (uscol_z11_552_775_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_552_775_v{data_version}.parquet`;
+
+key uscol_z11_552_776_row string;
+root datasource z11_552_776 (
+    tree_id: uscol_z11_552_776_row,
+)
+grain (uscol_z11_552_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_552_776_v{data_version}.parquet`;
+
+key uscol_z11_553_774_row string;
+root datasource z11_553_774 (
+    tree_id: uscol_z11_553_774_row,
+)
+grain (uscol_z11_553_774_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_774_v{data_version}.parquet`;
+
+key uscol_z11_553_775_row string;
+root datasource z11_553_775 (
+    tree_id: uscol_z11_553_775_row,
+)
+grain (uscol_z11_553_775_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_775_v{data_version}.parquet`;
+
+key uscol_z11_553_776_row string;
+root datasource z11_553_776 (
+    tree_id: uscol_z11_553_776_row,
+)
+grain (uscol_z11_553_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_776_v{data_version}.parquet`;
+
+partial datasource columbus_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uscol_published_data_updated_through: uscol_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USCOL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscol_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscol_tree_info_v{data_version}.parquet`
+where city = 'USCOL'
+freshness by uscol_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

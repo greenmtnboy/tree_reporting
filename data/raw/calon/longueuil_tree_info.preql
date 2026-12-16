@@ -77,12 +77,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource longueuil_tree_info extends published_tree_info (
+partial datasource longueuil_tree_source extends published_tree_info (
     data_source: calon_source,
-    calon_published_data_updated_through,
+    published_data_updated_through: calon_published_data_updated_through,
 )
 complete where city = 'CALON'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/calon_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/calon_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/calon_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/calon_tree_source_v{data_version}.parquet`
 freshness by calon_published_data_updated_through
 assert @source_kept(tree_id, calon_source, 'LONGUEUIL_OPENDATA', 0.75)
 assert @source_kept(tree_id, calon_source, 'OSM_CALON', 0.75);

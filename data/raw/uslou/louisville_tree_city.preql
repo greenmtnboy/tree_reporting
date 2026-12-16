@@ -1,0 +1,141 @@
+# Louisville's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit louisville_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uslou_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uslou_tile_files (
+    data_updated_through: uslou_tiles_published_through
+)
+file `../tile_probe.py`('USLOU:z11_535_787,z11_535_788,z11_535_789,z11_536_787,z11_536_788,z11_536_789,z11_537_787,z11_537_788,z11_537_789,z11_538_787,z11_538_788,z11_538_789');
+
+root datasource uslou_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_535_787_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_535_788_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_535_789_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_536_787_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_536_788_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_536_789_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_537_787_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_537_788_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_537_789_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_538_787_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_538_788_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_538_789_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uslou_z11_535_787_row string;
+root datasource z11_535_787 (
+    tree_id: uslou_z11_535_787_row,
+)
+grain (uslou_z11_535_787_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_535_787_v{data_version}.parquet`;
+
+key uslou_z11_535_788_row string;
+root datasource z11_535_788 (
+    tree_id: uslou_z11_535_788_row,
+)
+grain (uslou_z11_535_788_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_535_788_v{data_version}.parquet`;
+
+key uslou_z11_535_789_row string;
+root datasource z11_535_789 (
+    tree_id: uslou_z11_535_789_row,
+)
+grain (uslou_z11_535_789_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_535_789_v{data_version}.parquet`;
+
+key uslou_z11_536_787_row string;
+root datasource z11_536_787 (
+    tree_id: uslou_z11_536_787_row,
+)
+grain (uslou_z11_536_787_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_536_787_v{data_version}.parquet`;
+
+key uslou_z11_536_788_row string;
+root datasource z11_536_788 (
+    tree_id: uslou_z11_536_788_row,
+)
+grain (uslou_z11_536_788_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_536_788_v{data_version}.parquet`;
+
+key uslou_z11_536_789_row string;
+root datasource z11_536_789 (
+    tree_id: uslou_z11_536_789_row,
+)
+grain (uslou_z11_536_789_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_536_789_v{data_version}.parquet`;
+
+key uslou_z11_537_787_row string;
+root datasource z11_537_787 (
+    tree_id: uslou_z11_537_787_row,
+)
+grain (uslou_z11_537_787_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_537_787_v{data_version}.parquet`;
+
+key uslou_z11_537_788_row string;
+root datasource z11_537_788 (
+    tree_id: uslou_z11_537_788_row,
+)
+grain (uslou_z11_537_788_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_537_788_v{data_version}.parquet`;
+
+key uslou_z11_537_789_row string;
+root datasource z11_537_789 (
+    tree_id: uslou_z11_537_789_row,
+)
+grain (uslou_z11_537_789_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_537_789_v{data_version}.parquet`;
+
+key uslou_z11_538_787_row string;
+root datasource z11_538_787 (
+    tree_id: uslou_z11_538_787_row,
+)
+grain (uslou_z11_538_787_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_538_787_v{data_version}.parquet`;
+
+key uslou_z11_538_788_row string;
+root datasource z11_538_788 (
+    tree_id: uslou_z11_538_788_row,
+)
+grain (uslou_z11_538_788_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_538_788_v{data_version}.parquet`;
+
+key uslou_z11_538_789_row string;
+root datasource z11_538_789 (
+    tree_id: uslou_z11_538_789_row,
+)
+grain (uslou_z11_538_789_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_538_789_v{data_version}.parquet`;
+
+partial datasource louisville_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uslou_published_data_updated_through: uslou_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USLOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslou_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslou_tree_info_v{data_version}.parquet`
+where city = 'USLOU'
+freshness by uslou_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

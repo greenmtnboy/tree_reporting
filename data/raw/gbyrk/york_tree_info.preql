@@ -84,12 +84,12 @@ merge merged_longitude into longitude;
 # lost a quarter of the city.  The two `@source_kept` lines are the same guard
 # per bulk source; add one for every municipal or OSM label in the enum
 # (`test_every_city_refuses_a_collapsed_build`).
-partial datasource york_tree_info extends published_tree_info (
+partial datasource york_tree_source extends published_tree_info (
     data_source: gbyrk_source,
-    gbyrk_published_data_updated_through,
+    published_data_updated_through: gbyrk_published_data_updated_through,
 )
 complete where city = 'GBYRK'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/gbyrk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/gbyrk_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/gbyrk_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/gbyrk_tree_source_v{data_version}.parquet`
 freshness by gbyrk_published_data_updated_through
 assert @source_kept(tree_id, gbyrk_source, 'YORK_OPENDATA', 0.75)
 assert @source_kept(tree_id, gbyrk_source, 'OSM_GBYRK', 0.75);

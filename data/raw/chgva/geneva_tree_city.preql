@@ -1,0 +1,117 @@
+# Geneva's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit geneva_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.chgva_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource chgva_tile_files (
+    data_updated_through: chgva_tiles_published_through
+)
+file `../tile_probe.py`('CHGVA:z11_1057_725,z11_1057_726,z11_1057_727,z11_1058_725,z11_1058_726,z11_1058_727,z11_1059_725,z11_1059_726,z11_1059_727');
+
+root datasource chgva_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_725_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_726_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_727_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_725_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_726_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_727_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_725_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_726_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_727_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key chgva_z11_1057_725_row string;
+root datasource z11_1057_725 (
+    tree_id: chgva_z11_1057_725_row,
+)
+grain (chgva_z11_1057_725_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_725_v{data_version}.parquet`;
+
+key chgva_z11_1057_726_row string;
+root datasource z11_1057_726 (
+    tree_id: chgva_z11_1057_726_row,
+)
+grain (chgva_z11_1057_726_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_726_v{data_version}.parquet`;
+
+key chgva_z11_1057_727_row string;
+root datasource z11_1057_727 (
+    tree_id: chgva_z11_1057_727_row,
+)
+grain (chgva_z11_1057_727_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_727_v{data_version}.parquet`;
+
+key chgva_z11_1058_725_row string;
+root datasource z11_1058_725 (
+    tree_id: chgva_z11_1058_725_row,
+)
+grain (chgva_z11_1058_725_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_725_v{data_version}.parquet`;
+
+key chgva_z11_1058_726_row string;
+root datasource z11_1058_726 (
+    tree_id: chgva_z11_1058_726_row,
+)
+grain (chgva_z11_1058_726_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_726_v{data_version}.parquet`;
+
+key chgva_z11_1058_727_row string;
+root datasource z11_1058_727 (
+    tree_id: chgva_z11_1058_727_row,
+)
+grain (chgva_z11_1058_727_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_727_v{data_version}.parquet`;
+
+key chgva_z11_1059_725_row string;
+root datasource z11_1059_725 (
+    tree_id: chgva_z11_1059_725_row,
+)
+grain (chgva_z11_1059_725_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_725_v{data_version}.parquet`;
+
+key chgva_z11_1059_726_row string;
+root datasource z11_1059_726 (
+    tree_id: chgva_z11_1059_726_row,
+)
+grain (chgva_z11_1059_726_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_726_v{data_version}.parquet`;
+
+key chgva_z11_1059_727_row string;
+root datasource z11_1059_727 (
+    tree_id: chgva_z11_1059_727_row,
+)
+grain (chgva_z11_1059_727_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_727_v{data_version}.parquet`;
+
+partial datasource geneva_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    chgva_published_data_updated_through: chgva_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CHGVA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/chgva_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/chgva_tree_info_v{data_version}.parquet`
+where city = 'CHGVA'
+freshness by chgva_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

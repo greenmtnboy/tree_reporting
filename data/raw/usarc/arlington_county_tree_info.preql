@@ -8,9 +8,9 @@ import ..tree_dedup;
 # city now, its territory the county's real line (boundaries/usarc.json),
 # with community, satellite, predicted and OSM rows beside the inventory.
 
-auto usarc_published_data_updated_through <- greatest(usarc_data_updated_through, usarc_community_data_updated_through, usarc_osm_data_updated_through, usarc_satellite_data_updated_through, usarc_predicted_data_updated_through);
+auto usarc_published_data_updated_through <- greatest(usarc_data_updated_through, usarc_community_data_updated_through, usarc_osm_data_updated_through, usarc_satellite_data_updated_through);
 
-key usarc_source enum<string>['ARLINGTON', 'COMMUNITY_USARC', 'OSM_USARC', 'SATELLITE_USARC', 'PREDICTED_USARC']; # originating dataset for the row
+key usarc_source enum<string>['ARLINGTON', 'COMMUNITY_USARC', 'OSM_USARC', 'SATELLITE_USARC']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -34,13 +34,6 @@ root datasource usarc_satellite_update_time (
     usarc_satellite_data_updated_through: usarc_satellite_data_updated_through
 )
 file `../satellite_update_time.py`;
-
-# Bulk imagery predictions: the publication time of the staged file this town
-# reads, which is the Washington, DC run's (PREDICTED_STAGED_WITH).
-root datasource usarc_predicted_update_time (
-    usarc_predicted_data_updated_through: usarc_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -90,21 +83,6 @@ file `../satellite_tree_info.py`
 where city = 'USARC';
 
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py): the rows of the Washington, DC run that
-# fall inside Arlington County.  The weakest class in the shared merge: any tree another
-# source has absorbs the prediction and takes none of its values.  No
-# `source_kept` guard: a new run at a stricter threshold may rightly shed a
-# quarter of them.
-root partial datasource usarc_predicted_tree_info extends tree_partition (
-    data_source: usarc_source,
-    species: ?raw_species,
-)
-complete where city = 'USARC' and usarc_source = 'PREDICTED_USARC'
-file `../predicted_tree_info.py`
-where city = 'USARC';
-
-
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
 # -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
 # by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
@@ -134,13 +112,13 @@ merge merged_longitude into longitude;
 # lost a quarter of the city.  The two `@source_kept` lines are the same guard
 # for the inventory and OSM (`test_every_city_refuses_a_collapsed_build`);
 # predicted rows carry none.
-partial datasource arlington_county_tree_info extends published_tree_info (
+partial datasource arlington_county_tree_source extends published_tree_info (
     data_source: usarc_source,
     ?species,
-    usarc_published_data_updated_through,
+    published_data_updated_through: usarc_published_data_updated_through,
 )
 complete where city = 'USARC'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usarc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usarc_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usarc_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usarc_tree_source_v{data_version}.parquet`
 freshness by usarc_published_data_updated_through
 assert @source_kept(tree_id, usarc_source, 'ARLINGTON', 0.75)
 assert @source_kept(tree_id, usarc_source, 'OSM_USARC', 0.75);

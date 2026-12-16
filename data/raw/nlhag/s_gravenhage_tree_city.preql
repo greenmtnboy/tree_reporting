@@ -1,0 +1,93 @@
+# The Hague's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit s_gravenhage_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlhag_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlhag_tile_files (
+    data_updated_through: nlhag_tiles_published_through
+)
+file `../tile_probe.py`('NLHAG:z11_1047_675,z11_1047_676,z11_1048_675,z11_1048_676,z11_1049_675,z11_1049_676');
+
+root datasource nlhag_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_675_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_676_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_675_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_676_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1049_675_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1049_676_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlhag_z11_1047_675_row string;
+root datasource z11_1047_675 (
+    tree_id: nlhag_z11_1047_675_row,
+)
+grain (nlhag_z11_1047_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_675_v{data_version}.parquet`;
+
+key nlhag_z11_1047_676_row string;
+root datasource z11_1047_676 (
+    tree_id: nlhag_z11_1047_676_row,
+)
+grain (nlhag_z11_1047_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1047_676_v{data_version}.parquet`;
+
+key nlhag_z11_1048_675_row string;
+root datasource z11_1048_675 (
+    tree_id: nlhag_z11_1048_675_row,
+)
+grain (nlhag_z11_1048_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_675_v{data_version}.parquet`;
+
+key nlhag_z11_1048_676_row string;
+root datasource z11_1048_676 (
+    tree_id: nlhag_z11_1048_676_row,
+)
+grain (nlhag_z11_1048_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1048_676_v{data_version}.parquet`;
+
+key nlhag_z11_1049_675_row string;
+root datasource z11_1049_675 (
+    tree_id: nlhag_z11_1049_675_row,
+)
+grain (nlhag_z11_1049_675_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1049_675_v{data_version}.parquet`;
+
+key nlhag_z11_1049_676_row string;
+root datasource z11_1049_676 (
+    tree_id: nlhag_z11_1049_676_row,
+)
+grain (nlhag_z11_1049_676_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1049_676_v{data_version}.parquet`;
+
+partial datasource s_gravenhage_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlhag_published_data_updated_through: nlhag_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLHAG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhag_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhag_tree_info_v{data_version}.parquet`
+where city = 'NLHAG'
+freshness by nlhag_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

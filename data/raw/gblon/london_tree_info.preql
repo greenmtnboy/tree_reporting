@@ -24,8 +24,6 @@ root datasource gblon_community_update_time (
 file `../community_update_time.py`;
 
 
-
-
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource gblon_osm_update_time (
@@ -66,7 +64,6 @@ file `../community_tree_info.py`
 where city = 'GBLON';
 
 
-
 # --- Cross-source dedup and attribute merge --------------------------------
 #
 # Shared: ../tree_dedup.preql groups the three partitions into one cluster per
@@ -84,13 +81,13 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource london_tree_info extends published_tree_info (
+partial datasource london_tree_source extends published_tree_info (
     data_source: gblon_source,
     ?borough,
-    gblon_published_data_updated_through,
+    published_data_updated_through: gblon_published_data_updated_through,
 )
 complete where city = 'GBLON'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/gblon_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/gblon_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/gblon_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/gblon_tree_source_v{data_version}.parquet`
 freshness by gblon_published_data_updated_through
 assert @source_kept(tree_id, gblon_source, 'LONDON_OPENDATA', 0.75)
 assert @source_kept(tree_id, gblon_source, 'OSM_GBLON', 0.75);

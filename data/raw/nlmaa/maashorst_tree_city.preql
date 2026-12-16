@@ -1,0 +1,77 @@
+# Maashorst's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit maashorst_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlmaa_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlmaa_tile_files (
+    data_updated_through: nlmaa_tiles_published_through
+)
+file `../tile_probe.py`('NLMAA:z11_1055_678,z11_1055_679,z11_1056_678,z11_1056_679');
+
+root datasource nlmaa_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_678_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_678_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_679_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlmaa_z11_1055_678_row string;
+root datasource z11_1055_678 (
+    tree_id: nlmaa_z11_1055_678_row,
+)
+grain (nlmaa_z11_1055_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_678_v{data_version}.parquet`;
+
+key nlmaa_z11_1055_679_row string;
+root datasource z11_1055_679 (
+    tree_id: nlmaa_z11_1055_679_row,
+)
+grain (nlmaa_z11_1055_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1055_679_v{data_version}.parquet`;
+
+key nlmaa_z11_1056_678_row string;
+root datasource z11_1056_678 (
+    tree_id: nlmaa_z11_1056_678_row,
+)
+grain (nlmaa_z11_1056_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_678_v{data_version}.parquet`;
+
+key nlmaa_z11_1056_679_row string;
+root datasource z11_1056_679 (
+    tree_id: nlmaa_z11_1056_679_row,
+)
+grain (nlmaa_z11_1056_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_679_v{data_version}.parquet`;
+
+partial datasource maashorst_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlmaa_published_data_updated_through: nlmaa_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLMAA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmaa_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlmaa_tree_info_v{data_version}.parquet`
+where city = 'NLMAA'
+freshness by nlmaa_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

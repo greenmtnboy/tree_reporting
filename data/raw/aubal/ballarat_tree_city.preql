@@ -1,0 +1,205 @@
+# Ballarat's published parquet: its trees in the 20 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit ballarat_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.aubal_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource aubal_tile_files (
+    data_updated_through: aubal_tiles_published_through
+)
+file `../tile_probe.py`('AUBAL:z11_1840_1252,z11_1840_1253,z11_1840_1254,z11_1840_1255,z11_1840_1256,z11_1841_1252,z11_1841_1253,z11_1841_1254,z11_1841_1255,z11_1841_1256,z11_1842_1252,z11_1842_1253,z11_1842_1254,z11_1842_1255,z11_1842_1256,z11_1843_1252,z11_1843_1253,z11_1843_1254,z11_1843_1255,z11_1843_1256');
+
+root datasource aubal_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1252_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1253_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1254_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1255_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1256_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1252_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1253_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1254_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1255_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1256_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1252_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1253_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1254_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1255_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1256_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1252_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1253_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1254_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1255_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1256_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key aubal_z11_1840_1252_row string;
+root datasource z11_1840_1252 (
+    tree_id: aubal_z11_1840_1252_row,
+)
+grain (aubal_z11_1840_1252_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1252_v{data_version}.parquet`;
+
+key aubal_z11_1840_1253_row string;
+root datasource z11_1840_1253 (
+    tree_id: aubal_z11_1840_1253_row,
+)
+grain (aubal_z11_1840_1253_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1253_v{data_version}.parquet`;
+
+key aubal_z11_1840_1254_row string;
+root datasource z11_1840_1254 (
+    tree_id: aubal_z11_1840_1254_row,
+)
+grain (aubal_z11_1840_1254_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1254_v{data_version}.parquet`;
+
+key aubal_z11_1840_1255_row string;
+root datasource z11_1840_1255 (
+    tree_id: aubal_z11_1840_1255_row,
+)
+grain (aubal_z11_1840_1255_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1255_v{data_version}.parquet`;
+
+key aubal_z11_1840_1256_row string;
+root datasource z11_1840_1256 (
+    tree_id: aubal_z11_1840_1256_row,
+)
+grain (aubal_z11_1840_1256_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1840_1256_v{data_version}.parquet`;
+
+key aubal_z11_1841_1252_row string;
+root datasource z11_1841_1252 (
+    tree_id: aubal_z11_1841_1252_row,
+)
+grain (aubal_z11_1841_1252_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1252_v{data_version}.parquet`;
+
+key aubal_z11_1841_1253_row string;
+root datasource z11_1841_1253 (
+    tree_id: aubal_z11_1841_1253_row,
+)
+grain (aubal_z11_1841_1253_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1253_v{data_version}.parquet`;
+
+key aubal_z11_1841_1254_row string;
+root datasource z11_1841_1254 (
+    tree_id: aubal_z11_1841_1254_row,
+)
+grain (aubal_z11_1841_1254_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1254_v{data_version}.parquet`;
+
+key aubal_z11_1841_1255_row string;
+root datasource z11_1841_1255 (
+    tree_id: aubal_z11_1841_1255_row,
+)
+grain (aubal_z11_1841_1255_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1255_v{data_version}.parquet`;
+
+key aubal_z11_1841_1256_row string;
+root datasource z11_1841_1256 (
+    tree_id: aubal_z11_1841_1256_row,
+)
+grain (aubal_z11_1841_1256_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1841_1256_v{data_version}.parquet`;
+
+key aubal_z11_1842_1252_row string;
+root datasource z11_1842_1252 (
+    tree_id: aubal_z11_1842_1252_row,
+)
+grain (aubal_z11_1842_1252_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1252_v{data_version}.parquet`;
+
+key aubal_z11_1842_1253_row string;
+root datasource z11_1842_1253 (
+    tree_id: aubal_z11_1842_1253_row,
+)
+grain (aubal_z11_1842_1253_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1253_v{data_version}.parquet`;
+
+key aubal_z11_1842_1254_row string;
+root datasource z11_1842_1254 (
+    tree_id: aubal_z11_1842_1254_row,
+)
+grain (aubal_z11_1842_1254_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1254_v{data_version}.parquet`;
+
+key aubal_z11_1842_1255_row string;
+root datasource z11_1842_1255 (
+    tree_id: aubal_z11_1842_1255_row,
+)
+grain (aubal_z11_1842_1255_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1255_v{data_version}.parquet`;
+
+key aubal_z11_1842_1256_row string;
+root datasource z11_1842_1256 (
+    tree_id: aubal_z11_1842_1256_row,
+)
+grain (aubal_z11_1842_1256_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1842_1256_v{data_version}.parquet`;
+
+key aubal_z11_1843_1252_row string;
+root datasource z11_1843_1252 (
+    tree_id: aubal_z11_1843_1252_row,
+)
+grain (aubal_z11_1843_1252_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1252_v{data_version}.parquet`;
+
+key aubal_z11_1843_1253_row string;
+root datasource z11_1843_1253 (
+    tree_id: aubal_z11_1843_1253_row,
+)
+grain (aubal_z11_1843_1253_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1253_v{data_version}.parquet`;
+
+key aubal_z11_1843_1254_row string;
+root datasource z11_1843_1254 (
+    tree_id: aubal_z11_1843_1254_row,
+)
+grain (aubal_z11_1843_1254_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1254_v{data_version}.parquet`;
+
+key aubal_z11_1843_1255_row string;
+root datasource z11_1843_1255 (
+    tree_id: aubal_z11_1843_1255_row,
+)
+grain (aubal_z11_1843_1255_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1255_v{data_version}.parquet`;
+
+key aubal_z11_1843_1256_row string;
+root datasource z11_1843_1256 (
+    tree_id: aubal_z11_1843_1256_row,
+)
+grain (aubal_z11_1843_1256_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1843_1256_v{data_version}.parquet`;
+
+partial datasource ballarat_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    aubal_published_data_updated_through: aubal_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'AUBAL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/aubal_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/aubal_tree_info_v{data_version}.parquet`
+where city = 'AUBAL'
+freshness by aubal_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

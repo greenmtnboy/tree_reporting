@@ -1,0 +1,100 @@
+# World tile z11_1060_696: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1060_696_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1060_696_inputs (
+    data_updated_through: z11_1060_696_inputs_through
+)
+file `../tile_probe.py`('z11_1060_696|LUBCH,LUBDF,LUBEE,LUBIW,LUCNS,LUECH,LUJGG,LUMRT,LUMTN,LURSP,LUWLB|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1060_696_lubch_row string;
+root datasource bech_tree_source (
+    tree_id: z11_1060_696_lubch_row,
+)
+grain (z11_1060_696_lubch_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubch_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lubdf_row string;
+root datasource berdorf_tree_source (
+    tree_id: z11_1060_696_lubdf_row,
+)
+grain (z11_1060_696_lubdf_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubdf_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lubee_row string;
+root datasource beaufort_tree_source (
+    tree_id: z11_1060_696_lubee_row,
+)
+grain (z11_1060_696_lubee_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubee_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lubiw_row string;
+root datasource biwer_tree_source (
+    tree_id: z11_1060_696_lubiw_row,
+)
+grain (z11_1060_696_lubiw_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubiw_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lucns_row string;
+root datasource consdorf_tree_source (
+    tree_id: z11_1060_696_lucns_row,
+)
+grain (z11_1060_696_lucns_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lucns_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_luech_row string;
+root datasource echternach_tree_source (
+    tree_id: z11_1060_696_luech_row,
+)
+grain (z11_1060_696_luech_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luech_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lujgg_row string;
+root datasource junglinster_tree_source (
+    tree_id: z11_1060_696_lujgg_row,
+)
+grain (z11_1060_696_lujgg_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lujgg_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lumrt_row string;
+root datasource mertert_tree_source (
+    tree_id: z11_1060_696_lumrt_row,
+)
+grain (z11_1060_696_lumrt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumrt_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lumtn_row string;
+root datasource manternach_tree_source (
+    tree_id: z11_1060_696_lumtn_row,
+)
+grain (z11_1060_696_lumtn_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumtn_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_lursp_row string;
+root datasource rosport_mompach_tree_source (
+    tree_id: z11_1060_696_lursp_row,
+)
+grain (z11_1060_696_lursp_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lursp_tree_source_v{data_version}.parquet`;
+
+key z11_1060_696_luwlb_row string;
+root datasource waldbillig_tree_source (
+    tree_id: z11_1060_696_luwlb_row,
+)
+grain (z11_1060_696_luwlb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwlb_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1060_696_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1060_696|LUBCH,LUBDF,LUBEE,LUBIW,LUCNS,LUECH,LUJGG,LUMRT,LUMTN,LURSP,LUWLB|');
+
+datasource z11_1060_696 extends world_tile_trees (
+    published_data_updated_through: z11_1060_696_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_696_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1060_696_v{data_version}.parquet`
+freshness by z11_1060_696_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

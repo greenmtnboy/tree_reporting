@@ -80,12 +80,12 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource denver_tree_info extends published_tree_info (
+partial datasource denver_tree_source extends published_tree_info (
     data_source: usden_source,
-    usden_published_data_updated_through,
+    published_data_updated_through: usden_published_data_updated_through,
 )
 complete where city = 'USDEN'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usden_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usden_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usden_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usden_tree_source_v{data_version}.parquet`
 freshness by usden_published_data_updated_through
 assert @source_kept(tree_id, usden_source, 'DENVER_OPENDATA', 0.75)
 assert @source_kept(tree_id, usden_source, 'OSM_USDEN', 0.75);

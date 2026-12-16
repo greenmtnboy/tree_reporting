@@ -1,0 +1,79 @@
+# World tile z11_1050_679: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1050_679_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1050_679_inputs (
+    data_updated_through: z11_1050_679_inputs_through
+)
+file `../tile_probe.py`('z11_1050_679|NLALT,NLBRD,NLDOR,NLDRM,NLETT,NLHDB,NLHOE,NLMOE|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1050_679_nlalt_row string;
+root datasource altena_tree_source (
+    tree_id: z11_1050_679_nlalt_row,
+)
+grain (z11_1050_679_nlalt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlalt_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nlbrd_row string;
+root datasource breda_tree_source (
+    tree_id: z11_1050_679_nlbrd_row,
+)
+grain (z11_1050_679_nlbrd_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrd_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nldor_row string;
+root datasource dordrecht_tree_source (
+    tree_id: z11_1050_679_nldor_row,
+)
+grain (z11_1050_679_nldor_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldor_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nldrm_row string;
+root datasource drimmelen_tree_source (
+    tree_id: z11_1050_679_nldrm_row,
+)
+grain (z11_1050_679_nldrm_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldrm_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nlett_row string;
+root datasource etten_leur_tree_source (
+    tree_id: z11_1050_679_nlett_row,
+)
+grain (z11_1050_679_nlett_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlett_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nlhdb_row string;
+root datasource halderberge_tree_source (
+    tree_id: z11_1050_679_nlhdb_row,
+)
+grain (z11_1050_679_nlhdb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhdb_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nlhoe_row string;
+root datasource hoeksche_waard_tree_source (
+    tree_id: z11_1050_679_nlhoe_row,
+)
+grain (z11_1050_679_nlhoe_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhoe_tree_source_v{data_version}.parquet`;
+
+key z11_1050_679_nlmoe_row string;
+root datasource moerdijk_tree_source (
+    tree_id: z11_1050_679_nlmoe_row,
+)
+grain (z11_1050_679_nlmoe_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmoe_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1050_679_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1050_679|NLALT,NLBRD,NLDOR,NLDRM,NLETT,NLHDB,NLHOE,NLMOE|');
+
+datasource z11_1050_679 extends world_tile_trees (
+    published_data_updated_through: z11_1050_679_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_679_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1050_679_v{data_version}.parquet`
+freshness by z11_1050_679_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

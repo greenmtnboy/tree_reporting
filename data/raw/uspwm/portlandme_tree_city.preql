@@ -1,0 +1,117 @@
+# Portland, ME's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit portlandme_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uspwm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uspwm_tile_files (
+    data_updated_through: uspwm_tiles_published_through
+)
+file `../tile_probe.py`('USPWM:z11_623_746,z11_623_747,z11_623_748,z11_624_746,z11_624_747,z11_624_748,z11_625_746,z11_625_747,z11_625_748');
+
+root datasource uspwm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_623_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_623_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_623_748_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_624_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_624_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_624_748_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_625_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_625_747_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_625_748_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uspwm_z11_623_746_row string;
+root datasource z11_623_746 (
+    tree_id: uspwm_z11_623_746_row,
+)
+grain (uspwm_z11_623_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_623_746_v{data_version}.parquet`;
+
+key uspwm_z11_623_747_row string;
+root datasource z11_623_747 (
+    tree_id: uspwm_z11_623_747_row,
+)
+grain (uspwm_z11_623_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_623_747_v{data_version}.parquet`;
+
+key uspwm_z11_623_748_row string;
+root datasource z11_623_748 (
+    tree_id: uspwm_z11_623_748_row,
+)
+grain (uspwm_z11_623_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_623_748_v{data_version}.parquet`;
+
+key uspwm_z11_624_746_row string;
+root datasource z11_624_746 (
+    tree_id: uspwm_z11_624_746_row,
+)
+grain (uspwm_z11_624_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_624_746_v{data_version}.parquet`;
+
+key uspwm_z11_624_747_row string;
+root datasource z11_624_747 (
+    tree_id: uspwm_z11_624_747_row,
+)
+grain (uspwm_z11_624_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_624_747_v{data_version}.parquet`;
+
+key uspwm_z11_624_748_row string;
+root datasource z11_624_748 (
+    tree_id: uspwm_z11_624_748_row,
+)
+grain (uspwm_z11_624_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_624_748_v{data_version}.parquet`;
+
+key uspwm_z11_625_746_row string;
+root datasource z11_625_746 (
+    tree_id: uspwm_z11_625_746_row,
+)
+grain (uspwm_z11_625_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_625_746_v{data_version}.parquet`;
+
+key uspwm_z11_625_747_row string;
+root datasource z11_625_747 (
+    tree_id: uspwm_z11_625_747_row,
+)
+grain (uspwm_z11_625_747_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_625_747_v{data_version}.parquet`;
+
+key uspwm_z11_625_748_row string;
+root datasource z11_625_748 (
+    tree_id: uspwm_z11_625_748_row,
+)
+grain (uspwm_z11_625_748_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_625_748_v{data_version}.parquet`;
+
+partial datasource portlandme_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uspwm_published_data_updated_through: uspwm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USPWM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspwm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uspwm_tree_info_v{data_version}.parquet`
+where city = 'USPWM'
+freshness by uspwm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

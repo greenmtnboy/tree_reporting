@@ -1,0 +1,77 @@
+# Opmeer's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit opmeer_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlzbq_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlzbq_tile_files (
+    data_updated_through: nlzbq_tiles_published_through
+)
+file `../tile_probe.py`('NLZBQ:z11_1051_669,z11_1051_670,z11_1052_669,z11_1052_670');
+
+root datasource nlzbq_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_670_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlzbq_z11_1051_669_row string;
+root datasource z11_1051_669 (
+    tree_id: nlzbq_z11_1051_669_row,
+)
+grain (nlzbq_z11_1051_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_669_v{data_version}.parquet`;
+
+key nlzbq_z11_1051_670_row string;
+root datasource z11_1051_670 (
+    tree_id: nlzbq_z11_1051_670_row,
+)
+grain (nlzbq_z11_1051_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1051_670_v{data_version}.parquet`;
+
+key nlzbq_z11_1052_669_row string;
+root datasource z11_1052_669 (
+    tree_id: nlzbq_z11_1052_669_row,
+)
+grain (nlzbq_z11_1052_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_669_v{data_version}.parquet`;
+
+key nlzbq_z11_1052_670_row string;
+root datasource z11_1052_670 (
+    tree_id: nlzbq_z11_1052_670_row,
+)
+grain (nlzbq_z11_1052_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_670_v{data_version}.parquet`;
+
+partial datasource opmeer_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlzbq_published_data_updated_through: nlzbq_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLZBQ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzbq_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzbq_tree_info_v{data_version}.parquet`
+where city = 'NLZBQ'
+freshness by nlzbq_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

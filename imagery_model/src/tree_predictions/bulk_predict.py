@@ -1,5 +1,6 @@
-"""Predict a city's NAIP tiles with one run and stage the result for the
-``PREDICTED_{code}`` partition (data/raw/predicted_tree_info.py).
+"""Predict a city's NAIP tiles with one run and stage the result in the world
+tiles, which give each row to the city whose territory holds it as
+``PREDICTED_{code}`` (data/raw/shared/tile_build.py, docs/WORLD_TILES.md).
 
 Three steps, each a subcommand, each writing its own output so a run that
 dies loses at most the tile it was on:
@@ -14,12 +15,12 @@ dies loses at most the tile it was on:
     its polygons, and with ``--fill`` every tile inside is planned, published
     trees or not -- for suburbs with no inventory, whose few OSM points miss
     most streets (``bulk_areas/usbos-metro-circle.geojson``).  The plan keeps
-    the polygon, and the reviewer map draws it.  A tile belongs to the city
-    when its centre is the city's or a town's staged with it
-    (``PREDICTED_STAGED_WITH``: Boston's file holds the towns carved out of
-    its metro, each of which reads its own rows).  ``--skip-plan PLAN``
+    the polygon, and the reviewer map draws it.  A tile is kept when its
+    centre is on the ground of any city that publishes predictions
+    (``PREDICTED_DATA_SOURCES``): a run covers ground, not a city, and
+    Boston's covers the towns carved out of its metro.  ``--skip-plan PLAN``
     (repeatable) leaves out an earlier plan's tiles, so a fill plan over new
-    ground predicts only the gaps and is patched in with ``--patch-onto``.  The grid is full-tile steps on point_predict's half-tile lattice in
+    ground predicts only the gaps; ``upload`` patches it in.  The grid is full-tile steps on point_predict's half-tile lattice in
     the imagery's UTM zone, so each planned tile is exactly the tile
     ``point_predict`` (and the reviewer's "Predict at") would cut there.
 
@@ -69,7 +70,8 @@ dies loses at most the tile it was on:
     a tile seam is seen from both sides; the merge never joins two
     predictions, so this is the only place that can), mints each row's ``pred-``
     id from its model, imagery and position (``prediction_id``) and writes ``<out>/{code}_predicted_staging.parquet`` in the contract
-    the ingest documents.  ``--from-bundles DIR`` assembles reviewer tile
+    the tiles read, and ``<out>/coverage.json``, the plan tiles it predicted:
+    the ground ``upload`` replaces.  ``--from-bundles DIR`` assembles reviewer tile
     bundles instead, for a pilot over tiles already exported.
 
     Each row also gets a ``leaf_habit`` (deciduous, conifer, evergreen or
@@ -80,34 +82,23 @@ dies loses at most the tile it was on:
     the map can still draw the tree's form and season.  Tiles predicted
     before the top-5 candidates were recorded have none and get null.
 
-    ``--patch-onto BASE`` (a parquet path or URL, or ``published`` for the
-    city's current staged file) makes this run a patch: BASE's rows inside
-    any tile this run predicted are replaced by this run's, every other BASE
-    row is kept as it is (ids included), and a detection either side of the
-    patch edge within ``--seam-radius-m`` of one from the other side loses
-    to the higher score.  So a newer model, or a new area, is patched into
-    the published file one region at a time.  The base is copied to
-    ``<out>/patch-base.parquet`` first, for rollback, and the counts go to
-    ``<out>/patch.json``.
-
 Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
     Ground the imagery no longer shows -- a construction site cleared since
     the flight, a building that went up -- is masked: every staged file
-    ``assemble`` writes, patched or not, drops the rows inside a mask polygon
-    for its city (``properties.city``; omit it for every city), and the counts
-    go to ``<out>/mask.json``.  So a rerun or a new model never brings them
-    back.  ``mask --city CODE --out DIR`` applies the masks to the published
-    staged file as it is (``--staged`` for another), for a mask added after
-    the city was published; ``upload --out DIR --city CODE`` then stages it.
+    ``assemble`` and ``upload`` write drops the rows inside a mask polygon,
+    whichever run they came from, and the counts go to ``mask.json``.  So a
+    rerun or a new model never brings them back.  ``mask --staged URL --city
+    CODE --out DIR`` applies the masks to one file as it is, for a mask added
+    after a tile was published.
 
 ``remint``
-    Rewrites a staged file (``--staged``, default the published one) with
+    Rewrites a staged file (``--staged``) with
     every id minted from its row in the current format, nothing else changed
     but the masks applied; ``upload`` then stages it.  For moving a city off
     the old hashed ids without predicting again.
 
 ``retile``
-    Rewrites a staged file (``--staged``, default the published one) with one
+    Rewrites a staged file (``--staged``) with one
     row group per map tile (``TILE_ZOOM``), the same rows and ids.  Every step
     here writes that layout; this is for a file that was staged before it, or
     put together by hand.  ``upload`` then stages it.
@@ -129,9 +120,13 @@ Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
     run and cohort metadata, the chip normalization -- about 350 MB.
 
 ``upload``
-    Replaces the city's staged parquet in the jobs' us-east1 bucket, which
-    is what makes the city's next refresh publish the rows -- and retires
-    every prediction id of the run before.  So it first asks the local
+    Stages the run into the world tiles it touches, in the jobs' us-east1
+    bucket: each tile keeps its published rows except on the ground this run
+    covered (``coverage.json``), where the run's rows replace them and a
+    detection either side of the edge within the seam radius of one from the
+    other side loses to the higher score (``patch_onto``).  That is what makes
+    the tiles' next refresh publish the rows -- and retires the prediction ids
+    it replaces.  So it first asks the local
     reviewer to freeze the predictions people have checked in on or reported
     (``POST /api/satellite/freeze-confirmed``, reviewer/frozenPredictions.ts),
     and refuses to upload when the reviewer cannot be reached.  Start it with
@@ -185,7 +180,7 @@ from tree_predictions.point_predict import (
     block_tiles,
     city_boxes,
     family_ground,
-    staged_family,
+    predicted_cities,
 )
 
 ID_PREFIX = "pred-"
@@ -197,7 +192,11 @@ STAGED_COLUMNS = (
 )
 ENRICHMENT_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tree_enrichment_v2.parquet"
 # The jobs' us-east1 bucket; data/raw/shared/ingest.py (staging_url) reads the same place.
-PUBLISHED_STAGING_URL = "https://storage.googleapis.com/trilogy_job_data_us_east1/duckdb/staging/{code}_predicted_staging.parquet"
+# Predictions are staged by world tile (data/raw/shared/tile_build.py,
+# docs/WORLD_TILES.md): one file per Web Mercator z11 tile, which the tile's
+# job reads and gives to the city whose territory holds each row.
+TILE_STAGING_URL = "https://storage.googleapis.com/trilogy_job_data_us_east1/duckdb/staging/{tile}_predicted_staging.parquet"
+WORLD_TILE_ZOOM = 11
 DECIDUOUS, CONIFER, EVERGREEN = "deciduous", "conifer", "evergreen"
 
 
@@ -644,9 +643,9 @@ def conform_staged(table):
 # ---------------------------------------------------------------------------
 
 # A staged file holds one row group per Web Mercator tile at this zoom, about
-# 4 km across in the US: at most ~200,000 trees, under 10 MB.  Every city that
-# reads a metro's file fetches only the row groups whose coordinates reach it
-# (data/raw/predicted_tree_info.py, may_reach), so the groups have to be ground.
+# 4 km across in the US: at most ~200,000 trees, under 10 MB.  A world tile
+# (z11) holds sixteen of them; a reader that wants part of one fetches only
+# the row groups that reach it, so the groups have to be ground.
 TILE_ZOOM = 13
 # retile reads this many rows into memory at a time.
 RETILE_BUCKET_ROWS = 2_000_000
@@ -795,20 +794,18 @@ def patch_onto(base, new_rows: list[dict[str, Any]], covered: set[tuple[int, int
 MASKS_DIR = Path(__file__).resolve().parents[2] / "prediction_masks"
 
 
-def load_masks(city: str, directory: Path | str | None = MASKS_DIR) -> list[dict[str, Any]]:
-    """The mask features under *directory* for *city*'s staged file (the city,
-    or a town staged with it): ``{"id", "polygons", "bbox"}`` each."""
+def load_masks(directory: Path | str | None = MASKS_DIR) -> list[dict[str, Any]]:
+    """The mask features under *directory*: ``{"id", "polygons", "bbox"}``
+    each. A mask is ground, so it applies to every staged tile it covers; its
+    ``city`` property only says where it was drawn."""
     if directory is None or str(directory) == "none":
         return []
-    family = staged_family(city)
     masks = []
     for path in sorted(Path(directory).glob("*.geojson")):
         data = json.loads(path.read_text(encoding="utf-8"))
         features = data["features"] if data.get("type") == "FeatureCollection" else [data]
         for n, feature in enumerate(features):
             props = feature.get("properties") or {}
-            if props.get("city") and str(props["city"]).upper() not in family:
-                continue
             polygons = boundary_polygons(feature)
             points = [p for polygon in polygons for ring in polygon for p in ring]
             lons, lats = [p[0] for p in points], [p[1] for p in points]
@@ -989,7 +986,7 @@ def plan(args: argparse.Namespace) -> int:
         candidates = {(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)}
     else:
         candidates = dilate(marked, args.rings)
-    ours = family_ground(staged_family(city), envelopes, territory)
+    ours = family_ground(predicted_cities(), envelopes, territory)
     skipped = skip_tiles(args.skip_plan or [], epsg, tile_m)
     tiles = []
     for index in sorted(candidates - skipped):
@@ -1321,7 +1318,7 @@ def assemble(args: argparse.Namespace) -> int:
         for path in sorted((out / "tiles").glob("*.json")):
             record = json.loads(path.read_text(encoding="utf-8"))
             if record.get("status") == "ok":
-                # The plan tile the record is, from its name (tile_path), for --patch-onto.
+                # The plan tile the record is, from its name (tile_path): the ground upload replaces.
                 i, _, j = path.stem.partition("_")
                 bundles.append({**record, "_tile_index": (int(i), int(j)) if j else None})
     city = (args.city or (bundles[0]["city"] if bundles else "")).upper()
@@ -1335,9 +1332,9 @@ def assemble(args: argparse.Namespace) -> int:
         r for b in bundles if str(b["city"]).upper() == city for r in rows_from_bundle(b)
         if r["score"] >= args.threshold
     ]
-    # The towns staged with this city (PREDICTED_STAGED_WITH) keep their rows
-    # here too; each town's ingest takes the ones inside its own boundary.
-    ours = family_ground(staged_family(city), envelopes, territory)
+    # A run covers ground: rows on any predicting city stay (Boston's covers its
+    # towns), and each world tile gives every row to the city that holds it.
+    ours = family_ground(predicted_cities(), envelopes, territory)
     rows = [r for r in rows if ours(r["latitude"], r["longitude"])]
     kept = drop_seam_duplicates(rows, args.seam_radius_m)
     if args.habits != "none" and any(row["_candidates"] for row in kept):
@@ -1351,32 +1348,18 @@ def assemble(args: argparse.Namespace) -> int:
     print(f"{city}: {len(bundles)} tiles, {len(rows)} detections >= {args.threshold}, "
           f"{len(rows) - len(kept)} seam duplicates dropped, {len(kept)} rows; leaf habit "
           + ", ".join(f"{k} {v}" for k, v in sorted(habits.items())), file=sys.stderr)
-    masks = load_masks(city, args.masks)
-    if not args.patch_onto:
-        write_masked(staged_table(kept), target, masks, out)
-        print(f"-> {target}", file=sys.stderr)
-        return 0
-
-    if args.from_bundles:
-        raise SystemExit("--patch-onto needs this run's plan.json; it cannot patch from --from-bundles")
-    manifest = json.loads((out / "plan.json").read_text(encoding="utf-8"))
-    covered = {b["_tile_index"] for b in bundles if str(b["city"]).upper() == city}
-    if None in covered:
-        raise SystemExit(f"a tile record under {out / 'tiles'} is not named i_j; cannot tell which tile it covers")
-    base_path = out / "patch-base.parquet"
-    source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.patch_onto == "published" else args.patch_onto
-    fetch_base(source, base_path)
-    table, stats = patch_onto(pq.read_table(base_path), kept, covered, int(manifest["epsg"]),
-                              float(manifest["tileM"]), args.seam_radius_m)
-    rows = write_masked(table, target, masks, out)
-    (out / "patch.json").write_text(json.dumps({
-        "base": source, "run": manifest["run"], "threshold": args.threshold,
-        "tiles": len(covered), **stats, "masked": stats["rows"] - rows, "rows": rows,
-    }, indent=1) + "\n", encoding="utf-8")
-    print(f"patched onto {source} ({stats['base']} rows): {stats['replaced']} replaced in "
-          f"{len(covered)} tiles, {stats['edgeBaseDropped']} base and {stats['newDroppedAtEdge']} new "
-          f"dropped at the patch edge, {stats['new']} added, {stats['rows'] - rows} masked -> {rows} rows "
-          f"-> {target} (base kept at {base_path})", file=sys.stderr)
+    masks = load_masks(args.masks)
+    write_masked(staged_table(kept), target, masks, out)
+    if not args.from_bundles:
+        # The ground this run covered: upload replaces the published rows
+        # there, and keeps every other row of the tiles it touches.
+        covered = sorted({b["_tile_index"] for b in bundles if str(b["city"]).upper() == city} - {None})
+        manifest = json.loads((out / "plan.json").read_text(encoding="utf-8"))
+        (out / "coverage.json").write_text(json.dumps({
+            "epsg": int(manifest["epsg"]), "tileM": float(manifest["tileM"]), "seamRadiusM": args.seam_radius_m,
+            "tiles": covered,
+        }) + "\n", encoding="utf-8")
+    print(f"-> {target}", file=sys.stderr)
     return 0
 
 
@@ -1401,7 +1384,7 @@ def retile(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     city = args.city.upper()
-    source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.staged == "published" else args.staged
+    source = args.staged
     base_path = out / "retile-base.parquet"
     fetch_base(source, base_path)
     target = out / f"{city.lower()}_predicted_staging.parquet"
@@ -1416,10 +1399,10 @@ def restage(args: argparse.Namespace, *, require_masks: bool, base_name: str) ->
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     city = args.city.upper()
-    masks = load_masks(city, args.masks)
+    masks = load_masks(args.masks)
     if require_masks and not masks:
-        raise SystemExit(f"no masks for {city} under {args.masks}")
-    source = PUBLISHED_STAGING_URL.format(code=city.lower()) if args.staged == "published" else args.staged
+        raise SystemExit(f"no masks under {args.masks}")
+    source = args.staged
     base_path = out / base_name
     fetch_base(source, base_path)
     base = conform_staged(pq.read_table(base_path))
@@ -1587,13 +1570,117 @@ def freeze_confirmed(reviewer: str) -> dict[str, Any]:
         return json.load(response)
 
 
+def world_tiles(latitudes, longitudes):
+    """The z11 world tile of each position, as names `z11_{x}_{y}`."""
+    import numpy as np
+
+    n = 1 << WORLD_TILE_ZOOM
+    lat = np.radians(np.clip(np.asarray(latitudes, dtype=float), -_MERCATOR_MAX_LAT, _MERCATOR_MAX_LAT))
+    x = np.clip(np.floor((np.asarray(longitudes, dtype=float) + 180.0) / 360.0 * n), 0, n - 1).astype(np.int64)
+    y = np.clip(np.floor((1.0 - np.arcsinh(np.tan(lat)) / np.pi) / 2.0 * n), 0, n - 1).astype(np.int64)
+    return np.char.add(np.char.add(np.char.add("z11_", x.astype(str)), "_"), y.astype(str))
+
+
+def run_coverage(out: Path) -> dict[str, Any]:
+    """What assemble recorded of the ground this run covered (coverage.json):
+    the plan tiles it predicted, in the plan's grid."""
+    path = out / "coverage.json"
+    if not path.exists():
+        raise SystemExit(f"no {path}: assemble this run again (it records the ground upload replaces)")
+    coverage = json.loads(path.read_text(encoding="utf-8"))
+    coverage["tiles"] = {tuple(t) for t in coverage["tiles"]}
+    return coverage
+
+
+def covered_world_tiles(covered: set[tuple[int, int]], epsg: int, tile_m: float) -> set[str]:
+    """Every world tile a corner of a covered plan tile falls in."""
+    import numpy as np
+    from pyproj import Transformer
+
+    if not covered:
+        return set()
+    back = Transformer.from_crs(f"EPSG:{epsg}", "EPSG:4326", always_xy=True)
+    i = np.array([t[0] for t in covered], dtype=float)
+    j = np.array([t[1] for t in covered], dtype=float)
+    names: set[str] = set()
+    for di in (0, 1):
+        for dj in (0, 1):
+            lon, lat = back.transform((i + di) * tile_m, (j + dj) * tile_m)
+            names.update(world_tiles(lat, lon).tolist())
+    return names
+
+
+def in_coverage(table, covered: set[tuple[int, int]], epsg: int, tile_m: float):
+    """A mask of *table*'s rows inside the covered plan tiles."""
+    import numpy as np
+    from pyproj import Transformer
+
+    forward = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True)
+    xs, ys = forward.transform(table.column("longitude").to_numpy(), table.column("latitude").to_numpy())
+    codes = tile_codes(np.floor(np.asarray(xs) / tile_m), np.floor(np.asarray(ys) / tile_m))
+    return np.isin(codes, tile_codes(*zip(*covered)) if covered else np.array([], dtype=np.int64))
+
+
+def published_tile(name: str, work: Path):
+    """The tile's published staged rows, or an empty table."""
+    import pyarrow.parquet as pq
+
+    path = work / f"{name}.base.parquet"
+    try:
+        fetch_base(TILE_STAGING_URL.format(tile=name), path)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return staged_table([])
+        raise
+    return conform_staged(pq.read_table(path))
+
+
+def stage_world_tiles(staged, coverage: dict[str, Any], masks: list[dict[str, Any]], work: Path,
+                      base=published_tile) -> dict[str, dict[str, int]]:
+    """Write the run *staged* into the world tiles it touches, under *work*: each
+    tile is its published rows with those on the run's covered ground replaced
+    by the run's (patch_onto, which also settles the seam), masked. Returns the
+    counts by tile."""
+    import numpy as np
+    import pyarrow as pa
+
+    covered, epsg, tile_m = coverage["tiles"], int(coverage["epsg"]), float(coverage["tileM"])
+    staged = conform_staged(staged)
+    # Only the run's own rows: an older run's rows patched into the file
+    # stay wherever the published tile already has them.
+    run = staged.filter(pa.array(in_coverage(staged, covered, epsg, tile_m)))
+    names = world_tiles(run.column("latitude").to_numpy(), run.column("longitude").to_numpy())
+    touched = set(names.tolist()) | covered_world_tiles(covered, epsg, tile_m)
+    work.mkdir(parents=True, exist_ok=True)
+    counts: dict[str, dict[str, int]] = {}
+    for name in sorted(touched):
+        new_rows = run.filter(pa.array(names == name)).to_pylist()
+        for row in new_rows:
+            row["_tile"] = "__run__"
+        published = base(name, work)
+        table, stats = patch_onto(published, new_rows, covered, epsg, tile_m, float(coverage.get("seamRadiusM", 2.0)))
+        rows = write_masked(table, work / f"{name}_predicted_staging.parquet", masks, work)
+        counts[name] = {"published": stats["base"], "replaced": stats["replaced"], "new": stats["new"], "rows": rows}
+    return counts
+
+
 def upload(args: argparse.Namespace) -> int:
+    import pyarrow.parquet as pq
+
     out = Path(args.out)
     city = args.city or json.loads((out / "plan.json").read_text(encoding="utf-8"))["city"]
     staged = out / f"{city.lower()}_predicted_staging.parquet"
     if not staged.exists():
         print(f"no {staged}; run assemble first", file=sys.stderr)
         return 1
+    coverage = run_coverage(out)
+    work = out / "world-tiles"
+    counts = stage_world_tiles(pq.read_table(staged), coverage, load_masks(args.masks), work)
+    (out / "world-tiles.json").write_text(json.dumps(counts, indent=1) + "\n", encoding="utf-8")
+    print(f"{city}: {sum(c['new'] for c in counts.values()):,} run rows into {len(counts)} world tiles, "
+          f"{sum(c['replaced'] for c in counts.values()):,} published rows replaced -> {work}", file=sys.stderr)
+    if args.dry_run:
+        return 0
     if args.no_freeze:
         print("WARNING: not freezing confirmed predictions; check-ins on this city's "
               "predicted trees lose their tree when the new file is read", file=sys.stderr)
@@ -1610,7 +1697,8 @@ def upload(args: argparse.Namespace) -> int:
               f"{result.get('alreadyFrozen', 0)} frozen before", file=sys.stderr)
         for skipped in result.get("skipped", []):
             print(f"WARNING: not frozen: {skipped.get('predictedTreeId')}: {skipped.get('reason')}", file=sys.stderr)
-    _gcloud("cp", str(staged), f"{args.staging.rstrip('/')}/{staged.name}")
+    files = [str(work / f"{name}_predicted_staging.parquet") for name in sorted(counts)]
+    _gcloud("cp", *files, f"{args.staging.rstrip('/')}/")
     return 0
 
 
@@ -1669,9 +1757,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--habit-share", type=float, default=DEFAULT_HABIT_SHARE,
                    help="call a leaf habit when it holds at least this share of the top species "
                         "candidates' probability")
-    p.add_argument("--patch-onto", default=None, metavar="BASE",
-                   help="replace only BASE's rows inside this run's predicted tiles: a parquet path, a URL, "
-                        "or 'published' for the city's current staged file")
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR",
                    help="drop rows inside the mask polygons under DIR ('none' for no masks; "
                         "default: imagery_model/prediction_masks)")
@@ -1679,21 +1764,21 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("mask", help="apply the masks to a staged file as it is (a mask added after publishing)")
     p.add_argument("--out", required=True)
     p.add_argument("--city", required=True)
-    p.add_argument("--staged", default="published", metavar="BASE",
-                   help="the staged parquet to mask: a path, a URL, or 'published' (default)")
+    p.add_argument("--staged", required=True, metavar="BASE",
+                   help="the staged parquet to mask: a path or a URL (a published tile's, to re-mask it)")
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
     p = sub.add_parser("retile", help="rewrite a staged file with one row group per map tile")
     p.add_argument("--city", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--staged", default="published", metavar="PARQUET",
-                   help="the staged file: a path, a URL, or 'published' (default)")
+    p.add_argument("--staged", required=True, metavar="PARQUET",
+                   help="the staged file: a path or a URL")
 
     p = sub.add_parser("remint", help="rewrite a staged file with every id in the current format")
     p.add_argument("--out", required=True)
     p.add_argument("--city", required=True)
-    p.add_argument("--staged", default="published", metavar="BASE",
-                   help="the staged parquet to rewrite: a path, a URL, or 'published' (default)")
+    p.add_argument("--staged", required=True, metavar="BASE",
+                   help="the staged parquet to rewrite: a path or a URL")
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
     p = sub.add_parser("overview", help="write overview.json for the reviewer's map")
@@ -1709,12 +1794,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--run", required=True)
     p.add_argument("--remote", default=DEFAULT_REMOTE)
 
-    p = sub.add_parser("upload", help="freeze confirmed predictions, then replace the city's staged parquet")
+    p = sub.add_parser("upload", help="freeze confirmed predictions, then stage the run into its world tiles")
     p.add_argument("--out", required=True)
     p.add_argument("--city", default=None, help="default: the plan's city")
     p.add_argument("--staging", default=DEFAULT_STAGING)
     p.add_argument("--reviewer", default=DEFAULT_REVIEWER, help=f"the local reviewer (default {DEFAULT_REVIEWER})")
     p.add_argument("--no-freeze", action="store_true", help="upload without freezing confirmed predictions")
+    p.add_argument("--dry-run", action="store_true", help="write the tile files under <out>/world-tiles and stop")
+    p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
     args = parser.parse_args(argv)
     return {

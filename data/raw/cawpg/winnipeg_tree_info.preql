@@ -74,12 +74,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource winnipeg_tree_info extends published_tree_info (
+partial datasource winnipeg_tree_source extends published_tree_info (
     data_source: cawpg_source,
-    cawpg_published_data_updated_through,
+    published_data_updated_through: cawpg_published_data_updated_through,
 )
 complete where city = 'CAWPG'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cawpg_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cawpg_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cawpg_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cawpg_tree_source_v{data_version}.parquet`
 freshness by cawpg_published_data_updated_through
 assert @source_kept(tree_id, cawpg_source, 'WINNIPEG_OPENDATA', 0.75)
 assert @source_kept(tree_id, cawpg_source, 'OSM_CAWPG', 0.75);

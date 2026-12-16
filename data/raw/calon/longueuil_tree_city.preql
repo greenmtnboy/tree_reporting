@@ -1,0 +1,117 @@
+# Longueuil's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit longueuil_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.calon_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource calon_tile_files (
+    data_updated_through: calon_tiles_published_through
+)
+file `../tile_probe.py`('CALON:z11_605_731,z11_605_732,z11_605_733,z11_606_731,z11_606_732,z11_606_733,z11_607_731,z11_607_732,z11_607_733');
+
+root datasource calon_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_733_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_733_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_607_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_607_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_607_733_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key calon_z11_605_731_row string;
+root datasource z11_605_731 (
+    tree_id: calon_z11_605_731_row,
+)
+grain (calon_z11_605_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_731_v{data_version}.parquet`;
+
+key calon_z11_605_732_row string;
+root datasource z11_605_732 (
+    tree_id: calon_z11_605_732_row,
+)
+grain (calon_z11_605_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_732_v{data_version}.parquet`;
+
+key calon_z11_605_733_row string;
+root datasource z11_605_733 (
+    tree_id: calon_z11_605_733_row,
+)
+grain (calon_z11_605_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_605_733_v{data_version}.parquet`;
+
+key calon_z11_606_731_row string;
+root datasource z11_606_731 (
+    tree_id: calon_z11_606_731_row,
+)
+grain (calon_z11_606_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_731_v{data_version}.parquet`;
+
+key calon_z11_606_732_row string;
+root datasource z11_606_732 (
+    tree_id: calon_z11_606_732_row,
+)
+grain (calon_z11_606_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_732_v{data_version}.parquet`;
+
+key calon_z11_606_733_row string;
+root datasource z11_606_733 (
+    tree_id: calon_z11_606_733_row,
+)
+grain (calon_z11_606_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_606_733_v{data_version}.parquet`;
+
+key calon_z11_607_731_row string;
+root datasource z11_607_731 (
+    tree_id: calon_z11_607_731_row,
+)
+grain (calon_z11_607_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_607_731_v{data_version}.parquet`;
+
+key calon_z11_607_732_row string;
+root datasource z11_607_732 (
+    tree_id: calon_z11_607_732_row,
+)
+grain (calon_z11_607_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_607_732_v{data_version}.parquet`;
+
+key calon_z11_607_733_row string;
+root datasource z11_607_733 (
+    tree_id: calon_z11_607_733_row,
+)
+grain (calon_z11_607_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_607_733_v{data_version}.parquet`;
+
+partial datasource longueuil_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    calon_published_data_updated_through: calon_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CALON'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/calon_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/calon_tree_info_v{data_version}.parquet`
+where city = 'CALON'
+freshness by calon_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

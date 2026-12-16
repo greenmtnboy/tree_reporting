@@ -127,12 +127,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource burlington_on_tree_info extends published_tree_info (
+partial datasource burlington_on_tree_source extends published_tree_info (
     data_source: cabur_source,
-    cabur_published_data_updated_through,
+    published_data_updated_through: cabur_published_data_updated_through,
 )
 complete where city = 'CABUR'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cabur_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cabur_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cabur_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cabur_tree_source_v{data_version}.parquet`
 freshness by cabur_published_data_updated_through
 assert @source_kept(tree_id, cabur_source, 'BURLINGTON_ON_OPENDATA', 0.75)
 assert @source_kept(tree_id, cabur_source, 'OSM_CABUR', 0.75);

@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource bous_waldbredimus_tree_info extends published_tree_info (
+partial datasource bous_waldbredimus_tree_source extends published_tree_info (
     data_source: lubus_source,
     ?species,
-    lubus_published_data_updated_through,
+    published_data_updated_through: lubus_published_data_updated_through,
 )
 complete where city = 'LUBUS'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubus_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lubus_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lubus_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lubus_tree_source_v{data_version}.parquet`
 freshness by lubus_published_data_updated_through
 assert @source_kept(tree_id, lubus_source, 'ANF_LUBUS', 0.75)
 assert @source_kept(tree_id, lubus_source, 'OSM_LUBUS', 0.75);

@@ -1,7 +1,7 @@
 """What the shared cluster merge does with a notable register (`NOTABLE_`).
 
 Boston's own build SQL, planned by pytrilogy and run against fixture rows, the
-way test_predicted_reconciliation.py runs it.  A register row (Milan's
+way tests/boston_build.py runs it.  A register row (Milan's
 monumental trees, Tree Boston's Big Old Trees) is linked by its ingest to the
 inventory tree it is, and the merge has to honour exactly that link:
 
@@ -80,13 +80,12 @@ def write_notable(conn, path: Path, rows) -> None:
 
 @pytest.fixture(scope="module")
 def published(tmp_path_factory) -> dict[str, dict]:
-    from test_predicted_reconciliation import run_boston
+    from boston_build import run_boston
 
     return run_boston(
         tmp_path_factory.mktemp("notable_reconciliation"),
         municipal=MUNICIPAL,
         satellite=[],
-        predicted=[],
         osm=OSM,
         writers={"treeboston_big_old_trees.py": lambda conn, path: write_notable(conn, path, NOTABLE)},
     )

@@ -1,0 +1,77 @@
+# Red Deer's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit red_deer_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cared_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cared_tile_files (
+    data_updated_through: cared_tiles_published_through
+)
+file `../tile_probe.py`('CARED:z11_376_673,z11_376_674,z11_377_673,z11_377_674');
+
+root datasource cared_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_673_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_674_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_673_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_674_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cared_z11_376_673_row string;
+root datasource z11_376_673 (
+    tree_id: cared_z11_376_673_row,
+)
+grain (cared_z11_376_673_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_673_v{data_version}.parquet`;
+
+key cared_z11_376_674_row string;
+root datasource z11_376_674 (
+    tree_id: cared_z11_376_674_row,
+)
+grain (cared_z11_376_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_376_674_v{data_version}.parquet`;
+
+key cared_z11_377_673_row string;
+root datasource z11_377_673 (
+    tree_id: cared_z11_377_673_row,
+)
+grain (cared_z11_377_673_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_673_v{data_version}.parquet`;
+
+key cared_z11_377_674_row string;
+root datasource z11_377_674 (
+    tree_id: cared_z11_377_674_row,
+)
+grain (cared_z11_377_674_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_377_674_v{data_version}.parquet`;
+
+partial datasource red_deer_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cared_published_data_updated_through: cared_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CARED'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cared_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cared_tree_info_v{data_version}.parquet`
+where city = 'CARED'
+freshness by cared_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

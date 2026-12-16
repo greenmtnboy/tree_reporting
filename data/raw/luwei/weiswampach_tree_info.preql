@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource weiswampach_tree_info extends published_tree_info (
+partial datasource weiswampach_tree_source extends published_tree_info (
     data_source: luwei_source,
     ?species,
-    luwei_published_data_updated_through,
+    published_data_updated_through: luwei_published_data_updated_through,
 )
 complete where city = 'LUWEI'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwei_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luwei_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwei_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luwei_tree_source_v{data_version}.parquet`
 freshness by luwei_published_data_updated_through
 assert @source_kept(tree_id, luwei_source, 'ANF_LUWEI', 0.75)
 assert @source_kept(tree_id, luwei_source, 'OSM_LUWEI', 0.75);

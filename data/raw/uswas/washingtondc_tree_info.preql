@@ -2,15 +2,13 @@ import ..tree_common;
 import ..community_tree_info;
 import ..satellite_tree_info;
 import ..tree_dedup;
-import ..tree_height;
 
 property <*>.washingtondc_city_data_updated_through datetime; # when the Urban Forestry Division's street-tree layer is through
 property <*>.nps_nama_cherry_data_updated_through datetime; # when the National Park Service's National Mall cherry-tree layer is through
-property <*>.uswas_canopy_data_updated_through datetime; # GCS publication time of the staged LIDAR canopy-height lookup
-auto uswas_published_data_updated_through <- greatest(uswas_data_updated_through, uswas_community_data_updated_through, uswas_osm_data_updated_through, uswas_satellite_data_updated_through, uswas_predicted_data_updated_through, uswas_canopy_data_updated_through);
+auto uswas_published_data_updated_through <- greatest(uswas_data_updated_through, uswas_community_data_updated_through, uswas_osm_data_updated_through, uswas_satellite_data_updated_through);
 auto uswas_data_updated_through <- greatest(washingtondc_city_data_updated_through, nps_nama_cherry_data_updated_through);
 
-key uswas_source enum<string>['WASHINGTONDC_OPENDATA', 'NPS_NAMA_CHERRY', 'COMMUNITY_USWAS', 'OSM_USWAS', 'SATELLITE_USWAS', 'PREDICTED_USWAS']; # originating dataset for the row
+key uswas_source enum<string>['WASHINGTONDC_OPENDATA', 'NPS_NAMA_CHERRY', 'COMMUNITY_USWAS', 'OSM_USWAS', 'SATELLITE_USWAS']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -28,34 +26,6 @@ root datasource nps_nama_cherry_update_time (
 )
 file `./nps_cherry_update_time.py`;
 
-# GCS publication time of the staged LIDAR canopy-height lookup (see
-# ../../canopy_staging/); it moves when the `canopy-uswas` job publishes a
-# rebuilt table, and that is what re-heights every tree.
-root datasource uswas_canopy_update_time (
-    data_updated_through: uswas_canopy_data_updated_through
-)
-file `./washingtondc_canopy_probe.py`;
-
-# --- Tree height ---------------------------------------------------------------
-#
-# Two layers off DC's LIDAR, rasterised onto the position grid by
-# shared/canopy.py: one row per cell under a crown.  The street trees' own
-# crowns (the Urban Forestry Division matched one to each tree) and DDOT's
-# 1.23M estimated trees, which are every other tree in the District: parks,
-# federal land, yards.  ../tree_height.preql keys every raw row into the grid
-# and carries the crown's height through the cluster merge; the partitions
-# need no column.  The flight stops at the District line, so the county
-# cities around it publish no height.
-root datasource uswas_canopy_height (
-    canopy_cell: canopy_cell,
-    canopy_crown_id: canopy_crown_id,
-    canopy_height_m: canopy_height_m,
-    canopy_crown_radius_m: canopy_crown_radius_m,
-    canopy_source: canopy_source,
-)
-grain (canopy_cell)
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswas_canopy_height.parquet`;
-
 # Only this city's column, so an approval elsewhere does not mark USWAS's
 # Parquet stale. Trilogy probes this as MAX over the one column.
 root datasource uswas_community_update_time (
@@ -68,13 +38,6 @@ root datasource uswas_satellite_update_time (
     uswas_satellite_data_updated_through: uswas_satellite_data_updated_through
 )
 file `../satellite_update_time.py`;
-
-# Bulk imagery predictions: the GCS publication time of this city's staged
-# run file (../predicted_update_time.py).
-root datasource uswas_predicted_update_time (
-    uswas_predicted_data_updated_through: uswas_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
 
 
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
@@ -137,21 +100,6 @@ file `../satellite_tree_info.py`
 where city = 'USWAS';
 
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py).  The weakest class in the shared merge: any tree
-# another source has absorbs the prediction and takes none of its values, so
-# these rows only show where nothing else has a tree.  No `source_kept` guard:
-# a new run at a stricter threshold may rightly shed a quarter of them.  Until
-# a run is staged the file is absent and this partition is empty.
-root partial datasource uswas_predicted_tree_info extends tree_partition (
-    data_source: uswas_source,
-    species: ?raw_species,
-)
-complete where city = 'USWAS' and uswas_source = 'PREDICTED_USWAS'
-file `../predicted_tree_info.py`
-where city = 'USWAS';
-
-
 # --- Cross-source dedup and attribute merge --------------------------------
 #
 # Shared: ../tree_dedup.preql groups the partitions into one cluster per
@@ -169,14 +117,12 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource washingtondc_tree_info extends published_tree_info (
+partial datasource washingtondc_tree_source extends published_tree_info (
     data_source: uswas_source,
-    ?height_m,
-    ?height_crown_radius_m,
-    uswas_published_data_updated_through,
+    published_data_updated_through: uswas_published_data_updated_through,
 )
 complete where city = 'USWAS'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswas_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswas_tree_source_v{data_version}.parquet`
 freshness by uswas_published_data_updated_through
 assert @source_kept(tree_id, uswas_source, 'WASHINGTONDC_OPENDATA', 0.75)
 assert @source_kept(tree_id, uswas_source, 'NPS_NAMA_CHERRY', 0.75)

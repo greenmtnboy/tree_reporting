@@ -1,0 +1,61 @@
+# Rosport-Mompach's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit rosport_mompach_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.lursp_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource lursp_tile_files (
+    data_updated_through: lursp_tiles_published_through
+)
+file `../tile_probe.py`('LURSP:z11_1060_696,z11_1061_696');
+
+root datasource lursp_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_696_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_696_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key lursp_z11_1060_696_row string;
+root datasource z11_1060_696 (
+    tree_id: lursp_z11_1060_696_row,
+)
+grain (lursp_z11_1060_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_696_v{data_version}.parquet`;
+
+key lursp_z11_1061_696_row string;
+root datasource z11_1061_696 (
+    tree_id: lursp_z11_1061_696_row,
+)
+grain (lursp_z11_1061_696_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_696_v{data_version}.parquet`;
+
+partial datasource rosport_mompach_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    lursp_published_data_updated_through: lursp_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'LURSP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lursp_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lursp_tree_info_v{data_version}.parquet`
+where city = 'LURSP'
+freshness by lursp_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

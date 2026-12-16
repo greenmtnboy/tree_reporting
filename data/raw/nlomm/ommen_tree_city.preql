@@ -1,0 +1,117 @@
+# Ommen's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit ommen_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlomm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlomm_tile_files (
+    data_updated_through: nlomm_tiles_published_through
+)
+file `../tile_probe.py`('NLOMM:z11_1059_670,z11_1059_671,z11_1059_672,z11_1060_670,z11_1060_671,z11_1060_672,z11_1061_670,z11_1061_671,z11_1061_672');
+
+root datasource nlomm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_671_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_672_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_671_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_672_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_671_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_672_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlomm_z11_1059_670_row string;
+root datasource z11_1059_670 (
+    tree_id: nlomm_z11_1059_670_row,
+)
+grain (nlomm_z11_1059_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_670_v{data_version}.parquet`;
+
+key nlomm_z11_1059_671_row string;
+root datasource z11_1059_671 (
+    tree_id: nlomm_z11_1059_671_row,
+)
+grain (nlomm_z11_1059_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_671_v{data_version}.parquet`;
+
+key nlomm_z11_1059_672_row string;
+root datasource z11_1059_672 (
+    tree_id: nlomm_z11_1059_672_row,
+)
+grain (nlomm_z11_1059_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_672_v{data_version}.parquet`;
+
+key nlomm_z11_1060_670_row string;
+root datasource z11_1060_670 (
+    tree_id: nlomm_z11_1060_670_row,
+)
+grain (nlomm_z11_1060_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_670_v{data_version}.parquet`;
+
+key nlomm_z11_1060_671_row string;
+root datasource z11_1060_671 (
+    tree_id: nlomm_z11_1060_671_row,
+)
+grain (nlomm_z11_1060_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_671_v{data_version}.parquet`;
+
+key nlomm_z11_1060_672_row string;
+root datasource z11_1060_672 (
+    tree_id: nlomm_z11_1060_672_row,
+)
+grain (nlomm_z11_1060_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_672_v{data_version}.parquet`;
+
+key nlomm_z11_1061_670_row string;
+root datasource z11_1061_670 (
+    tree_id: nlomm_z11_1061_670_row,
+)
+grain (nlomm_z11_1061_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_670_v{data_version}.parquet`;
+
+key nlomm_z11_1061_671_row string;
+root datasource z11_1061_671 (
+    tree_id: nlomm_z11_1061_671_row,
+)
+grain (nlomm_z11_1061_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_671_v{data_version}.parquet`;
+
+key nlomm_z11_1061_672_row string;
+root datasource z11_1061_672 (
+    tree_id: nlomm_z11_1061_672_row,
+)
+grain (nlomm_z11_1061_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_672_v{data_version}.parquet`;
+
+partial datasource ommen_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlomm_published_data_updated_through: nlomm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLOMM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlomm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlomm_tree_info_v{data_version}.parquet`
+where city = 'NLOMM'
+freshness by nlomm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

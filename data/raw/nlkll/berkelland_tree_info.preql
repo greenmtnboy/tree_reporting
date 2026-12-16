@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource berkelland_tree_info extends published_tree_info (
+partial datasource berkelland_tree_source extends published_tree_info (
     data_source: nlkll_source,
     ?species,
-    nlkll_published_data_updated_through,
+    published_data_updated_through: nlkll_published_data_updated_through,
 )
 complete where city = 'NLKLL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkll_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlkll_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkll_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlkll_tree_source_v{data_version}.parquet`
 freshness by nlkll_published_data_updated_through
 assert @source_kept(tree_id, nlkll_source, 'BERKELLAND_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlkll_source, 'OSM_NLKLL', 0.75);

@@ -1,0 +1,117 @@
+# Brest's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit brest_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.frbes_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource frbes_tile_files (
+    data_updated_through: frbes_tiles_published_through
+)
+file `../tile_probe.py`('FRBES:z11_997_707,z11_997_708,z11_997_709,z11_998_707,z11_998_708,z11_998_709,z11_999_707,z11_999_708,z11_999_709');
+
+root datasource frbes_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_997_707_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_997_708_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_997_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_998_707_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_998_708_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_998_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_999_707_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_999_708_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_999_709_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key frbes_z11_997_707_row string;
+root datasource z11_997_707 (
+    tree_id: frbes_z11_997_707_row,
+)
+grain (frbes_z11_997_707_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_997_707_v{data_version}.parquet`;
+
+key frbes_z11_997_708_row string;
+root datasource z11_997_708 (
+    tree_id: frbes_z11_997_708_row,
+)
+grain (frbes_z11_997_708_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_997_708_v{data_version}.parquet`;
+
+key frbes_z11_997_709_row string;
+root datasource z11_997_709 (
+    tree_id: frbes_z11_997_709_row,
+)
+grain (frbes_z11_997_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_997_709_v{data_version}.parquet`;
+
+key frbes_z11_998_707_row string;
+root datasource z11_998_707 (
+    tree_id: frbes_z11_998_707_row,
+)
+grain (frbes_z11_998_707_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_998_707_v{data_version}.parquet`;
+
+key frbes_z11_998_708_row string;
+root datasource z11_998_708 (
+    tree_id: frbes_z11_998_708_row,
+)
+grain (frbes_z11_998_708_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_998_708_v{data_version}.parquet`;
+
+key frbes_z11_998_709_row string;
+root datasource z11_998_709 (
+    tree_id: frbes_z11_998_709_row,
+)
+grain (frbes_z11_998_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_998_709_v{data_version}.parquet`;
+
+key frbes_z11_999_707_row string;
+root datasource z11_999_707 (
+    tree_id: frbes_z11_999_707_row,
+)
+grain (frbes_z11_999_707_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_999_707_v{data_version}.parquet`;
+
+key frbes_z11_999_708_row string;
+root datasource z11_999_708 (
+    tree_id: frbes_z11_999_708_row,
+)
+grain (frbes_z11_999_708_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_999_708_v{data_version}.parquet`;
+
+key frbes_z11_999_709_row string;
+root datasource z11_999_709 (
+    tree_id: frbes_z11_999_709_row,
+)
+grain (frbes_z11_999_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_999_709_v{data_version}.parquet`;
+
+partial datasource brest_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    frbes_published_data_updated_through: frbes_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'FRBES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/frbes_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/frbes_tree_info_v{data_version}.parquet`
+where city = 'FRBES'
+freshness by frbes_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

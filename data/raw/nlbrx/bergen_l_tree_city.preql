@@ -1,0 +1,93 @@
+# Bergen (L)'s published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit bergen_l_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlbrx_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlbrx_tile_files (
+    data_updated_through: nlbrx_tiles_published_through
+)
+file `../tile_probe.py`('NLBRX:z11_1058_679,z11_1058_680,z11_1058_681,z11_1059_679,z11_1059_680,z11_1059_681');
+
+root datasource nlbrx_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_681_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_681_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlbrx_z11_1058_679_row string;
+root datasource z11_1058_679 (
+    tree_id: nlbrx_z11_1058_679_row,
+)
+grain (nlbrx_z11_1058_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_679_v{data_version}.parquet`;
+
+key nlbrx_z11_1058_680_row string;
+root datasource z11_1058_680 (
+    tree_id: nlbrx_z11_1058_680_row,
+)
+grain (nlbrx_z11_1058_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_680_v{data_version}.parquet`;
+
+key nlbrx_z11_1058_681_row string;
+root datasource z11_1058_681 (
+    tree_id: nlbrx_z11_1058_681_row,
+)
+grain (nlbrx_z11_1058_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_681_v{data_version}.parquet`;
+
+key nlbrx_z11_1059_679_row string;
+root datasource z11_1059_679 (
+    tree_id: nlbrx_z11_1059_679_row,
+)
+grain (nlbrx_z11_1059_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_679_v{data_version}.parquet`;
+
+key nlbrx_z11_1059_680_row string;
+root datasource z11_1059_680 (
+    tree_id: nlbrx_z11_1059_680_row,
+)
+grain (nlbrx_z11_1059_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_680_v{data_version}.parquet`;
+
+key nlbrx_z11_1059_681_row string;
+root datasource z11_1059_681 (
+    tree_id: nlbrx_z11_1059_681_row,
+)
+grain (nlbrx_z11_1059_681_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_681_v{data_version}.parquet`;
+
+partial datasource bergen_l_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlbrx_published_data_updated_through: nlbrx_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLBRX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbrx_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlbrx_tree_info_v{data_version}.parquet`
+where city = 'NLBRX'
+freshness by nlbrx_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,117 @@
+# Edinburgh's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit edinburgh_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.gbedi_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource gbedi_tile_files (
+    data_updated_through: gbedi_tiles_published_through
+)
+file `../tile_probe.py`('GBEDI:z11_1004_637,z11_1004_638,z11_1004_639,z11_1005_637,z11_1005_638,z11_1005_639,z11_1006_637,z11_1006_638,z11_1006_639');
+
+root datasource gbedi_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1004_637_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1004_638_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1004_639_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1005_637_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1005_638_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1005_639_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1006_637_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1006_638_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1006_639_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key gbedi_z11_1004_637_row string;
+root datasource z11_1004_637 (
+    tree_id: gbedi_z11_1004_637_row,
+)
+grain (gbedi_z11_1004_637_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1004_637_v{data_version}.parquet`;
+
+key gbedi_z11_1004_638_row string;
+root datasource z11_1004_638 (
+    tree_id: gbedi_z11_1004_638_row,
+)
+grain (gbedi_z11_1004_638_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1004_638_v{data_version}.parquet`;
+
+key gbedi_z11_1004_639_row string;
+root datasource z11_1004_639 (
+    tree_id: gbedi_z11_1004_639_row,
+)
+grain (gbedi_z11_1004_639_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1004_639_v{data_version}.parquet`;
+
+key gbedi_z11_1005_637_row string;
+root datasource z11_1005_637 (
+    tree_id: gbedi_z11_1005_637_row,
+)
+grain (gbedi_z11_1005_637_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1005_637_v{data_version}.parquet`;
+
+key gbedi_z11_1005_638_row string;
+root datasource z11_1005_638 (
+    tree_id: gbedi_z11_1005_638_row,
+)
+grain (gbedi_z11_1005_638_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1005_638_v{data_version}.parquet`;
+
+key gbedi_z11_1005_639_row string;
+root datasource z11_1005_639 (
+    tree_id: gbedi_z11_1005_639_row,
+)
+grain (gbedi_z11_1005_639_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1005_639_v{data_version}.parquet`;
+
+key gbedi_z11_1006_637_row string;
+root datasource z11_1006_637 (
+    tree_id: gbedi_z11_1006_637_row,
+)
+grain (gbedi_z11_1006_637_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1006_637_v{data_version}.parquet`;
+
+key gbedi_z11_1006_638_row string;
+root datasource z11_1006_638 (
+    tree_id: gbedi_z11_1006_638_row,
+)
+grain (gbedi_z11_1006_638_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1006_638_v{data_version}.parquet`;
+
+key gbedi_z11_1006_639_row string;
+root datasource z11_1006_639 (
+    tree_id: gbedi_z11_1006_639_row,
+)
+grain (gbedi_z11_1006_639_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1006_639_v{data_version}.parquet`;
+
+partial datasource edinburgh_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    gbedi_published_data_updated_through: gbedi_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'GBEDI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/gbedi_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/gbedi_tree_info_v{data_version}.parquet`
+where city = 'GBEDI'
+freshness by gbedi_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

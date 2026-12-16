@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource hesperange_tree_info extends published_tree_info (
+partial datasource hesperange_tree_source extends published_tree_info (
     data_source: luhes_source,
     ?species,
-    luhes_published_data_updated_through,
+    published_data_updated_through: luhes_published_data_updated_through,
 )
 complete where city = 'LUHES'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luhes_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luhes_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luhes_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luhes_tree_source_v{data_version}.parquet`
 freshness by luhes_published_data_updated_through
 assert @source_kept(tree_id, luhes_source, 'ANF_LUHES', 0.75)
 assert @source_kept(tree_id, luhes_source, 'OSM_LUHES', 0.75);

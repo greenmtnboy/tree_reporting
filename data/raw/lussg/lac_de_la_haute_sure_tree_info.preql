@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource lac_de_la_haute_sure_tree_info extends published_tree_info (
+partial datasource lac_de_la_haute_sure_tree_source extends published_tree_info (
     data_source: lussg_source,
     ?species,
-    lussg_published_data_updated_through,
+    published_data_updated_through: lussg_published_data_updated_through,
 )
 complete where city = 'LUSSG'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lussg_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lussg_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lussg_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lussg_tree_source_v{data_version}.parquet`
 freshness by lussg_published_data_updated_through
 assert @source_kept(tree_id, lussg_source, 'ANF_LUSSG', 0.75)
 assert @source_kept(tree_id, lussg_source, 'OSM_LUSSG', 0.75);

@@ -1,0 +1,79 @@
+# World tile z11_618_757: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_618_757_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_618_757_inputs (
+    data_updated_through: z11_618_757_inputs_through
+)
+file `../tile_probe.py`('z11_618_757|USARL,USBEL,USBOS,USNEE,USNWT,USWAT,USWEL,USWLT|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_618_757_usarl_row string;
+root datasource arlington_ma_tree_source (
+    tree_id: z11_618_757_usarl_row,
+)
+grain (z11_618_757_usarl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usarl_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_usbel_row string;
+root datasource belmont_tree_source (
+    tree_id: z11_618_757_usbel_row,
+)
+grain (z11_618_757_usbel_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbel_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_usbos_row string;
+root datasource boston_tree_source (
+    tree_id: z11_618_757_usbos_row,
+)
+grain (z11_618_757_usbos_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbos_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_usnee_row string;
+root datasource needham_tree_source (
+    tree_id: z11_618_757_usnee_row,
+)
+grain (z11_618_757_usnee_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnee_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_usnwt_row string;
+root datasource newton_tree_source (
+    tree_id: z11_618_757_usnwt_row,
+)
+grain (z11_618_757_usnwt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnwt_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_uswat_row string;
+root datasource watertown_tree_source (
+    tree_id: z11_618_757_uswat_row,
+)
+grain (z11_618_757_uswat_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswat_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_uswel_row string;
+root datasource wellesley_tree_source (
+    tree_id: z11_618_757_uswel_row,
+)
+grain (z11_618_757_uswel_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswel_tree_source_v{data_version}.parquet`;
+
+key z11_618_757_uswlt_row string;
+root datasource waltham_tree_source (
+    tree_id: z11_618_757_uswlt_row,
+)
+grain (z11_618_757_uswlt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswlt_tree_source_v{data_version}.parquet`;
+
+root datasource z11_618_757_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_618_757|USARL,USBEL,USBOS,USNEE,USNWT,USWAT,USWEL,USWLT|');
+
+datasource z11_618_757 extends world_tile_trees (
+    published_data_updated_through: z11_618_757_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_757_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_618_757_v{data_version}.parquet`
+freshness by z11_618_757_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

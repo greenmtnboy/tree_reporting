@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource mondercange_tree_info extends published_tree_info (
+partial datasource mondercange_tree_source extends published_tree_info (
     data_source: lumdc_source,
     ?species,
-    lumdc_published_data_updated_through,
+    published_data_updated_through: lumdc_published_data_updated_through,
 )
 complete where city = 'LUMDC'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumdc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lumdc_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/lumdc_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/lumdc_tree_source_v{data_version}.parquet`
 freshness by lumdc_published_data_updated_through
 assert @source_kept(tree_id, lumdc_source, 'ANF_LUMDC', 0.75)
 assert @source_kept(tree_id, lumdc_source, 'OSM_LUMDC', 0.75);

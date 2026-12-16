@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource parc_hosingen_tree_info extends published_tree_info (
+partial datasource parc_hosingen_tree_source extends published_tree_info (
     data_source: luprh_source,
     ?species,
-    luprh_published_data_updated_through,
+    published_data_updated_through: luprh_published_data_updated_through,
 )
 complete where city = 'LUPRH'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luprh_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luprh_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luprh_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luprh_tree_source_v{data_version}.parquet`
 freshness by luprh_published_data_updated_through
 assert @source_kept(tree_id, luprh_source, 'ANF_LUPRH', 0.75)
 assert @source_kept(tree_id, luprh_source, 'OSM_LUPRH', 0.75);

@@ -77,13 +77,13 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource taipei_tree_info extends published_tree_info (
+partial datasource taipei_tree_source extends published_tree_info (
     data_source: twtpe_source,
     ?borough,
-    twtpe_published_data_updated_through,
+    published_data_updated_through: twtpe_published_data_updated_through,
 )
 complete where city = 'TWTPE'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/twtpe_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/twtpe_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/twtpe_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/twtpe_tree_source_v{data_version}.parquet`
 freshness by twtpe_published_data_updated_through
 assert @source_kept(tree_id, twtpe_source, 'TAIPEI_OPENDATA', 0.75)
 assert @source_kept(tree_id, twtpe_source, 'OSM_TWTPE', 0.75);

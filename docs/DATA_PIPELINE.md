@@ -46,7 +46,10 @@ per city, three independent schedules
   overture-{code}    weekly poll, monthly   overture_staging/{code}_overture_staging.preql
                      rebuild (opted-in
                      cities only)
-  city-{code}        daily or twice weekly  raw/{code}/{slug}_tree_info.preql
+  source-{code}      daily or twice weekly  raw/{code}/{slug}_tree_info.preql
+                                            -> {code}_tree_source_v{n}.parquet
+  city-{code}        daily                  raw/{code}/{slug}_tree_city.preql, its world tiles
+                                            -> {code}_tree_info_v{n}.parquet (the contract)
   derived-{code}     the city job's cron     raw/{code}/{slug}_tree_derived.preql, after city-{code}
                                             -> {code}_tree_predictions_v{n}.parquet
                                                {code}_tree_browser_v{n}.parquet
@@ -55,6 +58,11 @@ per city, three independent schedules
   landmarks-{code}   no cron, by hand       landmark_staging/{code}_landmarks_staging.preql
   refresh-landmarks-{code}  weekly, Sun 03:00-04:20, 2 min apart
                                             raw/{code}/{slug}_landmarks.preql
+
+per world tile, daily (docs/WORLD_TILES.md)
+  tile-{x}-{y}       raw/tiles/z11_{x}_{y}.preql: the source files around it,
+                     its staged predictions, the canopy tables over it
+                                            -> tiles/z11_{x}_{y}_v{n}.parquet
 
 the core, daily, reading only published parquets
   publish-full          raw/full_tree_publish.preql     -> full_tree_info_v{n}.parquet
@@ -121,32 +129,17 @@ Rules:
 - **A missing job is silent.** `test_cloud_jobs.py` is the only thing that
   notices. Run the data tests after touching the job table.
 
-### Cities built in latitude bands
+### A city's file is read back from its world tiles
 
-A city's dedup joins and aggregates every row it has, and past some nine million
-rows that spills more than the largest worker's 15 GB of scratch disk holds
-(Prince George's County, 9.9 million, 2026-12-14; six million fit). Such a city
-is cut along the map's own grid: its manifest's `block_rows = [1567, 1569]`
-names the Web Mercator z12 rows (the rows of the world's geo blocks) that start
-each band after the first, north to south, so a band is whole rows of blocks.
-`tools/split_city.py` picks them from the city's tree counts (its published
-parquet, or `--staged` for a prediction run not yet published) and writes them;
-`tools/sync_bands.py` (run by `sync_cities.py`) then writes, from the city's one
-hand-written tree model:
-
-- `{slug}_band{n}.preql`, the model over one band, published to
-  `{code}_tree_info_band{n}_v2.parquet`. It reads 0.005 degrees past each cut
-  and publishes only the trees inside it, so a tree near a cut meets every row
-  it would have met in one build.
-- `{slug}_tree_join.preql`, which reads the bands as one multi-file scan and
-  publishes the city's usual `{code}_tree_info_v2.parquet`. Nothing downstream
-  knows about the bands.
-
-Their jobs are `band{n}-{code}` and `city-{code}` (now the join), on the city's
-one cron; the platform orders bands, join and `derived-{code}` by datasource
-name. The whole-city model is no longer scheduled but stays the source: edit it,
-not a band. `split_city.py` aims at four million rows a band; rerun it when a city grows. A city gaining bands needs
-each band built once before its join can run. `tests/test_bands.py` holds this.
+A city's own model (`{slug}_tree_info.preql`, hand-written) merges its
+sources into `{code}_tree_source_v2.parquet` and nothing more: no prediction,
+no height. The world tiles (`docs/WORLD_TILES.md`) add those, and
+`{slug}_tree_city.preql`, which `tools/sync_tiles.py` writes, reads the city's
+tiles `where city = '{code}'` into the contract file `{code}_tree_info_v2`.
+A city is never merged whole any more, so its size is bounded by nothing but
+the tile's (Prince George's 9.9 million trees took three latitude bands; the
+largest tile is 2.9 million). `sync_tiles.py` runs from `sync_cities.py`;
+`tests/test_world_tiles.py` fails while any tile, city file or job is stale.
 
 ## The species feed (`website/publish_species.py`)
 
@@ -357,14 +350,11 @@ and only there:
   the polygon itself is not wanted. `test_the_published_boundaries_are_the_files` fails
   until a new or edited file is published.
 
-A prediction run and a LIDAR table cover ground, not a city, so a carved town
-reads the metro's staged file for each (`PREDICTED_STAGED_WITH`,
-`CANOPY_STAGED_WITH`) and keeps what falls in its own territory. A staged
-prediction file holds one parquet row group per Web Mercator z13 tile (about
-4 km across; `bulk_predict` writes it so), and an ingest fetches only the row
-groups whose coordinates reach its city: Alexandria reads 30 MB of the DC
-area's 1.1 GB. The file stays one object, so an upload replaces a run in one
-step. `bulk_predict retile` rewrites a file that was staged before this.
+A prediction run and a LIDAR table cover ground, not a city, so neither is
+read by a city: the world tiles stage predictions one file a tile, give each
+row to the predicting city whose territory holds it, and look every tree's
+height up in the canopy tables over the tile (`CANOPY_STAGED_WITH` names the
+table a carved town's ground is in). See `docs/WORLD_TILES.md`.
 
 ## Position correction (`raw/tree_position.preql`)
 

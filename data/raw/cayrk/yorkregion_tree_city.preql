@@ -1,0 +1,213 @@
+# York Region's published parquet: its trees in the 21 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit yorkregion_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cayrk_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cayrk_tile_files (
+    data_updated_through: cayrk_tiles_published_through
+)
+file `../tile_probe.py`('CAYRK:z11_570_744,z11_570_745,z11_570_746,z11_571_741,z11_571_742,z11_571_743,z11_571_744,z11_571_745,z11_571_746,z11_572_741,z11_572_742,z11_572_743,z11_572_744,z11_572_745,z11_572_746,z11_573_741,z11_573_742,z11_573_743,z11_573_744,z11_573_745,z11_573_746');
+
+root datasource cayrk_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_570_744_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_570_745_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_570_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_741_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_742_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_743_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_744_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_745_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_741_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_742_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_743_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_744_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_745_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_746_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_741_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_742_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_743_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_744_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_745_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_746_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key cayrk_z11_570_744_row string;
+root datasource z11_570_744 (
+    tree_id: cayrk_z11_570_744_row,
+)
+grain (cayrk_z11_570_744_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_570_744_v{data_version}.parquet`;
+
+key cayrk_z11_570_745_row string;
+root datasource z11_570_745 (
+    tree_id: cayrk_z11_570_745_row,
+)
+grain (cayrk_z11_570_745_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_570_745_v{data_version}.parquet`;
+
+key cayrk_z11_570_746_row string;
+root datasource z11_570_746 (
+    tree_id: cayrk_z11_570_746_row,
+)
+grain (cayrk_z11_570_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_570_746_v{data_version}.parquet`;
+
+key cayrk_z11_571_741_row string;
+root datasource z11_571_741 (
+    tree_id: cayrk_z11_571_741_row,
+)
+grain (cayrk_z11_571_741_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_741_v{data_version}.parquet`;
+
+key cayrk_z11_571_742_row string;
+root datasource z11_571_742 (
+    tree_id: cayrk_z11_571_742_row,
+)
+grain (cayrk_z11_571_742_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_742_v{data_version}.parquet`;
+
+key cayrk_z11_571_743_row string;
+root datasource z11_571_743 (
+    tree_id: cayrk_z11_571_743_row,
+)
+grain (cayrk_z11_571_743_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_743_v{data_version}.parquet`;
+
+key cayrk_z11_571_744_row string;
+root datasource z11_571_744 (
+    tree_id: cayrk_z11_571_744_row,
+)
+grain (cayrk_z11_571_744_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_744_v{data_version}.parquet`;
+
+key cayrk_z11_571_745_row string;
+root datasource z11_571_745 (
+    tree_id: cayrk_z11_571_745_row,
+)
+grain (cayrk_z11_571_745_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_745_v{data_version}.parquet`;
+
+key cayrk_z11_571_746_row string;
+root datasource z11_571_746 (
+    tree_id: cayrk_z11_571_746_row,
+)
+grain (cayrk_z11_571_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_571_746_v{data_version}.parquet`;
+
+key cayrk_z11_572_741_row string;
+root datasource z11_572_741 (
+    tree_id: cayrk_z11_572_741_row,
+)
+grain (cayrk_z11_572_741_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_741_v{data_version}.parquet`;
+
+key cayrk_z11_572_742_row string;
+root datasource z11_572_742 (
+    tree_id: cayrk_z11_572_742_row,
+)
+grain (cayrk_z11_572_742_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_742_v{data_version}.parquet`;
+
+key cayrk_z11_572_743_row string;
+root datasource z11_572_743 (
+    tree_id: cayrk_z11_572_743_row,
+)
+grain (cayrk_z11_572_743_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_743_v{data_version}.parquet`;
+
+key cayrk_z11_572_744_row string;
+root datasource z11_572_744 (
+    tree_id: cayrk_z11_572_744_row,
+)
+grain (cayrk_z11_572_744_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_744_v{data_version}.parquet`;
+
+key cayrk_z11_572_745_row string;
+root datasource z11_572_745 (
+    tree_id: cayrk_z11_572_745_row,
+)
+grain (cayrk_z11_572_745_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_745_v{data_version}.parquet`;
+
+key cayrk_z11_572_746_row string;
+root datasource z11_572_746 (
+    tree_id: cayrk_z11_572_746_row,
+)
+grain (cayrk_z11_572_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_572_746_v{data_version}.parquet`;
+
+key cayrk_z11_573_741_row string;
+root datasource z11_573_741 (
+    tree_id: cayrk_z11_573_741_row,
+)
+grain (cayrk_z11_573_741_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_741_v{data_version}.parquet`;
+
+key cayrk_z11_573_742_row string;
+root datasource z11_573_742 (
+    tree_id: cayrk_z11_573_742_row,
+)
+grain (cayrk_z11_573_742_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_742_v{data_version}.parquet`;
+
+key cayrk_z11_573_743_row string;
+root datasource z11_573_743 (
+    tree_id: cayrk_z11_573_743_row,
+)
+grain (cayrk_z11_573_743_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_743_v{data_version}.parquet`;
+
+key cayrk_z11_573_744_row string;
+root datasource z11_573_744 (
+    tree_id: cayrk_z11_573_744_row,
+)
+grain (cayrk_z11_573_744_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_744_v{data_version}.parquet`;
+
+key cayrk_z11_573_745_row string;
+root datasource z11_573_745 (
+    tree_id: cayrk_z11_573_745_row,
+)
+grain (cayrk_z11_573_745_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_745_v{data_version}.parquet`;
+
+key cayrk_z11_573_746_row string;
+root datasource z11_573_746 (
+    tree_id: cayrk_z11_573_746_row,
+)
+grain (cayrk_z11_573_746_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_573_746_v{data_version}.parquet`;
+
+partial datasource yorkregion_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cayrk_published_data_updated_through: cayrk_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAYRK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cayrk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cayrk_tree_info_v{data_version}.parquet`
+where city = 'CAYRK'
+freshness by cayrk_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

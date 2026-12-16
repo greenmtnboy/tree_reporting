@@ -37,6 +37,7 @@ RAW = Path(__file__).resolve().parents[1]
 DATA = RAW.parent
 TOML = DATA / "trilogy.toml"
 sys.path.insert(0, str(RAW))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from shared.ingest import MUNICIPAL_DATA_SOURCES  # noqa: E402
 
@@ -60,14 +61,15 @@ def city_model(code: str) -> Path:
 
 
 def city_output(code: str) -> str:
-    """The city job's managed tree datasource: the name the derived edge keys on."""
-    (name,) = re.findall(r"^partial datasource (\w+) extends published_tree_info\b",
-                         city_model(code).read_text(encoding="utf-8"), re.M)
-    return name
+    """The managed datasource that publishes the city's tree parquet (its
+    `{slug}_tree_city.preql`, tools/sync_tiles.py): the name the derived edge keys on."""
+    return city_model(code).name.removesuffix(".preql")
 
 
 def has_heights(code: str) -> bool:
-    return re.search(r"^import \.\.tree_height;", city_model(code).read_text(encoding="utf-8"), re.M) is not None
+    from sync_tiles import has_heights as surveyed
+
+    return surveyed(code)
 
 
 def model(code: str) -> str:

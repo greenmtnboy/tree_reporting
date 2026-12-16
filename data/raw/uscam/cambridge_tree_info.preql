@@ -2,7 +2,6 @@ import ..tree_common;
 import ..community_tree_info;
 import ..satellite_tree_info;
 import ..tree_dedup;
-import ..tree_height;
 
 # Cambridge was a partition of Boston's metro model until the map stopped needing
 # one parquet per metro (docs/SEAMLESS_WORLD.md); it is its own city now, with
@@ -11,11 +10,10 @@ import ..tree_height;
 
 property <*>.cambridge_city_data_updated_through datetime; # when the City of Cambridge's tree feed is through
 property <*>.mit_data_updated_through datetime; # when MIT's campus tree layer is through
-property <*>.uscam_canopy_data_updated_through datetime; # GCS publication time of the staged LIDAR canopy-height lookup
-auto uscam_published_data_updated_through <- greatest(uscam_data_updated_through, uscam_community_data_updated_through, uscam_osm_data_updated_through, uscam_satellite_data_updated_through, uscam_predicted_data_updated_through, uscam_canopy_data_updated_through);
+auto uscam_published_data_updated_through <- greatest(uscam_data_updated_through, uscam_community_data_updated_through, uscam_osm_data_updated_through, uscam_satellite_data_updated_through);
 auto uscam_data_updated_through <- greatest(cambridge_city_data_updated_through, mit_data_updated_through);
 
-key uscam_source enum<string>['CAMBRIDGE', 'MIT', 'COMMUNITY_USCAM', 'OSM_USCAM', 'SATELLITE_USCAM', 'PREDICTED_USCAM']; # originating dataset for the row
+key uscam_source enum<string>['CAMBRIDGE', 'MIT', 'COMMUNITY_USCAM', 'OSM_USCAM', 'SATELLITE_USCAM']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -45,13 +43,6 @@ root datasource uscam_satellite_update_time (
 )
 file `../satellite_update_time.py`;
 
-# Bulk imagery predictions: the publication time of the staged file this town
-# reads, which is the Boston metro run's (PREDICTED_STAGED_WITH).
-root datasource uscam_predicted_update_time (
-    uscam_predicted_data_updated_through: uscam_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
-
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
 # it, so a committed staging file makes every fresh clone look like new data.
@@ -59,32 +50,6 @@ root datasource uscam_osm_update_time (
     data_updated_through: uscam_osm_data_updated_through
 )
 file `../osm_probe.py`('USCAM');
-
-# GCS publication time of the staged LIDAR canopy-height lookup (see
-# ../../canopy_staging/); it moves when the `canopy-usbos` job publishes a
-# rebuilt table, and that is what re-heights every tree.
-root datasource uscam_canopy_update_time (
-    data_updated_through: uscam_canopy_data_updated_through
-)
-file `./cambridge_canopy_probe.py`;
-
-# --- Tree height ---------------------------------------------------------------
-#
-# Cambridge's 2024 crown polygons, rasterised onto the position grid by
-# shared/canopy.py together with Boston's 2024 centroids: one table for both
-# surveys (CANOPY_STAGED_WITH), because a crown on the town line shades trees
-# on both sides of it.  ../tree_height.preql keys every raw row into the grid
-# and carries the crown's height through the cluster merge; the partitions
-# need no column.
-root datasource uscam_canopy_height (
-    canopy_cell: canopy_cell,
-    canopy_crown_id: canopy_crown_id,
-    canopy_height_m: canopy_height_m,
-    canopy_crown_radius_m: canopy_crown_radius_m,
-    canopy_source: canopy_source,
-)
-grain (canopy_cell)
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbos_canopy_height.parquet`;
 
 # Every partition extends ../tree_dedup.preql's `tree_partition`, which maps
 # the shared raw_* columns; a source that names a column differently re-binds
@@ -132,21 +97,6 @@ root partial datasource uscam_satellite_tree_info extends tree_partition (
 )
 complete where city = 'USCAM' and uscam_source = 'SATELLITE_USCAM'
 file `../satellite_tree_info.py`
-where city = 'USCAM';
-
-
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py): the rows of the Boston metro run that fall
-# inside Cambridge.  The weakest class in the shared merge: any tree another
-# source has absorbs the prediction and takes none of its values.  No
-# `source_kept` guard: a new run at a stricter threshold may rightly shed a
-# quarter of them.
-root partial datasource uscam_predicted_tree_info extends tree_partition (
-    data_source: uscam_source,
-    species: ?raw_species,
-)
-complete where city = 'USCAM' and uscam_source = 'PREDICTED_USCAM'
-file `../predicted_tree_info.py`
 where city = 'USCAM';
 
 
@@ -249,16 +199,14 @@ auto uscam_border_duplicate <- coalesce(
 # drops the border duplicates above; `uscam_border_duplicate` is stored
 # (always false) because a datasource's `where` may only read the
 # datasource's own columns.
-partial datasource cambridge_tree_info extends published_tree_info (
+partial datasource cambridge_tree_source extends published_tree_info (
     data_source: uscam_source,
     ?species,
-    ?height_m,
-    ?height_crown_radius_m,
-    uscam_border_duplicate,
-    uscam_published_data_updated_through,
+    border_duplicate: uscam_border_duplicate,
+    published_data_updated_through: uscam_published_data_updated_through,
 )
 complete where city = 'USCAM'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscam_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscam_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscam_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscam_tree_source_v{data_version}.parquet`
 where uscam_border_duplicate = false
 freshness by uscam_published_data_updated_through
 assert @source_kept(tree_id, uscam_source, 'CAMBRIDGE', 0.75)

@@ -1,7 +1,7 @@
 """Melbourne's border dedup between neighbouring councils' inventories.
 
 Melbourne's own build SQL, planned by pytrilogy and run against fixture rows,
-the way test_predicted_reconciliation.py runs Boston's.  The rule
+the way tests/boston_build.py runs Boston's.  The rule
 (aumel/melbourne_tree_info.preql, docs/BORDER_DEDUP.md): a council row is
 dropped when an earlier-wired council's row of the same genus shares one of
 four staggered 3 m cells with it.
@@ -113,7 +113,7 @@ def published(tmp_path_factory) -> dict[str, dict]:
     executor = Dialects.DUCK_DB.default_executor(
         environment=env, conf=DuckDBConfig(enable_python_datasources=True)
     )
-    sql = executor.update_datasource(env.datasources["melbourne_tree_info"], dry_run=True)
+    sql = executor.update_datasource(env.datasources["melbourne_tree_source"], dry_run=True)
     assert sql is not None
     sql = re.sub(r'^.*?INSERT INTO "[^"]*"\s*', "", sql, count=1, flags=re.S)
     assert sql.lstrip().upper().startswith("WITH"), sql[:200]

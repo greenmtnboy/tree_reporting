@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource roeser_tree_info extends published_tree_info (
+partial datasource roeser_tree_source extends published_tree_info (
     data_source: luroe_source,
     ?species,
-    luroe_published_data_updated_through,
+    published_data_updated_through: luroe_published_data_updated_through,
 )
 complete where city = 'LUROE'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luroe_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luroe_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luroe_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/luroe_tree_source_v{data_version}.parquet`
 freshness by luroe_published_data_updated_through
 assert @source_kept(tree_id, luroe_source, 'ANF_LUROE', 0.75)
 assert @source_kept(tree_id, luroe_source, 'OSM_LUROE', 0.75);

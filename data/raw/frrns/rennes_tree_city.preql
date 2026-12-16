@@ -1,0 +1,173 @@
+# Rennes's published parquet: its trees in the 16 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit rennes_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.frrns_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource frrns_tile_files (
+    data_updated_through: frrns_tiles_published_through
+)
+file `../tile_probe.py`('FRRNS:z11_1012_709,z11_1012_710,z11_1012_711,z11_1012_712,z11_1013_709,z11_1013_710,z11_1013_711,z11_1013_712,z11_1014_709,z11_1014_710,z11_1014_711,z11_1014_712,z11_1015_709,z11_1015_710,z11_1015_711,z11_1015_712');
+
+root datasource frrns_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_710_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_711_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_712_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_710_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_711_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_712_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_710_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_711_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_712_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_710_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_711_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_712_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key frrns_z11_1012_709_row string;
+root datasource z11_1012_709 (
+    tree_id: frrns_z11_1012_709_row,
+)
+grain (frrns_z11_1012_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_709_v{data_version}.parquet`;
+
+key frrns_z11_1012_710_row string;
+root datasource z11_1012_710 (
+    tree_id: frrns_z11_1012_710_row,
+)
+grain (frrns_z11_1012_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_710_v{data_version}.parquet`;
+
+key frrns_z11_1012_711_row string;
+root datasource z11_1012_711 (
+    tree_id: frrns_z11_1012_711_row,
+)
+grain (frrns_z11_1012_711_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_711_v{data_version}.parquet`;
+
+key frrns_z11_1012_712_row string;
+root datasource z11_1012_712 (
+    tree_id: frrns_z11_1012_712_row,
+)
+grain (frrns_z11_1012_712_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1012_712_v{data_version}.parquet`;
+
+key frrns_z11_1013_709_row string;
+root datasource z11_1013_709 (
+    tree_id: frrns_z11_1013_709_row,
+)
+grain (frrns_z11_1013_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_709_v{data_version}.parquet`;
+
+key frrns_z11_1013_710_row string;
+root datasource z11_1013_710 (
+    tree_id: frrns_z11_1013_710_row,
+)
+grain (frrns_z11_1013_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_710_v{data_version}.parquet`;
+
+key frrns_z11_1013_711_row string;
+root datasource z11_1013_711 (
+    tree_id: frrns_z11_1013_711_row,
+)
+grain (frrns_z11_1013_711_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_711_v{data_version}.parquet`;
+
+key frrns_z11_1013_712_row string;
+root datasource z11_1013_712 (
+    tree_id: frrns_z11_1013_712_row,
+)
+grain (frrns_z11_1013_712_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1013_712_v{data_version}.parquet`;
+
+key frrns_z11_1014_709_row string;
+root datasource z11_1014_709 (
+    tree_id: frrns_z11_1014_709_row,
+)
+grain (frrns_z11_1014_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_709_v{data_version}.parquet`;
+
+key frrns_z11_1014_710_row string;
+root datasource z11_1014_710 (
+    tree_id: frrns_z11_1014_710_row,
+)
+grain (frrns_z11_1014_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_710_v{data_version}.parquet`;
+
+key frrns_z11_1014_711_row string;
+root datasource z11_1014_711 (
+    tree_id: frrns_z11_1014_711_row,
+)
+grain (frrns_z11_1014_711_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_711_v{data_version}.parquet`;
+
+key frrns_z11_1014_712_row string;
+root datasource z11_1014_712 (
+    tree_id: frrns_z11_1014_712_row,
+)
+grain (frrns_z11_1014_712_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1014_712_v{data_version}.parquet`;
+
+key frrns_z11_1015_709_row string;
+root datasource z11_1015_709 (
+    tree_id: frrns_z11_1015_709_row,
+)
+grain (frrns_z11_1015_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_709_v{data_version}.parquet`;
+
+key frrns_z11_1015_710_row string;
+root datasource z11_1015_710 (
+    tree_id: frrns_z11_1015_710_row,
+)
+grain (frrns_z11_1015_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_710_v{data_version}.parquet`;
+
+key frrns_z11_1015_711_row string;
+root datasource z11_1015_711 (
+    tree_id: frrns_z11_1015_711_row,
+)
+grain (frrns_z11_1015_711_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_711_v{data_version}.parquet`;
+
+key frrns_z11_1015_712_row string;
+root datasource z11_1015_712 (
+    tree_id: frrns_z11_1015_712_row,
+)
+grain (frrns_z11_1015_712_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1015_712_v{data_version}.parquet`;
+
+partial datasource rennes_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    frrns_published_data_updated_through: frrns_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'FRRNS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/frrns_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/frrns_tree_info_v{data_version}.parquet`
+where city = 'FRRNS'
+freshness by frrns_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

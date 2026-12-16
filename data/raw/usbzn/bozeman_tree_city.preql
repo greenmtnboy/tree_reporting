@@ -1,0 +1,77 @@
+# Bozeman's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit bozeman_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usbzn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usbzn_tile_files (
+    data_updated_through: usbzn_tiles_published_through
+)
+file `../tile_probe.py`('USBZN:z11_391_730,z11_391_731,z11_392_730,z11_392_731');
+
+root datasource usbzn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_391_730_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_391_731_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_392_730_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_392_731_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usbzn_z11_391_730_row string;
+root datasource z11_391_730 (
+    tree_id: usbzn_z11_391_730_row,
+)
+grain (usbzn_z11_391_730_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_391_730_v{data_version}.parquet`;
+
+key usbzn_z11_391_731_row string;
+root datasource z11_391_731 (
+    tree_id: usbzn_z11_391_731_row,
+)
+grain (usbzn_z11_391_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_391_731_v{data_version}.parquet`;
+
+key usbzn_z11_392_730_row string;
+root datasource z11_392_730 (
+    tree_id: usbzn_z11_392_730_row,
+)
+grain (usbzn_z11_392_730_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_392_730_v{data_version}.parquet`;
+
+key usbzn_z11_392_731_row string;
+root datasource z11_392_731 (
+    tree_id: usbzn_z11_392_731_row,
+)
+grain (usbzn_z11_392_731_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_392_731_v{data_version}.parquet`;
+
+partial datasource bozeman_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbzn_published_data_updated_through: usbzn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USBZN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbzn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbzn_tree_info_v{data_version}.parquet`
+where city = 'USBZN'
+freshness by usbzn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

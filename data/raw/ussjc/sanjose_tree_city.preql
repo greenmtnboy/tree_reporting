@@ -1,0 +1,173 @@
+# San Jose's published parquet: its trees in the 16 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit sanjose_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ussjc_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ussjc_tile_files (
+    data_updated_through: ussjc_tiles_published_through
+)
+file `../tile_probe.py`('USSJC:z11_329_793,z11_329_794,z11_329_795,z11_329_796,z11_330_793,z11_330_794,z11_330_795,z11_330_796,z11_331_793,z11_331_794,z11_331_795,z11_331_796,z11_332_793,z11_332_794,z11_332_795,z11_332_796');
+
+root datasource ussjc_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_795_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_796_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_795_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_796_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_795_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_796_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_795_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_796_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ussjc_z11_329_793_row string;
+root datasource z11_329_793 (
+    tree_id: ussjc_z11_329_793_row,
+)
+grain (ussjc_z11_329_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_793_v{data_version}.parquet`;
+
+key ussjc_z11_329_794_row string;
+root datasource z11_329_794 (
+    tree_id: ussjc_z11_329_794_row,
+)
+grain (ussjc_z11_329_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_794_v{data_version}.parquet`;
+
+key ussjc_z11_329_795_row string;
+root datasource z11_329_795 (
+    tree_id: ussjc_z11_329_795_row,
+)
+grain (ussjc_z11_329_795_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_795_v{data_version}.parquet`;
+
+key ussjc_z11_329_796_row string;
+root datasource z11_329_796 (
+    tree_id: ussjc_z11_329_796_row,
+)
+grain (ussjc_z11_329_796_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_329_796_v{data_version}.parquet`;
+
+key ussjc_z11_330_793_row string;
+root datasource z11_330_793 (
+    tree_id: ussjc_z11_330_793_row,
+)
+grain (ussjc_z11_330_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_793_v{data_version}.parquet`;
+
+key ussjc_z11_330_794_row string;
+root datasource z11_330_794 (
+    tree_id: ussjc_z11_330_794_row,
+)
+grain (ussjc_z11_330_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_794_v{data_version}.parquet`;
+
+key ussjc_z11_330_795_row string;
+root datasource z11_330_795 (
+    tree_id: ussjc_z11_330_795_row,
+)
+grain (ussjc_z11_330_795_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_795_v{data_version}.parquet`;
+
+key ussjc_z11_330_796_row string;
+root datasource z11_330_796 (
+    tree_id: ussjc_z11_330_796_row,
+)
+grain (ussjc_z11_330_796_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_796_v{data_version}.parquet`;
+
+key ussjc_z11_331_793_row string;
+root datasource z11_331_793 (
+    tree_id: ussjc_z11_331_793_row,
+)
+grain (ussjc_z11_331_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_793_v{data_version}.parquet`;
+
+key ussjc_z11_331_794_row string;
+root datasource z11_331_794 (
+    tree_id: ussjc_z11_331_794_row,
+)
+grain (ussjc_z11_331_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_794_v{data_version}.parquet`;
+
+key ussjc_z11_331_795_row string;
+root datasource z11_331_795 (
+    tree_id: ussjc_z11_331_795_row,
+)
+grain (ussjc_z11_331_795_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_795_v{data_version}.parquet`;
+
+key ussjc_z11_331_796_row string;
+root datasource z11_331_796 (
+    tree_id: ussjc_z11_331_796_row,
+)
+grain (ussjc_z11_331_796_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_331_796_v{data_version}.parquet`;
+
+key ussjc_z11_332_793_row string;
+root datasource z11_332_793 (
+    tree_id: ussjc_z11_332_793_row,
+)
+grain (ussjc_z11_332_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_793_v{data_version}.parquet`;
+
+key ussjc_z11_332_794_row string;
+root datasource z11_332_794 (
+    tree_id: ussjc_z11_332_794_row,
+)
+grain (ussjc_z11_332_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_794_v{data_version}.parquet`;
+
+key ussjc_z11_332_795_row string;
+root datasource z11_332_795 (
+    tree_id: ussjc_z11_332_795_row,
+)
+grain (ussjc_z11_332_795_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_795_v{data_version}.parquet`;
+
+key ussjc_z11_332_796_row string;
+root datasource z11_332_796 (
+    tree_id: ussjc_z11_332_796_row,
+)
+grain (ussjc_z11_332_796_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_796_v{data_version}.parquet`;
+
+partial datasource sanjose_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ussjc_published_data_updated_through: ussjc_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USSJC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussjc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ussjc_tree_info_v{data_version}.parquet`
+where city = 'USSJC'
+freshness by ussjc_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

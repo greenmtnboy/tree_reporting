@@ -77,13 +77,13 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource copenhagen_tree_info extends published_tree_info (
+partial datasource copenhagen_tree_source extends published_tree_info (
     data_source: dkcph_source,
     ?borough,
-    dkcph_published_data_updated_through,
+    published_data_updated_through: dkcph_published_data_updated_through,
 )
 complete where city = 'DKCPH'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dkcph_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/dkcph_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dkcph_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/dkcph_tree_source_v{data_version}.parquet`
 freshness by dkcph_published_data_updated_through
 assert @source_kept(tree_id, dkcph_source, 'COPENHAGEN_OPENDATA', 0.75)
 assert @source_kept(tree_id, dkcph_source, 'OSM_DKCPH', 0.75);

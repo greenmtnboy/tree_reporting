@@ -74,12 +74,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource kelowna_tree_info extends published_tree_info (
+partial datasource kelowna_tree_source extends published_tree_info (
     data_source: cakel_source,
-    cakel_published_data_updated_through,
+    published_data_updated_through: cakel_published_data_updated_through,
 )
 complete where city = 'CAKEL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cakel_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cakel_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cakel_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cakel_tree_source_v{data_version}.parquet`
 freshness by cakel_published_data_updated_through
 assert @source_kept(tree_id, cakel_source, 'KELOWNA_OPENDATA', 0.75)
 assert @source_kept(tree_id, cakel_source, 'OSM_CAKEL', 0.75);

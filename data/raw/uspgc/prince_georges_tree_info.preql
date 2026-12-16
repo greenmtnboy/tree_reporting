@@ -8,9 +8,9 @@ import ..tree_dedup;
 # (boundaries/uspgc.json), with satellite, predicted and OSM rows and no
 # municipal term in its watermark.
 
-auto uspgc_published_data_updated_through <- greatest(uspgc_community_data_updated_through, uspgc_osm_data_updated_through, uspgc_satellite_data_updated_through, uspgc_predicted_data_updated_through);
+auto uspgc_published_data_updated_through <- greatest(uspgc_community_data_updated_through, uspgc_osm_data_updated_through, uspgc_satellite_data_updated_through);
 
-key uspgc_source enum<string>['COMMUNITY_USPGC', 'OSM_USPGC', 'SATELLITE_USPGC', 'PREDICTED_USPGC']; # originating dataset for the row
+key uspgc_source enum<string>['COMMUNITY_USPGC', 'OSM_USPGC', 'SATELLITE_USPGC']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -29,13 +29,6 @@ root datasource uspgc_satellite_update_time (
     uspgc_satellite_data_updated_through: uspgc_satellite_data_updated_through
 )
 file `../satellite_update_time.py`;
-
-# Bulk imagery predictions: the publication time of the staged file this town
-# reads, which is the Washington, DC run's (PREDICTED_STAGED_WITH).
-root datasource uspgc_predicted_update_time (
-    uspgc_predicted_data_updated_through: uspgc_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -77,21 +70,6 @@ file `../satellite_tree_info.py`
 where city = 'USPGC';
 
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py): the rows of the Washington, DC run that
-# fall inside Prince George's County.  The weakest class in the shared merge: any tree another
-# source has absorbs the prediction and takes none of its values.  No
-# `source_kept` guard: a new run at a stricter threshold may rightly shed a
-# quarter of them.
-root partial datasource uspgc_predicted_tree_info extends tree_partition (
-    data_source: uspgc_source,
-    species: ?raw_species,
-)
-complete where city = 'USPGC' and uspgc_source = 'PREDICTED_USPGC'
-file `../predicted_tree_info.py`
-where city = 'USPGC';
-
-
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
 # -- extraction is decoupled from refresh. OSM overlaps the municipal inventory
 # by construction; the overlap is resolved by ../tree_dedup.preql. The `where`
@@ -120,12 +98,12 @@ merge merged_longitude into longitude;
 # the canonical columns, the prune, and the guard that refuses a build which
 # lost a quarter of the city.  The `@source_kept` line is the same guard for
 # OSM (`test_every_city_refuses_a_collapsed_build`); predicted rows carry none.
-partial datasource prince_georges_tree_info extends published_tree_info (
+partial datasource prince_georges_tree_source extends published_tree_info (
     data_source: uspgc_source,
     ?species,
-    uspgc_published_data_updated_through,
+    published_data_updated_through: uspgc_published_data_updated_through,
 )
 complete where city = 'USPGC'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uspgc_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uspgc_tree_source_v{data_version}.parquet`
 freshness by uspgc_published_data_updated_through
 assert @source_kept(tree_id, uspgc_source, 'OSM_USPGC', 0.75);

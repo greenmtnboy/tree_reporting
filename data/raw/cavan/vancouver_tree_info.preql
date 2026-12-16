@@ -24,8 +24,6 @@ root datasource cavan_community_update_time (
 file `../community_update_time.py`;
 
 
-
-
 # GCS publication time of the staged OSM parquet (see ../osm_extract.py);
 # it only moves when an extraction is re-run and uploaded.
 root datasource cavan_osm_update_time (
@@ -63,7 +61,6 @@ file `../community_tree_info.py`
 where city = 'CAVAN';
 
 
-
 # --- Cross-source dedup and attribute merge --------------------------------
 #
 # Shared: ../tree_dedup.preql groups the three partitions into one cluster per
@@ -81,12 +78,12 @@ merge merged_longitude into longitude;
 # its cluster, so the parquet holds exactly one tree per row.  It needs
 # pytrilogy 0.3.348+ and fails quietly on older planners -- see "The prune" in
 # ../tree_dedup.preql.
-partial datasource vancouver_tree_info extends published_tree_info (
+partial datasource vancouver_tree_source extends published_tree_info (
     data_source: cavan_source,
-    cavan_published_data_updated_through,
+    published_data_updated_through: cavan_published_data_updated_through,
 )
 complete where city = 'CAVAN'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cavan_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cavan_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cavan_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cavan_tree_source_v{data_version}.parquet`
 freshness by cavan_published_data_updated_through
 assert @source_kept(tree_id, cavan_source, 'VANCOUVER_OPENDATA', 0.75)
 assert @source_kept(tree_id, cavan_source, 'OSM_CAVAN', 0.75);

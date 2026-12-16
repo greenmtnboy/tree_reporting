@@ -1,7 +1,7 @@
-"""The imagery partitions are opt-in by manifest: `satellite`, `predicted` and
-`predicted_staged_with` in raw/{code}/city.toml generate SATELLITE_DATA_SOURCES,
-PREDICTED_DATA_SOURCES and PREDICTED_STAGED_WITH.  Whether a flagged city's
-model has the other half is test_satellite_wiring.py / test_predicted_wiring.py.
+"""The imagery partitions are opt-in by manifest: `satellite` and `predicted` in
+raw/{code}/city.toml generate SATELLITE_DATA_SOURCES and PREDICTED_DATA_SOURCES.
+Whether a flagged city's model has the other half is test_satellite_wiring.py;
+predictions reach a city through the world tiles (test_world_tiles.py).
 """
 
 import sys
@@ -14,14 +14,13 @@ sys.path.insert(0, str(RAW / "tools"))
 sys.path.insert(0, str(RAW))
 
 import city_manifest  # noqa: E402
-from shared.ingest import PREDICTED_DATA_SOURCES, PREDICTED_STAGED_WITH, SATELLITE_DATA_SOURCES  # noqa: E402
+from shared.ingest import PREDICTED_DATA_SOURCES, SATELLITE_DATA_SOURCES  # noqa: E402
 
 
 def test_the_registries_are_the_flags():
     cities = city_manifest.load_all()
     assert set(SATELLITE_DATA_SOURCES) == {c.code for c in cities if c.satellite}
     assert set(PREDICTED_DATA_SOURCES) == {c.code for c in cities if c.predicted}
-    assert PREDICTED_STAGED_WITH == {c.code: c.predicted_staged_with for c in cities if c.predicted_staged_with}
 
 
 def manifest(tmp_path: Path, code: str, extra: str) -> Path:
@@ -41,19 +40,7 @@ def test_a_flag_is_a_boolean(tmp_path):
         city_manifest.load(manifest(tmp_path, "XXAAA", 'predicted = "yes"\n'))
 
 
-def test_staged_with_needs_predicted(tmp_path):
-    with pytest.raises(ValueError, match="needs predicted = true"):
-        city_manifest.load(manifest(tmp_path, "XXAAA", 'predicted_staged_with = "XXBBB"\n'))
-
-
-def test_staged_with_names_a_city_that_stages_its_own_run(tmp_path):
-    manifest(tmp_path, "XXAAA", 'predicted = true\npredicted_staged_with = "XXBBB"\n')
-    manifest(tmp_path, "XXBBB", "")
-    with pytest.raises(ValueError, match="not a city that stages its own predictions"):
-        city_manifest.load_all(tmp_path)
-    (tmp_path / "xxbbb" / "city.toml").unlink()
-    (tmp_path / "xxbbb").rmdir()
-    manifest(tmp_path, "XXBBB", "predicted = true\n")
-    assert {c.code: c.predicted_staged_with for c in city_manifest.load_all(tmp_path)} == {
-        "XXAAA": "XXBBB", "XXBBB": None,
-    }
+@pytest.mark.parametrize("key", ['predicted_staged_with = "XXBBB"', "block_rows = [1564]", "bands = [39.0]"])
+def test_the_keys_the_world_tiles_replaced_are_refused(tmp_path, key):
+    with pytest.raises(ValueError, match="world tiles"):
+        city_manifest.load(manifest(tmp_path, "XXAAA", f"predicted = true\n{key}\n"))

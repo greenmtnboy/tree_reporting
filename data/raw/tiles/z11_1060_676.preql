@@ -1,0 +1,72 @@
+# World tile z11_1060_676: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1060_676_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1060_676_inputs (
+    data_updated_through: z11_1060_676_inputs_through
+)
+file `../tile_probe.py`('z11_1060_676|NLBCK,NLDOI,NLKLL,NLLTE,NLMTL,NLOAT,NLOPT|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1060_676_nlbck_row string;
+root datasource bronckhorst_tree_source (
+    tree_id: z11_1060_676_nlbck_row,
+)
+grain (z11_1060_676_nlbck_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlbck_tree_source_v{data_version}.parquet`;
+
+key z11_1060_676_nldoi_row string;
+root datasource doetinchem_tree_source (
+    tree_id: z11_1060_676_nldoi_row,
+)
+grain (z11_1060_676_nldoi_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldoi_tree_source_v{data_version}.parquet`;
+
+key z11_1060_676_nlkll_row string;
+root datasource berkelland_tree_source (
+    tree_id: z11_1060_676_nlkll_row,
+)
+grain (z11_1060_676_nlkll_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkll_tree_source_v{data_version}.parquet`;
+
+key z11_1060_676_nllte_row string;
+root datasource aalten_tree_source (
+    tree_id: z11_1060_676_nllte_row,
+)
+grain (z11_1060_676_nllte_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllte_tree_source_v{data_version}.parquet`;
+
+key z11_1060_676_nlmtl_row string;
+root datasource montferland_tree_source (
+    tree_id: z11_1060_676_nlmtl_row,
+)
+grain (z11_1060_676_nlmtl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmtl_tree_source_v{data_version}.parquet`;
+
+key z11_1060_676_nloat_row string;
+root datasource oude_ijsselstreek_tree_source (
+    tree_id: z11_1060_676_nloat_row,
+)
+grain (z11_1060_676_nloat_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloat_tree_source_v{data_version}.parquet`;
+
+key z11_1060_676_nlopt_row string;
+root datasource oost_gelre_tree_source (
+    tree_id: z11_1060_676_nlopt_row,
+)
+grain (z11_1060_676_nlopt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlopt_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1060_676_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1060_676|NLBCK,NLDOI,NLKLL,NLLTE,NLMTL,NLOAT,NLOPT|');
+
+datasource z11_1060_676 extends world_tile_trees (
+    published_data_updated_through: z11_1060_676_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_676_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1060_676_v{data_version}.parquet`
+freshness by z11_1060_676_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

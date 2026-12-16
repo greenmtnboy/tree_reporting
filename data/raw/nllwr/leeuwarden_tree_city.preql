@@ -1,0 +1,93 @@
+# Leeuwarden's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit leeuwarden_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nllwr_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nllwr_tile_files (
+    data_updated_through: nllwr_tiles_published_through
+)
+file `../tile_probe.py`('NLLWR:z11_1056_664,z11_1056_665,z11_1056_666,z11_1057_664,z11_1057_665,z11_1057_666');
+
+root datasource nllwr_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_664_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_665_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_664_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_665_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_666_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nllwr_z11_1056_664_row string;
+root datasource z11_1056_664 (
+    tree_id: nllwr_z11_1056_664_row,
+)
+grain (nllwr_z11_1056_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_664_v{data_version}.parquet`;
+
+key nllwr_z11_1056_665_row string;
+root datasource z11_1056_665 (
+    tree_id: nllwr_z11_1056_665_row,
+)
+grain (nllwr_z11_1056_665_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_665_v{data_version}.parquet`;
+
+key nllwr_z11_1056_666_row string;
+root datasource z11_1056_666 (
+    tree_id: nllwr_z11_1056_666_row,
+)
+grain (nllwr_z11_1056_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_666_v{data_version}.parquet`;
+
+key nllwr_z11_1057_664_row string;
+root datasource z11_1057_664 (
+    tree_id: nllwr_z11_1057_664_row,
+)
+grain (nllwr_z11_1057_664_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_664_v{data_version}.parquet`;
+
+key nllwr_z11_1057_665_row string;
+root datasource z11_1057_665 (
+    tree_id: nllwr_z11_1057_665_row,
+)
+grain (nllwr_z11_1057_665_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_665_v{data_version}.parquet`;
+
+key nllwr_z11_1057_666_row string;
+root datasource z11_1057_666 (
+    tree_id: nllwr_z11_1057_666_row,
+)
+grain (nllwr_z11_1057_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_666_v{data_version}.parquet`;
+
+partial datasource leeuwarden_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nllwr_published_data_updated_through: nllwr_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLLWR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllwr_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nllwr_tree_info_v{data_version}.parquet`
+where city = 'NLLWR'
+freshness by nllwr_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

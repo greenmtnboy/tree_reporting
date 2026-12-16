@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource krimpenerwaard_tree_info extends published_tree_info (
+partial datasource krimpenerwaard_tree_source extends published_tree_info (
     data_source: nlkri_source,
     ?species,
-    nlkri_published_data_updated_through,
+    published_data_updated_through: nlkri_published_data_updated_through,
 )
 complete where city = 'NLKRI'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkri_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlkri_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlkri_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlkri_tree_source_v{data_version}.parquet`
 freshness by nlkri_published_data_updated_through
 assert @source_kept(tree_id, nlkri_source, 'KRIMPENERWAARD_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlkri_source, 'OSM_NLKRI', 0.75);

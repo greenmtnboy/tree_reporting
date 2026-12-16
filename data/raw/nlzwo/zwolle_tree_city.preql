@@ -1,0 +1,77 @@
+# Zwolle's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit zwolle_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlzwo_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlzwo_tile_files (
+    data_updated_through: nlzwo_tiles_published_through
+)
+file `../tile_probe.py`('NLZWO:z11_1058_671,z11_1058_672,z11_1059_671,z11_1059_672');
+
+root datasource nlzwo_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_671_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_672_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_671_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_672_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlzwo_z11_1058_671_row string;
+root datasource z11_1058_671 (
+    tree_id: nlzwo_z11_1058_671_row,
+)
+grain (nlzwo_z11_1058_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_671_v{data_version}.parquet`;
+
+key nlzwo_z11_1058_672_row string;
+root datasource z11_1058_672 (
+    tree_id: nlzwo_z11_1058_672_row,
+)
+grain (nlzwo_z11_1058_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_672_v{data_version}.parquet`;
+
+key nlzwo_z11_1059_671_row string;
+root datasource z11_1059_671 (
+    tree_id: nlzwo_z11_1059_671_row,
+)
+grain (nlzwo_z11_1059_671_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_671_v{data_version}.parquet`;
+
+key nlzwo_z11_1059_672_row string;
+root datasource z11_1059_672 (
+    tree_id: nlzwo_z11_1059_672_row,
+)
+grain (nlzwo_z11_1059_672_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_672_v{data_version}.parquet`;
+
+partial datasource zwolle_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlzwo_published_data_updated_through: nlzwo_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLZWO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlzwo_tree_info_v{data_version}.parquet`
+where city = 'NLZWO'
+freshness by nlzwo_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

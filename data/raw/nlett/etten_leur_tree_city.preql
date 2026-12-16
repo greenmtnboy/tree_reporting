@@ -1,0 +1,61 @@
+# Etten-Leur's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit etten_leur_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlett_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlett_tile_files (
+    data_updated_through: nlett_tiles_published_through
+)
+file `../tile_probe.py`('NLETT:z11_1050_679,z11_1050_680');
+
+root datasource nlett_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_680_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlett_z11_1050_679_row string;
+root datasource z11_1050_679 (
+    tree_id: nlett_z11_1050_679_row,
+)
+grain (nlett_z11_1050_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_679_v{data_version}.parquet`;
+
+key nlett_z11_1050_680_row string;
+root datasource z11_1050_680 (
+    tree_id: nlett_z11_1050_680_row,
+)
+grain (nlett_z11_1050_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1050_680_v{data_version}.parquet`;
+
+partial datasource etten_leur_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlett_published_data_updated_through: nlett_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLETT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlett_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlett_tree_info_v{data_version}.parquet`
+where city = 'NLETT'
+freshness by nlett_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

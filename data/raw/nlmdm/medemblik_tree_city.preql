@@ -1,0 +1,141 @@
+# Medemblik's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit medemblik_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlmdm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlmdm_tile_files (
+    data_updated_through: nlmdm_tiles_published_through
+)
+file `../tile_probe.py`('NLMDM:z11_1052_667,z11_1052_668,z11_1052_669,z11_1052_670,z11_1053_667,z11_1053_668,z11_1053_669,z11_1053_670,z11_1054_667,z11_1054_668,z11_1054_669,z11_1054_670');
+
+root datasource nlmdm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_670_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_668_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_669_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_670_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlmdm_z11_1052_667_row string;
+root datasource z11_1052_667 (
+    tree_id: nlmdm_z11_1052_667_row,
+)
+grain (nlmdm_z11_1052_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_667_v{data_version}.parquet`;
+
+key nlmdm_z11_1052_668_row string;
+root datasource z11_1052_668 (
+    tree_id: nlmdm_z11_1052_668_row,
+)
+grain (nlmdm_z11_1052_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_668_v{data_version}.parquet`;
+
+key nlmdm_z11_1052_669_row string;
+root datasource z11_1052_669 (
+    tree_id: nlmdm_z11_1052_669_row,
+)
+grain (nlmdm_z11_1052_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_669_v{data_version}.parquet`;
+
+key nlmdm_z11_1052_670_row string;
+root datasource z11_1052_670 (
+    tree_id: nlmdm_z11_1052_670_row,
+)
+grain (nlmdm_z11_1052_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1052_670_v{data_version}.parquet`;
+
+key nlmdm_z11_1053_667_row string;
+root datasource z11_1053_667 (
+    tree_id: nlmdm_z11_1053_667_row,
+)
+grain (nlmdm_z11_1053_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_667_v{data_version}.parquet`;
+
+key nlmdm_z11_1053_668_row string;
+root datasource z11_1053_668 (
+    tree_id: nlmdm_z11_1053_668_row,
+)
+grain (nlmdm_z11_1053_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_668_v{data_version}.parquet`;
+
+key nlmdm_z11_1053_669_row string;
+root datasource z11_1053_669 (
+    tree_id: nlmdm_z11_1053_669_row,
+)
+grain (nlmdm_z11_1053_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_669_v{data_version}.parquet`;
+
+key nlmdm_z11_1053_670_row string;
+root datasource z11_1053_670 (
+    tree_id: nlmdm_z11_1053_670_row,
+)
+grain (nlmdm_z11_1053_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_670_v{data_version}.parquet`;
+
+key nlmdm_z11_1054_667_row string;
+root datasource z11_1054_667 (
+    tree_id: nlmdm_z11_1054_667_row,
+)
+grain (nlmdm_z11_1054_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_667_v{data_version}.parquet`;
+
+key nlmdm_z11_1054_668_row string;
+root datasource z11_1054_668 (
+    tree_id: nlmdm_z11_1054_668_row,
+)
+grain (nlmdm_z11_1054_668_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_668_v{data_version}.parquet`;
+
+key nlmdm_z11_1054_669_row string;
+root datasource z11_1054_669 (
+    tree_id: nlmdm_z11_1054_669_row,
+)
+grain (nlmdm_z11_1054_669_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_669_v{data_version}.parquet`;
+
+key nlmdm_z11_1054_670_row string;
+root datasource z11_1054_670 (
+    tree_id: nlmdm_z11_1054_670_row,
+)
+grain (nlmdm_z11_1054_670_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1054_670_v{data_version}.parquet`;
+
+partial datasource medemblik_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlmdm_published_data_updated_through: nlmdm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLMDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmdm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlmdm_tree_info_v{data_version}.parquet`
+where city = 'NLMDM'
+freshness by nlmdm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

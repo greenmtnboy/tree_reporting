@@ -1,0 +1,189 @@
+# Prince George's County's published parquet: its trees in the 18 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit prince_georges_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uspgc_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uspgc_tile_files (
+    data_updated_through: uspgc_tiles_published_through
+)
+file `../tile_probe.py`('USPGC:z11_585_781,z11_585_782,z11_585_783,z11_585_784,z11_585_785,z11_585_786,z11_586_781,z11_586_782,z11_586_783,z11_586_784,z11_586_785,z11_586_786,z11_587_781,z11_587_782,z11_587_783,z11_587_784,z11_587_785,z11_587_786');
+
+root datasource uspgc_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_782_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_783_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_785_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_786_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_782_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_783_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_785_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_786_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_782_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_783_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_785_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_786_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uspgc_z11_585_781_row string;
+root datasource z11_585_781 (
+    tree_id: uspgc_z11_585_781_row,
+)
+grain (uspgc_z11_585_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_781_v{data_version}.parquet`;
+
+key uspgc_z11_585_782_row string;
+root datasource z11_585_782 (
+    tree_id: uspgc_z11_585_782_row,
+)
+grain (uspgc_z11_585_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_782_v{data_version}.parquet`;
+
+key uspgc_z11_585_783_row string;
+root datasource z11_585_783 (
+    tree_id: uspgc_z11_585_783_row,
+)
+grain (uspgc_z11_585_783_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_783_v{data_version}.parquet`;
+
+key uspgc_z11_585_784_row string;
+root datasource z11_585_784 (
+    tree_id: uspgc_z11_585_784_row,
+)
+grain (uspgc_z11_585_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_784_v{data_version}.parquet`;
+
+key uspgc_z11_585_785_row string;
+root datasource z11_585_785 (
+    tree_id: uspgc_z11_585_785_row,
+)
+grain (uspgc_z11_585_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_785_v{data_version}.parquet`;
+
+key uspgc_z11_585_786_row string;
+root datasource z11_585_786 (
+    tree_id: uspgc_z11_585_786_row,
+)
+grain (uspgc_z11_585_786_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_786_v{data_version}.parquet`;
+
+key uspgc_z11_586_781_row string;
+root datasource z11_586_781 (
+    tree_id: uspgc_z11_586_781_row,
+)
+grain (uspgc_z11_586_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_781_v{data_version}.parquet`;
+
+key uspgc_z11_586_782_row string;
+root datasource z11_586_782 (
+    tree_id: uspgc_z11_586_782_row,
+)
+grain (uspgc_z11_586_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_782_v{data_version}.parquet`;
+
+key uspgc_z11_586_783_row string;
+root datasource z11_586_783 (
+    tree_id: uspgc_z11_586_783_row,
+)
+grain (uspgc_z11_586_783_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_783_v{data_version}.parquet`;
+
+key uspgc_z11_586_784_row string;
+root datasource z11_586_784 (
+    tree_id: uspgc_z11_586_784_row,
+)
+grain (uspgc_z11_586_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_784_v{data_version}.parquet`;
+
+key uspgc_z11_586_785_row string;
+root datasource z11_586_785 (
+    tree_id: uspgc_z11_586_785_row,
+)
+grain (uspgc_z11_586_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_785_v{data_version}.parquet`;
+
+key uspgc_z11_586_786_row string;
+root datasource z11_586_786 (
+    tree_id: uspgc_z11_586_786_row,
+)
+grain (uspgc_z11_586_786_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_786_v{data_version}.parquet`;
+
+key uspgc_z11_587_781_row string;
+root datasource z11_587_781 (
+    tree_id: uspgc_z11_587_781_row,
+)
+grain (uspgc_z11_587_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_781_v{data_version}.parquet`;
+
+key uspgc_z11_587_782_row string;
+root datasource z11_587_782 (
+    tree_id: uspgc_z11_587_782_row,
+)
+grain (uspgc_z11_587_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_782_v{data_version}.parquet`;
+
+key uspgc_z11_587_783_row string;
+root datasource z11_587_783 (
+    tree_id: uspgc_z11_587_783_row,
+)
+grain (uspgc_z11_587_783_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_783_v{data_version}.parquet`;
+
+key uspgc_z11_587_784_row string;
+root datasource z11_587_784 (
+    tree_id: uspgc_z11_587_784_row,
+)
+grain (uspgc_z11_587_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_784_v{data_version}.parquet`;
+
+key uspgc_z11_587_785_row string;
+root datasource z11_587_785 (
+    tree_id: uspgc_z11_587_785_row,
+)
+grain (uspgc_z11_587_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_785_v{data_version}.parquet`;
+
+key uspgc_z11_587_786_row string;
+root datasource z11_587_786 (
+    tree_id: uspgc_z11_587_786_row,
+)
+grain (uspgc_z11_587_786_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_786_v{data_version}.parquet`;
+
+partial datasource prince_georges_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uspgc_published_data_updated_through: uspgc_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USPGC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uspgc_tree_info_v{data_version}.parquet`
+where city = 'USPGC'
+freshness by uspgc_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

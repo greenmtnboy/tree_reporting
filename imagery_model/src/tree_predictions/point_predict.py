@@ -250,13 +250,13 @@ def city_boxes(ingest_path: Path = INGEST_PATH) -> tuple[dict[str, Box], dict[st
     return found["CITY_BOUNDS"], found.get("CITY_TERRITORY", {})
 
 
-def staged_family(city: str, ingest_path: Path = INGEST_PATH) -> frozenset[str]:
-    """*city* and every city whose predictions are staged in *city*'s file
-    (PREDICTED_STAGED_WITH): Boston's run covers the towns carved out of its
-    metro, and each town reads its own rows from Boston's staged file."""
-    staged_with = ingest_literals(("PREDICTED_STAGED_WITH",), ingest_path).get("PREDICTED_STAGED_WITH", {})
-    city = city.upper()
-    return frozenset({city, *(code for code, host in staged_with.items() if host == city)})
+def predicted_cities(ingest_path: Path = INGEST_PATH) -> frozenset[str]:
+    """Every city that publishes bulk predictions (PREDICTED_DATA_SOURCES).
+    A run covers ground, not a city: each world tile gives a detection to the
+    one of these whose territory holds it (docs/WORLD_TILES.md), so a run keeps
+    what falls on any of them."""
+    found = ingest_literals(("PREDICTED_DATA_SOURCES",), ingest_path)
+    return frozenset(found.get("PREDICTED_DATA_SOURCES", {}))
 
 
 def boundary_module(path: Path = BOUNDARY_MODULE_PATH):

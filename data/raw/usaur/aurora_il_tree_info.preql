@@ -78,12 +78,12 @@ merge merged_longitude into longitude;
 # the canonical columns, the prune, and the guard that refuses a build which
 # lost a quarter of the city.  The `@source_kept` line is the same guard for
 # OSM (`test_every_city_refuses_a_collapsed_build`).
-partial datasource aurora_il_tree_info extends published_tree_info (
+partial datasource aurora_il_tree_source extends published_tree_info (
     data_source: usaur_source,
     ?species,
-    usaur_published_data_updated_through,
+    published_data_updated_through: usaur_published_data_updated_through,
 )
 complete where city = 'USAUR'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaur_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usaur_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaur_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usaur_tree_source_v{data_version}.parquet`
 freshness by usaur_published_data_updated_through
 assert @source_kept(tree_id, usaur_source, 'OSM_USAUR', 0.75);

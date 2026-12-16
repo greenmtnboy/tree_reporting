@@ -1,0 +1,72 @@
+# World tile z11_585_783: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_585_783_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_585_783_inputs (
+    data_updated_through: z11_585_783_inputs_through
+)
+file `../tile_probe.py`('z11_585_783|USALX,USARC,USFCH,USFFX,USMGC,USPGC,USWAS|USWAS');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_585_783_usalx_row string;
+root datasource alexandria_tree_source (
+    tree_id: z11_585_783_usalx_row,
+)
+grain (z11_585_783_usalx_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usalx_tree_source_v{data_version}.parquet`;
+
+key z11_585_783_usarc_row string;
+root datasource arlington_county_tree_source (
+    tree_id: z11_585_783_usarc_row,
+)
+grain (z11_585_783_usarc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usarc_tree_source_v{data_version}.parquet`;
+
+key z11_585_783_usfch_row string;
+root datasource falls_church_tree_source (
+    tree_id: z11_585_783_usfch_row,
+)
+grain (z11_585_783_usfch_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfch_tree_source_v{data_version}.parquet`;
+
+key z11_585_783_usffx_row string;
+root datasource fairfax_county_tree_source (
+    tree_id: z11_585_783_usffx_row,
+)
+grain (z11_585_783_usffx_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usffx_tree_source_v{data_version}.parquet`;
+
+key z11_585_783_usmgc_row string;
+root datasource montgomery_county_tree_source (
+    tree_id: z11_585_783_usmgc_row,
+)
+grain (z11_585_783_usmgc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmgc_tree_source_v{data_version}.parquet`;
+
+key z11_585_783_uspgc_row string;
+root datasource prince_georges_tree_source (
+    tree_id: z11_585_783_uspgc_row,
+)
+grain (z11_585_783_uspgc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_source_v{data_version}.parquet`;
+
+key z11_585_783_uswas_row string;
+root datasource washingtondc_tree_source (
+    tree_id: z11_585_783_uswas_row,
+)
+grain (z11_585_783_uswas_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_source_v{data_version}.parquet`;
+
+root datasource z11_585_783_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_585_783|USALX,USARC,USFCH,USFFX,USMGC,USPGC,USWAS|USWAS');
+
+datasource z11_585_783 extends world_tile_trees (
+    published_data_updated_through: z11_585_783_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_783_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_585_783_v{data_version}.parquet`
+freshness by z11_585_783_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

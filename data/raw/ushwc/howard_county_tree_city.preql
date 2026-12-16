@@ -1,0 +1,141 @@
+# Howard County, MD's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit howard_county_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ushwc_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ushwc_tile_files (
+    data_updated_through: ushwc_tiles_published_through
+)
+file `../tile_probe.py`('USHWC:z11_584_779,z11_584_780,z11_584_781,z11_585_779,z11_585_780,z11_585_781,z11_586_779,z11_586_780,z11_586_781,z11_587_779,z11_587_780,z11_587_781');
+
+root datasource ushwc_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_781_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_779_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_780_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_781_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ushwc_z11_584_779_row string;
+root datasource z11_584_779 (
+    tree_id: ushwc_z11_584_779_row,
+)
+grain (ushwc_z11_584_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_779_v{data_version}.parquet`;
+
+key ushwc_z11_584_780_row string;
+root datasource z11_584_780 (
+    tree_id: ushwc_z11_584_780_row,
+)
+grain (ushwc_z11_584_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_780_v{data_version}.parquet`;
+
+key ushwc_z11_584_781_row string;
+root datasource z11_584_781 (
+    tree_id: ushwc_z11_584_781_row,
+)
+grain (ushwc_z11_584_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_781_v{data_version}.parquet`;
+
+key ushwc_z11_585_779_row string;
+root datasource z11_585_779 (
+    tree_id: ushwc_z11_585_779_row,
+)
+grain (ushwc_z11_585_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_779_v{data_version}.parquet`;
+
+key ushwc_z11_585_780_row string;
+root datasource z11_585_780 (
+    tree_id: ushwc_z11_585_780_row,
+)
+grain (ushwc_z11_585_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_780_v{data_version}.parquet`;
+
+key ushwc_z11_585_781_row string;
+root datasource z11_585_781 (
+    tree_id: ushwc_z11_585_781_row,
+)
+grain (ushwc_z11_585_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_781_v{data_version}.parquet`;
+
+key ushwc_z11_586_779_row string;
+root datasource z11_586_779 (
+    tree_id: ushwc_z11_586_779_row,
+)
+grain (ushwc_z11_586_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_779_v{data_version}.parquet`;
+
+key ushwc_z11_586_780_row string;
+root datasource z11_586_780 (
+    tree_id: ushwc_z11_586_780_row,
+)
+grain (ushwc_z11_586_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_780_v{data_version}.parquet`;
+
+key ushwc_z11_586_781_row string;
+root datasource z11_586_781 (
+    tree_id: ushwc_z11_586_781_row,
+)
+grain (ushwc_z11_586_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_781_v{data_version}.parquet`;
+
+key ushwc_z11_587_779_row string;
+root datasource z11_587_779 (
+    tree_id: ushwc_z11_587_779_row,
+)
+grain (ushwc_z11_587_779_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_779_v{data_version}.parquet`;
+
+key ushwc_z11_587_780_row string;
+root datasource z11_587_780 (
+    tree_id: ushwc_z11_587_780_row,
+)
+grain (ushwc_z11_587_780_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_780_v{data_version}.parquet`;
+
+key ushwc_z11_587_781_row string;
+root datasource z11_587_781 (
+    tree_id: ushwc_z11_587_781_row,
+)
+grain (ushwc_z11_587_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_587_781_v{data_version}.parquet`;
+
+partial datasource howard_county_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ushwc_published_data_updated_through: ushwc_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USHWC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushwc_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ushwc_tree_info_v{data_version}.parquet`
+where city = 'USHWC'
+freshness by ushwc_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,141 @@
+# Quebec City's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit quebec_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.caque_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource caque_tile_files (
+    data_updated_through: caque_tiles_published_through
+)
+file `../tile_probe.py`('CAQUE:z11_616_720,z11_616_721,z11_616_722,z11_617_720,z11_617_721,z11_617_722,z11_618_720,z11_618_721,z11_618_722,z11_619_720,z11_619_721,z11_619_722');
+
+root datasource caque_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_616_720_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_616_721_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_616_722_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_617_720_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_617_721_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_617_722_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_720_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_721_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_722_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_720_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_721_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_722_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key caque_z11_616_720_row string;
+root datasource z11_616_720 (
+    tree_id: caque_z11_616_720_row,
+)
+grain (caque_z11_616_720_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_616_720_v{data_version}.parquet`;
+
+key caque_z11_616_721_row string;
+root datasource z11_616_721 (
+    tree_id: caque_z11_616_721_row,
+)
+grain (caque_z11_616_721_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_616_721_v{data_version}.parquet`;
+
+key caque_z11_616_722_row string;
+root datasource z11_616_722 (
+    tree_id: caque_z11_616_722_row,
+)
+grain (caque_z11_616_722_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_616_722_v{data_version}.parquet`;
+
+key caque_z11_617_720_row string;
+root datasource z11_617_720 (
+    tree_id: caque_z11_617_720_row,
+)
+grain (caque_z11_617_720_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_617_720_v{data_version}.parquet`;
+
+key caque_z11_617_721_row string;
+root datasource z11_617_721 (
+    tree_id: caque_z11_617_721_row,
+)
+grain (caque_z11_617_721_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_617_721_v{data_version}.parquet`;
+
+key caque_z11_617_722_row string;
+root datasource z11_617_722 (
+    tree_id: caque_z11_617_722_row,
+)
+grain (caque_z11_617_722_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_617_722_v{data_version}.parquet`;
+
+key caque_z11_618_720_row string;
+root datasource z11_618_720 (
+    tree_id: caque_z11_618_720_row,
+)
+grain (caque_z11_618_720_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_720_v{data_version}.parquet`;
+
+key caque_z11_618_721_row string;
+root datasource z11_618_721 (
+    tree_id: caque_z11_618_721_row,
+)
+grain (caque_z11_618_721_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_721_v{data_version}.parquet`;
+
+key caque_z11_618_722_row string;
+root datasource z11_618_722 (
+    tree_id: caque_z11_618_722_row,
+)
+grain (caque_z11_618_722_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_618_722_v{data_version}.parquet`;
+
+key caque_z11_619_720_row string;
+root datasource z11_619_720 (
+    tree_id: caque_z11_619_720_row,
+)
+grain (caque_z11_619_720_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_720_v{data_version}.parquet`;
+
+key caque_z11_619_721_row string;
+root datasource z11_619_721 (
+    tree_id: caque_z11_619_721_row,
+)
+grain (caque_z11_619_721_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_721_v{data_version}.parquet`;
+
+key caque_z11_619_722_row string;
+root datasource z11_619_722 (
+    tree_id: caque_z11_619_722_row,
+)
+grain (caque_z11_619_722_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_619_722_v{data_version}.parquet`;
+
+partial datasource quebec_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    caque_published_data_updated_through: caque_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CAQUE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/caque_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/caque_tree_info_v{data_version}.parquet`
+where city = 'CAQUE'
+freshness by caque_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

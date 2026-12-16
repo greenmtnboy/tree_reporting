@@ -1,0 +1,51 @@
+# World tile z11_1045_679: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1045_679_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1045_679_inputs (
+    data_updated_through: z11_1045_679_inputs_through
+)
+file `../tile_probe.py`('z11_1045_679|NLGOF,NLSWD,NLVER,NLVLI|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1045_679_nlgof_row string;
+root datasource goeree_overflakkee_tree_source (
+    tree_id: z11_1045_679_nlgof_row,
+)
+grain (z11_1045_679_nlgof_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgof_tree_source_v{data_version}.parquet`;
+
+key z11_1045_679_nlswd_row string;
+root datasource schouwen_duiveland_tree_source (
+    tree_id: z11_1045_679_nlswd_row,
+)
+grain (z11_1045_679_nlswd_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlswd_tree_source_v{data_version}.parquet`;
+
+key z11_1045_679_nlver_row string;
+root datasource veere_tree_source (
+    tree_id: z11_1045_679_nlver_row,
+)
+grain (z11_1045_679_nlver_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlver_tree_source_v{data_version}.parquet`;
+
+key z11_1045_679_nlvli_row string;
+root datasource vlissingen_tree_source (
+    tree_id: z11_1045_679_nlvli_row,
+)
+grain (z11_1045_679_nlvli_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvli_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1045_679_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1045_679|NLGOF,NLSWD,NLVER,NLVLI|');
+
+datasource z11_1045_679 extends world_tile_trees (
+    published_data_updated_through: z11_1045_679_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1045_679_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1045_679_v{data_version}.parquet`
+freshness by z11_1045_679_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

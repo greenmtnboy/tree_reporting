@@ -1,0 +1,64 @@
+# What the world tiles and the city files built from them share
+# (docs/WORLD_TILES.md). A tile model (raw/tiles/z11_{x}_{y}.preql) reads its
+# rows from ../tile_trees.py and publishes tiles/z11_{x}_{y}_v2.parquet; a
+# city model ({slug}_tree_city.preql) reads its tiles back and publishes the
+# city's {code}_tree_info_v2.parquet. Both are written by tools/sync_tiles.py.
+#
+# The tree columns are the consumers' own concepts (tree_common,
+# tree_published_columns); what only the build carries is declared here.
+
+import tree_published_columns;
+
+property tree_id.cluster_id string; # the survivor's cluster: its own id, or the id of the tree it absorbed others into
+property tree_id.merged_sources string; # the sources its cluster merged
+property tree_id.merged_tree_ids string; # the ids its cluster absorbed
+property tree_id.reported_missing bool; # always false once published
+property tree_id.source_latitude numeric(9,7); # the survivor's own position before correction (tree_position.preql)
+property tree_id.source_longitude numeric(10,7);
+property tree_id.position_adjustment string; # why a position was moved, or null
+property tree_id.position_shift_m float; # about how far it moved, in metres
+property tree_id.border_duplicate bool; # the {code}_border_duplicate of the two cities that compute one; false once published
+property tree_id.tree_published_through datetime; # the watermark of the city build, or of the staged predictions, a row came from
+
+# A tile or a city file that would lose a quarter of its sources' trees is
+# refused, keeping the published file. Predictions are left out of the count,
+# as every city's own guards always left them: a stricter run may rightly shed
+# a quarter of them.
+auto is_prediction <- substring(data_source, 1, 10) = 'PREDICTED_';
+def sources_kept(key, pct) -> count(key ? is_prediction = false) >= pct * prior(count(key ? is_prediction = false));
+# And a looser one for the predictions: a tile built before its staged file
+# was uploaded (or from a truncated one) would publish none, and sources_kept
+# would not notice. A stricter run may shed many; it does not shed three in four.
+def predictions_kept(key, pct) -> count(key ? is_prediction = true) >= pct * prior(count(key ? is_prediction = true));
+
+# Every column a tile stores (shared/tile_build.py TILE_COLUMNS).
+template datasource world_tile_trees (
+    tree_id: tree_id,
+    city: city,
+    species: species,
+    tree_name: ?tree_name,
+    plant_date: ?plant_date,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+    latitude: ?latitude,
+    longitude: ?longitude,
+    submission_photo_url: ?submission_photo_url,
+    cultivar: ?cultivar,
+    crown_width_m: ?crown_width_m,
+    significance: ?significance,
+    significance_source: ?significance_source,
+    cluster_id: cluster_id,
+    merged_sources: merged_sources,
+    merged_tree_ids: ?merged_tree_ids,
+    reported_missing: reported_missing,
+    data_source: data_source,
+    borough: ?borough,
+    source_latitude: ?source_latitude,
+    source_longitude: ?source_longitude,
+    position_adjustment: ?position_adjustment,
+    position_shift_m: ?position_shift_m,
+    border_duplicate: ?border_duplicate,
+    height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
+    published_data_updated_through: tree_published_through,
+)
+grain (tree_id);

@@ -79,13 +79,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource dalheim_tree_info extends published_tree_info (
+partial datasource dalheim_tree_source extends published_tree_info (
     data_source: ludlm_source,
     ?species,
-    ludlm_published_data_updated_through,
+    published_data_updated_through: ludlm_published_data_updated_through,
 )
 complete where city = 'LUDLM'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludlm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ludlm_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ludlm_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ludlm_tree_source_v{data_version}.parquet`
 freshness by ludlm_published_data_updated_through
 assert @source_kept(tree_id, ludlm_source, 'ANF_LUDLM', 0.75)
 assert @source_kept(tree_id, ludlm_source, 'OSM_LUDLM', 0.75);

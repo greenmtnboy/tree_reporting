@@ -392,7 +392,7 @@ export function isSatelliteSource(value: string | null | undefined): boolean {
 /**
  * True for the bulk aerial-imagery sources (`PREDICTED_<CITY>`): model
  * detections published without a person reviewing each one. See
- * data/raw/predicted_tree_info.py.
+ * data/raw/shared/tile_build.py and docs/WORLD_TILES.md.
  */
 export function isPredictedSource(value: string | null | undefined): boolean {
   return typeof value === 'string' && value.startsWith('PREDICTED_')

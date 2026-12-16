@@ -1,0 +1,237 @@
+# Hastings's published parquet: its trees in the 24 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit hastings_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nzhas_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nzhas_tile_files (
+    data_updated_through: nzhas_tiles_published_through
+)
+file `../tile_probe.py`('NZHAS:z11_2028_1266,z11_2028_1267,z11_2028_1268,z11_2028_1269,z11_2028_1270,z11_2028_1271,z11_2029_1266,z11_2029_1267,z11_2029_1268,z11_2029_1269,z11_2029_1270,z11_2029_1271,z11_2030_1266,z11_2030_1267,z11_2030_1268,z11_2030_1269,z11_2030_1270,z11_2030_1271,z11_2031_1266,z11_2031_1267,z11_2031_1268,z11_2031_1269,z11_2031_1270,z11_2031_1271');
+
+root datasource nzhas_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1266_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1267_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1268_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1269_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1270_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1271_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1266_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1267_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1268_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1269_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1270_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1271_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1266_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1267_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1268_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1269_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1270_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1271_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1266_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1267_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1268_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1269_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1270_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1271_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nzhas_z11_2028_1266_row string;
+root datasource z11_2028_1266 (
+    tree_id: nzhas_z11_2028_1266_row,
+)
+grain (nzhas_z11_2028_1266_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1266_v{data_version}.parquet`;
+
+key nzhas_z11_2028_1267_row string;
+root datasource z11_2028_1267 (
+    tree_id: nzhas_z11_2028_1267_row,
+)
+grain (nzhas_z11_2028_1267_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1267_v{data_version}.parquet`;
+
+key nzhas_z11_2028_1268_row string;
+root datasource z11_2028_1268 (
+    tree_id: nzhas_z11_2028_1268_row,
+)
+grain (nzhas_z11_2028_1268_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1268_v{data_version}.parquet`;
+
+key nzhas_z11_2028_1269_row string;
+root datasource z11_2028_1269 (
+    tree_id: nzhas_z11_2028_1269_row,
+)
+grain (nzhas_z11_2028_1269_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1269_v{data_version}.parquet`;
+
+key nzhas_z11_2028_1270_row string;
+root datasource z11_2028_1270 (
+    tree_id: nzhas_z11_2028_1270_row,
+)
+grain (nzhas_z11_2028_1270_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1270_v{data_version}.parquet`;
+
+key nzhas_z11_2028_1271_row string;
+root datasource z11_2028_1271 (
+    tree_id: nzhas_z11_2028_1271_row,
+)
+grain (nzhas_z11_2028_1271_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2028_1271_v{data_version}.parquet`;
+
+key nzhas_z11_2029_1266_row string;
+root datasource z11_2029_1266 (
+    tree_id: nzhas_z11_2029_1266_row,
+)
+grain (nzhas_z11_2029_1266_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1266_v{data_version}.parquet`;
+
+key nzhas_z11_2029_1267_row string;
+root datasource z11_2029_1267 (
+    tree_id: nzhas_z11_2029_1267_row,
+)
+grain (nzhas_z11_2029_1267_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1267_v{data_version}.parquet`;
+
+key nzhas_z11_2029_1268_row string;
+root datasource z11_2029_1268 (
+    tree_id: nzhas_z11_2029_1268_row,
+)
+grain (nzhas_z11_2029_1268_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1268_v{data_version}.parquet`;
+
+key nzhas_z11_2029_1269_row string;
+root datasource z11_2029_1269 (
+    tree_id: nzhas_z11_2029_1269_row,
+)
+grain (nzhas_z11_2029_1269_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1269_v{data_version}.parquet`;
+
+key nzhas_z11_2029_1270_row string;
+root datasource z11_2029_1270 (
+    tree_id: nzhas_z11_2029_1270_row,
+)
+grain (nzhas_z11_2029_1270_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1270_v{data_version}.parquet`;
+
+key nzhas_z11_2029_1271_row string;
+root datasource z11_2029_1271 (
+    tree_id: nzhas_z11_2029_1271_row,
+)
+grain (nzhas_z11_2029_1271_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2029_1271_v{data_version}.parquet`;
+
+key nzhas_z11_2030_1266_row string;
+root datasource z11_2030_1266 (
+    tree_id: nzhas_z11_2030_1266_row,
+)
+grain (nzhas_z11_2030_1266_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1266_v{data_version}.parquet`;
+
+key nzhas_z11_2030_1267_row string;
+root datasource z11_2030_1267 (
+    tree_id: nzhas_z11_2030_1267_row,
+)
+grain (nzhas_z11_2030_1267_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1267_v{data_version}.parquet`;
+
+key nzhas_z11_2030_1268_row string;
+root datasource z11_2030_1268 (
+    tree_id: nzhas_z11_2030_1268_row,
+)
+grain (nzhas_z11_2030_1268_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1268_v{data_version}.parquet`;
+
+key nzhas_z11_2030_1269_row string;
+root datasource z11_2030_1269 (
+    tree_id: nzhas_z11_2030_1269_row,
+)
+grain (nzhas_z11_2030_1269_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1269_v{data_version}.parquet`;
+
+key nzhas_z11_2030_1270_row string;
+root datasource z11_2030_1270 (
+    tree_id: nzhas_z11_2030_1270_row,
+)
+grain (nzhas_z11_2030_1270_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1270_v{data_version}.parquet`;
+
+key nzhas_z11_2030_1271_row string;
+root datasource z11_2030_1271 (
+    tree_id: nzhas_z11_2030_1271_row,
+)
+grain (nzhas_z11_2030_1271_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2030_1271_v{data_version}.parquet`;
+
+key nzhas_z11_2031_1266_row string;
+root datasource z11_2031_1266 (
+    tree_id: nzhas_z11_2031_1266_row,
+)
+grain (nzhas_z11_2031_1266_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1266_v{data_version}.parquet`;
+
+key nzhas_z11_2031_1267_row string;
+root datasource z11_2031_1267 (
+    tree_id: nzhas_z11_2031_1267_row,
+)
+grain (nzhas_z11_2031_1267_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1267_v{data_version}.parquet`;
+
+key nzhas_z11_2031_1268_row string;
+root datasource z11_2031_1268 (
+    tree_id: nzhas_z11_2031_1268_row,
+)
+grain (nzhas_z11_2031_1268_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1268_v{data_version}.parquet`;
+
+key nzhas_z11_2031_1269_row string;
+root datasource z11_2031_1269 (
+    tree_id: nzhas_z11_2031_1269_row,
+)
+grain (nzhas_z11_2031_1269_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1269_v{data_version}.parquet`;
+
+key nzhas_z11_2031_1270_row string;
+root datasource z11_2031_1270 (
+    tree_id: nzhas_z11_2031_1270_row,
+)
+grain (nzhas_z11_2031_1270_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1270_v{data_version}.parquet`;
+
+key nzhas_z11_2031_1271_row string;
+root datasource z11_2031_1271 (
+    tree_id: nzhas_z11_2031_1271_row,
+)
+grain (nzhas_z11_2031_1271_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_2031_1271_v{data_version}.parquet`;
+
+partial datasource hastings_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nzhas_published_data_updated_through: nzhas_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NZHAS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nzhas_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nzhas_tree_info_v{data_version}.parquet`
+where city = 'NZHAS'
+freshness by nzhas_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

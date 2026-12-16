@@ -1,0 +1,58 @@
+# World tile z11_1061_664: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_1061_664_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_1061_664_inputs (
+    data_updated_through: z11_1061_664_inputs_through
+)
+file `../tile_probe.py`('z11_1061_664|NLEEM,NLGRQ,NLHOG,NLMID,NLWST|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_1061_664_nleem_row string;
+root datasource eemsdelta_tree_source (
+    tree_id: z11_1061_664_nleem_row,
+)
+grain (z11_1061_664_nleem_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nleem_tree_source_v{data_version}.parquet`;
+
+key z11_1061_664_nlgrq_row string;
+root datasource groningen_tree_source (
+    tree_id: z11_1061_664_nlgrq_row,
+)
+grain (z11_1061_664_nlgrq_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgrq_tree_source_v{data_version}.parquet`;
+
+key z11_1061_664_nlhog_row string;
+root datasource het_hogeland_tree_source (
+    tree_id: z11_1061_664_nlhog_row,
+)
+grain (z11_1061_664_nlhog_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhog_tree_source_v{data_version}.parquet`;
+
+key z11_1061_664_nlmid_row string;
+root datasource midden_groningen_tree_source (
+    tree_id: z11_1061_664_nlmid_row,
+)
+grain (z11_1061_664_nlmid_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlmid_tree_source_v{data_version}.parquet`;
+
+key z11_1061_664_nlwst_row string;
+root datasource westerkwartier_tree_source (
+    tree_id: z11_1061_664_nlwst_row,
+)
+grain (z11_1061_664_nlwst_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwst_tree_source_v{data_version}.parquet`;
+
+root datasource z11_1061_664_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_1061_664|NLEEM,NLGRQ,NLHOG,NLMID,NLWST|');
+
+datasource z11_1061_664 extends world_tile_trees (
+    published_data_updated_through: z11_1061_664_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1061_664_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_1061_664_v{data_version}.parquet`
+freshness by z11_1061_664_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

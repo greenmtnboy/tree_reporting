@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource hengelo_o_tree_info extends published_tree_info (
+partial datasource hengelo_o_tree_source extends published_tree_info (
     data_source: nlhgl_source,
     ?species,
-    nlhgl_published_data_updated_through,
+    published_data_updated_through: nlhgl_published_data_updated_through,
 )
 complete where city = 'NLHGL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhgl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhgl_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhgl_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhgl_tree_source_v{data_version}.parquet`
 freshness by nlhgl_published_data_updated_through
 assert @source_kept(tree_id, nlhgl_source, 'OSM_NLHGL', 0.75);

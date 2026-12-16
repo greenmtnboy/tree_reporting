@@ -1,0 +1,173 @@
+# Prague's published parquet: its trees in the 16 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit prague_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.czprg_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource czprg_tile_files (
+    data_updated_through: czprg_tiles_published_through
+)
+file `../tile_probe.py`('CZPRG:z11_1104_692,z11_1104_693,z11_1104_694,z11_1104_695,z11_1105_692,z11_1105_693,z11_1105_694,z11_1105_695,z11_1106_692,z11_1106_693,z11_1106_694,z11_1106_695,z11_1107_692,z11_1107_693,z11_1107_694,z11_1107_695');
+
+root datasource czprg_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_692_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_693_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_695_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_692_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_693_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_695_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_692_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_693_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_695_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_692_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_693_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_694_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_695_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key czprg_z11_1104_692_row string;
+root datasource z11_1104_692 (
+    tree_id: czprg_z11_1104_692_row,
+)
+grain (czprg_z11_1104_692_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_692_v{data_version}.parquet`;
+
+key czprg_z11_1104_693_row string;
+root datasource z11_1104_693 (
+    tree_id: czprg_z11_1104_693_row,
+)
+grain (czprg_z11_1104_693_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_693_v{data_version}.parquet`;
+
+key czprg_z11_1104_694_row string;
+root datasource z11_1104_694 (
+    tree_id: czprg_z11_1104_694_row,
+)
+grain (czprg_z11_1104_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_694_v{data_version}.parquet`;
+
+key czprg_z11_1104_695_row string;
+root datasource z11_1104_695 (
+    tree_id: czprg_z11_1104_695_row,
+)
+grain (czprg_z11_1104_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1104_695_v{data_version}.parquet`;
+
+key czprg_z11_1105_692_row string;
+root datasource z11_1105_692 (
+    tree_id: czprg_z11_1105_692_row,
+)
+grain (czprg_z11_1105_692_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_692_v{data_version}.parquet`;
+
+key czprg_z11_1105_693_row string;
+root datasource z11_1105_693 (
+    tree_id: czprg_z11_1105_693_row,
+)
+grain (czprg_z11_1105_693_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_693_v{data_version}.parquet`;
+
+key czprg_z11_1105_694_row string;
+root datasource z11_1105_694 (
+    tree_id: czprg_z11_1105_694_row,
+)
+grain (czprg_z11_1105_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_694_v{data_version}.parquet`;
+
+key czprg_z11_1105_695_row string;
+root datasource z11_1105_695 (
+    tree_id: czprg_z11_1105_695_row,
+)
+grain (czprg_z11_1105_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1105_695_v{data_version}.parquet`;
+
+key czprg_z11_1106_692_row string;
+root datasource z11_1106_692 (
+    tree_id: czprg_z11_1106_692_row,
+)
+grain (czprg_z11_1106_692_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_692_v{data_version}.parquet`;
+
+key czprg_z11_1106_693_row string;
+root datasource z11_1106_693 (
+    tree_id: czprg_z11_1106_693_row,
+)
+grain (czprg_z11_1106_693_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_693_v{data_version}.parquet`;
+
+key czprg_z11_1106_694_row string;
+root datasource z11_1106_694 (
+    tree_id: czprg_z11_1106_694_row,
+)
+grain (czprg_z11_1106_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_694_v{data_version}.parquet`;
+
+key czprg_z11_1106_695_row string;
+root datasource z11_1106_695 (
+    tree_id: czprg_z11_1106_695_row,
+)
+grain (czprg_z11_1106_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1106_695_v{data_version}.parquet`;
+
+key czprg_z11_1107_692_row string;
+root datasource z11_1107_692 (
+    tree_id: czprg_z11_1107_692_row,
+)
+grain (czprg_z11_1107_692_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_692_v{data_version}.parquet`;
+
+key czprg_z11_1107_693_row string;
+root datasource z11_1107_693 (
+    tree_id: czprg_z11_1107_693_row,
+)
+grain (czprg_z11_1107_693_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_693_v{data_version}.parquet`;
+
+key czprg_z11_1107_694_row string;
+root datasource z11_1107_694 (
+    tree_id: czprg_z11_1107_694_row,
+)
+grain (czprg_z11_1107_694_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_694_v{data_version}.parquet`;
+
+key czprg_z11_1107_695_row string;
+root datasource z11_1107_695 (
+    tree_id: czprg_z11_1107_695_row,
+)
+grain (czprg_z11_1107_695_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1107_695_v{data_version}.parquet`;
+
+partial datasource prague_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    czprg_published_data_updated_through: czprg_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'CZPRG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/czprg_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/czprg_tree_info_v{data_version}.parquet`
+where city = 'CZPRG'
+freshness by czprg_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

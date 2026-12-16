@@ -1,0 +1,51 @@
+# World tile z11_586_780: every tree in it, settled once (docs/WORLD_TILES.md).
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import ..tile_common;
+
+property <*>.z11_586_780_inputs_through datetime; # the newest of the tile's inputs
+root datasource z11_586_780_inputs (
+    data_updated_through: z11_586_780_inputs_through
+)
+file `../tile_probe.py`('z11_586_780|USAAC,USBCO,USHWC,USMGC|');
+
+# The source files it reads, by the names their jobs write, so a city's
+# source-{code} runs before the tiles that read it.
+key z11_586_780_usaac_row string;
+root datasource anne_arundel_county_tree_source (
+    tree_id: z11_586_780_usaac_row,
+)
+grain (z11_586_780_usaac_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaac_tree_source_v{data_version}.parquet`;
+
+key z11_586_780_usbco_row string;
+root datasource baltimore_county_tree_source (
+    tree_id: z11_586_780_usbco_row,
+)
+grain (z11_586_780_usbco_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbco_tree_source_v{data_version}.parquet`;
+
+key z11_586_780_ushwc_row string;
+root datasource howard_county_tree_source (
+    tree_id: z11_586_780_ushwc_row,
+)
+grain (z11_586_780_ushwc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushwc_tree_source_v{data_version}.parquet`;
+
+key z11_586_780_usmgc_row string;
+root datasource montgomery_county_tree_source (
+    tree_id: z11_586_780_usmgc_row,
+)
+grain (z11_586_780_usmgc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmgc_tree_source_v{data_version}.parquet`;
+
+root datasource z11_586_780_trees extends world_tile_trees ()
+file `../tile_trees.py`('z11_586_780|USAAC,USBCO,USHWC,USMGC|');
+
+datasource z11_586_780 extends world_tile_trees (
+    published_data_updated_through: z11_586_780_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_586_780_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_586_780_v{data_version}.parquet`
+freshness by z11_586_780_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

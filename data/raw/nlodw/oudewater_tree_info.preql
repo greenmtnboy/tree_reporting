@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource oudewater_tree_info extends published_tree_info (
+partial datasource oudewater_tree_source extends published_tree_info (
     data_source: nlodw_source,
     ?species,
-    nlodw_published_data_updated_through,
+    published_data_updated_through: nlodw_published_data_updated_through,
 )
 complete where city = 'NLODW'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlodw_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlodw_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlodw_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlodw_tree_source_v{data_version}.parquet`
 freshness by nlodw_published_data_updated_through
 assert @source_kept(tree_id, nlodw_source, 'OUDEWATER_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlodw_source, 'OSM_NLODW', 0.75);

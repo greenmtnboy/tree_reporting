@@ -453,7 +453,7 @@ CACTUS_SPECIES = "Cactus"
 # different thing and is dropped; see is_not_a_tree.
 DEAD_SPECIES = "Dead"
 # The leaf habit of a tree nobody named.  Only the bulk imagery predictions
-# write these (predicted_tree_info.py): a detection whose species and genus are
+# write these (shared/tile_build.py): a detection whose species and genus are
 # both too unsure to publish, but whose top species candidates all share one
 # habit, is still a deciduous tree or a conifer at that spot -- which is what
 # the map's icon and season colour need.  A detection whose candidates
@@ -2595,24 +2595,20 @@ def predicted_source_for(city_code: str) -> str:
     return f"PREDICTED_{city_code}"
 
 
-# Cities with a bulk prediction partition: model detections published
-# WITHOUT a person looking at each one, staged per city by the imagery side as
-# `{code}_predicted_staging.parquet` and read by `predicted_tree_info.py`.
-# A fifth source class, below OSM: a predicted row is absorbed by any tree
-# another source has (OSM included), never anchors one, never merges with
-# another predicted row, and gives the cluster nothing -- its values publish
-# only when it is alone (see tree_dedup.preql).  A person confirming one in the
+# Cities that publish bulk predictions: model detections published WITHOUT a
+# person looking at each one, staged by world tile by the imagery side
+# (`z11_{x}_{y}_predicted_staging.parquet`) and given to the city whose
+# territory holds them by the tile (tile_trees.py, docs/WORLD_TILES.md).
+# The weakest class there is: a prediction is dropped where any tree a city's
+# sources have (OSM included) shares a dedup cell with it, never merges with
+# another prediction, and publishes alone or not at all.  A person confirming one in the
 # reviewer publishes a `SATELLITE_{code}` row, which then owns the cluster.
 # Opt-in per city: `predicted = true` in its manifest.
 PREDICTED_DATA_SOURCES: dict[str, str] = city_registry.PREDICTED_DATA_SOURCES
 
-# A prediction run covers the ground it was pointed at, not a city: Boston's
-# is a circle over the whole metro, staged as one file under USBOS.  A town
-# carved out of that ground reads the same file and keeps the rows inside its
-# own territory (predicted_tree_info.py), so the imagery side stages one file
-# per run and never needs to know where a town line is.  The town's manifest
-# names the host: `predicted_staged_with = "USBOS"`.
-PREDICTED_STAGED_WITH: dict[str, str] = city_registry.PREDICTED_STAGED_WITH
+# A prediction run covers the ground it was pointed at, not a city: it is
+# staged by world tile, and each tile gives a prediction to the city whose
+# territory holds it (docs/WORLD_TILES.md, shared/tile_build.py).
 
 
 def notable_source_for(city_code: str) -> str:

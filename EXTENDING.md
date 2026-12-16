@@ -421,8 +421,7 @@ writes, from all of them:
 - `shared/city_registry.py`, which `shared/ingest.py` and `shared/osm.py`
   re-export (`MUNICIPAL_DATA_SOURCES`, `OSM_DATA_SOURCES`, `CITY_BOUNDS`,
   `CITY_TERRITORY`, `DEDUP_CELL_METRES`, `OSM_CITY_NAMES`, and the opt-in
-  imagery registries `SATELLITE_DATA_SOURCES`, `PREDICTED_DATA_SOURCES`,
-  `PREDICTED_STAGED_WITH`);
+  imagery registries `SATELLITE_DATA_SOURCES`, `PREDICTED_DATA_SOURCES`);
 - the regions between `>>> sync_cities:` and `<<< sync_cities:` markers in
   `core.preql`, `city_ecoregion.preql`, `tree_common.preql`,
   `satellite_tree_info.preql`,
@@ -474,10 +473,9 @@ Brookline, Belmont, Watertown) is the worked example; per town:
    municipal attribution were recorded under the metro's code, and the shared
    ingests re-home them within a carved family (`territory_city`), but only
    into a city that has the partition: in the town's manifest set
-   `satellite = true` and `predicted = true` if the metro has them, and
-   `predicted_staged_with` to the metro's code (it reads the metro run's
-   staged file); where the metro's LIDAR table covers it, add it to
-   `CANOPY_STAGED_WITH`.
+   `satellite = true` and `predicted = true` if the metro has them (the world
+   tiles then give it the metro run's predictions on its ground); where the
+   metro's LIDAR table covers it, add it to `CANOPY_STAGED_WITH`.
    `tests/test_split_towns.py` holds Boston's towns to this.
 5. **Take the town out of the metro's model**: its partition, probe, enum
    value, `@source_kept` line, and any border-dedup block (the clip replaces
@@ -543,24 +541,26 @@ cd data && trilogy refresh raw/{code}/{slug}_landmarks.preql -f {slug}_landmark_
 
 ## Imagery partitions (optional)
 
-A city gets two partitions once the tree-detection model is pointed at it:
-`SATELLITE_{code}`, detections a person accepted in the reviewer, and
-`PREDICTED_{code}`, a bulk run's detections published unreviewed (the
-weakest source: any other source's tree absorbs one). Wire both before the
-first run, so a confirmation in the reviewer has somewhere to publish; until
-a run is staged the predicted partition reads no file and is empty.
+A city gets two kinds of imagery tree once the tree-detection model is
+pointed at it: `SATELLITE_{code}`, detections a person accepted in the
+reviewer, a partition of its own model; and `PREDICTED_{code}`, a bulk run's
+detections published unreviewed, which the world tiles add
+(`docs/WORLD_TILES.md`: the weakest source, dropped where any of the city's
+trees shares a dedup cell with one). Wire both before the first run, so a
+confirmation in the reviewer has somewhere to publish.
 
-1. **Manifest**: `satellite = true` and `predicted = true`. A town carved from
-   a metro whose run covers it also sets `predicted_staged_with` (above).
+1. **Manifest**: `satellite = true` and `predicted = true`. `predicted` is what
+   lets a tile give the city the predictions on its ground; a carved town sets
+   it like any city.
 2. **Model**, copying `uswas/washingtondc_tree_info.preql`: `import
-   ..satellite_tree_info;`, the two enum values, the
-   `{lc}_satellite_update_time` and `{lc}_predicted_update_time` probes, both
-   terms in the published watermark's `greatest()` (or an uploaded run never
-   rebuilds the parquet), and the two partitions with their
-   `where city = '{code}'`. No `@source_kept` guard on the predicted one.
-3. `tools/sync_cities.py`, then the tests: `test_satellite_wiring.py` and
-   `test_predicted_wiring.py` name whatever half is missing, and a city that
-   is not flagged must declare neither partition.
+   ..satellite_tree_info;`, the `SATELLITE_` enum value (never a `PREDICTED_` one:
+   no source of the model claims it), the
+   `{lc}_satellite_update_time` probe and its term in the published
+   watermark's `greatest()`, and the satellite partition with its
+   `where city = '{code}'`. The model reads no prediction.
+3. `tools/sync_cities.py`, then the tests: `test_satellite_wiring.py`,
+   `test_predicted_wiring.py` and `test_world_tiles.py` name whatever is
+   missing.
 
 The run itself (`imagery_model`, `urban_tree_ml.bulk_predict`):
 
@@ -575,9 +575,10 @@ The run itself (`imagery_model`, `urban_tree_ml.bulk_predict`):
 6. **Predict** in time-boxed batches on one machine (`--device dml` on the AMD
    GPU), retry the errors, then **assemble at that checkpoint's best-F2
    threshold for the city** from its evaluation, never the last run's cutoff.
-7. **Upload** the staged file (freeze the reviewer first), then force the
-   city's `city-` job (the probe moves, but force it; `docs/DATA_PIPELINE.md`),
-   its `derived-` job, and the world blocks.
+7. **Upload** into the world tiles (freeze the reviewer first; `upload
+   --dry-run` writes them under `<out>/world-tiles` and lists the counts in
+   `world-tiles.json`), then force the touched `tile-` jobs, the `city-` jobs
+   of the cities in them, their `derived-` jobs, and the world blocks.
 
 ## Notable registers (optional)
 

@@ -1,0 +1,77 @@
+# Boulder's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit boulder_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usbou_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usbou_tile_files (
+    data_updated_through: usbou_tiles_published_through
+)
+file `../tile_probe.py`('USBOU:z11_424_774,z11_424_775,z11_425_774,z11_425_775');
+
+root datasource usbou_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_424_774_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_424_775_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_425_774_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_425_775_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usbou_z11_424_774_row string;
+root datasource z11_424_774 (
+    tree_id: usbou_z11_424_774_row,
+)
+grain (usbou_z11_424_774_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_424_774_v{data_version}.parquet`;
+
+key usbou_z11_424_775_row string;
+root datasource z11_424_775 (
+    tree_id: usbou_z11_424_775_row,
+)
+grain (usbou_z11_424_775_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_424_775_v{data_version}.parquet`;
+
+key usbou_z11_425_774_row string;
+root datasource z11_425_774 (
+    tree_id: usbou_z11_425_774_row,
+)
+grain (usbou_z11_425_774_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_425_774_v{data_version}.parquet`;
+
+key usbou_z11_425_775_row string;
+root datasource z11_425_775 (
+    tree_id: usbou_z11_425_775_row,
+)
+grain (usbou_z11_425_775_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_425_775_v{data_version}.parquet`;
+
+partial datasource boulder_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbou_published_data_updated_through: usbou_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USBOU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbou_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbou_tree_info_v{data_version}.parquet`
+where city = 'USBOU'
+freshness by usbou_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -1,0 +1,118 @@
+# Seoul's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit seoul_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.krsel_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource krsel_tile_files (
+    data_updated_through: krsel_tiles_published_through
+)
+file `../tile_probe.py`('KRSEL:z11_1745_792,z11_1745_793,z11_1745_794,z11_1746_792,z11_1746_793,z11_1746_794,z11_1747_792,z11_1747_793,z11_1747_794');
+
+root datasource krsel_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1745_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1745_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1745_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_794_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key krsel_z11_1745_792_row string;
+root datasource z11_1745_792 (
+    tree_id: krsel_z11_1745_792_row,
+)
+grain (krsel_z11_1745_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1745_792_v{data_version}.parquet`;
+
+key krsel_z11_1745_793_row string;
+root datasource z11_1745_793 (
+    tree_id: krsel_z11_1745_793_row,
+)
+grain (krsel_z11_1745_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1745_793_v{data_version}.parquet`;
+
+key krsel_z11_1745_794_row string;
+root datasource z11_1745_794 (
+    tree_id: krsel_z11_1745_794_row,
+)
+grain (krsel_z11_1745_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1745_794_v{data_version}.parquet`;
+
+key krsel_z11_1746_792_row string;
+root datasource z11_1746_792 (
+    tree_id: krsel_z11_1746_792_row,
+)
+grain (krsel_z11_1746_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_792_v{data_version}.parquet`;
+
+key krsel_z11_1746_793_row string;
+root datasource z11_1746_793 (
+    tree_id: krsel_z11_1746_793_row,
+)
+grain (krsel_z11_1746_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_793_v{data_version}.parquet`;
+
+key krsel_z11_1746_794_row string;
+root datasource z11_1746_794 (
+    tree_id: krsel_z11_1746_794_row,
+)
+grain (krsel_z11_1746_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_794_v{data_version}.parquet`;
+
+key krsel_z11_1747_792_row string;
+root datasource z11_1747_792 (
+    tree_id: krsel_z11_1747_792_row,
+)
+grain (krsel_z11_1747_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_792_v{data_version}.parquet`;
+
+key krsel_z11_1747_793_row string;
+root datasource z11_1747_793 (
+    tree_id: krsel_z11_1747_793_row,
+)
+grain (krsel_z11_1747_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_793_v{data_version}.parquet`;
+
+key krsel_z11_1747_794_row string;
+root datasource z11_1747_794 (
+    tree_id: krsel_z11_1747_794_row,
+)
+grain (krsel_z11_1747_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_794_v{data_version}.parquet`;
+
+partial datasource seoul_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ?borough,
+    krsel_published_data_updated_through: krsel_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'KRSEL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krsel_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/krsel_tree_info_v{data_version}.parquet`
+where city = 'KRSEL'
+freshness by krsel_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

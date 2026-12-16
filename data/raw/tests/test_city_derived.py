@@ -88,8 +88,10 @@ def test_the_derived_job_reads_its_city_by_the_city_jobs_output_name(code: str):
     output = sync_city_derived.city_output(code)
     assert re.search(rf"^root datasource {output} extends published_city_trees", text, re.M), output
     assert f"trees/{code.lower()}_tree_info_v{{data_version}}.parquet`" in text
-    city = sync_city_derived.city_model(code).read_text(encoding="utf-8")
-    assert re.search(rf"^partial datasource {output} extends published_tree_info", city, re.M)
+    # The city job's output is its read-back from the world tiles (tools/sync_tiles.py).
+    (read_back,) = (RAW_DIR / code.lower()).glob("*_tree_city.preql")
+    city = read_back.read_text(encoding="utf-8")
+    assert re.search(rf"^partial datasource {output} \(", city, re.M)
     assert f"trees/{code.lower()}_tree_info_v{{data_version}}.parquet`" in city
 
 

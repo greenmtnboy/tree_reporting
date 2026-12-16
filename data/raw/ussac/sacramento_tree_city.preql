@@ -1,0 +1,93 @@
+# Sacramento's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit sacramento_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ussac_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ussac_tile_files (
+    data_updated_through: ussac_tiles_published_through
+)
+file `../tile_probe.py`('USSAC:z11_332_784,z11_332_785,z11_332_786,z11_333_784,z11_333_785,z11_333_786');
+
+root datasource ussac_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_785_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_786_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_333_784_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_333_785_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_333_786_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ussac_z11_332_784_row string;
+root datasource z11_332_784 (
+    tree_id: ussac_z11_332_784_row,
+)
+grain (ussac_z11_332_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_784_v{data_version}.parquet`;
+
+key ussac_z11_332_785_row string;
+root datasource z11_332_785 (
+    tree_id: ussac_z11_332_785_row,
+)
+grain (ussac_z11_332_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_785_v{data_version}.parquet`;
+
+key ussac_z11_332_786_row string;
+root datasource z11_332_786 (
+    tree_id: ussac_z11_332_786_row,
+)
+grain (ussac_z11_332_786_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_332_786_v{data_version}.parquet`;
+
+key ussac_z11_333_784_row string;
+root datasource z11_333_784 (
+    tree_id: ussac_z11_333_784_row,
+)
+grain (ussac_z11_333_784_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_333_784_v{data_version}.parquet`;
+
+key ussac_z11_333_785_row string;
+root datasource z11_333_785 (
+    tree_id: ussac_z11_333_785_row,
+)
+grain (ussac_z11_333_785_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_333_785_v{data_version}.parquet`;
+
+key ussac_z11_333_786_row string;
+root datasource z11_333_786 (
+    tree_id: ussac_z11_333_786_row,
+)
+grain (ussac_z11_333_786_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_333_786_v{data_version}.parquet`;
+
+partial datasource sacramento_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ussac_published_data_updated_through: ussac_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USSAC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussac_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ussac_tree_info_v{data_version}.parquet`
+where city = 'USSAC'
+freshness by ussac_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

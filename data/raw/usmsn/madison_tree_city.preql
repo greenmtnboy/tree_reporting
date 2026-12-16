@@ -1,0 +1,93 @@
+# Madison's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit madison_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usmsn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usmsn_tile_files (
+    data_updated_through: usmsn_tiles_published_through
+)
+file `../tile_probe.py`('USMSN:z11_514_751,z11_514_752,z11_515_751,z11_515_752,z11_516_751,z11_516_752');
+
+root datasource usmsn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_751_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_752_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_515_751_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_515_752_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_516_751_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_516_752_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usmsn_z11_514_751_row string;
+root datasource z11_514_751 (
+    tree_id: usmsn_z11_514_751_row,
+)
+grain (usmsn_z11_514_751_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_751_v{data_version}.parquet`;
+
+key usmsn_z11_514_752_row string;
+root datasource z11_514_752 (
+    tree_id: usmsn_z11_514_752_row,
+)
+grain (usmsn_z11_514_752_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_514_752_v{data_version}.parquet`;
+
+key usmsn_z11_515_751_row string;
+root datasource z11_515_751 (
+    tree_id: usmsn_z11_515_751_row,
+)
+grain (usmsn_z11_515_751_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_515_751_v{data_version}.parquet`;
+
+key usmsn_z11_515_752_row string;
+root datasource z11_515_752 (
+    tree_id: usmsn_z11_515_752_row,
+)
+grain (usmsn_z11_515_752_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_515_752_v{data_version}.parquet`;
+
+key usmsn_z11_516_751_row string;
+root datasource z11_516_751 (
+    tree_id: usmsn_z11_516_751_row,
+)
+grain (usmsn_z11_516_751_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_516_751_v{data_version}.parquet`;
+
+key usmsn_z11_516_752_row string;
+root datasource z11_516_752 (
+    tree_id: usmsn_z11_516_752_row,
+)
+grain (usmsn_z11_516_752_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_516_752_v{data_version}.parquet`;
+
+partial datasource madison_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usmsn_published_data_updated_through: usmsn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USMSN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmsn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usmsn_tree_info_v{data_version}.parquet`
+where city = 'USMSN'
+freshness by usmsn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

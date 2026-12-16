@@ -1,0 +1,117 @@
+# Aurora, CO's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit auroraco_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usaco_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usaco_tile_files (
+    data_updated_through: usaco_tiles_published_through
+)
+file `../tile_probe.py`('USACO:z11_427_776,z11_427_777,z11_427_778,z11_428_776,z11_428_777,z11_428_778,z11_429_776,z11_429_777,z11_429_778');
+
+root datasource usaco_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_427_776_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_427_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_427_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_428_776_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_428_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_428_778_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_429_776_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_429_777_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_429_778_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usaco_z11_427_776_row string;
+root datasource z11_427_776 (
+    tree_id: usaco_z11_427_776_row,
+)
+grain (usaco_z11_427_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_427_776_v{data_version}.parquet`;
+
+key usaco_z11_427_777_row string;
+root datasource z11_427_777 (
+    tree_id: usaco_z11_427_777_row,
+)
+grain (usaco_z11_427_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_427_777_v{data_version}.parquet`;
+
+key usaco_z11_427_778_row string;
+root datasource z11_427_778 (
+    tree_id: usaco_z11_427_778_row,
+)
+grain (usaco_z11_427_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_427_778_v{data_version}.parquet`;
+
+key usaco_z11_428_776_row string;
+root datasource z11_428_776 (
+    tree_id: usaco_z11_428_776_row,
+)
+grain (usaco_z11_428_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_428_776_v{data_version}.parquet`;
+
+key usaco_z11_428_777_row string;
+root datasource z11_428_777 (
+    tree_id: usaco_z11_428_777_row,
+)
+grain (usaco_z11_428_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_428_777_v{data_version}.parquet`;
+
+key usaco_z11_428_778_row string;
+root datasource z11_428_778 (
+    tree_id: usaco_z11_428_778_row,
+)
+grain (usaco_z11_428_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_428_778_v{data_version}.parquet`;
+
+key usaco_z11_429_776_row string;
+root datasource z11_429_776 (
+    tree_id: usaco_z11_429_776_row,
+)
+grain (usaco_z11_429_776_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_429_776_v{data_version}.parquet`;
+
+key usaco_z11_429_777_row string;
+root datasource z11_429_777 (
+    tree_id: usaco_z11_429_777_row,
+)
+grain (usaco_z11_429_777_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_429_777_v{data_version}.parquet`;
+
+key usaco_z11_429_778_row string;
+root datasource z11_429_778 (
+    tree_id: usaco_z11_429_778_row,
+)
+grain (usaco_z11_429_778_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_429_778_v{data_version}.parquet`;
+
+partial datasource auroraco_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usaco_published_data_updated_through: usaco_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USACO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usaco_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usaco_tree_info_v{data_version}.parquet`
+where city = 'USACO'
+freshness by usaco_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

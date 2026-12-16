@@ -78,12 +78,12 @@ merge merged_latitude into latitude;
 merge merged_longitude into longitude;
 
 
-partial datasource montreal_tree_info extends published_tree_info (
+partial datasource montreal_tree_source extends published_tree_info (
     data_source: camtl_source,
-    camtl_published_data_updated_through,
+    published_data_updated_through: camtl_published_data_updated_through,
 )
 complete where city = 'CAMTL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/camtl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/camtl_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/camtl_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/camtl_tree_source_v{data_version}.parquet`
 freshness by camtl_published_data_updated_through
 assert @source_kept(tree_id, camtl_source, 'MONTREAL_OPENDATA', 0.75)
 assert @source_kept(tree_id, camtl_source, 'OSM_CAMTL', 0.75);

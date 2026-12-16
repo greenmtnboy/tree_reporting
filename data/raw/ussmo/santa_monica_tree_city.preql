@@ -1,0 +1,77 @@
+# Santa Monica's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit santa_monica_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ussmo_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ussmo_tile_files (
+    data_updated_through: ussmo_tiles_published_through
+)
+file `../tile_probe.py`('USSMO:z11_349_817,z11_349_818,z11_350_817,z11_350_818');
+
+root datasource ussmo_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_817_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_818_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_817_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_818_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ussmo_z11_349_817_row string;
+root datasource z11_349_817 (
+    tree_id: ussmo_z11_349_817_row,
+)
+grain (ussmo_z11_349_817_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_817_v{data_version}.parquet`;
+
+key ussmo_z11_349_818_row string;
+root datasource z11_349_818 (
+    tree_id: ussmo_z11_349_818_row,
+)
+grain (ussmo_z11_349_818_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_349_818_v{data_version}.parquet`;
+
+key ussmo_z11_350_817_row string;
+root datasource z11_350_817 (
+    tree_id: ussmo_z11_350_817_row,
+)
+grain (ussmo_z11_350_817_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_817_v{data_version}.parquet`;
+
+key ussmo_z11_350_818_row string;
+root datasource z11_350_818 (
+    tree_id: ussmo_z11_350_818_row,
+)
+grain (ussmo_z11_350_818_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_350_818_v{data_version}.parquet`;
+
+partial datasource santa_monica_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ussmo_published_data_updated_through: ussmo_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USSMO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmo_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ussmo_tree_info_v{data_version}.parquet`
+where city = 'USSMO'
+freshness by ussmo_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

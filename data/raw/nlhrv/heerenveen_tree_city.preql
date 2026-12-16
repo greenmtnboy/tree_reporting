@@ -1,0 +1,109 @@
+# Heerenveen's published parquet: its trees in the 8 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit heerenveen_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.nlhrv_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource nlhrv_tile_files (
+    data_updated_through: nlhrv_tiles_published_through
+)
+file `../tile_probe.py`('NLHRV:z11_1056_666,z11_1056_667,z11_1057_666,z11_1057_667,z11_1058_666,z11_1058_667,z11_1059_666,z11_1059_667');
+
+root datasource nlhrv_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_667_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_666_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_667_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key nlhrv_z11_1056_666_row string;
+root datasource z11_1056_666 (
+    tree_id: nlhrv_z11_1056_666_row,
+)
+grain (nlhrv_z11_1056_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_666_v{data_version}.parquet`;
+
+key nlhrv_z11_1056_667_row string;
+root datasource z11_1056_667 (
+    tree_id: nlhrv_z11_1056_667_row,
+)
+grain (nlhrv_z11_1056_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1056_667_v{data_version}.parquet`;
+
+key nlhrv_z11_1057_666_row string;
+root datasource z11_1057_666 (
+    tree_id: nlhrv_z11_1057_666_row,
+)
+grain (nlhrv_z11_1057_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_666_v{data_version}.parquet`;
+
+key nlhrv_z11_1057_667_row string;
+root datasource z11_1057_667 (
+    tree_id: nlhrv_z11_1057_667_row,
+)
+grain (nlhrv_z11_1057_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1057_667_v{data_version}.parquet`;
+
+key nlhrv_z11_1058_666_row string;
+root datasource z11_1058_666 (
+    tree_id: nlhrv_z11_1058_666_row,
+)
+grain (nlhrv_z11_1058_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_666_v{data_version}.parquet`;
+
+key nlhrv_z11_1058_667_row string;
+root datasource z11_1058_667 (
+    tree_id: nlhrv_z11_1058_667_row,
+)
+grain (nlhrv_z11_1058_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_667_v{data_version}.parquet`;
+
+key nlhrv_z11_1059_666_row string;
+root datasource z11_1059_666 (
+    tree_id: nlhrv_z11_1059_666_row,
+)
+grain (nlhrv_z11_1059_666_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_666_v{data_version}.parquet`;
+
+key nlhrv_z11_1059_667_row string;
+root datasource z11_1059_667 (
+    tree_id: nlhrv_z11_1059_667_row,
+)
+grain (nlhrv_z11_1059_667_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_667_v{data_version}.parquet`;
+
+partial datasource heerenveen_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    nlhrv_published_data_updated_through: nlhrv_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'NLHRV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrv_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhrv_tree_info_v{data_version}.parquet`
+where city = 'NLHRV'
+freshness by nlhrv_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -75,13 +75,13 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource noardeast_fryslan_tree_info extends published_tree_info (
+partial datasource noardeast_fryslan_tree_source extends published_tree_info (
     data_source: nlnoa_source,
     ?species,
-    nlnoa_published_data_updated_through,
+    published_data_updated_through: nlnoa_published_data_updated_through,
 )
 complete where city = 'NLNOA'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnoa_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlnoa_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlnoa_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlnoa_tree_source_v{data_version}.parquet`
 freshness by nlnoa_published_data_updated_through
 assert @source_kept(tree_id, nlnoa_source, 'NOARDEAST_FRYSLAN_OPENDATA', 0.75)
 assert @source_kept(tree_id, nlnoa_source, 'OSM_NLNOA', 0.75);

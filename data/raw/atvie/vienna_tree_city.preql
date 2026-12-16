@@ -1,0 +1,94 @@
+# Vienna's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit vienna_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.atvie_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource atvie_tile_files (
+    data_updated_through: atvie_tiles_published_through
+)
+file `../tile_probe.py`('ATVIE:z11_1116_709,z11_1116_710,z11_1117_709,z11_1117_710,z11_1118_709,z11_1118_710');
+
+root datasource atvie_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1116_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1116_710_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1117_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1117_710_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1118_709_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1118_710_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key atvie_z11_1116_709_row string;
+root datasource z11_1116_709 (
+    tree_id: atvie_z11_1116_709_row,
+)
+grain (atvie_z11_1116_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1116_709_v{data_version}.parquet`;
+
+key atvie_z11_1116_710_row string;
+root datasource z11_1116_710 (
+    tree_id: atvie_z11_1116_710_row,
+)
+grain (atvie_z11_1116_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1116_710_v{data_version}.parquet`;
+
+key atvie_z11_1117_709_row string;
+root datasource z11_1117_709 (
+    tree_id: atvie_z11_1117_709_row,
+)
+grain (atvie_z11_1117_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1117_709_v{data_version}.parquet`;
+
+key atvie_z11_1117_710_row string;
+root datasource z11_1117_710 (
+    tree_id: atvie_z11_1117_710_row,
+)
+grain (atvie_z11_1117_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1117_710_v{data_version}.parquet`;
+
+key atvie_z11_1118_709_row string;
+root datasource z11_1118_709 (
+    tree_id: atvie_z11_1118_709_row,
+)
+grain (atvie_z11_1118_709_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1118_709_v{data_version}.parquet`;
+
+key atvie_z11_1118_710_row string;
+root datasource z11_1118_710 (
+    tree_id: atvie_z11_1118_710_row,
+)
+grain (atvie_z11_1118_710_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1118_710_v{data_version}.parquet`;
+
+partial datasource vienna_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ?borough,
+    atvie_published_data_updated_through: atvie_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'ATVIE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/atvie_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/atvie_tree_info_v{data_version}.parquet`
+where city = 'ATVIE'
+freshness by atvie_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

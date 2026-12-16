@@ -1,0 +1,133 @@
+# Singapore's published parquet: its trees in the 11 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit singapore_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.sgsin_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource sgsin_tile_files (
+    data_updated_through: sgsin_tiles_published_through
+)
+file `../tile_probe.py`('SGSIN:z11_1613_1015,z11_1613_1016,z11_1613_1017,z11_1614_1015,z11_1614_1016,z11_1614_1017,z11_1615_1015,z11_1615_1016,z11_1615_1017,z11_1616_1015,z11_1616_1016');
+
+root datasource sgsin_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1613_1015_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1613_1016_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1613_1017_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1614_1015_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1614_1016_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1614_1017_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1615_1015_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1615_1016_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1615_1017_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1616_1015_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1616_1016_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key sgsin_z11_1613_1015_row string;
+root datasource z11_1613_1015 (
+    tree_id: sgsin_z11_1613_1015_row,
+)
+grain (sgsin_z11_1613_1015_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1613_1015_v{data_version}.parquet`;
+
+key sgsin_z11_1613_1016_row string;
+root datasource z11_1613_1016 (
+    tree_id: sgsin_z11_1613_1016_row,
+)
+grain (sgsin_z11_1613_1016_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1613_1016_v{data_version}.parquet`;
+
+key sgsin_z11_1613_1017_row string;
+root datasource z11_1613_1017 (
+    tree_id: sgsin_z11_1613_1017_row,
+)
+grain (sgsin_z11_1613_1017_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1613_1017_v{data_version}.parquet`;
+
+key sgsin_z11_1614_1015_row string;
+root datasource z11_1614_1015 (
+    tree_id: sgsin_z11_1614_1015_row,
+)
+grain (sgsin_z11_1614_1015_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1614_1015_v{data_version}.parquet`;
+
+key sgsin_z11_1614_1016_row string;
+root datasource z11_1614_1016 (
+    tree_id: sgsin_z11_1614_1016_row,
+)
+grain (sgsin_z11_1614_1016_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1614_1016_v{data_version}.parquet`;
+
+key sgsin_z11_1614_1017_row string;
+root datasource z11_1614_1017 (
+    tree_id: sgsin_z11_1614_1017_row,
+)
+grain (sgsin_z11_1614_1017_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1614_1017_v{data_version}.parquet`;
+
+key sgsin_z11_1615_1015_row string;
+root datasource z11_1615_1015 (
+    tree_id: sgsin_z11_1615_1015_row,
+)
+grain (sgsin_z11_1615_1015_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1615_1015_v{data_version}.parquet`;
+
+key sgsin_z11_1615_1016_row string;
+root datasource z11_1615_1016 (
+    tree_id: sgsin_z11_1615_1016_row,
+)
+grain (sgsin_z11_1615_1016_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1615_1016_v{data_version}.parquet`;
+
+key sgsin_z11_1615_1017_row string;
+root datasource z11_1615_1017 (
+    tree_id: sgsin_z11_1615_1017_row,
+)
+grain (sgsin_z11_1615_1017_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1615_1017_v{data_version}.parquet`;
+
+key sgsin_z11_1616_1015_row string;
+root datasource z11_1616_1015 (
+    tree_id: sgsin_z11_1616_1015_row,
+)
+grain (sgsin_z11_1616_1015_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1616_1015_v{data_version}.parquet`;
+
+key sgsin_z11_1616_1016_row string;
+root datasource z11_1616_1016 (
+    tree_id: sgsin_z11_1616_1016_row,
+)
+grain (sgsin_z11_1616_1016_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1616_1016_v{data_version}.parquet`;
+
+partial datasource singapore_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    sgsin_published_data_updated_through: sgsin_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'SGSIN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/sgsin_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/sgsin_tree_info_v{data_version}.parquet`
+where city = 'SGSIN'
+freshness by sgsin_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource apeldoorn_tree_info extends published_tree_info (
+partial datasource apeldoorn_tree_source extends published_tree_info (
     data_source: nlape_source,
     ?species,
-    nlape_published_data_updated_through,
+    published_data_updated_through: nlape_published_data_updated_through,
 )
 complete where city = 'NLAPE'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlape_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlape_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlape_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlape_tree_source_v{data_version}.parquet`
 freshness by nlape_published_data_updated_through
 assert @source_kept(tree_id, nlape_source, 'OSM_NLAPE', 0.75);

@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource haarlemmermeer_tree_info extends published_tree_info (
+partial datasource haarlemmermeer_tree_source extends published_tree_info (
     data_source: nlhrl_source,
     ?species,
-    nlhrl_published_data_updated_through,
+    published_data_updated_through: nlhrl_published_data_updated_through,
 )
 complete where city = 'NLHRL'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhrl_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrl_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlhrl_tree_source_v{data_version}.parquet`
 freshness by nlhrl_published_data_updated_through
 assert @source_kept(tree_id, nlhrl_source, 'OSM_NLHRL', 0.75);

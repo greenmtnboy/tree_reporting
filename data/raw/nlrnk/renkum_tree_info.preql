@@ -65,12 +65,12 @@ merge merged_longitude into longitude;
 
 # The published target: the canonical columns, the prune, and the guard that
 # refuses a build which lost a quarter of the city's OSM rows.
-partial datasource renkum_tree_info extends published_tree_info (
+partial datasource renkum_tree_source extends published_tree_info (
     data_source: nlrnk_source,
     ?species,
-    nlrnk_published_data_updated_through,
+    published_data_updated_through: nlrnk_published_data_updated_through,
 )
 complete where city = 'NLRNK'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrnk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlrnk_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrnk_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/nlrnk_tree_source_v{data_version}.parquet`
 freshness by nlrnk_published_data_updated_through
 assert @source_kept(tree_id, nlrnk_source, 'OSM_NLRNK', 0.75);

@@ -1,0 +1,77 @@
+# Beaverton's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit beaverton_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usbvn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usbvn_tile_files (
+    data_updated_through: usbvn_tiles_published_through
+)
+file `../tile_probe.py`('USBVN:z11_324_732,z11_324_733,z11_325_732,z11_325_733');
+
+root datasource usbvn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_733_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_732_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_733_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usbvn_z11_324_732_row string;
+root datasource z11_324_732 (
+    tree_id: usbvn_z11_324_732_row,
+)
+grain (usbvn_z11_324_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_732_v{data_version}.parquet`;
+
+key usbvn_z11_324_733_row string;
+root datasource z11_324_733 (
+    tree_id: usbvn_z11_324_733_row,
+)
+grain (usbvn_z11_324_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_324_733_v{data_version}.parquet`;
+
+key usbvn_z11_325_732_row string;
+root datasource z11_325_732 (
+    tree_id: usbvn_z11_325_732_row,
+)
+grain (usbvn_z11_325_732_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_732_v{data_version}.parquet`;
+
+key usbvn_z11_325_733_row string;
+root datasource z11_325_733 (
+    tree_id: usbvn_z11_325_733_row,
+)
+grain (usbvn_z11_325_733_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_325_733_v{data_version}.parquet`;
+
+partial datasource beaverton_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbvn_published_data_updated_through: usbvn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USBVN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbvn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbvn_tree_info_v{data_version}.parquet`
+where city = 'USBVN'
+freshness by usbvn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -2,22 +2,18 @@ import ..tree_common;
 import ..community_tree_info;
 import ..satellite_tree_info;
 import ..tree_dedup;
-import ..tree_height;
 
 property <*>.arboretum_data_updated_through datetime; # when Arnold Arboretum data is through
 property <*>.boston_city_data_updated_through datetime; # when Boston city open-data is through
 property <*>.northeastern_data_updated_through datetime; # when Northeastern University's campus Arboretum layer is through
-property <*>.usbos_canopy_data_updated_through datetime; # GCS publication time of the staged LIDAR canopy-height lookup
-auto usbos_published_data_updated_through <- greatest(usbos_data_updated_through, usbos_community_data_updated_through, usbos_osm_data_updated_through, usbos_satellite_data_updated_through, usbos_predicted_data_updated_through, usbos_canopy_data_updated_through);
+auto usbos_published_data_updated_through <- greatest(usbos_data_updated_through, usbos_community_data_updated_through, usbos_osm_data_updated_through, usbos_satellite_data_updated_through);
 auto usbos_data_updated_through <- greatest(boston_city_data_updated_through, arboretum_data_updated_through, northeastern_data_updated_through);
-key usbos_source enum<string>['CITY_OF_BOSTON', 'ARNOLD_ARBORETUM', 'NORTHEASTERN', 'NOTABLE_USBOS', 'COMMUNITY_USBOS', 'OSM_USBOS', 'SATELLITE_USBOS', 'PREDICTED_USBOS']; # originating dataset within Boston; materialized as the uniform `data_source` column
+key usbos_source enum<string>['CITY_OF_BOSTON', 'ARNOLD_ARBORETUM', 'NORTHEASTERN', 'NOTABLE_USBOS', 'COMMUNITY_USBOS', 'OSM_USBOS', 'SATELLITE_USBOS']; # originating dataset within Boston; materialized as the uniform `data_source` column
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
 auto usbos_source_label <- concat(usbos_source, '');
 merge usbos_source_label into source_label;
-
-
 
 
 # --- Freshness probes ---
@@ -41,13 +37,6 @@ root datasource usbos_satellite_update_time (
 )
 file `../satellite_update_time.py`;
 
-# Bulk imagery predictions: the staged file's publication time, so a new
-# prediction run rebuilds this city and nothing else does.
-root datasource usbos_predicted_update_time (
-    usbos_predicted_data_updated_through: usbos_predicted_data_updated_through
-)
-file `../predicted_update_time.py`;
-
 root datasource arboretum_update_time (
     data_updated_through: arboretum_data_updated_through
 )
@@ -66,32 +55,6 @@ root datasource usbos_osm_update_time (
     data_updated_through: usbos_osm_data_updated_through
 )
 file `../osm_probe.py`('USBOS');
-
-# GCS publication time of the staged LIDAR canopy-height lookup (see
-# ../../canopy_staging/); it moves when the `canopy-usbos` job publishes a
-# rebuilt table, and that is what re-heights every tree.
-root datasource usbos_canopy_update_time (
-    data_updated_through: usbos_canopy_data_updated_through
-)
-file `./boston_canopy_probe.py`;
-
-# --- Tree height ---------------------------------------------------------------
-#
-# Boston's 2024 tree centroids and Cambridge's 2024 crowns, rasterised onto
-# the position grid by shared/canopy.py: one row per cell under a crown.
-# ../tree_height.preql keys every raw row into the grid and carries the
-# crown's height through the cluster merge; the partitions need no column.
-# The surveys stop at their city limits, so the predicted ring outside
-# Boston publishes no height.  Cambridge's model reads this same table.
-root datasource usbos_canopy_height (
-    canopy_cell: canopy_cell,
-    canopy_crown_id: canopy_crown_id,
-    canopy_height_m: canopy_height_m,
-    canopy_crown_radius_m: canopy_crown_radius_m,
-    canopy_source: canopy_source,
-)
-grain (canopy_cell)
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbos_canopy_height.parquet`;
 
 # --- Raw sources ---
 
@@ -165,24 +128,6 @@ complete where city = 'USBOS' and usbos_source = 'SATELLITE_USBOS'
 file `../satellite_tree_info.py`
 where city = 'USBOS';
 
-# Bulk aerial-imagery predictions, published without per-tree review (see
-# ../predicted_tree_info.py).  The weakest class in the shared merge: any tree
-# another source has absorbs the prediction and takes none of its values, so
-# these rows only show where nothing else has a tree.  No `source_kept` guard:
-# a new run at a stricter threshold may rightly shed a quarter of them.
-# The run covers the metro; this is the part inside Boston's own boundary.
-# The rows inside Cambridge, Somerville, Brookline, Belmont and Watertown are
-# those towns' (PREDICTED_STAGED_WITH), and a detection in a town that is not
-# yet a city here (Newton, Milton, Lynn...) stays in the staged file,
-# unpublished, until that town is added.
-root partial datasource usbos_predicted_tree_info extends tree_partition (
-    data_source: usbos_source,
-    species: ?raw_species,
-)
-complete where city = 'USBOS' and usbos_source = 'PREDICTED_USBOS'
-file `../predicted_tree_info.py`
-where city = 'USBOS';
-
 # OpenStreetMap trees, read from the staged parquet in GCS rather than
 # Overpass — extraction is decoupled from refresh (see ../osm_extract.py
 # and EXTENDING.md).  Overlapping rows are resolved by the
@@ -228,15 +173,13 @@ merge merged_longitude into longitude;
 # rank-and-genus block; it is now kept only by the town it stands in, because
 # every inventory is clipped to its territory's polygon on the way in
 # (`clip_to_polygon_territory`, docs/BORDER_DEDUP.md).
-partial datasource boston_tree_info extends published_tree_info (
+partial datasource boston_tree_source extends published_tree_info (
     data_source: usbos_source,
     ?species,
-    ?height_m,
-    ?height_crown_radius_m,
-    usbos_published_data_updated_through
+    published_data_updated_through: usbos_published_data_updated_through
 )
 complete where city = 'USBOS'
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbos_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbos_tree_info_v{data_version}.parquet`
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbos_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbos_tree_source_v{data_version}.parquet`
 freshness by usbos_published_data_updated_through
 assert @source_kept(tree_id, usbos_source, 'CITY_OF_BOSTON', 0.75)
 assert @source_kept(tree_id, usbos_source, 'ARNOLD_ARBORETUM', 0.75)

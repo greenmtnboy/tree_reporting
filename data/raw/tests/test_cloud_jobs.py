@@ -207,12 +207,13 @@ def test_city_refresh_entrypoints_are_the_city_models():
     into one key, which is what destroys the partition-completeness proof.
     """
     for code in CITY_CODES:
-        entrypoint = jobs_by_key()[f"city-{code.lower()}"]["entrypoint"]
+        # The city's own sources; its city- job reads the world tiles back
+        # (test_world_tiles.py).
+        entrypoint = jobs_by_key()[f"source-{code.lower()}"]["entrypoint"]
         assert entrypoint.startswith(f"raw/{code.lower()}/"), (
-            f"city-{code.lower()} does not point at {code}'s own directory"
+            f"source-{code.lower()} does not point at {code}'s own directory"
         )
-        # A city built in latitude bands publishes from their join (test_bands.py).
-        assert entrypoint.endswith(("_tree_info.preql", "_tree_join.preql"))
+        assert entrypoint.endswith("_tree_info.preql")
         text = statements(DATA_DIR / entrypoint)
         assert "into data_source" not in text, (
             f"{entrypoint} merges a source enum into data_source; the city's "
