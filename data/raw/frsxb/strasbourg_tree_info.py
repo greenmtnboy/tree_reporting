@@ -50,9 +50,11 @@ nulls it, as it does the few values over 5 m.
 
 **Crown width is `si_largeur_couronne`**, "Largeur de la couronne en mètres":
 a measured spread in metres (median 5 m, decimal comma), mapped to
-`crown_width_m`.  `Non renseigné` ("not given") is null.  `si_hauteur` is a
-height in metres, but the canonical schema has no recorded-height column, so
-it is not mapped.
+`crown_width_m`.  `Non renseigné` ("not given") is null.  **`si_hauteur` is
+total height in metres** (decimal comma), published as `recorded_height_m`:
+81,476 trees record a positive height on 2026-12-16, median 10 m.  0 (2,670)
+is unmeasured and publishes as null; the 22 values over 60 m (`710`, `910`,
+slips of a decimal) are nulled by the shared guard.
 
 There is no planting date, and no status column: the dataset carries no
 stumps, planting sites or removed trees to drop.
@@ -76,7 +78,9 @@ from shared.ingest import (
 )
 
 DATASET = "patrimoine_arbore"
-FIELDS = ["num_arbre", "si_essence", "si_diametre_fut", "si_largeur_couronne", "geo_point_2d"]
+FIELDS = [
+    "num_arbre", "si_essence", "si_diametre_fut", "si_largeur_couronne", "si_hauteur", "geo_point_2d",
+]
 SOURCE_URL = (
     f"https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/{DATASET}"
     f"/exports/parquet?select={','.join(FIELDS)}&timezone=UTC"
@@ -216,6 +220,7 @@ def transform(table: pa.Table) -> pa.Table:
 
     diameter_cm = MeasureParser("si_diametre_fut")
     crown_m = MeasureParser("si_largeur_couronne")
+    height_m = MeasureParser("si_hauteur")
     tree_id: list[str] = []
     species: list[str | None] = []
     cultivar: list[str | None] = []
@@ -223,9 +228,10 @@ def transform(table: pa.Table) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
     no_id = 0
 
-    for key, essence, diameter, spread, point in zip(*(table[f].to_pylist() for f in FIELDS)):
+    for key, essence, diameter, spread, tall, point in zip(*(table[f].to_pylist() for f in FIELDS)):
         key = clean(key)
         if key is None:
             no_id += 1
@@ -239,9 +245,12 @@ def transform(table: pa.Table) -> pa.Table:
         longitude.append(lon)
         dbh.append(cm_to_inches(diameter_cm(diameter)))
         crown.append(crown_m(spread))
+        measured = height_m(tall)
+        height.append(measured if measured is not None and measured > 0 else None)
 
     diameter_cm.check()
     crown_m.check()
+    height_m.check()
     print(
         f"Strasbourg OpenData: {table.num_rows} rows; dropped {no_id} with no num_arbre",
         file=sys.stderr,
@@ -258,6 +267,7 @@ def transform(table: pa.Table) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         }
     )
 

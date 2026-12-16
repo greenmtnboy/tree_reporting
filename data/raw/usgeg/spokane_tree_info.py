@@ -68,8 +68,12 @@ removed-tree column.
 
 **`diameter` is DBH in inches** (ponderosa pines at 21-33, zero on rows with
 no measurement, nulled by the schema).  **`spread` is crown spread in feet**
-(20 and 35 on mature pines) and is published as `crown_width_m`.  `height`
-(feet) has no column in the schema; `trunks` is not mapped.  There is no
+(20 and 35 on mature pines) and is published as `crown_width_m`.  **`height`
+is total height in whole feet** (mostly 5-ft steps), converted to metres and
+published as `recorded_height_m`, kept apart from the LIDAR lookup's
+`height_m`; zero is unmeasured and nulled.  91,967 of the 97,538 published
+trees carry one (median 25 ft, 7.6 m; 2026-12-16); the one 200 ft value is
+nulled by the schema.  `trunks` is not mapped.  There is no
 planting date.
 """
 
@@ -646,6 +650,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -666,6 +671,8 @@ def transform(features: list[dict]) -> pa.Table:
         dbh.append(float(raw_dbh) if raw_dbh is not None else None)
         raw_spread = rec.get("spread")
         crown.append(float(raw_spread) * FEET_TO_M if raw_spread is not None else None)
+        feet = rec.get("height")
+        heights.append(round(feet * FEET_TO_M, 2) if feet is not None and feet > 0 else None)
 
     n = len(tree_id)
     return pa.table(
@@ -678,6 +685,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "recorded_height_m": pa.array(heights, type=pa.float64()),
         }
     )
 

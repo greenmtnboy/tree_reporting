@@ -36,6 +36,7 @@ file `../osm_probe.py`('GBBFS');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource belfast_raw_tree_info extends tree_partition (
     data_source: gbbfs_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'GBBFS' and gbbfs_source = 'BELFAST_OPENDATA'
 file `./belfast_tree_info.py`;

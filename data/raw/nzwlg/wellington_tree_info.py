@@ -56,7 +56,10 @@ metres or centimetres) is no measurement and is nulled.
 the layer does not say whether it is the radius or the width and the
 species medians fit neither cleanly (Lombardy poplar 3, Cupressus
 sempervirens 1, pohutukawa 3), so `crown_width_m` is not published.
-`height` has no column in the published schema.  There is no planting date;
+**`height` is total height in metres**, to the half metre (13,811 rows on
+2026-12-16, median 4.5), published as `recorded_height_m`; 0 (18 rows) is no
+measurement and is nulled, and the one 63 m tree is past the schema's 60 m
+height guard.  There is no planting date;
 `last_visited` is the survey date.
 """
 
@@ -79,7 +82,7 @@ LAYER = FeatureLayer(
     "https://gis.wcc.govt.nz/arcgis/rest/services/Parks/Parks/MapServer/53",
     timeout=180,
 )
-FIELDS = "OBJECTID,fulcrum_id,botanical_name,botanical_name_other,girth,comments"
+FIELDS = "OBJECTID,fulcrum_id,botanical_name,botanical_name_other,girth,height,comments"
 
 # `botanical_name_other` values that record an empty site, not a tree.
 NOT_A_TREE_NAMES = frozenset({"empty cage", "empty planting pit"})
@@ -142,6 +145,13 @@ def dbh_inches(value) -> float | None:
     return v / math.pi / MM_PER_INCH
 
 
+def height_metres(value) -> float | None:
+    if value is None:
+        return None
+    v = float(value)
+    return v if math.isfinite(v) and v > 0 else None
+
+
 class Counts:
     no_id = 0
     empty_site = 0
@@ -184,6 +194,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -195,6 +206,7 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(dbh_inches(attrs.get("girth")))
+        height.append(height_metres(attrs.get("height")))
 
     n = len(tree_id)
     return pa.table({
@@ -206,6 +218,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "recorded_height_m": pa.array(height, type=pa.float64()),
     })
 
 

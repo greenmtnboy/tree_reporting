@@ -33,7 +33,11 @@ Prefixed `gle-`.
 * `Spread` is crown spread in metres, published as `crown_width_m`; a zero
   is not a measurement and is nulled.
 * `LocationType` (`Street Tree`, `Park Tree`, `Kinder Tree`) is not a site
-  status; every feature is a tree.  `Height` has no canonical column.
+  status; every feature is a tree.
+* `Height` is total height in metres, published as `recorded_height_m`:
+  positive on 59,096 features (2026-12-16), median 6; 1.5 m (8,873 rows,
+  nearly all 0-3 cm trunks) is the young-planting entry.  Zero (163) is
+  null; the 14 values past 60 m (67-150, slips) fall to the shared guard.
 """
 
 import re
@@ -116,6 +120,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         props = feature.get("properties") or {}
@@ -126,6 +131,7 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(as_float(coords[1]))
         dbh.append(cm_to_inches(as_float(props.get("DBH"))))
         crown.append(positive(props.get("Spread")))
+        height.append(positive(props.get("Height")))
 
     n = len(tree_id)
     plant_date: list[date | None] = [None] * n
@@ -138,6 +144,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "recorded_height_m": pa.array(height, type=pa.float64()),
     })
 
 

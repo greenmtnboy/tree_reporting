@@ -45,8 +45,10 @@ and `st_durchm` the diameter (median 25); the two agree (circumference /
 diameter has median 3.14).  The circumference is read because it is the
 measured and finer-grained of the two (diameters under 1 cm read 0); the
 diameter is the fallback.  `kr_durchm` is the crown diameter in metres
-(median 6), published as `crown_width_m`.  `baumhoehe` is the height in
-metres, which the canonical schema has no column for.  `pflanzjahr` is a
+(median 6), published as `crown_width_m`.  **`baumhoehe` is total height
+in metres** (on 175,910 rows on 2026-12-16, no zeros; median 11, 99th
+percentile 30), published as `recorded_height_m`; the four keying slips
+(112, 133, 6961, 9002) fall to the schema's 60 m height guard.  `pflanzjahr` is a
 planting year (decades dominate -- estimates, not a stamped default), published
 as January 1 of that year; a few impossible years (12, 140, 1005) are nulled
 by the shared schema.  `standzeitraum` is the age implied by that year.
@@ -84,6 +86,7 @@ PROPERTIES = [
     "kr_durchm",
     "st_durchm",
     "st_umfang",
+    "baumhoehe",
     "geom",
 ]
 PAGE_SIZE = 25000
@@ -149,6 +152,7 @@ def make_transform(counts: dict[str, int], seen: set[str]):
         longitude: list[float] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             counts["read"] += 1
@@ -194,6 +198,8 @@ def make_transform(counts: dict[str, int], seen: set[str]):
             latitude.append(float(coords[1]))
             dbh.append(size)
             crown.append(parse_number(props.get("kr_durchm"), counts))
+            metres = parse_number(props.get("baumhoehe"), counts)
+            height.append(metres if metres is not None and metres > 0 else None)
 
         return pa.table(
             {
@@ -206,6 +212,7 @@ def make_transform(counts: dict[str, int], seen: set[str]):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "recorded_height_m": pa.array(height, type=pa.float64()),
             }
         )
 
@@ -227,7 +234,7 @@ def main() -> pa.Table:
         )
     if counts["bad_number"] > 0.01 * max(counts["read"], 1):
         raise RuntimeError(
-            f"Leipzig OpenData: {counts['bad_number']} unreadable year/girth/crown value(s) "
+            f"Leipzig OpenData: {counts['bad_number']} unreadable year/girth/crown/height value(s) "
             f"(>1% of {counts['read']}); the fields changed shape"
         )
     print(

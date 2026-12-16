@@ -33,6 +33,7 @@ file `../osm_probe.py`('TWTPE');
 
 root partial datasource taipei_raw_tree_info extends tree_partition (
     data_source: twtpe_source,
+    recorded_height_m: ?raw_recorded_height_m,
     borough: ?borough,
 )
 complete where city = 'TWTPE' and twtpe_source = 'TAIPEI_OPENDATA'

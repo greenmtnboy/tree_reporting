@@ -64,7 +64,11 @@ Field choices:
   * `diameter_at_breast_height` <- `Diameter_mm` / 25.4: millimetres (median
     ~130, mean 180; zeros nulled by the schema).
   * `crown_width_m` <- `Canopy_Spread_m`, metres (mean 3.2); zero is no
-    measurement.  `Approx_Height_m` has no canonical column.
+    measurement.
+  * `recorded_height_m` <- `Approx_Height_m`, the council's estimate in
+    metres: positive on 73,877 rows on 2026-12-16, median 4, 32 at most but
+    for a 180 and a 220 that the shared 60 m guard nulls.  Zero (221 rows) is
+    no measurement.  `Canopy_Height_m` (crown base) is not read.
   * `plant_date` is null: the public layer records none.
   * `latitude`/`longitude` from the point geometry, reprojected server-side
     from Web Mercator with `outSR=4326`.
@@ -106,7 +110,10 @@ STATUS_LAYER = FeatureLayer(
     timeout=180,
 )
 
-OUT_FIELDS = "OBJECTID,Tree_Number,Quantity_of_Trees,Botanical_Name,Diameter_mm,Canopy_Spread_m"
+OUT_FIELDS = (
+    "OBJECTID,Tree_Number,Quantity_of_Trees,Botanical_Name,Diameter_mm,Canopy_Spread_m,"
+    "Approx_Height_m"
+)
 
 ID_PREFIX = "ckb"
 
@@ -225,6 +232,7 @@ class Cockburn:
         longitude: list[float | None] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -246,6 +254,7 @@ class Cockburn:
             mm = positive(rec.get("Diameter_mm"))
             dbh.append(mm / 25.4 if mm is not None else None)
             crown.append(positive(rec.get("Canopy_Spread_m")))
+            height.append(positive(rec.get("Approx_Height_m")))
 
         n = len(tree_id)
         return pa.table(
@@ -259,6 +268,7 @@ class Cockburn:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "recorded_height_m": pa.array(height, type=pa.float64()),
             }
         )
 

@@ -65,8 +65,11 @@ cultivar what lies between it and the last.  Otherwise:
 (107 rows) is left to the shared rule.  `diametre_souche` is the stump's
 diameter, recorded mostly on SOUCHE rows, and is not a trunk measure.
 `diametre_couronne` is the crown diameter in metres (median 7), published as
-`crown_width_m`; zero is null.  `hauteur` (total height, m) is recorded but
-the schema has no height column.
+`crown_width_m`; zero is null.  **`hauteur` is total height in whole
+metres** ("Hauteur totale (en m)"; on 60,151 kept rows on 2026-12-16, median
+8, 99th percentile under 30), published as `recorded_height_m`.  The 115
+zeros are null; the six past 60 m (a 118 m hornbeam, a 250 m camphor tree)
+fall to the schema's height guard.
 
 **Planting date**: `date_plantation`, a real date on 19.6k rows, mostly
 2002-2026 with a 1920 cohort and a 1781 heritage tree.  Many are the first of
@@ -102,6 +105,7 @@ FIELDS = [
     "diametre_tronc",
     "circonference_tronc",
     "diametre_couronne",
+    "hauteur",
     "geo_point_2d",
 ]
 SOURCE_URL = (
@@ -184,10 +188,11 @@ def transform(table: pa.Table) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
     no_id = 0
     dropped: Counter[str] = Counter()
 
-    for key, status, espece, planted, diameter, circumference, crown_m, point in zip(
+    for key, status, espece, planted, diameter, circumference, crown_m, metres, point in zip(
         *(table[f].to_pylist() for f in FIELDS)
     ):
         if key is None:
@@ -212,6 +217,7 @@ def transform(table: pa.Table) -> pa.Table:
         longitude.append(lon)
         dbh.append(parse_dbh(diameter, circumference))
         crown.append(float(crown_m) if crown_m else None)
+        height.append(float(metres) if metres is not None and metres > 0 else None)
 
     print(
         f"Bordeaux OpenData: {table.num_rows} rows; dropped {no_id} with no gid, "
@@ -230,6 +236,7 @@ def transform(table: pa.Table) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         }
     )
 

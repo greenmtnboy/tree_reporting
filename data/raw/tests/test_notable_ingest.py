@@ -361,16 +361,18 @@ def test_milan_inventory_columns(milan_inventory):
     header = ";".join(milan_inventory.COLUMNS)
     body = "\n".join([
         header,
-        "1;Platanus;x acerifolia;;205;12;1950-10-21T00:00+01:00[Europe/Paris];9.1714;45.5170",
-        "2;Prunus;serrulata;Kanzan;8;2;1899-12-30T00:00+01:00[Europe/Paris];9.19;45.47",
-        "3;Celtis;australis;;8;2;1895-10-21T00:00+01:00[Europe/Paris];9.19;45.471",
-        "4;Taxodium;distichum;;210;10;1840-10-21T00:00+01:00[Europe/Paris];9.20;45.474",
-        "5;;;;0;;2010-10-21T00:00+02:00[Europe/Paris];9.19;45.472",
+        "1;Platanus;x acerifolia;;205;12;24;1950-10-21T00:00+01:00[Europe/Paris];9.1714;45.5170",
+        "2;Prunus;serrulata;Kanzan;8;2;5;1899-12-30T00:00+01:00[Europe/Paris];9.19;45.47",
+        "3;Celtis;australis;;8;2;5;1895-10-21T00:00+01:00[Europe/Paris];9.19;45.471",
+        "4;Taxodium;distichum;;210;10;30;1840-10-21T00:00+01:00[Europe/Paris];9.20;45.474",
+        "5;;;;0;;0;2010-10-21T00:00+02:00[Europe/Paris];9.19;45.472",
     ]).encode()
     rows = {r["tree_id"]: r for r in milan_inventory.transform(milan_inventory.read_source(body)).to_pylist()}
     assert rows["mil-1"]["species"] == "Platanus x acerifolia"
     assert rows["mil-1"]["diameter_at_breast_height"] == pytest.approx(205 / 2.54)
     assert rows["mil-1"]["crown_width_m"] == 12
+    assert rows["mil-1"]["recorded_height_m"] == 24
+    assert rows["mil-5"]["recorded_height_m"] is None
     assert rows["mil-1"]["plant_date"] == date(1950, 10, 21)
     assert rows["mil-2"]["cultivar"] == "Kanzan"
     assert rows["mil-2"]["plant_date"] is None  # the spreadsheet zero date

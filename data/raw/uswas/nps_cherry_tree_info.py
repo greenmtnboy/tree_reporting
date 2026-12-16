@@ -25,9 +25,12 @@ Fields read:
   * dbh: `DBH`, inches.  A multi-stem tree's is the survey's single figure.
   * crown_width_m: the mean of `CrownWid_1` and `CrownWid_2`, two crossing
     widths in feet (on 2,815 rows; mean 21 ft, which is a cherry).
-  * no plant_date: `INV_DATE` is the survey visit.  `TreeHeight` (feet, on
-    3,536 rows) is a field estimate and is not read: height comes from the
-    LIDAR lookup for every source alike (docs/TREE_HEIGHT.md).
+  * recorded_height_m: `TreeHeight`, a field estimate in feet (on 3,536
+    rows; median 20), in metres.  It is kept apart from the LIDAR lookup's
+    `height_m` (docs/TREE_HEIGHT.md), which every source gets alike.  0 is
+    unmeasured, and the two past `MAX_CHERRY_HEIGHT_FT` (160, 260; the next
+    tallest is 62) are keying slips: no flowering cherry is that tall.
+  * no plant_date: `INV_DATE` is the survey visit.
 
 Dead trees and stumps (`CONDITION`), and the one row marked `REMOVED`, are
 dropped.  The grain is `GlobalID`: populated and distinct on every row.
@@ -53,9 +56,11 @@ LAYER = FeatureLayer(
     "T2021_CherryTree_Selection/FeatureServer/0"
 )
 
-OUT_FIELDS = "OBJECTID,GlobalID,SCI_NM,CMMN_NM,DBH,CrownWid_1,CrownWid_2,CONDITION,REMOVED"
+OUT_FIELDS = "OBJECTID,GlobalID,SCI_NM,CMMN_NM,DBH,CrownWid_1,CrownWid_2,TreeHeight,CONDITION,REMOVED"
 
 FEET_TO_METRES = 0.3048
+# Taller than any flowering cherry; the layer's tallest real one is 62 ft.
+MAX_CHERRY_HEIGHT_FT = 100
 
 # The common names that say which cherry when `SCI_NM` does not.
 COMMON_SPECIES = {
@@ -107,6 +112,14 @@ def crown_width_m(first, second) -> float | None:
     return round(sum(widths) / len(widths) * FEET_TO_METRES, 2) if widths else None
 
 
+def height_m(feet) -> float | None:
+    """The field-estimated height in metres; None when unmeasured or a slip."""
+    if feet in (None, ""):
+        return None
+    value = float(feet)
+    return round(value * FEET_TO_METRES, 2) if 0 < value <= MAX_CHERRY_HEIGHT_FT else None
+
+
 def is_standing(feature: dict) -> bool:
     rec = feature.get("attributes") or {}
     if _clean(rec.get("REMOVED")):
@@ -121,6 +134,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitudes: list[float | None] = []
     dbhs: list[float | None] = []
     crowns: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -132,6 +146,7 @@ def transform(features: list[dict]) -> pa.Table:
         raw_dbh = rec.get("DBH")
         dbhs.append(float(raw_dbh) if raw_dbh not in (None, "") and float(raw_dbh) > 0 else None)
         crowns.append(crown_width_m(rec.get("CrownWid_1"), rec.get("CrownWid_2")))
+        heights.append(height_m(rec.get("TreeHeight")))
 
     n = len(tree_ids)
     return pa.table(
@@ -144,6 +159,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitudes, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbhs, type=pa.float64()),
             "crown_width_m": pa.array(crowns, type=pa.float64()),
+            "recorded_height_m": pa.array(heights, type=pa.float64()),
         }
     )
 

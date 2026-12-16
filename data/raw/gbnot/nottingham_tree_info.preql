@@ -36,6 +36,7 @@ file `../osm_probe.py`('GBNOT');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource nottingham_raw_tree_info extends tree_partition (
     data_source: gbnot_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'GBNOT' and gbnot_source = 'NOTTINGHAM_OPENDATA'
 file `./nottingham_tree_info.py`;

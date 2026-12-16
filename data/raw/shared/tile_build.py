@@ -88,6 +88,7 @@ BASE_COLUMNS: dict[str, pa.DataType] = {
     "submission_photo_url": pa.string(),
     "cultivar": pa.string(),
     "crown_width_m": pa.float64(),
+    "recorded_height_m": pa.float64(),
     "significance": pa.string(),
     "significance_source": pa.string(),
     "cluster_id": pa.string(),

@@ -52,8 +52,11 @@ and three values under 10 mm are unmeasured and publish as null.  `dbh_in = circ
 
 `Year_Planted` is a year, mostly rounded to five; `0` (137 rows) is
 unrecorded and `1900` (49 rows, large mature oaks, planes and ashes) is the stamped value
-for "old" (the shared `PLACEHOLDER_PLANT_DATE`, nulled here too).  `Height_m` is a recorded
-height but the schema has no recorded-height column; `Canopy_width_m` is
+for "old" (the shared `PLACEHOLDER_PLANT_DATE`, nulled here too).
+**`Height_m` is the recorded height in whole metres**, published as
+`recorded_height_m`: positive on 3,278 rows (median 4, 22 at most), `0` on
+140 (unmeasured, null); one `1975` is a year keyed into the column and falls
+to the shared 60 m guard (2026-12-16).  `Canopy_width_m` is
 filled on six rows only and is not published.  No row is a vacant site or a
 stump (`Location_Type` is "Street Trees" or "Parks / Sports Ground trees",
 `Life_stage_desc` Young/Semi-Mature/Mature/Senescent).
@@ -89,6 +92,7 @@ REQUIRED = (
     "Genus_Desc",
     "Spec_Desc",
     "Diam_Breast_Height_mm",
+    "Height_m",
     "Year_Planted",
     "GPS_lat",
     "GPS_lon",
@@ -180,6 +184,7 @@ def transform(rows: list[dict]) -> pa.Table:
     id_counts = Counter(clean(r.get("Tree_ID")) for r in rows)
     girth = NumberReader("Diam_Breast_Height_mm")
     year = NumberReader("Year_Planted")
+    tall = NumberReader("Height_m")
     lat_reader = NumberReader("GPS_lat")
     lon_reader = NumberReader("GPS_lon")
 
@@ -190,6 +195,7 @@ def transform(rows: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     no_id = repeated = unmeasured = placeholder_years = 0
     for rec in rows:
@@ -222,6 +228,8 @@ def transform(rows: list[dict]) -> pa.Table:
         latitude.append(lat_reader(rec.get("GPS_lat")))
         longitude.append(lon_reader(rec.get("GPS_lon")))
         dbh.append(None if circ_mm is None else circ_mm / (10 * math.pi * 2.54))
+        metres = tall(rec.get("Height_m"))
+        height.append(metres if metres is not None and metres > 0 else None)
 
     if no_id:
         print(f"Colac Otway ingest: dropped {no_id} rows with no numeric `Tree_ID`", file=sys.stderr)
@@ -244,7 +252,7 @@ def transform(rows: list[dict]) -> pa.Table:
             "(unrecorded) published with no plant date",
             file=sys.stderr,
         )
-    for reader in (girth, year, lat_reader, lon_reader):
+    for reader in (girth, year, tall, lat_reader, lon_reader):
         reader.check()
 
     n = len(tree_id)
@@ -258,6 +266,7 @@ def transform(rows: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         }
     )
 

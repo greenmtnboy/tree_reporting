@@ -70,8 +70,12 @@ one from 3 up to 6 is ambiguous (a 3 cm sapling or a 3 m veteran, both
 present) and is nulled; one below 3 is metres.  Zero is no measurement.
 
 **`CrownSpread` is the crown width in metres** (median 3.4, 95th percentile
-15); zero (4,729 rows) is no measurement and is nulled.  `Height` has no
-column in the published schema and is not read.
+15); zero (4,729 rows) is no measurement and is nulled.  **`Height` is
+total height in metres** (133,966 standing trees on 2026-12-16, median 5.3,
+mostly to the half metre), published as `recorded_height_m`.  Below 0.5 m is
+no measurement and is nulled: 0.1 (750 rows) comes with a 0.1 DBH and a 0.1
+crown, a placeholder triple, and the rest are slips.  The seven values past
+60 m (67 to 913) fall to the schema's height guard.
 
 **`PlantedDate` is midnight New Zealand time** stored as UTC (2005-02-22 is
 `2005-02-21T11:00Z`), so the date is read in Pacific/Auckland: the UTC date
@@ -106,8 +110,10 @@ LAYER = FeatureLayer(
 )
 FIELDS = (
     "TreeID,ServiceStatus,Species,Cultivar,PlantedDate,"
-    "DiameterAtBreastHeight,CrownSpread"
+    "DiameterAtBreastHeight,CrownSpread,Height"
 )
+# A recorded height below this is a placeholder (0.1) or a slip.
+MIN_HEIGHT_M = 0.5
 
 # `ServiceStatus` values that are a tree standing at its point.  Anything else
 # (Removed, Stump) is dropped, and an unknown value raises: the layer has
@@ -240,6 +246,11 @@ def crown_metres(value) -> float | None:
     return v if math.isfinite(v) and v > 0 else None
 
 
+def height_metres(value) -> float | None:
+    v = crown_metres(value)
+    return v if v is not None and v >= MIN_HEIGHT_M else None
+
+
 class Counts:
     gone = 0
     no_id = 0
@@ -306,6 +317,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -319,6 +331,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(dbh_inches(attrs.get("DiameterAtBreastHeight")))
         crown.append(crown_metres(attrs.get("CrownSpread")))
+        height.append(height_metres(attrs.get("Height")))
 
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -330,6 +343,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "recorded_height_m": pa.array(height, type=pa.float64()),
     })
 
 

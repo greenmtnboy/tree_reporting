@@ -75,8 +75,10 @@ unmeasured, published as null.  Measured almost only in Rennes.
 **`houppier` is the crown diameter in whole metres** (median 6): the
 columnar cultivars give it away -- Populus nigra 'Italica' records a 4 m
 houppier on a 23 m tree with a 20 m deep crown -- and becomes
-`crown_width_m`, 0 as null.  `hauteur` is a recorded height; the canonical
-schema has no column for one, so it is not read.
+`crown_width_m`, 0 as null.  **`hauteur` is total height in whole metres**,
+published as `recorded_height_m`: 49,562 trees (2026-12-16) record a positive
+height, median 10 m.  43,766 record 0 (unmeasured) and 6 record 99, a
+placeholder: both publish as null.
 
 **`date_plantation`** is a date; 50k of its 53k values are 1 January, the
 year-only convention, kept as written.  1900-01-01 (2,067 rows, all but four
@@ -111,7 +113,7 @@ LAYER = WfsLayer(
 
 PROPERTIES = [
     "id", "genre", "espece", "variete", "fonction", "type_taille", "abattu",
-    "circonference", "houppier", "date_plantation", "geom",
+    "circonference", "houppier", "hauteur", "date_plantation", "geom",
 ]
 
 # A genus nobody recorded.
@@ -156,6 +158,8 @@ BOTANICAL_VARIETIES = frozenset(
 TOTEM = "totem"
 # An estimated planting date the register stamps when it has none.
 PLACEHOLDER_PLANT_DATES = {date(1900, 1, 1)}
+# The height the register writes when it has none.
+PLACEHOLDER_HEIGHT_M = 99.0
 
 # Refuse to publish when more than this share of a typed field is unreadable:
 # that is the register changing shape, not noise.
@@ -293,6 +297,7 @@ def make_transform(seen: set[int], counts: Counter):
         longitude: list[float] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             counts["read"] += 1
@@ -323,8 +328,9 @@ def make_transform(seen: set[int], counts: Counter):
             planted, bad_date = parse_plant_date(props.get("date_plantation"))
             circumference, bad_circ = parse_number(props.get("circonference"))
             spread, bad_crown = parse_number(props.get("houppier"))
+            tall, bad_height = parse_number(props.get("hauteur"))
             counts["unreadable_date"] += bad_date
-            counts["unreadable_number"] += bad_circ + bad_crown
+            counts["unreadable_number"] += bad_circ + bad_crown + bad_height
             if planted is None and clean(props.get("date_plantation")) and not bad_date:
                 counts["placeholder_date"] += 1
 
@@ -339,6 +345,7 @@ def make_transform(seen: set[int], counts: Counter):
             latitude.append(float(coords[1]))
             dbh.append(circumference_cm_to_dbh_inches(circumference))
             crown.append(spread)
+            height.append(None if tall == PLACEHOLDER_HEIGHT_M else tall)
 
         return pa.table(
             {
@@ -351,6 +358,7 @@ def make_transform(seen: set[int], counts: Counter):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "recorded_height_m": pa.array(height, type=pa.float64()),
             }
         )
 

@@ -43,6 +43,54 @@ The lookup is the world tile's (`attach_heights` in
 `canopy-uswas`), and the
 tests are `data/raw/tests/test_tree_height.py`.
 
+## Recorded height: the inventory's own
+
+`height_m` is the LIDAR lookup's, and nothing else writes it. A height the
+inventory itself recorded (a field measurement or estimate; methods vary by
+city) is a separate column, `recorded_height_m` (metres, `tree_common.preql`),
+so the two can be compared and neither hides the other's alignment errors:
+
+- **Ingest**: a city script emits `recorded_height_m`; `enforce_tree_schema`
+  nulls zero, negative and anything over `RECORDED_HEIGHT_MAX_M` (60 m, the
+  lookup's own ceiling) with a count in the log, and backfills a typed null
+  for every source without one. Feet are converted in the script, and a
+  source's own placeholder (Latrobe's 0, Sarasota's 99, Christchurch's 0.1)
+  or obvious slips under 60 m (a 160 ft cherry) are nulled there.
+- **Merge**: `tree_partition` binds `raw_recorded_height_m` to a literal null,
+  so only a partition that re-binds it (`recorded_height_m:
+  ?raw_recorded_height_m`) reads a column. The merge takes the municipal rows'
+  value for the cluster (`tree_dedup.preql`): no approved report, OSM tag or
+  imagery row carries one.
+- **Publication**: every city's `{code}_tree_source`, its world tiles and its
+  `{code}_tree_info_v2` carry the column (null where the city records none).
+  The rollup (`full_tree_info`) and the browser's blocks do not yet: the
+  rollup reads every city file in one scan, so it waits until
+  `tools/published_columns.py recorded_height_m` finds it in all of them.
+
+Bands and classes (`5-10 m`, `boomhoogteklasse`, `01-15`) are never read: a
+band is not a height. Fields only a sliver of a city carries (Prince
+George's 182 rows), and fields that are not a tree's height (Wodonga's
+breast height, Columbus's 0.1-0.7) are left out too.
+
+Wired on 2026-12-16 (counts are trees with a positive value at the source):
+
+| Region | City (field, positive rows; metres unless the row says feet) |
+|---|---|
+| Australia | Sydney (`TreeHeight`, 49.6k), Latrobe (`height_m`, 61.1k), Adelaide (`Height (Inspection)`, 5.8k), Bassendean (`height_metre`, 11.8k), Cockburn (`Approx_Height_m`, 73.9k), Colac Otway (`Height_m`, 3.3k), Geelong (`height`, 191.5k), Glen Eira (`Height`, 59.1k), Port Phillip (`height`, 44.4k), Perth (`TREE_HEIGHT`, 2.4k) |
+| New Zealand | Christchurch (`Height`, 134k), Wellington (`height`, 13.8k) |
+| Asia | Taipei (`TreeHeight`, 174.8k), Tokyo (`樹高(m)` / `height`, 228k) |
+| Europe | Frankfurt (`Baumhöhe`, 166.5k), Leipzig (`baumhoehe`, 175.9k), Geneva (`HAUTEUR_TOTALE`, 137.9k), Luxembourg (`BAUMHOEHE`, 24k), Madrid (`ALTURA_TOTAL`, 797.9k), Milan (`h_m`, 254.2k), Bordeaux (`hauteur`, 60.2k), Lyon (`hauteurtotale_m`, 106.2k), Rennes (`hauteur`, 49.6k), Strasbourg (`si_hauteur`, 81.5k), Nijmegen (`HOOGTE_EXACT`, 65.8k), Belfast (`Height`, 46.5k), Basingstoke (`Height`, 51.9k), Fareham (`HEIGHT`, 22.7k), Nottingham (`Height_m`, 43.8k) |
+| South America | Buenos Aires (`altura_arbol`, 365.9k) |
+| Canada | Medicine Hat (`HEIGHT_M`, 24.3k), Oakville (`HEIGHT`, 157k), Penticton (`HEIGHT`, 6.5k), Surrey (`HEIGHT_M`, 1.4k) |
+| United States (feet) | Naples (`Height`, 29.4k), Washington DC's NPS cherries (`TreeHeight`, 3.5k), Berkeley (34.4k), Baton Rouge (14.8k), Bismarck (24.3k), Coral Springs (23k), Escondido (`ACTUALHEIGHT`, 2.1k), Eugene (85.2k), Loveland (24.8k), Moorhead (21.7k), Pinellas (`HEIGHT_TOTAL`, 20.4k), Pittsburgh (33k), Port St. Lucie (35.1k), San Jose (258.4k), Sarasota (57.3k), Sioux Falls (51.1k), Spokane (92k), Ventura (`HEIGHT_ACT`, 26.4k) |
+
+Each script's docstring has its field's unit, median and junk. Left for a
+decision: Bogotá's `Altura_Total` (1.48M rows, but two in three values look
+computed, repeated to eight decimals), Bristol's `CROWN_HEIGHT` (tracks the
+crown like a total height, but named and undefined as a crown height),
+Cologne's `Höhe_-_m` (the WFS refused every connection), and Brest's `HAUTT`
+(the portal licenses only the names).
+
 ## Why it is a lookup and not a source
 
 A LIDAR crown is not a tree record. It has no species and no id that will

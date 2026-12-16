@@ -42,7 +42,10 @@ checked over the whole resource.  Prefixed `pit-`.
   99th percentile 41, maximum 66, and 0 on 328 rows (the schema nulls a zero).
   It is blank on 4,329 rows.
 * `height` and `width` are whole feet, 0 on a fifth of rows, and undefined in
-  the published data dictionary; `width` is too narrow for a crown spread
+  the published data dictionary.  **`height` reads as total height**
+  (32,964 trees on 2026-12-16, median 25 ft at a median DBH of 9 in, maximum
+  158 ft) and is published, in metres, as `recorded_height_m`; 0 is
+  unmeasured and nulled.  `width` is too narrow for a crown spread
   (median 18 ft at 36-41 in DBH) and could be a radius, so `crown_width_m` is
   not emitted.  There is no planting date.
 * `latitude`/`longitude` are WGS84 columns; 251 rows have none and are dropped
@@ -70,7 +73,8 @@ from shared.ingest import (
 RESOURCE = CkanResource(
     "data.wprdc.org", "1515a93c-73e3-4425-9b35-1cd11b2196da", timeout=180
 )
-FIELDS = "_id,id,scientific_name,diameter_base_height,latitude,longitude"
+FIELDS = "_id,id,scientific_name,diameter_base_height,height,latitude,longitude"
+FEET_TO_METRES = 0.3048
 
 # Site values the shared `is_not_a_tree` rule does not recognise: a planting
 # survey's verdict that the site has no room for a tree.
@@ -116,6 +120,7 @@ class Pittsburgh:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        height: list[float | None] = []
 
         for rec in rows:
             tree_id.append(f"pit-{clean(rec['id'])}")
@@ -123,6 +128,8 @@ class Pittsburgh:
             latitude.append(as_float(rec.get("latitude")))
             longitude.append(as_float(rec.get("longitude")))
             dbh.append(as_float(rec.get("diameter_base_height")))
+            feet = as_float(rec.get("height"))
+            height.append(round(feet * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
 
         n = len(tree_id)
         plant_date: list[date | None] = [None] * n
@@ -134,6 +141,7 @@ class Pittsburgh:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         })
 
     def report(self) -> None:

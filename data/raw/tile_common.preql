@@ -44,6 +44,7 @@ template datasource world_tile_trees (
     submission_photo_url: ?submission_photo_url,
     cultivar: ?cultivar,
     crown_width_m: ?crown_width_m,
+    recorded_height_m: ?recorded_height_m,
     significance: ?significance,
     significance_source: ?significance_source,
     cluster_id: cluster_id,

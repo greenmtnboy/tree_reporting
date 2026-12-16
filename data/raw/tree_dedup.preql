@@ -124,6 +124,7 @@ property tree_id.raw_latitude float;
 property tree_id.raw_longitude float;
 property tree_id.raw_dbh float;
 property tree_id.raw_crown_width_m float;
+property tree_id.raw_recorded_height_m float;
 property tree_id.raw_photo_url string;
 # Why a register calls the tree notable, and where that came from; only a
 # notable partition fills them (every other partition binds a literal null).
@@ -1077,6 +1078,10 @@ auto merged_cultivar <- @by_source(raw_cultivar);
 auto merged_plant_date <- @by_source(raw_plant_date);
 auto merged_photo_url <- @by_source(raw_photo_url);
 auto merged_crown_width_m <- @by_source(raw_crown_width_m);
+# Only an inventory records a height (an approved report, OSM and imagery
+# carry none), so the municipal rows are the only ones read: one aggregate
+# where @by_source is five.
+auto merged_recorded_height_m <- (max(raw_recorded_height_m ? source_class = 'municipal') by cluster_id);
 
 # A negative dbh is a source's own "not measured" sentinel; null it before the
 # merge so a real measurement from another source can win.
@@ -1097,6 +1102,7 @@ merge merged_cultivar into cultivar;
 merge merged_plant_date into plant_date;
 merge merged_photo_url into submission_photo_url;
 merge merged_crown_width_m into crown_width_m;
+merge merged_recorded_height_m into recorded_height_m;
 # dbh is merged by the city model, not here: Boston imputes a missing value
 # from the city-and-species average of the merged values and merges
 # `processed_dbh` instead, and two merges into one concept is a conflict.
@@ -1169,6 +1175,10 @@ template datasource tree_partition (
     raw('''cast(null as varchar)'''): ?raw_significance,
     raw('''cast(null as varchar)'''): ?raw_significance_source,
     raw('''cast(null as varchar)'''): ?raw_linked_tree_id,
+    # Only an inventory that records heights fills it, and re-binds it to its
+    # file's column (`recorded_height_m: ?raw_recorded_height_m`); a literal
+    # for the same reason.
+    raw('''cast(null as double)'''): ?raw_recorded_height_m,
 )
 grain (tree_id);
 
@@ -1188,6 +1198,7 @@ template datasource published_tree_info (
     ?submission_photo_url,
     ?cultivar,
     ?crown_width_m,
+    ?recorded_height_m,
     ?significance,
     ?significance_source,
     # Redundant on its face -- the prune means it always equals tree_id -- and

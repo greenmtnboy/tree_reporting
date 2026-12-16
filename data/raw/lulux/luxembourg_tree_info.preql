@@ -43,6 +43,7 @@ file `../osm_probe.py`('LULUX');
 # The Service Parcs' register, clipped to the city's line by the ingest.
 root partial datasource luxembourg_raw_tree_info extends tree_partition (
     data_source: lulux_source,
+    recorded_height_m: ?raw_recorded_height_m,
     species: ?raw_species,
 )
 complete where city = 'LULUX' and lulux_source = 'LUXEMBOURG_VDL'

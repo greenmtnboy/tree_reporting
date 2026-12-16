@@ -33,6 +33,7 @@ file `../osm_probe.py`('JPTYO');
 
 root partial datasource tokyo_raw_tree_info extends tree_partition (
     data_source: jptyo_source,
+    recorded_height_m: ?raw_recorded_height_m,
     borough: ?borough,
 )
 complete where city = 'JPTYO' and jptyo_source = 'TOKYO_OPENDATA'

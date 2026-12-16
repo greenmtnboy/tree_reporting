@@ -39,8 +39,13 @@ than a taxon (`NATIVES - MIXED`, `UNKNOWN`, `ORNAMENTALS`, `FRUIT TREE`,
 open-topped `> 2.5` as its bound plus half the top bands' 0.5 m width.  An
 unknown label counts as unreadable, and more than 1% unreadable refuses the
 build.  **`crown_width` is the crown spread in metres** (median 2); the shared
-schema nulls zero and anything past 40 m.  `height` is not published (the
-shared height column comes from LIDAR, docs/TREE_HEIGHT.md).
+schema nulls zero and anything past 40 m.  **`height` is total height in whole
+metres** (191,512 positive rows on 2026-12-16, median 3; `height_range` is a
+band derived from it and is not read), published as `recorded_height_m`, the
+inventory's own figure beside the LIDAR `height_m` (docs/TREE_HEIGHT.md).
+Zero (40 rows) is null; 25 is overrepresented (1,316 rows, across every
+diameter band) and reads as an estimate for a large tree, kept as written;
+the one 86 falls to the shared 60 m guard.
 
 **`plant_year`** is a date the portal always sets to 1 January, filled on
 75k rows (2010-2026): the planting year, published as 1 January of it, the
@@ -76,7 +81,7 @@ DATASET_URL = (
 )
 
 COLUMNS = [
-    "tree_id", "genus", "species", "dbh", "crown_width", "plant_year",
+    "tree_id", "genus", "species", "dbh", "crown_width", "height", "plant_year",
     "unittype", "age", "point_x", "point_y",
 ]
 
@@ -237,6 +242,10 @@ def is_empty_site(rec: dict) -> bool:
     )
 
 
+def positive(value: float | None) -> float | None:
+    return float(value) if value is not None and value > 0 else None
+
+
 def planting(value: date | None) -> date | None:
     return date(value.year, 1, 1) if value is not None else None
 
@@ -276,6 +285,7 @@ def transform(raw: pa.Table) -> pa.Table:
             "longitude": rec.get("point_x"),
             "diameter_at_breast_height": dbh_m * 100 / 2.54 if dbh_m is not None else None,
             "crown_width_m": rec.get("crown_width"),
+            "recorded_height_m": positive(rec.get("height")),
         }
 
     print(
@@ -301,6 +311,7 @@ def transform(raw: pa.Table) -> pa.Table:
             "longitude": col("longitude", pa.float64()),
             "diameter_at_breast_height": col("diameter_at_breast_height", pa.float64()),
             "crown_width_m": col("crown_width_m", pa.float64()),
+            "recorded_height_m": col("recorded_height_m", pa.float64()),
         }
     )
 

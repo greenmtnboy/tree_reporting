@@ -45,8 +45,10 @@ The portal's `commonname` is never mapped.  A parse-failure guard refuses
 more than 1% unreadable values.
 
 **DBH is `diameter`, inches** (standing trees: mean ~10.5, max 86); `0` is
-the unmeasured placeholder and is nulled.  `height` (feet) has no canonical
-column, and the layer records no crown spread.
+the unmeasured placeholder and is nulled.  **`height` is total height in
+whole feet** (24,337 standing trees on 2026-12-16, median 32 ft, max 102),
+converted to metres and published as `recorded_height_m`; `0` (10 rows) is
+unmeasured and is nulled.  The layer records no crown spread.
 
 **Planting date** is `installdate`, a date field written as 1 June of the
 planting year.  1900 is the unknown-date placeholder (70% of standing trees)
@@ -76,7 +78,8 @@ LAYER = FeatureLayer(
     "Trees_public_3694a69174e146b3b4b24d82a90c198a/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,globalid,spacestatus,genus,species,Cultivar,diameter,installdate"
+OUT_FIELDS = "OBJECTID,globalid,spacestatus,genus,species,Cultivar,diameter,height,installdate"
+FEET_TO_METRES = 0.3048
 ID_PREFIX = "bismarck"
 
 TREE_STATUSES = frozenset({"planted"})
@@ -201,6 +204,11 @@ def positive(raw) -> float | None:
     return value if value > 0 else None
 
 
+def metres(raw_feet) -> float | None:
+    feet = positive(raw_feet)
+    return round(feet * FEET_TO_METRES, 2) if feet is not None else None
+
+
 def iter_chunks():
     yield from iter_features(
         LAYER,
@@ -219,6 +227,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -236,6 +245,7 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(positive(attrs.get("diameter")))
+        height.append(metres(attrs.get("height")))
 
     n = len(tree_id)
     return pa.table({
@@ -247,6 +257,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "recorded_height_m": pa.array(height, type=pa.float64()),
     })
 
 

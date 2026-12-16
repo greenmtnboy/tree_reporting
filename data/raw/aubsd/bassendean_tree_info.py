@@ -61,7 +61,11 @@ Field choices:
     while 98 and 101 occur twice and never (`PLACEHOLDER_DBH_MM`).  A few
     thousand-millimetre values on small trees are left to the shared guard.
   * `crown_width_m` <- `canopy_width_metre`, whole metres (median 2); zero
-    is no measurement.  `height_metre` has no canonical column.
+    is no measurement.
+  * `recorded_height_m` <- `height_metre`, whole metres: 11,799 rows on
+    2026-12-16, median 3 (half the trees are 1-3 m young plantings), 34 at
+    most but for one 413 that the shared 60 m guard nulls.  Zero (eight
+    rows) is no measurement.
   * `plant_date` <- `date_planted` (a DateOnly field, "YYYY-MM-DD"), falling
     back to 1 January of `year_planted` where only the year is filled (no
     row today).  3,211 rows carry one, 2019-07-31 to 2026-07-22; each year's
@@ -99,7 +103,7 @@ SOURCE_URL = LAYER.url
 
 OUT_FIELDS = (
     "OBJECTID,GlobalID,tree_status,tree_condition,botanical_name,"
-    "trunk_diameter_DSH_mm,canopy_width_metre,date_planted,year_planted"
+    "trunk_diameter_DSH_mm,canopy_width_metre,height_metre,date_planted,year_planted"
 )
 
 ID_PREFIX = "bsd"
@@ -238,6 +242,7 @@ def transform(rows: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in rows:
         rec = feature.get("attributes") or {}
@@ -245,6 +250,7 @@ def transform(rows: list[dict]) -> pa.Table:
         guid = str(rec["GlobalID"]).strip().strip("{}").lower()
         name, selection = species_of(rec.get("botanical_name"))
         canopy = rec.get("canopy_width_metre")
+        tall = rec.get("height_metre")
 
         tree_id.append(f"{ID_PREFIX}-{guid}")
         species.append(name)
@@ -254,6 +260,7 @@ def transform(rows: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(dbh_inches(rec.get("trunk_diameter_DSH_mm")))
         crown.append(float(canopy) if canopy else None)
+        height.append(float(tall) if tall and tall > 0 else None)
 
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -265,6 +272,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "recorded_height_m": pa.array(height, type=pa.float64()),
     })
 
 

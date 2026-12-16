@@ -36,6 +36,7 @@ file `../osm_probe.py`('USPIT');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource pittsburgh_raw_tree_info extends tree_partition (
     data_source: uspit_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'USPIT' and uspit_source = 'PITTSBURGH_OPENDATA'
 file `./pittsburgh_tree_info.py`;

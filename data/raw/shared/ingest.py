@@ -2667,6 +2667,7 @@ TREE_COLUMN_TYPES: dict[str, pa.DataType] = {
     "longitude": pa.float64(),
     "diameter_at_breast_height": pa.float64(),
     "crown_width_m": pa.float64(),
+    "recorded_height_m": pa.float64(),
     "submission_photo_url": pa.string(),
 }
 
@@ -2685,6 +2686,10 @@ DBH_MAX_INCHES = 200.0
 # The widest crown an ingest will publish, in metres; see the guard in
 # enforce_tree_schema for why it exists and why it is 40 m.
 CROWN_WIDTH_MAX_M = 40.0
+
+# The tallest recorded height an ingest will publish, in metres; see the guard
+# in enforce_tree_schema.  The LIDAR lookup's own ceiling (canopy.py).
+RECORDED_HEIGHT_MAX_M = 60.0
 
 # The earliest planting year an ingest will publish; see the guard in
 # enforce_tree_schema for why it is the 16th century.
@@ -3000,6 +3005,32 @@ def enforce_tree_schema(
             else:
                 report_implausible_crown_width(n_implausible, city=city)
 
+    # A height no inventoried tree has.  The inventories that record one carry
+    # a few keyed in the wrong unit or with a digit too many (Sydney 812 m,
+    # Naples 438 ft, Medicine Hat 115 m, the NPS cherries 260 ft), and record
+    # an unmeasured tree as 0 (Latrobe: 4,030 rows) or -1.  60 m is the LIDAR
+    # lookup's ceiling: taller than any street or park tree these cities hold.
+    height_column = resolved["recorded_height_m"]
+    if height_column in table.schema.names:
+        height_idx = table.schema.get_field_index(height_column)
+        height = table.column(height_idx)
+        implausible = pc.fill_null(
+            pc.or_(pc.less_equal(height, 0), pc.greater(height, RECORDED_HEIGHT_MAX_M)), False
+        )
+        n_implausible = pc.sum(pc.cast(implausible, pa.int64())).as_py() or 0
+        if n_implausible:
+            table = table.set_column(
+                height_idx,
+                height_column,
+                pc.if_else(implausible, pa.scalar(None, type=pa.float64()), height),
+            )
+            if summary is not None:
+                summary["implausible_recorded_height"] = (
+                    summary.get("implausible_recorded_height", 0) + n_implausible
+                )
+            else:
+                report_implausible_recorded_height(n_implausible, city=city)
+
     # A date no planting has.  A planting date is a record of a planting, and
     # the inventories carry a few that are not: three-digit years in New York
     # (`202-12-25`, a dropped digit), the years 1, 8 and 15 in Amsterdam and
@@ -3123,6 +3154,18 @@ def report_implausible_crown_width(count: int, *, city: str = "") -> None:
     )
 
 
+def report_implausible_recorded_height(count: int, *, city: str = "") -> None:
+    """One line for the recorded heights ``enforce_tree_schema`` nulled."""
+    if not count:
+        return
+    prefix = f"{city} ingest" if city else "Ingest"
+    print(
+        f"{prefix}: {count} recorded height(s) were zero, negative or over "
+        f"{RECORDED_HEIGHT_MAX_M:.0f} m and were published as null",
+        file=sys.stderr,
+    )
+
+
 def report_implausible_dbh(count: int, *, city: str = "") -> None:
     """One line for the diameters ``enforce_tree_schema`` nulled."""
     if not count:
@@ -3176,6 +3219,7 @@ def report_species_cleanup(counts: dict[str, int], *, city: str = "") -> None:
     report_implausible_dbh(counts.get("implausible_dbh", 0), city=city)
     report_aged_dbh_floor(counts.get("aged_dbh_floor", 0), city=city)
     report_implausible_crown_width(counts.get("implausible_crown_width", 0), city=city)
+    report_implausible_recorded_height(counts.get("implausible_recorded_height", 0), city=city)
     report_implausible_plant_date(counts.get("implausible_plant_date", 0), city=city)
     report_repeated_tree_names(counts.get("repeated_tree_name", 0), city=city)
     if any(counts.get(k) for k in ("dropped", "rewritten", "formed", "cultivared")):

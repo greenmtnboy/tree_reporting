@@ -60,7 +60,7 @@ TILE_MEMORY = 2048
 BASE = (
     "tree_id", "city", "species", "?tree_name", "?plant_date", "?diameter_at_breast_height",
     "?latitude", "?longitude", "?submission_photo_url", "?cultivar", "?crown_width_m",
-    "?significance", "?significance_source", "cluster_id", "merged_sources", "?merged_tree_ids",
+    "?recorded_height_m", "?significance", "?significance_source", "cluster_id", "merged_sources", "?merged_tree_ids",
     "reported_missing", "data_source",
 )
 # A column some cities' targets add, as the target line reads (with the city's

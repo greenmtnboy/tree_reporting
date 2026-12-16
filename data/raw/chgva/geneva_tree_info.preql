@@ -36,6 +36,7 @@ file `../osm_probe.py`('CHGVA');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource geneva_raw_tree_info extends tree_partition (
     data_source: chgva_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'CHGVA' and chgva_source = 'GENEVA_SITG'
 file `./geneva_tree_info.py`;

@@ -61,7 +61,10 @@ whose genus is not a single Latin word.  Common names are not published.
 
 **DBH is `TREE_DIAMETER_CM`**, recorded on 954 rows only (2026-11-22: median
 6 cm, maximum 30 -- the calipers of recent plantings), centimetres converted to
-inches; zero is no measurement.  `HEIGHT_M` (764 rows) has no canonical column.
+inches; zero is no measurement.  **`HEIGHT_M` is total height in metres**,
+recorded on 1,414 kept rows only (2026-12-16: median 4, maximum 9, in half
+metres -- like the DBH, the young plantings), published as
+`recorded_height_m`.
 No planting date is published: `STATUS_DATE` is a record timestamp (it carries
 times of day and does not match the in-service date the City's map service
 shows), so it is not read.
@@ -97,7 +100,8 @@ LAYER = FeatureLayer(
     timeout=180,
 )
 OUT_FIELDS = (
-    "OBJECTID,FACILITYID,STATUS,TREE_GENUS,TREE_SPECIES,TREE_VARIETY,TREE_DIAMETER_CM"
+    "OBJECTID,FACILITYID,STATUS,TREE_GENUS,TREE_SPECIES,TREE_VARIETY,TREE_DIAMETER_CM,"
+    "HEIGHT_M"
 )
 ID_PREFIX = "sry"
 
@@ -223,6 +227,7 @@ class Surrey:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -250,6 +255,8 @@ class Surrey:
             longitude.append(lon)
             cm = rec.get("TREE_DIAMETER_CM")
             dbh.append(float(cm) / CM_PER_INCH if cm is not None and cm > 0 else None)
+            metres = rec.get("HEIGHT_M")
+            height.append(float(metres) if metres is not None and metres > 0 else None)
 
         n = len(tree_id)
         return pa.table(
@@ -262,6 +269,7 @@ class Surrey:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+                "recorded_height_m": pa.array(height, type=pa.float64()),
             }
         )
 

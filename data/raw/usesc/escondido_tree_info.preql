@@ -36,6 +36,7 @@ file `../osm_probe.py`('USESC');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource escondido_raw_tree_info extends tree_partition (
     data_source: usesc_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'USESC' and usesc_source = 'ESCONDIDO_OPENDATA'
 file `./escondido_tree_info.py`;

@@ -359,6 +359,7 @@ class Tree:
     planted: date | None = None
     dbh_cm: float | None = None
     crown_m: float | None = None
+    height_m: float | None = None  # a recorded height in metres, never a band
 
 
 @dataclass
@@ -450,6 +451,7 @@ def build_table(
             [cm_to_inches(t.dbh_cm) if t.dbh_cm else None for t, _, _ in kept], type=pa.float64()
         ),
         "crown_width_m": pa.array([t.crown_m for t, _, _ in kept], type=pa.float64()),
+        "recorded_height_m": pa.array([t.height_m for t, _, _ in kept], type=pa.float64()),
     })
     if placed_ids:
         table = drop_stacked_coordinates(

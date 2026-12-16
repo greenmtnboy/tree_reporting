@@ -36,6 +36,7 @@ file `../osm_probe.py`('ESMAD');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource madrid_raw_tree_info extends tree_partition (
     data_source: esmad_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'ESMAD' and esmad_source = 'MADRID_OPENDATA'
 file `./madrid_tree_info.py`;

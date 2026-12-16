@@ -36,6 +36,7 @@ file `../osm_probe.py`('USBTR');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource batonrouge_raw_tree_info extends tree_partition (
     data_source: usbtr_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'USBTR' and usbtr_source = 'BATON_ROUGE_OPENDATA'
 file `./batonrouge_tree_info.py`;

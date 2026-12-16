@@ -36,6 +36,7 @@ file `../osm_probe.py`('AUPER');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource perth_raw_tree_info extends tree_partition (
     data_source: auper_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'AUPER' and auper_source = 'PERTH_OPENDATA'
 file `./perth_tree_info.py`;

@@ -36,6 +36,7 @@ file `../osm_probe.py`('GBBSK');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource basingstoke_raw_tree_info extends tree_partition (
     data_source: gbbsk_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'GBBSK' and gbbsk_source = 'BASINGSTOKE_OPENDATA'
 file `./basingstoke_tree_info.py`;

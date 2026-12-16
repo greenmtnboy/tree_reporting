@@ -94,9 +94,14 @@ onto `crown_width_m`.  The Tama file records `0` on 17,049 unmeasured trees
 and one 130 m crown; the shared range guard in `enforce_tree_schema` nulls
 both ends.
 
-The other columns are read and dropped on purpose: `樹高` (height) has no
-canonical column, and `区分` is 高木/中木, a size class rather than a fact
-about the taxon.
+**`樹高` (the Tama file's `height`) is the total height in metres** and maps
+onto `recorded_height_m`: every row of both files records one (144,183 and
+83,871 above 0 on 2026-12-16), median 4 m and 5 m -- 7 m and 6 m on the 高木
+(tall trees), 2 m on the 中木 (medium trees, clipped verge shrubs).  The four
+Tama zeros are null.
+
+`区分` (高木/中木) is read and dropped on purpose: a size class rather than a
+fact about the taxon.
 """
 
 import math
@@ -127,9 +132,10 @@ TAMA = CkanResource("catalog.data.metro.tokyo.lg.jp", "033acc60-dd24-402a-9f98-6
 # an ASCII one; it is written out here rather than normalised because an exact
 # key is the thing that fails loudly if the portal ever tidies it.
 WARD_COLUMNS = {"species": "樹種", "circumference": "幹周(cm）", "crown": "枝張(m)",
-                "borough": "行政区", "longitude": "経度", "latitude": "緯度"}
+                "height": "樹高(m)", "borough": "行政区", "longitude": "経度", "latitude": "緯度"}
 TAMA_COLUMNS = {"species": "name", "circumference": "perimeter", "crown": "width",
-                "borough": None, "longitude": "longitude", "latitude": "latitude"}
+                "height": "height", "borough": None, "longitude": "longitude",
+                "latitude": "latitude"}
 
 # Tokyo's mainland spans 139.0 to 139.9 E; the Izu and Ogasawara islands are
 # part of the metropolis and carry none of these trees.  A value outside this
@@ -186,8 +192,14 @@ def parse_crown_width(value) -> float | None:
         return None
 
 
+def parse_height(value) -> float | None:
+    """Total height in metres; 0, blank and unparseable are unmeasured."""
+    height = parse_crown_width(value)
+    return height if height is not None and height > 0 else None
+
+
 def read_resource(resource: CkanResource, columns: dict, label: str) -> list[dict]:
-    """One CSV resource as `{point, key, species, borough, circumference}` dicts.
+    """One CSV resource as dicts of the fields read (key, species, measurements).
 
     Rows with no usable coordinate are dropped here, with a count, because the
     id is built from the coordinate: a row without one cannot be keyed at all.
@@ -210,6 +222,7 @@ def read_resource(resource: CkanResource, columns: dict, label: str) -> list[dic
                 else None,
                 "circumference": row.get(columns["circumference"]),
                 "crown": row.get(columns["crown"]),
+                "height": row.get(columns["height"]),
             }
         )
     unusable = len(rows) - len(kept)
@@ -230,6 +243,7 @@ def transform(records: list[dict]) -> pa.Table:
     longitude: list[float] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for rec in records:
         lon, lat = rec["key"]
@@ -244,6 +258,7 @@ def transform(records: list[dict]) -> pa.Table:
         longitude.append(rec["lon"])
         dbh.append(parse_dbh(rec["circumference"]))
         crown.append(parse_crown_width(rec.get("crown")))
+        height.append(parse_height(rec.get("height")))
 
     return pa.table(
         {
@@ -256,6 +271,7 @@ def transform(records: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         }
     )
 

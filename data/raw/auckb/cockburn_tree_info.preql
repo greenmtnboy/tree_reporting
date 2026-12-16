@@ -36,6 +36,7 @@ file `../osm_probe.py`('AUCKB');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource cockburn_raw_tree_info extends tree_partition (
     data_source: auckb_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'AUCKB' and auckb_source = 'COCKBURN_OPENDATA'
 file `./cockburn_tree_info.py`;

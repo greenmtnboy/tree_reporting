@@ -3,6 +3,12 @@
 # requires-python = ">=3.13"
 # dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
+"""Buenos Aires' street tree census (arbolado publico lineal, 2017-2018).
+
+**`altura_arbol` is total height in metres**, whole metres (370,180 rows;
+365,858 filled, median 8, none zero or negative, the tallest 40), published
+as `recorded_height_m`; the 4,322 blanks are null.  Measured 2026-12-16.
+"""
 
 import io
 import sys
@@ -48,6 +54,7 @@ def load_table(csv_bytes: io.BytesIO) -> pa.Table:
                 'nro_registro': pa.string(),
                 'nombre_cientifico': pa.string(),
                 'diametro_altura_pecho': pa.string(),
+                'altura_arbol': pa.float64(),
             },
         ),
     )
@@ -58,6 +65,7 @@ def transform(table: pa.Table) -> pa.Table:
     ids = table['nro_registro'].to_pylist()
     species_raw = table['nombre_cientifico'].to_pylist()
     diam_raw = table['diametro_altura_pecho'].to_pylist()
+    height_raw = table['altura_arbol'].to_pylist()
     lat_raw = table['lat'].to_pylist()
     lon_raw = table['long'].to_pylist()
 
@@ -69,6 +77,7 @@ def transform(table: pa.Table) -> pa.Table:
         'latitude': pa.array([float(value) if value not in (None, '') else None for value in lat_raw], type=pa.float64()),
         'longitude': pa.array([float(value) if value not in (None, '') else None for value in lon_raw], type=pa.float64()),
         'diameter_at_breast_height': pa.array([cm_to_inches(value) for value in diam_raw], type=pa.float64()),
+        'recorded_height_m': pa.array([value if value is not None and value > 0 else None for value in height_raw], type=pa.float64()),
     })
 
 

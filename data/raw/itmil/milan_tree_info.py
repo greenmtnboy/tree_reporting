@@ -36,8 +36,12 @@ Columns, as the Comune publishes them (`;`-separated, UTF-8):
     the year is not.  `1899-12-30` -- the spreadsheet zero date, 194 rows of
     saplings -- is a placeholder, and so is any other pre-1900 date on a trunk
     under 50 cm (the 1890s average 8 cm), so both publish as null.
-  * `h_m` -- height in metres; not published (height comes from canopy
-    surveys, docs/TREE_HEIGHT.md).
+  * `h_m` -- total height in metres, published as `recorded_height_m`
+    (254,212 rows above 0, median 5 m; it tracks the trunk, 15 m at
+    40-60 cm).  57k of them are the new-planting record, 8 cm and 5 m, the
+    nominal size the Comune enters, kept as written like the diameter.  0
+    (236) is null and the seven values over 60 m (to 1,517) are nulled by
+    the shared guard.
   * `LONG_X_4326`, `LAT_Y_4326` -- WGS84.
 """
 
@@ -68,7 +72,7 @@ SOURCE_URL = (
 DATA_SOURCE = "MILAN_OPENDATA"
 
 COLUMNS = (
-    "obj_id", "genere", "specie", "varieta", "diam_tronc", "diam_chiom",
+    "obj_id", "genere", "specie", "varieta", "diam_tronc", "diam_chiom", "h_m",
     "data_ini", "LONG_X_4326", "LAT_Y_4326",
 )
 
@@ -132,6 +136,7 @@ def transform(source: pa.Table) -> pa.Table:
     plant_date: list[date | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
     lat: list[float | None] = []
     lon: list[float | None] = []
     for i in range(n):
@@ -143,15 +148,17 @@ def transform(source: pa.Table) -> pa.Table:
         try:
             diameter_cm = _float(rows["diam_tronc"][i])
             crown_m = _float(rows["diam_chiom"][i])
+            height_m = _float(rows["h_m"][i])
             lat.append(_float(rows["LAT_Y_4326"][i]))
             lon.append(_float(rows["LONG_X_4326"][i]))
         except ValueError:
             unparsed += 1
-            diameter_cm = crown_m = None
+            diameter_cm = crown_m = height_m = None
             lat.append(None)
             lon.append(None)
         dbh.append(diameter_cm / CM_PER_INCH if diameter_cm is not None else None)
         crown.append(crown_m)
+        height.append(height_m if height_m is not None and height_m > 0 else None)
         plant_date.append(parse_plant_date(rows["data_ini"][i], diameter_cm))
     # A numeric field that stops parsing is a format change, not noise.
     if n and unparsed / n > 0.01:
@@ -169,6 +176,7 @@ def transform(source: pa.Table) -> pa.Table:
             "longitude": pa.array(lon, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         }
     )
     unidentified = pc.sum(pc.is_null(table["tree_id"])).as_py() or 0

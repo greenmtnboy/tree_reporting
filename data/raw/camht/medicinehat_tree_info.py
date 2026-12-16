@@ -48,8 +48,11 @@ sentinel.  A parse-failure guard refuses more than 1% unreadable values.
 
 **DBH is `DBH_CM`, centimetres** (living trees: median 32, 95th percentile
 60), converted to inches.  **`CANOPY_M` is the crown width in metres**
-(median 7 for a 30-60 cm trunk, 1 for a sapling).  `HEIGHT_M` has no
-canonical column.  No planting date is recorded.
+(median 7 for a 30-60 cm trunk, 1 for a sapling).  **`HEIGHT_M` is total
+height in metres** (24,290 trees; median 10, 95th percentile 18), published
+as `recorded_height_m`; 0 is unmeasured and becomes null, and the two past
+60 m (65, 115) fall to the shared height guard.  No planting date is
+recorded.
 
 Geometry is stored in Web Mercator and requested as WGS84 (`outSR=4326`).
 """
@@ -78,7 +81,7 @@ LAYER = FeatureLayer(
     "Park_Tree_Inventory/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,TREE_UID,SPECIES,TREE_ALIVE_DEAD,DBH_CM,CANOPY_M"
+OUT_FIELDS = "OBJECTID,TREE_UID,SPECIES,TREE_ALIVE_DEAD,DBH_CM,CANOPY_M,HEIGHT_M"
 
 ALIVE = "alive - go to dbh"
 NOT_A_TREE_STATUS = frozenset(
@@ -196,6 +199,7 @@ class MedicineHat:
         longitude: list[float | None] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -218,6 +222,8 @@ class MedicineHat:
             dbh.append(float(cm) / CM_PER_INCH if cm is not None else None)
             width = rec.get("CANOPY_M")
             crown.append(float(width) if width is not None and width > 0 else None)
+            metres = rec.get("HEIGHT_M")
+            height.append(float(metres) if metres is not None and metres > 0 else None)
 
         n = len(tree_id)
         return pa.table(
@@ -230,6 +236,7 @@ class MedicineHat:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "recorded_height_m": pa.array(height, type=pa.float64()),
             }
         )
 

@@ -90,7 +90,8 @@ def test_the_city_model_publishes_only_sources(code: str, world):
     assert f"trees/{city.lc}_tree_source_v{{data_version}}.parquet" in text
     assert f"trees/{city.lc}_tree_info_v" not in text
     for gone in ("predicted_tree_info", "tree_height;", "height_m", "canopy_height"):
-        assert gone not in text, f"{code} still reads {gone}"
+        # recorded_height_m is the inventory's own, not the tile's LIDAR height.
+        assert not re.search(rf"\b{gone}", text), f"{code} still reads {gone}"
 
 
 @pytest.mark.parametrize("code", sorted(MUNICIPAL_DATA_SOURCES))

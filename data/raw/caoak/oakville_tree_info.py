@@ -58,7 +58,10 @@ new plantings at 5-6).  Zero is unmeasured and is nulled by the schema.
 
 **`CROWN_WIDTH` is the crown spread in metres** (whole metres, median 4, p99
 18, max 40; it tracks DBH, r = 0.81, about 8 m at 30 cm DBH), published as
-`crown_width_m`.  `HEIGHT` (metres) has no canonical column and is not read.
+`crown_width_m`.  **`HEIGHT` is total height in whole metres** (positive on
+157,029 kept rows, measured 2026-12-16; median 6, p99 under 30, max 42),
+published as `recorded_height_m`; the 83 zeros are unmeasured and nulled.
+`CROWN_HEIGHT` is not read.
 
 **`PLANTING_DATE` is mostly season-stamped** (October 30 or April 30 of the
 year, sometimes November 30): kept, since the year is the information.
@@ -97,7 +100,7 @@ LAYER = FeatureLayer(
     "Parks_Tree_Forestry/FeatureServer/0",
     timeout=300,
 )
-OUT_FIELDS = "OBJECTID,GLOBALID,SPECIES,DBH,CROWN_WIDTH,PLANTING_DATE"
+OUT_FIELDS = "OBJECTID,GLOBALID,SPECIES,DBH,CROWN_WIDTH,HEIGHT,PLANTING_DATE"
 WHERE = "STATUS IN ('EXISTING', 'SCHEDULED FOR REMOVAL') OR STATUS IS NULL"
 
 # The load default: every planting date in 1999 is this one day.
@@ -174,6 +177,10 @@ def crown_metres(value) -> float | None:
     return None if value is None else float(value)
 
 
+def height_metres(value) -> float | None:
+    return float(value) if value is not None and value > 0 else None
+
+
 def plant_date(value) -> date | None:
     planted = esri_ms_to_date(value)
     return None if planted == PLACEHOLDER_PLANT_DATE else planted
@@ -192,6 +199,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -203,6 +211,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(diameter_inches(rec.get("DBH")))
         crown.append(crown_metres(rec.get("CROWN_WIDTH")))
+        height.append(height_metres(rec.get("HEIGHT")))
 
     n = len(tree_id)
     return pa.table(
@@ -215,6 +224,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "recorded_height_m": pa.array(height, type=pa.float64()),
         }
     )
 

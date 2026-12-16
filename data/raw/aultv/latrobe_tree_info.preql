@@ -36,6 +36,7 @@ file `../osm_probe.py`('AULTV');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource latrobe_raw_tree_info extends tree_partition (
     data_source: aultv_source,
+    recorded_height_m: ?raw_recorded_height_m,
 )
 complete where city = 'AULTV' and aultv_source = 'LATROBE_OPENDATA'
 file `./latrobe_tree_info.py`;
