@@ -17,7 +17,10 @@ de bomen in Breda", updated "onregelmatig", irregularly).  117,103 rows on
 eight digits on every row, non-null and distinct over all 117,103.  The
 layer's `GlobalID` is distinct too but is the hosted layer's own, regenerated
 when the City overwrites the layer, and `OBJECTID` is 1..N.  A row without a
-number is dropped with a count; `enforce_tree_schema` refuses a repeat.
+number is dropped with a count.  The number was distinct until 2026-12-16,
+when one (`B00122509`) came back on two rows; a repeat now keeps its first row
+and is dropped with a count, since `enforce_tree_schema` refuses a repeat and
+one stray row would otherwise stop the whole city.
 
 **Species is `HB_SRT_soortwet`**, the scientific name with a quoted cultivar
 (`Tilia europaea 'Pallida'`; 574 values).  `parse_name` takes the cultivar to
@@ -90,6 +93,7 @@ NAME_FIXES = {
 }
 
 dropped: Counter[str] = Counter()
+seen: set[str] = set()
 
 
 def parse_name(raw: str | None) -> tuple[str | None, str | None]:
@@ -117,6 +121,11 @@ def keep(feature: dict) -> bool:
     if not (rec.get("HB_ADM_boomnummer") or "").strip():
         dropped["no HB_ADM_boomnummer"] += 1
         return False
+    number = rec["HB_ADM_boomnummer"].strip()
+    if number in seen:
+        dropped["repeated HB_ADM_boomnummer"] += 1
+        return False
+    seen.add(number)
     return True
 
 
