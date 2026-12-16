@@ -7,7 +7,7 @@
 
 **`altura_arbol` is total height in metres**, whole metres (370,180 rows;
 365,858 filled, median 8, none zero or negative, the tallest 40), published
-as `recorded_height_m`; the 4,322 blanks are null.  Measured 2026-12-16.
+as `height_m`; the 4,322 blanks are null.  Measured 2026-12-16.
 """
 
 import io
@@ -77,7 +77,7 @@ def transform(table: pa.Table) -> pa.Table:
         'latitude': pa.array([float(value) if value not in (None, '') else None for value in lat_raw], type=pa.float64()),
         'longitude': pa.array([float(value) if value not in (None, '') else None for value in lon_raw], type=pa.float64()),
         'diameter_at_breast_height': pa.array([cm_to_inches(value) for value in diam_raw], type=pa.float64()),
-        'recorded_height_m': pa.array([value if value is not None and value > 0 else None for value in height_raw], type=pa.float64()),
+        'height_m': pa.array([value if value is not None and value > 0 else None for value in height_raw], type=pa.float64()),
     })
 
 

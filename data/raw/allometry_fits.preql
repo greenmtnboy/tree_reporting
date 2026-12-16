@@ -61,7 +61,7 @@ auto dbh_global_fit_xmax <- @fit_xmax_all(dbh_fit_x);
 # height_fits.preql trims and fits them.
 
 auto height_fit_tree <- case
-    when height_m > 0 and height_stem_measured and not height_shaded
+    when height_m > 0 and height_crown_radius_m is not null and height_stem_measured and not height_shaded
         and dbh_cm >= height_fit_min_dbh_cm and dbh_cm <= fit_max_dbh_cm
         and crown_fallback_class != 'none' then true
     else false

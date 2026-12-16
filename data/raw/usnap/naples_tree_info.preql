@@ -36,7 +36,7 @@ file `../osm_probe.py`('USNAP');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource naples_raw_tree_info extends tree_partition (
     data_source: usnap_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USNAP' and usnap_source = 'NAPLES_OPENDATA'
 file `./naples_tree_info.py`;

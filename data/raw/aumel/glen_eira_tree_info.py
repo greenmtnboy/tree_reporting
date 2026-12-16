@@ -34,7 +34,7 @@ Prefixed `gle-`.
   is not a measurement and is nulled.
 * `LocationType` (`Street Tree`, `Park Tree`, `Kinder Tree`) is not a site
   status; every feature is a tree.
-* `Height` is total height in metres, published as `recorded_height_m`:
+* `Height` is total height in metres, published as `height_m`:
   positive on 59,096 features (2026-12-16), median 6; 1.5 m (8,873 rows,
   nearly all 0-3 cm trunks) is the young-planting entry.  Zero (163) is
   null; the 14 values past 60 m (67-150, slips) fall to the shared guard.
@@ -144,7 +144,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

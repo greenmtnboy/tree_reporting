@@ -55,7 +55,7 @@ counts as unreadable and above 1% the ingest refuses.
 **Crown width is `Spread`**, metres of crown spread (median 6 m; 3 m in the
 smallest trunk band, 15 m at 101-125 cm).  Zero or negative (1,375 standing
 trees) and anything above 40 m (one row, 68 m on a 16 m pine) are null.
-**`Height` is total height in metres**, published as `recorded_height_m`:
+**`Height` is total height in metres**, published as `height_m`:
 51,865 standing trees record a positive height on 2026-12-16, median 11 m.
 0 (1,351) is unmeasured and publishes as null; the seven values over 60 m
 (78 to 812) are nulled by the shared guard.  `Age` and `Age_Class` are bands,
@@ -287,7 +287,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

@@ -95,7 +95,7 @@ and one 130 m crown; the shared range guard in `enforce_tree_schema` nulls
 both ends.
 
 **`樹高` (the Tama file's `height`) is the total height in metres** and maps
-onto `recorded_height_m`: every row of both files records one (144,183 and
+onto `height_m`: every row of both files records one (144,183 and
 83,871 above 0 on 2026-12-16), median 4 m and 5 m -- 7 m and 6 m on the 高木
 (tall trees), 2 m on the 中木 (medium trees, clipped verge shrubs).  The four
 Tama zeros are null.
@@ -271,7 +271,7 @@ def transform(records: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

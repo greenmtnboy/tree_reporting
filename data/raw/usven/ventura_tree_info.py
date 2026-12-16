@@ -57,7 +57,7 @@ counts as unreadable, and more than 1% unreadable refuses the build.
 **`HEIGHT_ACT` is the measured total height in whole feet** (about 26,400
 trees on 2026-12-16, median 30 ft; its values sit inside the `HEIGHT_RAN`
 class, which is how the unit was checked), converted to metres and published
-as `recorded_height_m`; 0 is unmeasured and nulled, and the six slips past
+as `height_m`; 0 is unmeasured and nulled, and the six slips past
 60 m (335 to 1,200 ft) fall to the shared height guard.  `HEIGHT_RAN` is a
 15-ft class and is not read.  `CROWN_ACT` is 0 on every row, so there is no
 crown spread.
@@ -245,7 +245,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

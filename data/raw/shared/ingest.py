@@ -2667,7 +2667,7 @@ TREE_COLUMN_TYPES: dict[str, pa.DataType] = {
     "longitude": pa.float64(),
     "diameter_at_breast_height": pa.float64(),
     "crown_width_m": pa.float64(),
-    "recorded_height_m": pa.float64(),
+    "height_m": pa.float64(),
     "submission_photo_url": pa.string(),
 }
 
@@ -3010,7 +3010,7 @@ def enforce_tree_schema(
     # Naples 438 ft, Medicine Hat 115 m, the NPS cherries 260 ft), and record
     # an unmeasured tree as 0 (Latrobe: 4,030 rows) or -1.  60 m is the LIDAR
     # lookup's ceiling: taller than any street or park tree these cities hold.
-    height_column = resolved["recorded_height_m"]
+    height_column = resolved["height_m"]
     if height_column in table.schema.names:
         height_idx = table.schema.get_field_index(height_column)
         height = table.column(height_idx)

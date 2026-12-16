@@ -88,7 +88,6 @@ BASE_COLUMNS: dict[str, pa.DataType] = {
     "submission_photo_url": pa.string(),
     "cultivar": pa.string(),
     "crown_width_m": pa.float64(),
-    "recorded_height_m": pa.float64(),
     "significance": pa.string(),
     "significance_source": pa.string(),
     "cluster_id": pa.string(),
@@ -97,7 +96,9 @@ BASE_COLUMNS: dict[str, pa.DataType] = {
     "reported_missing": pa.bool_(),
     "data_source": pa.string(),
 }
-# Columns only some cities publish, and the two the tile adds.
+# Columns only some cities publish, and the LIDAR height the tile adds where a
+# source recorded none (`height_m` is every city's: its inventory's own
+# height, or null).
 EXTRA_COLUMNS: dict[str, pa.DataType] = {
     "borough": pa.string(),
     "source_latitude": DECIMAL_LATITUDE,
@@ -335,7 +336,9 @@ def absorb(con, cities: Iterable[str]) -> int:
 def attach_heights(con, canopy_files: Sequence[str], bounds: tuple[float, float, float, float]) -> None:
     """Fill `height_m` and `height_crown_radius_m` of table `tile` from the
     canopy tables' cell under each row's published position (the snap grid
-    shared/canopy.py builds them on). Where two tables hold a cell, the taller crown wins."""
+    shared/canopy.py builds them on), on the rows whose source recorded no
+    height: an inventory's own height is the tree's, and the survey only
+    supplements it. Where two tables hold a cell, the taller crown wins."""
     if not canopy_files:
         return
     south, north, west, east = bounds
@@ -353,7 +356,7 @@ def attach_heights(con, canopy_files: Sequence[str], bounds: tuple[float, float,
     )
     con.execute(
         f"UPDATE tile SET height_m = c.h, height_crown_radius_m = c.r FROM canopy c"
-        f" WHERE tile.latitude IS NOT NULL AND tile.longitude IS NOT NULL AND c.canopy_cell = {cell.replace('longitude', 'tile.longitude').replace('latitude', 'tile.latitude')}"
+        f" WHERE tile.height_m IS NULL AND tile.latitude IS NOT NULL AND tile.longitude IS NOT NULL AND c.canopy_cell = {cell.replace('longitude', 'tile.longitude').replace('latitude', 'tile.latitude')}"
     )
 
 
@@ -382,9 +385,9 @@ def settle(
         f"CREATE OR REPLACE TABLE tile AS SELECT {columns} FROM src WHERE {inside}"
         f" UNION ALL SELECT {columns} FROM pred"
     )
-    # A source tree takes its height here, like a prediction, so the
-    # published height is the crown over the tree as published.
-    con.execute("UPDATE tile SET height_m = NULL, height_crown_radius_m = NULL")
+    # A source row arrives with its inventory's recorded height or none; one
+    # without takes the crown over the tree as published, like a prediction.
+    con.execute("UPDATE tile SET height_crown_radius_m = NULL")
     attach_heights(con, canopy_files, bounds)
     table = con.execute(f"SELECT {columns} FROM tile ORDER BY tree_id").fetch_arrow_table()
     counts = {
@@ -392,6 +395,9 @@ def settle(
         "predictions": con.execute("SELECT count(*) FROM pred").fetchone()[0],
         "absorbed": absorbed,
         "with height": con.execute("SELECT count(*) FROM tile WHERE height_m IS NOT NULL").fetchone()[0],
+        "with LIDAR height": con.execute(
+            "SELECT count(*) FROM tile WHERE height_crown_radius_m IS NOT NULL"
+        ).fetchone()[0],
     }
     return table.cast(TILE_SCHEMA), counts
 

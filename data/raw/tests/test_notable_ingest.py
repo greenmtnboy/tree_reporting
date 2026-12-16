@@ -371,8 +371,8 @@ def test_milan_inventory_columns(milan_inventory):
     assert rows["mil-1"]["species"] == "Platanus x acerifolia"
     assert rows["mil-1"]["diameter_at_breast_height"] == pytest.approx(205 / 2.54)
     assert rows["mil-1"]["crown_width_m"] == 12
-    assert rows["mil-1"]["recorded_height_m"] == 24
-    assert rows["mil-5"]["recorded_height_m"] is None
+    assert rows["mil-1"]["height_m"] == 24
+    assert rows["mil-5"]["height_m"] is None
     assert rows["mil-1"]["plant_date"] == date(1950, 10, 21)
     assert rows["mil-2"]["cultivar"] == "Kanzan"
     assert rows["mil-2"]["plant_date"] is None  # the spreadsheet zero date

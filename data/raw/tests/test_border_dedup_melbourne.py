@@ -73,7 +73,7 @@ def write_rows(conn, path: Path, rows) -> None:
             tree_name VARCHAR, plant_date DATE, diameter_at_breast_height DOUBLE,
             latitude DOUBLE, longitude DOUBLE, submission_photo_url VARCHAR, cultivar VARCHAR,
             crown_width_m DOUBLE, significance VARCHAR, significance_source VARCHAR,
-            linked_tree_id VARCHAR, recorded_height_m DOUBLE
+            linked_tree_id VARCHAR, height_m DOUBLE
         )
         """
     )

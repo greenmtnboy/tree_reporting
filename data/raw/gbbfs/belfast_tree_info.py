@@ -51,7 +51,7 @@ sycamore, lime and oak), divided by 2.54.  The schema nulls zero, negative and
 averages 4.8 against Nottingham's 9.4 m `Crown_Spread_m` (whose
 `Crown_Radius_m` is exactly half), and 8.2 against 17.5 at 105-115 cm, so
 `crown_width_m = 2 * Spread`.  **`Height` is total height in metres**,
-published as `recorded_height_m`: 46,513 standing rows record a positive
+published as `height_m`: 46,513 standing rows record a positive
 height on 2026-12-16, median 15 m; 0 and the one negative (-20) publish as
 null, and the ten values over 60 m (to 412) are nulled by the shared guard.
 There is no planting date.  A DBH, Spread or Height that is neither numeric
@@ -203,7 +203,7 @@ def transform(rows: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

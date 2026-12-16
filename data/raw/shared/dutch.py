@@ -451,7 +451,7 @@ def build_table(
             [cm_to_inches(t.dbh_cm) if t.dbh_cm else None for t, _, _ in kept], type=pa.float64()
         ),
         "crown_width_m": pa.array([t.crown_m for t, _, _ in kept], type=pa.float64()),
-        "recorded_height_m": pa.array([t.height_m for t, _, _ in kept], type=pa.float64()),
+        "height_m": pa.array([t.height_m for t, _, _ in kept], type=pa.float64()),
     })
     if placed_ids:
         table = drop_stacked_coordinates(

@@ -1,7 +1,10 @@
 # Tree height
 
-An optional `height_m` on every tree row, filled where a city publishes a
-LIDAR canopy survey. Boston's metro is the pilot, from two surveys:
+An optional `height_m` on every tree row: the tree's best known height. It
+is the inventory's own recorded height where the city records one (below),
+else the LIDAR canopy survey's crown over the tree, where a city has a
+survey. LIDAR is a supplement, never authoritative. Boston's metro is the
+LIDAR pilot, from two surveys:
 
 | Survey | Layer | Crowns | Shape | Units |
 |---|---|---|---|---|
@@ -45,27 +48,35 @@ tests are `data/raw/tests/test_tree_height.py`.
 
 ## Recorded height: the inventory's own
 
-`height_m` is the LIDAR lookup's, and nothing else writes it. A height the
-inventory itself recorded (a field measurement or estimate; methods vary by
-city) is a separate column, `recorded_height_m` (metres, `tree_common.preql`),
-so the two can be compared and neither hides the other's alignment errors:
+A height the inventory itself recorded (a field measurement or estimate;
+methods vary by city) is the tree's `height_m`. The LIDAR lookup fills only
+the trees that have none, so `height_crown_radius_m` is set exactly where
+the height is LIDAR's, and null where it is the inventory's:
 
-- **Ingest**: a city script emits `recorded_height_m`; `enforce_tree_schema`
-  nulls zero, negative and anything over `RECORDED_HEIGHT_MAX_M` (60 m, the
+- **Ingest**: a city script emits `height_m`; `enforce_tree_schema` nulls
+  zero, negative and anything over `RECORDED_HEIGHT_MAX_M` (60 m, the
   lookup's own ceiling) with a count in the log, and backfills a typed null
   for every source without one. Feet are converted in the script, and a
   source's own placeholder (Latrobe's 0, Sarasota's 99, Christchurch's 0.1)
   or obvious slips under 60 m (a 160 ft cherry) are nulled there.
-- **Merge**: `tree_partition` binds `raw_recorded_height_m` to a literal null,
-  so only a partition that re-binds it (`recorded_height_m:
-  ?raw_recorded_height_m`) reads a column. The merge takes the municipal rows'
-  value for the cluster (`tree_dedup.preql`): no approved report, OSM tag or
-  imagery row carries one.
-- **Publication**: every city's `{code}_tree_source`, its world tiles and its
-  `{code}_tree_info_v2` carry the column (null where the city records none).
-  The rollup (`full_tree_info`) and the browser's blocks do not yet: the
-  rollup reads every city file in one scan, so it waits until
-  `tools/published_columns.py recorded_height_m` finds it in all of them.
+- **Merge**: `tree_partition` binds `raw_height_m` to a literal null, so only
+  a partition that re-binds it (`height_m: ?raw_height_m`) reads a column.
+  The merge takes the municipal rows' value for the cluster
+  (`tree_dedup.preql`): no approved report, OSM tag or imagery row carries
+  one. Every city's `{code}_tree_source` carries the column.
+- **The tile**: `attach_heights` (`shared/tile_build.py`) writes the crown's
+  height and radius only on rows whose `height_m` is still null: a coalesce,
+  inventory first. Every city's `{code}_tree_info_v2` carries `height_m`;
+  a surveyed city's also carries the radius.
+- **The gates**: `height_check` is `recorded` for a height with no crown
+  radius, and a recorded height is always accepted
+  (`tree_predictions.preql`). The shading and band gates exist for a crown
+  matched to the wrong tree, which a recorded height cannot be. So the map
+  draws an inventory's height wherever it has one (`accepted_height_m`, via
+  each city's derived model, which now reads `height_m` for every city).
+- **The fits** stay LIDAR's: `height_fit_tree` requires a crown radius
+  (`allometry_fits.preql`), so the height model is unchanged until someone
+  decides to let fifty cities' inventories train it.
 
 Bands and classes (`5-10 m`, `boomhoogteklasse`, `01-15`) are never read: a
 band is not a height. Fields only a sliver of a city carries (Prince

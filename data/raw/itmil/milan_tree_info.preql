@@ -44,7 +44,7 @@ file `../osm_probe.py`('ITMIL');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource milan_raw_tree_info extends tree_partition (
     data_source: itmil_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'ITMIL' and itmil_source = 'MILAN_OPENDATA'
 file `./milan_tree_info.py`;

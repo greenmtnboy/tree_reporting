@@ -67,7 +67,7 @@ diameter, recorded mostly on SOUCHE rows, and is not a trunk measure.
 `diametre_couronne` is the crown diameter in metres (median 7), published as
 `crown_width_m`; zero is null.  **`hauteur` is total height in whole
 metres** ("Hauteur totale (en m)"; on 60,151 kept rows on 2026-12-16, median
-8, 99th percentile under 30), published as `recorded_height_m`.  The 115
+8, 99th percentile under 30), published as `height_m`.  The 115
 zeros are null; the six past 60 m (a 118 m hornbeam, a 250 m camphor tree)
 fall to the schema's height guard.
 
@@ -236,7 +236,7 @@ def transform(table: pa.Table) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

@@ -836,7 +836,7 @@ def _tree_table(**overrides) -> pa.Table:
         "longitude": pa.array([-122.42], type=pa.float64()),
         "diameter_at_breast_height": pa.array([12.5], type=pa.float64()),
         "crown_width_m": pa.array([None], type=pa.float64()),
-        "recorded_height_m": pa.array([None], type=pa.float64()),
+        "height_m": pa.array([None], type=pa.float64()),
         "submission_photo_url": pa.array([None], type=pa.string()),
     }
     cols.update(overrides)
@@ -1667,7 +1667,7 @@ class TestImplausibleRecordedHeights:
                 "tree_id": pa.array([f"t-{i}" for i in range(n)], type=pa.string()),
                 "city": pa.array(["AUSYD"] * n, type=pa.string()),
                 "species": pa.array(["Acer rubrum"] * n, type=pa.string()),
-                "recorded_height_m": pa.array(heights, type=pa.float64()),
+                "height_m": pa.array(heights, type=pa.float64()),
             }
         )
 
@@ -1679,7 +1679,7 @@ class TestImplausibleRecordedHeights:
             city="Test",
             data_source="SYDNEY_OPENDATA",
         )
-        assert table.column("recorded_height_m").to_pylist() == [
+        assert table.column("height_m").to_pylist() == [
             8.0, None, None, None, None, RECORDED_HEIGHT_MAX_M,
         ]
         assert "3 recorded height(s) were zero, negative or over 60 m" in capsys.readouterr().err
@@ -1696,9 +1696,9 @@ class TestImplausibleRecordedHeights:
 
     def test_a_source_without_heights_gets_a_typed_null_column(self):
         table = enforce_tree_schema(
-            self._table([1.0]).drop_columns(["recorded_height_m"]), data_source="SYDNEY_OPENDATA"
+            self._table([1.0]).drop_columns(["height_m"]), data_source="SYDNEY_OPENDATA"
         )
-        assert table.schema.field("recorded_height_m").type.equals(pa.float64())
+        assert table.schema.field("height_m").type.equals(pa.float64())
 
 
 class TestImplausiblePlantDates:

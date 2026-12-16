@@ -47,7 +47,7 @@ measured and finer-grained of the two (diameters under 1 cm read 0); the
 diameter is the fallback.  `kr_durchm` is the crown diameter in metres
 (median 6), published as `crown_width_m`.  **`baumhoehe` is total height
 in metres** (on 175,910 rows on 2026-12-16, no zeros; median 11, 99th
-percentile 30), published as `recorded_height_m`; the four keying slips
+percentile 30), published as `height_m`; the four keying slips
 (112, 133, 6961, 9002) fall to the schema's 60 m height guard.  `pflanzjahr` is a
 planting year (decades dominate -- estimates, not a stamped default), published
 as January 1 of that year; a few impossible years (12, 140, 1005) are nulled
@@ -212,7 +212,7 @@ def make_transform(counts: dict[str, int], seen: set[str]):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

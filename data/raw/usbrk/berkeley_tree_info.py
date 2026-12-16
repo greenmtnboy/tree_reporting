@@ -63,8 +63,7 @@ build is refused.
 unreadable, above 1% refused.  **Crown spread is `SPREAD_FT`, feet**, in
 3-ft classes (3..90), converted to metres.  **`HEIGHT` is total height in
 feet**, estimated in 5-ft steps (5..180), converted to metres and published
-as `recorded_height_m`, the inventory's own measurement kept apart from the
-LIDAR lookup's `height_m`; 0 is unmeasured and nulled.  34,352 of
+as `height_m`; 0 is unmeasured and nulled.  34,352 of
 the 34,445 published trees carry one (median 20 ft, 6.1 m; checked
 2026-12-16); the tallest, 150-180 ft, are blue gums and redwoods.
 `INSTALLDATE` is empty on every row: no planting dates.
@@ -415,7 +414,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(heights, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

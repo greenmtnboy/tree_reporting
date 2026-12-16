@@ -36,7 +36,7 @@ file `../osm_probe.py`('AUBSD');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource bassendean_raw_tree_info extends tree_partition (
     data_source: aubsd_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'AUBSD' and aubsd_source = 'BASSENDEAN_OPENDATA'
 file `./bassendean_tree_info.py`;

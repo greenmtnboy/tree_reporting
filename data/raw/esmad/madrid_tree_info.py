@@ -31,7 +31,7 @@ CSV (semicolon-separated, UTF-8 with a BOM, decimal commas):
   X, Y           -> ETRS89 / UTM zone 30N metres (EPSG:25830), converted here
   PERIMETRO      -> trunk circumference at 1.3 m in cm (publisher's structure
                     document; median 45, p99 198) -> DBH inches
-  ALTURA_TOTAL   -> recorded_height_m: total height in metres, in half metres
+  ALTURA_TOTAL   -> height_m: total height in metres, in half metres
                     (797,893 positive of 799,110 in the July 2026 release;
                     median 6, p99 20).  The 177 zeros are null; the six past
                     60 m (to 1,755) fall to the shared height guard.
@@ -248,7 +248,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

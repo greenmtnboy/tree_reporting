@@ -49,7 +49,7 @@ old trees' years are estimates, which is not a stamped default), published
 as January 1 of that year; the shared schema nulls the future 2028.
 **`Baumhöhe` is total height in whole metres** (positive on 166,539
 rows on 2026-12-16; median 12, 99th percentile 28), published as
-`recorded_height_m`.  The 356 zeros are unmeasured and nulled; the tallest
+`height_m`.  The 356 zeros are unmeasured and nulled; the tallest
 real trees are 36-42 m beeches, planes and poplars, and the sixteen past
 `MAX_HEIGHT_M` (48-89 m on girths of 25-314 cm: a 56 m manna ash, an 89 m
 Norway maple) are slips and nulled.  The file has no status
@@ -305,7 +305,7 @@ def make_transform(counts: Counts):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

@@ -60,7 +60,7 @@ new plantings at 5-6).  Zero is unmeasured and is nulled by the schema.
 18, max 40; it tracks DBH, r = 0.81, about 8 m at 30 cm DBH), published as
 `crown_width_m`.  **`HEIGHT` is total height in whole metres** (positive on
 157,029 kept rows, measured 2026-12-16; median 6, p99 under 30, max 42),
-published as `recorded_height_m`; the 83 zeros are unmeasured and nulled.
+published as `height_m`; the 83 zeros are unmeasured and nulled.
 `CROWN_HEIGHT` is not read.
 
 **`PLANTING_DATE` is mostly season-stamped** (October 30 or April 30 of the
@@ -224,7 +224,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

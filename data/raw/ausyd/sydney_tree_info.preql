@@ -36,7 +36,7 @@ file `../osm_probe.py`('AUSYD');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource sydney_raw_tree_info extends tree_partition (
     data_source: ausyd_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'AUSYD' and ausyd_source = 'SYDNEY_OPENDATA'
 file `./sydney_tree_info.py`;

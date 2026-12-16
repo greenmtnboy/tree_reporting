@@ -36,7 +36,7 @@ file `../osm_probe.py`('FRBOD');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource bordeaux_raw_tree_info extends tree_partition (
     data_source: frbod_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'FRBOD' and frbod_source = 'BORDEAUX_OPENDATA'
 file `./bordeaux_tree_info.py`;

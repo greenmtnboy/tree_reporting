@@ -42,7 +42,7 @@ Field choices:
   * `plant_date` is null: the file carries an age class (`Mature`, `Semi
     mature`, ...) and no date.  Vigour and structure are not part of the
     canonical schema.
-  * `recorded_height_m` <- `Height (Inspection)`, whole metres: 5,789 rows
+  * `height_m` <- `Height (Inspection)`, whole metres: 5,789 rows
     on 2026-12-16, median 7, 1 to 21 m, no zeros; the 242 blanks are null.
 """
 
@@ -194,7 +194,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

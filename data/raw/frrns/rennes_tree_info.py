@@ -76,7 +76,7 @@ unmeasured, published as null.  Measured almost only in Rennes.
 columnar cultivars give it away -- Populus nigra 'Italica' records a 4 m
 houppier on a 23 m tree with a 20 m deep crown -- and becomes
 `crown_width_m`, 0 as null.  **`hauteur` is total height in whole metres**,
-published as `recorded_height_m`: 49,562 trees (2026-12-16) record a positive
+published as `height_m`: 49,562 trees (2026-12-16) record a positive
 height, median 10 m.  43,766 record 0 (unmeasured) and 6 record 99, a
 placeholder: both publish as null.
 
@@ -358,7 +358,7 @@ def make_transform(seen: set[int], counts: Counter):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

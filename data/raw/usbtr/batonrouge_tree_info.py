@@ -53,7 +53,7 @@ mapped.
 (24, 36, 60) that are not diameters and is not read.  **`Height` is total height
 in feet**, filled on about a fifth of the layer (0 is unmeasured and nulled;
 `HeightClass` is the band it falls in), converted to metres and published as
-`recorded_height_m`, kept apart from the LIDAR lookup's `height_m`.  14,803
+`height_m`.  14,803
 published trees carry one (median 25 ft, 7.6 m; 2026-12-16).  The tallest real
 heights are 95-120 ft pines and oaks; a local 150 ft ceiling nulls the eight
 slips above it (189-463 ft, 1,718 and 2,569 ft), none of them a large tree.
@@ -289,7 +289,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(heights, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

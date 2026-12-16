@@ -72,7 +72,7 @@ present) and is nulled; one below 3 is metres.  Zero is no measurement.
 **`CrownSpread` is the crown width in metres** (median 3.4, 95th percentile
 15); zero (4,729 rows) is no measurement and is nulled.  **`Height` is
 total height in metres** (133,966 standing trees on 2026-12-16, median 5.3,
-mostly to the half metre), published as `recorded_height_m`.  Below 0.5 m is
+mostly to the half metre), published as `height_m`.  Below 0.5 m is
 no measurement and is nulled: 0.1 (750 rows) comes with a 0.1 DBH and a 0.1
 crown, a placeholder triple, and the rest are slips.  The seven values past
 60 m (67 to 913) fall to the schema's height guard.
@@ -343,7 +343,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

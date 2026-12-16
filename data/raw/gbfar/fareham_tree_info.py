@@ -57,7 +57,7 @@ in `spreadr`, the r for radius) is a crown radius -- median 1.4 m under 20 cm
 DBH, 3.8 m at 40-60 cm and 7 m at 100-120 cm, exactly half Basingstoke's
 crown spreads at the same diameters -- so the published width is double it,
 as Belfast (`gbbfs/`) does.  **`HEIGHT` is total height in metres** (`12.0m`),
-published as `recorded_height_m`: 22,749 of 23,025 rows on 2026-12-16, median
+published as `height_m`: 22,749 of 23,025 rows on 2026-12-16, median
 10 m.  266 are blank; the ten overflowed entries (`112.m`, `910.m`) are
 unreadable and null, and the five over 60 m are nulled by the shared guard.
 There is no planting date, so `plant_date` is null on every row.
@@ -263,7 +263,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

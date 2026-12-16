@@ -69,7 +69,7 @@ which is what a crown spread does), times 0.3048.  A hundred values above
 120 ft are survey slips and the schema nulls anything over 40 m.  **`HEIGHT`
 is total height in feet** (`Height (ft)`; 258,415 standing trees on
 2026-12-16, median 25 ft, mostly 5-ft steps), converted to metres and
-published as `recorded_height_m`; 0 (3,161) and the one -1 are unmeasured and
+published as `height_m`; 0 (3,161) and the one -1 are unmeasured and
 nulled, and the 78 slips past 60 m (up to 2,828 ft) fall to the shared height
 guard.
 
@@ -198,7 +198,7 @@ class SanJose:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

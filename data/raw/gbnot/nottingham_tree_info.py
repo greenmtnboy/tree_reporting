@@ -68,7 +68,7 @@ most of them planting pits) is published as null.  Every value above
 **Crown width is `Crown_Spread_m`**, the spread in metres; `Crown_Radius_m`
 is exactly half of it on every row with both.  Zero is nulled; the schema
 nulls the one 98 m value.  **`Height_m` is total height in metres** (to the
-nearest 2 m, as the description says), published as `recorded_height_m`:
+nearest 2 m, as the description says), published as `height_m`:
 43,831 of 45,521 rows on 2026-12-16, median 11 m.  0 (1,690, mostly planting
 pits) is null; the 30 values over 60 m are keying slips (`910`, `1417`,
 `84222`) and the shared guard nulls them.
@@ -230,7 +230,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

@@ -55,7 +55,7 @@ fill value (it is the maximum of every integer field, 703 times in
 the first of a month); the nine 1970-01-06 values are an epoch stamp, not a
 planting, and are nulled.  **`treeheight` is total height in whole feet**
 (57,279 standing trees on 2026-12-16, median 18 ft, maximum 99), converted to
-metres and published as `recorded_height_m`; 0 and the 99 fill value are
+metres and published as `height_m`; 0 and the 99 fill value are
 nulled.  No crown spread is recorded (`crownclass` is empty).
 """
 
@@ -211,7 +211,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

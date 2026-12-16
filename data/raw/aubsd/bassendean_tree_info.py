@@ -62,7 +62,7 @@ Field choices:
     thousand-millimetre values on small trees are left to the shared guard.
   * `crown_width_m` <- `canopy_width_metre`, whole metres (median 2); zero
     is no measurement.
-  * `recorded_height_m` <- `height_metre`, whole metres: 11,799 rows on
+  * `height_m` <- `height_metre`, whole metres: 11,799 rows on
     2026-12-16, median 3 (half the trees are 1-3 m young plantings), 34 at
     most but for one 413 that the shared 60 m guard nulls.  Zero (eight
     rows) is no measurement.
@@ -272,7 +272,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

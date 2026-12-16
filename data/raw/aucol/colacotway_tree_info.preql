@@ -36,7 +36,7 @@ file `../osm_probe.py`('AUCOL');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource colacotway_raw_tree_info extends tree_partition (
     data_source: aucol_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'AUCOL' and aucol_source = 'COLAC_OTWAY_OPENDATA'
 file `./colacotway_tree_info.py`;

@@ -51,7 +51,7 @@ nulls it, as it does the few values over 5 m.
 **Crown width is `si_largeur_couronne`**, "Largeur de la couronne en mètres":
 a measured spread in metres (median 5 m, decimal comma), mapped to
 `crown_width_m`.  `Non renseigné` ("not given") is null.  **`si_hauteur` is
-total height in metres** (decimal comma), published as `recorded_height_m`:
+total height in metres** (decimal comma), published as `height_m`:
 81,476 trees record a positive height on 2026-12-16, median 10 m.  0 (2,670)
 is unmeasured and publishes as null; the 22 values over 60 m (`710`, `910`,
 slips of a decimal) are nulled by the shared guard.
@@ -267,7 +267,7 @@ def transform(table: pa.Table) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

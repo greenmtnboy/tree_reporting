@@ -36,7 +36,7 @@ file `../osm_probe.py`('NZCHC');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource christchurch_raw_tree_info extends tree_partition (
     data_source: nzchc_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'NZCHC' and nzchc_source = 'CHRISTCHURCH_OPENDATA'
 file `./christchurch_tree_info.py`;

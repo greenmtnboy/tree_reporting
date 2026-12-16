@@ -50,7 +50,7 @@ sentinel.  A parse-failure guard refuses more than 1% unreadable values.
 60), converted to inches.  **`CANOPY_M` is the crown width in metres**
 (median 7 for a 30-60 cm trunk, 1 for a sapling).  **`HEIGHT_M` is total
 height in metres** (24,290 trees; median 10, 95th percentile 18), published
-as `recorded_height_m`; 0 is unmeasured and becomes null, and the two past
+as `height_m`; 0 is unmeasured and becomes null, and the two past
 60 m (65, 115) fall to the shared height guard.  No planting date is
 recorded.
 
@@ -236,7 +236,7 @@ class MedicineHat:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

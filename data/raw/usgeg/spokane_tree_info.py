@@ -70,8 +70,7 @@ removed-tree column.
 no measurement, nulled by the schema).  **`spread` is crown spread in feet**
 (20 and 35 on mature pines) and is published as `crown_width_m`.  **`height`
 is total height in whole feet** (mostly 5-ft steps), converted to metres and
-published as `recorded_height_m`, kept apart from the LIDAR lookup's
-`height_m`; zero is unmeasured and nulled.  91,967 of the 97,538 published
+published as `height_m`; zero is unmeasured and nulled.  91,967 of the 97,538 published
 trees carry one (median 25 ft, 7.6 m; 2026-12-16); the one 200 ft value is
 nulled by the schema.  `trunks` is not mapped.  There is no
 planting date.
@@ -685,7 +684,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(heights, type=pa.float64()),
+            "height_m": pa.array(heights, type=pa.float64()),
         }
     )
 

@@ -36,7 +36,7 @@ file `../osm_probe.py`('CAMHT');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource medicinehat_raw_tree_info extends tree_partition (
     data_source: camht_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'CAMHT' and camht_source = 'MEDICINEHAT_OPENDATA'
 file `./medicinehat_tree_info.py`;

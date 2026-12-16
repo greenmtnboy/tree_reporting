@@ -315,7 +315,7 @@ partial datasource houston_tree_info (
     ?submission_photo_url,
     ?cultivar,
     ?crown_width_m,
-    ?recorded_height_m,
+    ?height_m,
     ?significance,
     ?significance_source,
     cluster_id,

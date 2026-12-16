@@ -54,7 +54,7 @@ and three values under 10 mm are unmeasured and publish as null.  `dbh_in = circ
 unrecorded and `1900` (49 rows, large mature oaks, planes and ashes) is the stamped value
 for "old" (the shared `PLACEHOLDER_PLANT_DATE`, nulled here too).
 **`Height_m` is the recorded height in whole metres**, published as
-`recorded_height_m`: positive on 3,278 rows (median 4, 22 at most), `0` on
+`height_m`: positive on 3,278 rows (median 4, 22 at most), `0` on
 140 (unmeasured, null); one `1975` is a year keyed into the column and falls
 to the shared 60 m guard (2026-12-16).  `Canopy_width_m` is
 filled on six rows only and is not published.  No row is a vacant site or a
@@ -266,7 +266,7 @@ def transform(rows: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

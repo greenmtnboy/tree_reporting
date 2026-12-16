@@ -36,7 +36,7 @@ file `../osm_probe.py`('USCRS');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource coralsprings_raw_tree_info extends tree_partition (
     data_source: uscrs_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USCRS' and uscrs_source = 'CORAL_SPRINGS_OPENDATA'
 file `./coralsprings_tree_info.py`;

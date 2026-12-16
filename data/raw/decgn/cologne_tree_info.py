@@ -64,8 +64,8 @@ not positive.  Zero and negative values (a few dozen) are null; the shared
 
 **`Kronendurchmesser_-_m` is the crown diameter in metres** and is published
 as `crown_width_m` (the shared 40 m guard nulls the typos, up to 814).
-`Höhe_-_m` is a recorded height in metres; the schema has no column for a
-surveyed height (height comes from LIDAR), so it is not published.
+`Höhe_-_m` is a recorded height in metres and belongs in `height_m`, but
+the WFS refused every connection on 2026-12-16, so it is not read yet.
 
 **`Pflanzjahr` is the planting year**, recorded on only 2,293 rows (the
 register says the new recording system is filling such gaps at each

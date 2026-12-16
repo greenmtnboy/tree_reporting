@@ -47,7 +47,7 @@ more than 1% unreadable values.
 **DBH is `diameter`, inches** (standing trees: mean ~10.5, max 86); `0` is
 the unmeasured placeholder and is nulled.  **`height` is total height in
 whole feet** (24,337 standing trees on 2026-12-16, median 32 ft, max 102),
-converted to metres and published as `recorded_height_m`; `0` (10 rows) is
+converted to metres and published as `height_m`; `0` (10 rows) is
 unmeasured and is nulled.  The layer records no crown spread.
 
 **Planting date** is `installdate`, a date field written as 1 June of the
@@ -257,7 +257,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

@@ -46,7 +46,7 @@ not know is counted, and more than 1% of them refuses the build.
 spikes at round years (1970, 1980, ...) are estimated plantings and are kept.
 **`HOOGTE_EXACT` is total height in metres**, to the centimetre (65,828
 trees on 2026-12-16, median 12.9, 95th percentile 24.4), published as
-`recorded_height_m`; 0 (4,932 rows) is "not measured" and is nulled, and the
+`height_m`; 0 (4,932 rows) is "not measured" and is nulled, and the
 one 68.7 m tree is past the schema's 60 m height guard.
 
 Dead trees (`TOEKOMSTVERWACHTING` Dood, 591) are trees and stay; the
@@ -241,7 +241,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown_width, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

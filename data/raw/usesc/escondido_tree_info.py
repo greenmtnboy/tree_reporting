@@ -50,8 +50,7 @@ plus half the common width (34).  An `ACTUAL_DBH` that is neither blank nor
 a number, or a class that is not in the table, counts as unreadable; above
 1% of rows the build is refused.  **`ACTUALHEIGHT` is a measured total
 height in whole feet**, zero (unmeasured, nulled) on 96% of rows; where set
-it is converted to metres and published as `recorded_height_m`, kept apart
-from the LIDAR lookup's `height_m`: 2,083 of the 46,441 published trees
+it is converted to metres and published as `height_m`: 2,083 of the 46,441 published trees
 carry one (median 20 ft, 6.1 m; max 100 ft; 2026-12-16).  `HEIGHT_RANGE`,
 WCA's height class, is not read.  No planting date or crown spread is
 recorded.
@@ -236,7 +235,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(heights, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

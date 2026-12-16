@@ -65,7 +65,7 @@ Field choices:
     ~130, mean 180; zeros nulled by the schema).
   * `crown_width_m` <- `Canopy_Spread_m`, metres (mean 3.2); zero is no
     measurement.
-  * `recorded_height_m` <- `Approx_Height_m`, the council's estimate in
+  * `height_m` <- `Approx_Height_m`, the council's estimate in
     metres: positive on 73,877 rows on 2026-12-16, median 4, 32 at most but
     for a 180 and a 220 that the shared 60 m guard nulls.  Zero (221 rows) is
     no measurement.  `Canopy_Height_m` (crown base) is not read.
@@ -268,7 +268,7 @@ class Cockburn:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

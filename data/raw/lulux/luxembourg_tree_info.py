@@ -25,8 +25,8 @@ displayed with attribution only, not licensed for reuse.
     January, a year.  A date after this year (one 2923) is dropped.
   * **`KRONENDURCHMESSER`** is the crown diameter in metres.
   * **`BAUMHOEHE`** is the height in metres (on all 24,039 trees on
-    2026-12-16; median 8, max 40), published as `recorded_height_m`, apart
-    from the LIDAR lookup's `height_m` (docs/TREE_HEIGHT.md).  No trunk
+    2026-12-16; median 8, max 40), published as `height_m`; the LIDAR
+    lookup fills only trees without one (docs/TREE_HEIGHT.md).  No trunk
     diameter.
 
 The layer also holds 353 city-owned trees in Roeser, Hesperange, Walferdange

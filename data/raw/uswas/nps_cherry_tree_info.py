@@ -25,9 +25,9 @@ Fields read:
   * dbh: `DBH`, inches.  A multi-stem tree's is the survey's single figure.
   * crown_width_m: the mean of `CrownWid_1` and `CrownWid_2`, two crossing
     widths in feet (on 2,815 rows; mean 21 ft, which is a cherry).
-  * recorded_height_m: `TreeHeight`, a field estimate in feet (on 3,536
-    rows; median 20), in metres.  It is kept apart from the LIDAR lookup's
-    `height_m` (docs/TREE_HEIGHT.md), which every source gets alike.  0 is
+  * height_m: `TreeHeight`, a field estimate in feet (on 3,536
+    rows; median 20), in metres.  It is the tree's height; the LIDAR lookup
+    (docs/TREE_HEIGHT.md) fills only the cherries without one.  0 is
     unmeasured, and the two past `MAX_CHERRY_HEIGHT_FT` (160, 260; the next
     tallest is 62) are keying slips: no flowering cherry is that tall.
   * no plant_date: `INV_DATE` is the survey visit.
@@ -159,7 +159,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitudes, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbhs, type=pa.float64()),
             "crown_width_m": pa.array(crowns, type=pa.float64()),
-            "recorded_height_m": pa.array(heights, type=pa.float64()),
+            "height_m": pa.array(heights, type=pa.float64()),
         }
     )
 

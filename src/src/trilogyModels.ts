@@ -14,7 +14,7 @@ import TREE_ENRICHMENT_MODEL from '../../data/raw/tree_enrichment.preql?raw'
 import TREE_INFO_MODEL from '../../data/raw/tree_info.preql?raw'
 import TREE_COMMON_MODEL from '../../data/raw/tree_common.preql?raw'
 // The columns a published tree parquet carries that tree_common does not
-// declare (`data_source`, LIDAR heights); see data/raw/tree_published_columns.preql.
+// declare (`data_source`, the crown radius of a LIDAR height); see data/raw/tree_published_columns.preql.
 import TREE_PUBLISHED_COLUMNS_MODEL from '../../data/raw/tree_published_columns.preql?raw'
 import CORE_MODEL from '../../data/raw/core.preql?raw'
 import ECOREGION_COMMON_MODEL from '../../data/raw/ecoregion_common.preql?raw'

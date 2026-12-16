@@ -64,7 +64,7 @@ whose genus is not a single Latin word.  Common names are not published.
 inches; zero is no measurement.  **`HEIGHT_M` is total height in metres**,
 recorded on 1,414 kept rows only (2026-12-16: median 4, maximum 9, in half
 metres -- like the DBH, the young plantings), published as
-`recorded_height_m`.
+`height_m`.
 No planting date is published: `STATUS_DATE` is a record timestamp (it carries
 times of day and does not match the in-service date the City's map service
 shows), so it is not read.
@@ -269,7 +269,7 @@ class Surrey:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

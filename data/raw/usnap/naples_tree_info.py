@@ -42,9 +42,9 @@ name.  The names carry cultivars in quotes (`Bucida buceras 'Shady Lady'`,
 is 12 in and the hardwood median 15 in.  It is filled on every tree row but
 twenty; the 120 zeros are almost all `Vacant` sites (dropped) and the shared
 schema nulls the three on trees.  **`Height` is total height in feet**
-(29,357 rows), converted to metres and published as `recorded_height_m`: the
-inventory's own measurement, kept apart from the LIDAR lookup's `height_m`
-(docs/TREE_HEIGHT.md).  The one 438 ft mahogany is past the shared 60 m
+(29,357 rows), converted to metres and published as `height_m`, the
+tree's height wherever the inventory records one (the LIDAR lookup fills
+only the gaps, docs/TREE_HEIGHT.md).  The one 438 ft mahogany is past the shared 60 m
 height guard.
 
 **`plant_date` is `Planting_Year`**, a free-text year filled on 2,426 rows,
@@ -190,7 +190,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

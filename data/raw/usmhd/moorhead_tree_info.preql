@@ -36,7 +36,7 @@ file `../osm_probe.py`('USMHD');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource moorhead_raw_tree_info extends tree_partition (
     data_source: usmhd_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USMHD' and usmhd_source = 'MOORHEAD_OPENDATA'
 file `./moorhead_tree_info.py`;

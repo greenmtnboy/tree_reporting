@@ -36,7 +36,7 @@ file `../osm_probe.py`('USSJC');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource sanjose_raw_tree_info extends tree_partition (
     data_source: ussjc_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USSJC' and ussjc_source = 'SANJOSE_OPENDATA'
 file `./sanjose_tree_info.py`;

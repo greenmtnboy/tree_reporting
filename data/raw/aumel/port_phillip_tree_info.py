@@ -32,7 +32,7 @@ City of Melbourne's `mel-` ids or another council's.
   from 100 cm for 1900 to 3 cm for 2021), so it is published, year-precise.
 * `location` (`street`/`park`/`council`) is not a site status; every row is a
   tree.
-* `height` is total height in metres, published as `recorded_height_m`:
+* `height` is total height in metres, published as `height_m`:
   positive on 44,382 rows (2026-12-16), median 6.  The open-topped class
   `25+` (94 rows) is read as its floor, 25 m; `0` (2,050 rows) is null, and
   the one `2000` falls to the shared 60 m guard.
@@ -152,7 +152,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

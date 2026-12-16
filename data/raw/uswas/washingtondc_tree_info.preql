@@ -71,7 +71,7 @@ file `./washingtondc_tree_info.py`;
 # ./nps_cherry_tree_info.py.
 root partial datasource nps_nama_cherry_raw_tree_info extends tree_partition (
     data_source: uswas_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USWAS' and uswas_source = 'NPS_NAMA_CHERRY'
 file `./nps_cherry_tree_info.py`;

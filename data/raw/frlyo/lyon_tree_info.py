@@ -50,7 +50,7 @@ pits and stumps; on a tree it means unmeasured and publishes as null.
 is exactly half of it on every row) and becomes `crown_width_m`, 0 as null.
 **`hauteurtotale_m` is total height in whole metres**, on every tree
 (106,155 on 2026-12-16, no zeros; median 7, 99th percentile 27, tallest a
-41 m plane), published as `recorded_height_m`.  A quarter read 6 m, nearly
+41 m plane), published as `height_m`.  A quarter read 6 m, nearly
 all young plantings at the 20-25 cm nursery girth with a 2 m crown: the
 planting's size, which is kept as the height it records.
 
@@ -249,7 +249,7 @@ def make_transform(seen: set[str], counts: Counter):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

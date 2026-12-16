@@ -59,7 +59,7 @@ is unmeasured and becomes null.  `dbh_range` and `circumference` are bands
 whole metres** (median 4); 0 and the handful of impossible values (330,
 580) fall to the shared crown guard.  **`height_m` is total height in whole
 metres** (61,122 trees; median 5, 95th percentile 19), published as
-`recorded_height_m`; 0 (4,030) and -1 are unmeasured and become null, and the
+`height_m`; 0 (4,030) and -1 are unmeasured and become null, and the
 six past 60 m (65 to 120) fall to the shared height guard.  The text `height`
 field is a band and is not used.
 
@@ -319,7 +319,7 @@ class Latrobe:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

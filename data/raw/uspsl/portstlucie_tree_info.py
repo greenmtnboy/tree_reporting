@@ -58,7 +58,7 @@ is noticed.  Palms are named to species like any other tree.
 of 12, Sabal palms at 12-14); 0 and the few garbage values (1,418, 4,075) are
 nulled by the schema.  **`Height` is total height in whole feet** (35,092
 trees on 2026-12-16; median 17 ft), converted to metres and published as
-`recorded_height_m`; the four zeros are nulled, and the five slips past 60 m
+`height_m`; the four zeros are nulled, and the five slips past 60 m
 (230 to 1,622 ft) fall to the shared height guard.  `Trunks`, `Value`, `Condition` and `Inspected` (an inspection date, not a
 planting date) are not mapped.  There is no planting date and no crown
 spread.  `Dead` trees (132, `Condition`) stay: a dead tree is a tree.  The
@@ -191,7 +191,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

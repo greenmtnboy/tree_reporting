@@ -57,7 +57,7 @@ six-inch size-class midpoints, recorded as a class rather than a tape
 measurement); -1 (13,761 rows) and 0 are unmeasured and nulled.
 **`HEIGHT_TOTAL` is total height in feet** (20,398 rows on 2026-12-16;
 median 35 ft, spikes at multiples of 5), converted to metres and published as
-`recorded_height_m`; -1 (32,469 rows) and 0 are unmeasured and nulled, and
+`height_m`; -1 (32,469 rows) and 0 are unmeasured and nulled, and
 the two past 60 m (220 and 351 ft) fall to the shared height guard.  No
 planting date and no crown spread are recorded.
 """
@@ -385,7 +385,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

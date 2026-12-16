@@ -60,7 +60,7 @@ TILE_MEMORY = 2048
 BASE = (
     "tree_id", "city", "species", "?tree_name", "?plant_date", "?diameter_at_breast_height",
     "?latitude", "?longitude", "?submission_photo_url", "?cultivar", "?crown_width_m",
-    "?recorded_height_m", "?significance", "?significance_source", "cluster_id", "merged_sources", "?merged_tree_ids",
+    "?height_m", "?significance", "?significance_source", "cluster_id", "merged_sources", "?merged_tree_ids",
     "reported_missing", "data_source",
 )
 # A column some cities' targets add, as the target line reads (with the city's
@@ -126,7 +126,7 @@ def contract_columns(city: City) -> list[str]:
             raise ValueError(f"sync_tiles: {city.code}'s target stores {line!r}, which a tile does not carry "
                              "(shared/tile_build.py EXTRA_COLUMNS, tile_common.preql, EXTRAS here)")
         extras.append(EXTRAS[line].format(lc=city.lc))
-    heights = ["?height_m", "?height_crown_radius_m"] if has_heights(city.code) else []
+    heights = ["?height_crown_radius_m"] if has_heights(city.code) else []
     return [*base, *extras, *heights]
 
 

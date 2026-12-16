@@ -61,8 +61,7 @@ unreadable values.
 **DBH is `Diameter`, inches** (kept trees: median ~10, 99th percentile ~35);
 `0` is the unmeasured placeholder and is nulled.  **`Spread` is the crown
 width in feet**, converted to metres, `0` nulled.  **`Height` is total
-height in feet**, converted to metres and published as `recorded_height_m`,
-kept apart from the LIDAR lookup's `height_m`; `0` is unmeasured and
+height in feet**, converted to metres and published as `height_m`; `0` is unmeasured and
 nulled.  51,063 of the 53,544 published trees carry one (median 30 ft,
 9.1 m; max 115 ft; 2026-12-16).
 
@@ -451,7 +450,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(heights, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

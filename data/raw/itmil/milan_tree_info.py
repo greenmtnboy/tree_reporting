@@ -36,7 +36,7 @@ Columns, as the Comune publishes them (`;`-separated, UTF-8):
     the year is not.  `1899-12-30` -- the spreadsheet zero date, 194 rows of
     saplings -- is a placeholder, and so is any other pre-1900 date on a trunk
     under 50 cm (the 1890s average 8 cm), so both publish as null.
-  * `h_m` -- total height in metres, published as `recorded_height_m`
+  * `h_m` -- total height in metres, published as `height_m`
     (254,212 rows above 0, median 5 m; it tracks the trunk, 15 m at
     40-60 cm).  57k of them are the new-planting record, 8 cm and 5 m, the
     nominal size the Comune enters, kept as written like the diameter.  0
@@ -176,7 +176,7 @@ def transform(source: pa.Table) -> pa.Table:
             "longitude": pa.array(lon, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
     unidentified = pc.sum(pc.is_null(table["tree_id"])).as_py() or 0

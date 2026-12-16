@@ -58,7 +58,7 @@ there.  **`TreeCanopyNS` is the crown spread north-south in metres** (median
 5, max 41) and is published as `crown_width_m`; the 41 m one is past the
 schema's 40 m guard.  **`TreeHeight` is total height in metres**
 (on every row; median 8, 95th percentile 20), published as
-`recorded_height_m`; the four values past 36 m (70, 114, 134, 812) are
+`height_m`; the four values past 36 m (70, 114, 134, 812) are
 keying slips and fall to the schema's 60 m height guard.  `Tree_Age` (Young /
 Semi-Mature / Mature / Over-Mature) and `TreeType` are not read.  The layer records no planting date.
 """
@@ -257,7 +257,7 @@ class Sydney:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

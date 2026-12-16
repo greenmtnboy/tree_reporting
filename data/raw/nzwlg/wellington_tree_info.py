@@ -57,7 +57,7 @@ the layer does not say whether it is the radius or the width and the
 species medians fit neither cleanly (Lombardy poplar 3, Cupressus
 sempervirens 1, pohutukawa 3), so `crown_width_m` is not published.
 **`height` is total height in metres**, to the half metre (13,811 rows on
-2026-12-16, median 4.5), published as `recorded_height_m`; 0 (18 rows) is no
+2026-12-16, median 4.5), published as `height_m`; 0 (18 rows) is no
 measurement and is nulled, and the one 63 m tree is past the schema's 60 m
 height guard.  There is no planting date;
 `last_visited` is the survey date.
@@ -218,7 +218,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

@@ -52,7 +52,7 @@ measured and is left to the shared rule.  `DIAMETRE_COURONNE` is the crown
 diameter in metres (median 6), published as `crown_width_m`; zero is null.
 **`HAUTEUR_TOTALE` is total height in metres** (on 137,868 kept rows
 on 2026-12-16, median 9, 99th percentile under 30), published as
-`recorded_height_m`; zero is null, and the two keying slips (175, 914) fall
+`height_m`; zero is null, and the two keying slips (175, 914) fall
 to the schema's 60 m height guard.  `HAUTEUR_TRONC` is not read.
 
 **Planting date**: `DATE_PLANTATION`, a date, flagged estimated by
@@ -245,7 +245,7 @@ def transform(rows: list[dict]) -> pa.Table:
             "longitude": pa.array([r["longitude"] for r in rows], type=pa.float64()),
             "diameter_at_breast_height": pa.array([r["dbh"] for r in rows], type=pa.float64()),
             "crown_width_m": pa.array([r["crown"] for r in rows], type=pa.float64()),
-            "recorded_height_m": pa.array([r["height"] for r in rows], type=pa.float64()),
+            "height_m": pa.array([r["height"] for r in rows], type=pa.float64()),
         }
     )
 

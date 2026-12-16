@@ -44,7 +44,7 @@ checked over the whole resource.  Prefixed `pit-`.
 * `height` and `width` are whole feet, 0 on a fifth of rows, and undefined in
   the published data dictionary.  **`height` reads as total height**
   (32,964 trees on 2026-12-16, median 25 ft at a median DBH of 9 in, maximum
-  158 ft) and is published, in metres, as `recorded_height_m`; 0 is
+  158 ft) and is published, in metres, as `height_m`; 0 is
   unmeasured and nulled.  `width` is too narrow for a crown spread
   (median 18 ft at 36-41 in DBH) and could be a radius, so `crown_width_m` is
   not emitted.  There is no planting date.
@@ -141,7 +141,7 @@ class Pittsburgh:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         })
 
     def report(self) -> None:

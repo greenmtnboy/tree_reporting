@@ -36,7 +36,7 @@ file `../osm_probe.py`('USBIS');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource bismarck_raw_tree_info extends tree_partition (
     data_source: usbis_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USBIS' and usbis_source = 'BISMARCK_OPENDATA'
 file `./bismarck_tree_info.py`;

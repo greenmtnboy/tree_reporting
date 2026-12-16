@@ -75,7 +75,7 @@ partial datasource washingtondc_tree_info (
     ?submission_photo_url,
     ?cultivar,
     ?crown_width_m,
-    ?recorded_height_m,
+    ?height_m,
     ?significance,
     ?significance_source,
     cluster_id,
@@ -83,7 +83,6 @@ partial datasource washingtondc_tree_info (
     ?merged_tree_ids,
     reported_missing,
     data_source,
-    ?height_m,
     ?height_crown_radius_m,
     uswas_published_data_updated_through: uswas_tiles_published_through,
 )

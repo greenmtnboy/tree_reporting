@@ -35,9 +35,10 @@ import tree_predictions;
 # --- Inputs every city binds to its own files ------------------------------
 
 # The city's published parquet: the rollup's columns (full_tree_info_source),
-# from the one file the rollup takes this city's rows from. A city with LIDAR
-# heights adds `height_m` and `height_crown_radius_m` from the same file;
-# every other city binds both to a typed null.
+# from the one file the rollup takes this city's rows from, and `height_m`
+# (the inventory's recorded height, else the LIDAR crown's). A city under a
+# LIDAR survey adds `height_crown_radius_m` from the same file; every other
+# binds it to a typed null.
 template datasource published_city_trees (
     tree_id: tree_id,
     city: city,
@@ -112,9 +113,10 @@ grain (tree_id);
 #   predicted_crown_width_m  the allometric estimate (tree_predictions.preql);
 #                  null for a tree the model could not size (a palm, or no
 #                  diameter and no planting date).
-#   height_m       the LIDAR height a city published, where it passed the
-#                  shading and band gates in tree_predictions.preql
-#                  (`accepted_height_m`); only the cities with a survey have one.
+#   height_m       the tree's best known height as its city published it: the
+#                  inventory's recorded height, or the LIDAR crown's where it
+#                  passed the shading and band gates in tree_predictions.preql
+#                  (`accepted_height_m`).
 #   predicted_height_m  the allometric height, on the same inputs and nulls as
 #                  the crown.
 #

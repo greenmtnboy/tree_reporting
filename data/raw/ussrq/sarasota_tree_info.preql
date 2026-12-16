@@ -36,7 +36,7 @@ file `../osm_probe.py`('USSRQ');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource sarasota_raw_tree_info extends tree_partition (
     data_source: ussrq_source,
-    recorded_height_m: ?raw_recorded_height_m,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USSRQ' and ussrq_source = 'SARASOTA_COUNTY_OPENDATA'
 file `./sarasota_tree_info.py`;

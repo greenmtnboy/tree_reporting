@@ -47,7 +47,7 @@ Field choices:
     typed-in placeholders, not Victorian plantings.  About 5,300 credible
     dates remain, mostly 2007-2026.
   * `diameter_at_breast_height` is null: the layer records no trunk size.
-  * `recorded_height_m` <- `TREE_HEIGHT`, metres: filled on 2,434 rows (14%)
+  * `height_m` <- `TREE_HEIGHT`, metres: filled on 2,434 rows (14%)
     on 2026-12-16, almost all young trees (median 2, 0.4 to 30), no zeros.
   * `latitude`/`longitude` from the point geometry, reprojected server-side
     from Web Mercator with `outSR=4326`.
@@ -177,7 +177,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-        "recorded_height_m": pa.array(height, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

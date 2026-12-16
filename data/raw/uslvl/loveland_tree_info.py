@@ -57,8 +57,7 @@ to 78; tenths on about a fifth of rows); 0 is unmeasured and nulled.
 
 **Crown spread is `MaxWidthft`, feet**, published in metres; 0 is
 unmeasured.  **`TreeHeight` is total height in whole feet**, published in
-metres as `recorded_height_m`, kept apart from the LIDAR lookup's
-`height_m`; 0 is unmeasured.  24,760 of the 24,832 published trees carry one
+metres as `height_m`; 0 is unmeasured.  24,760 of the 24,832 published trees carry one
 (median 20 ft, 6.1 m; 2026-12-16).  The tallest real ones are 100-109 ft
 cottonwoods; a local 110 ft ceiling nulls the slips above it (115-795
 ft, every one a small tree).
@@ -290,7 +289,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
-        "recorded_height_m": pa.array(heights, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

@@ -68,7 +68,7 @@ feet-converted values -- 0.9144, 12.192 -- show it) and goes to
 `crown_width_m`; zero is not measured.  **`HEIGHT` is total height in metres**
 (alias "Tree Height (m)"; on 6,504 kept trees on 2026-12-16, median 7, max
 50, no zeros; like `SPREAD`, many are feet converted -- 21.336 is 70 ft),
-published as `recorded_height_m`.
+published as `height_m`.
 
 **`PLANTDATE`** is read as a Pacific-time date (the layer's
 `dateFieldsTimeReference`; the server returns real UTC instants).  The City
@@ -414,7 +414,7 @@ class Penticton:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
-                "recorded_height_m": pa.array(height, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

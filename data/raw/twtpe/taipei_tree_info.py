@@ -44,7 +44,7 @@ top end has a park row at 2,637 cm and a street row at 245 against 99th
 percentiles of 75 and 91, and `enforce_tree_schema`'s cap takes the ones that
 cannot be a trunk.  **`TreeHeight` is total height in metres** (174,842
 positive rows on 2026-12-16, median 9.1, 99th percentiles 19 and 21),
-published as `recorded_height_m`.  0 (52 rows) is unmeasured and goes to
+published as `height_m`.  0 (52 rows) is unmeasured and goes to
 null, and so does anything past 40 m: the tallest believable rows are 35 m,
 and the 22 above that (43, 60, 75 ... 797 and a 2,023 m tree) are slips.
 
@@ -169,7 +169,7 @@ def transform(rows: list[dict], label: str) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
-            "recorded_height_m": pa.array(height, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

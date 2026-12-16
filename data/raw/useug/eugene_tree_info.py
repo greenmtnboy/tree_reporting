@@ -53,8 +53,7 @@ half is never mapped.
 mode at 7,553, then 15 and 25) and is published as `crown_width_m`; the
 schema nulls the zero and negative values and the handful over 40 m
 (1,821 ft, 25,247 ft).  **`height` is total height in whole feet**, converted
-to metres and published as `recorded_height_m`, kept apart from the LIDAR
-lookup's `height_m`; 0 is unmeasured and nulled.  85,245 of
+to metres and published as `height_m`; 0 is unmeasured and nulled.  85,245 of
 the 87,218 published trees carry one (median 22 ft, 6.7 m; 2026-12-16).
 Douglas firs reach 150-185 ft; the 14 values past 60 m (200 ft firs and
 slips of 298-6,010 ft on small trees) are nulled by the schema.
@@ -251,7 +250,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
-            "recorded_height_m": pa.array(heights, type=pa.float64()),
+            "height_m": pa.array(heights, type=pa.float64()),
         }
     )
 
