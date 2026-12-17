@@ -543,10 +543,13 @@ served 100 rows on 2026-10-13): a ratio needs no revising as a city grows.
   absorbed by its inventory in one rebuild.
 - A first build, or one whose previous parquet lacks a column the guard reads,
   has no prior and passes with a warning.
-- A drop known to be real (a portal migration) is built once locally:
+- A drop known to be real (a portal migration, a territory carved away) is
+  built once without the guard, in the cloud: a manual trigger of the job with
+  `{"flags": {"skip-validation": ["<datasource>"]}}` in the run body (the API's
+  `RUN_FLAGS` allowlist; a person's token, not a scoped one), the same as
   `trilogy refresh <file> --skip-validation <datasource>`. That build is the
-  next one's prior. Cloud jobs cannot pass the flag, so until it is built
-  locally the city's job keeps failing and its parquet keeps its old rows.
+  next one's prior. Until it runs, the city's job keeps failing and its parquet
+  keeps its old rows.
 - `refresh --dry-run` lists each stale asset's guards; `validate datasource`
   runs the prior-free ones against the published parquet.
 
