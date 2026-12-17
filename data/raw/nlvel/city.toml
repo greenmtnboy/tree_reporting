@@ -25,6 +25,8 @@ for 67 hidden trees (1.28), 8->10 removes 42 for 77 (0.55), so 8 m.
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 VELSEN_OPENDATA = "Velsen Open Data"

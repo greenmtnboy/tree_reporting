@@ -6,6 +6,7 @@ From this directory, run `uv sync --locked --group imagery --group train` using 
 
 - Point prediction: `uv run --group imagery --group train python -m tree_predictions.point_predict --help`.
 - Regional coverage, prediction and assembly: `uv run --group imagery --group train python -m tree_predictions.bulk_predict --help`. See [prediction masks](prediction_masks/README.md) and the [city runbook](../EXTENDING.md).
+- Dutch orthophoto sheets (PDOK Luchtfoto, CC BY 4.0) as a local imagery catalog for `bulk_predict plan --imagery`: `uv run --group imagery python -m tree_predictions.pdok_sheets --help`.
 - Reviewer bundle export: `uv run --group imagery python -m tree_predictions.tile_bundle_export --help`.
 - Tests: `uv run --group imagery --group train python -m pytest tests`.
 

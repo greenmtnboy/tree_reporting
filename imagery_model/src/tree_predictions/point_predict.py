@@ -340,8 +340,106 @@ class MultiInventory:
 # ---------------------------------------------------------------------------
 
 
+# A local catalog stands in for STAC where the imagery is not NAIP: national
+# orthophoto sheets (PDOK's 2025 Luchtfoto for the Netherlands) downloaded once
+# and listed in a JSON file, each sheet one 4-band dataset (red, green, blue,
+# near infrared; tools write a VRT pairing the RGB and CIR sheets).  It is
+# named where a STAC URL would be, prefixed ``local:``, and answers the same
+# searches by footprint, so every read path below is unchanged.  Its sheets
+# are on disk already, so their windows are not copied into the window cache.
+LOCAL_CATALOG_PREFIX = "local:"
+
+
+@dataclass(frozen=True)
+class LocalAsset:
+    href: str
+
+
+@dataclass(frozen=True)
+class LocalItem:
+    """The fields of a pystac Item that the read path uses."""
+
+    id: str
+    datetime: Any
+    geometry: dict[str, Any]
+    properties: dict[str, Any]
+    assets: dict[str, LocalAsset]
+
+
+class LocalSearch:
+    def __init__(self, items: list[LocalItem]):
+        self._items = items
+
+    def items(self):
+        return iter(self._items)
+
+
+class LocalCatalog:
+    """``{"collection": "pdok", "epsg": 28992, "items": [{"id", "href",
+    "datetime": "YYYY-MM-DD", "bbox": [west, south, east, north] in the
+    sheets' CRS}]}``; a relative href is relative to the catalog file."""
+
+    def __init__(self, path: Path):
+        from datetime import datetime, timezone
+
+        from pyproj import Transformer
+        from shapely.geometry import box, mapping, shape
+        from shapely.ops import transform
+
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        self.collection = str(payload["collection"]).lower()
+        self.epsg = int(payload["epsg"])
+        to_lonlat = Transformer.from_crs(f"EPSG:{self.epsg}", "EPSG:4326", always_xy=True).transform
+        self.items: list[tuple[LocalItem, Any]] = []
+        for entry in payload["items"]:
+            footprint = transform(to_lonlat, box(*entry["bbox"]).segmentize(100.0))
+            href = entry["href"]
+            if "://" not in href and not href.startswith("/vsi") and not Path(href).is_absolute():
+                href = str((path.parent / href).resolve())
+            when = datetime.fromisoformat(entry["datetime"]).replace(tzinfo=timezone.utc)
+            item = LocalItem(id=entry["id"], datetime=when, geometry=mapping(footprint),
+                             properties={"proj:epsg": self.epsg}, assets={"image": LocalAsset(href)})
+            self.items.append((item, shape(item.geometry)))
+
+    def search(self, *, collections=None, intersects=None, bbox=None, datetime=None, **_):
+        from shapely.geometry import box, shape
+
+        area = shape(intersects) if intersects is not None else box(*bbox)
+        years = None
+        if datetime:
+            first, last = str(datetime).split("/")
+            years = (int(first[:4]), int(last[:4]))
+        found = [item for item, footprint in self.items
+                 if footprint.intersects(area) and (years is None or years[0] <= item.datetime.year <= years[1])]
+        return LocalSearch(sorted(found, key=lambda item: item.id))
+
+
+def is_local_catalog(stac_url: str | None) -> bool:
+    return bool(stac_url) and str(stac_url).startswith(LOCAL_CATALOG_PREFIX)
+
+
+@lru_cache(maxsize=4)
+def local_catalog(stac_url: str) -> LocalCatalog:
+    return LocalCatalog(Path(stac_url.removeprefix(LOCAL_CATALOG_PREFIX)))
+
+
+def imagery_collection(stac_url: str | None) -> str:
+    """The family a tile's imagery belongs to: its window-cache directory's
+    prefix (``naip2023``, ``pdok2025``) and its imagery version's."""
+    return local_catalog(stac_url).collection if is_local_catalog(stac_url) else "naip"
+
+
+def caches_windows(stac_url: str | None) -> bool:
+    """Whether read windows are copied into the window cache: NAIP's are
+    downloads; a local catalog's sheets are already on disk."""
+    return not is_local_catalog(stac_url)
+
+
 def naip_catalog(stac_url: str):
-    """The STAC catalog, signing assets for reading, with a request timeout."""
+    """The STAC catalog, signing assets for reading, with a request timeout
+    (or the local catalog a ``local:`` URL names)."""
+    if is_local_catalog(stac_url):
+        return local_catalog(stac_url)
     import planetary_computer
     import pystac_client
 
@@ -456,10 +554,11 @@ def write_cached_tile(path: Path, image, *, crs: str, west: float, north: float,
 
 
 def tile_manifest(year: int | str, crs: str, west: float, north: float, resolution_m: float,
-                  valid_fraction: float, candidates: list[Any], used: list[str]) -> dict[str, Any]:
+                  valid_fraction: float, candidates: list[Any], used: list[str],
+                  collection: str = "naip") -> dict[str, Any]:
     by_id = {item.id: item for item in candidates}
     return {
-        "collection": "naip",
+        "collection": collection,
         "cache_version": IMAGERY_CACHE_VERSION,
         "year": str(year),
         "crs": crs,
@@ -590,7 +689,8 @@ def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixe
     hit = cached_tile(tif_path, manifest_path)
     if hit is not None:
         return hit[0]
-    year = int(cache_dir.name.removeprefix("naip"))
+    collection = imagery_collection(stac_url)
+    year = int(cache_dir.name.removeprefix(collection))
     affine = [resolution_m, 0.0, west, 0.0, -resolution_m, north]
     bounds = tile_bounds_lonlat(affine, crs, pixels, pixels)
     candidates = (lookup.meeting(bounds) if lookup is not None and lookup.year == year
@@ -600,10 +700,11 @@ def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixe
     image, valid, used = read_tile(
         candidates, crs=crs, west=west, north=north, pixels=pixels, resolution_m=resolution_m, bands=bands,
     )
-    if used:
+    if used and caches_windows(stac_url):
         write_cached_tile(tif_path, image, crs=crs, west=west, north=north,
                           resolution_m=resolution_m, valid=valid)
-        manifest = tile_manifest(year, crs, west, north, resolution_m, float(valid.mean()), candidates, used)
+        manifest = tile_manifest(year, crs, west, north, resolution_m, float(valid.mean()), candidates, used,
+                                 collection)
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return image
 
@@ -748,7 +849,7 @@ def city_cohort(cohorts: list[Path], city: str | None) -> Path | None:
     if not city:
         return None
     lc = city.lower()
-    pattern = re.compile(rf"^(?P<kind>[a-z]+(?:-[a-z]+)*?)-{lc}(?:-naip-(?P<year>\d{{4}}))?(?P<review>-review-[0-9a-f]+)?$")
+    pattern = re.compile(rf"^(?P<kind>[a-z]+(?:-[a-z]+)*?)-{lc}(?:-(?:naip|pdok)-(?P<year>\d{{4}}))?(?P<review>-review-[0-9a-f]+)?$")
     ranked = []
     for path in cohorts:
         match = pattern.match(path.parent.name)
@@ -1080,12 +1181,13 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
     tile_m = predictor.chip_pixels * predictor.resolution_m
     suffix = f"_{round(predictor.resolution_m * 100)}cm"
     cache = point_cache_root(artifacts)
+    collection = imagery_collection(stac_url)
     items: list[Any] = []
     manifest_path = None
     if epsg_hint is not None:
         crs, chip_id, west, north = locate(epsg_hint)
         # naip2022 sorts before naip2023: the last match is the newest year.
-        hits = sorted(cache.glob(f"naip{year or '*'}/{chip_id}{suffix}.manifest.json"))
+        hits = sorted(cache.glob(f"{collection}{year or '*'}/{chip_id}{suffix}.manifest.json"))
         manifest_path = hits[-1] if hits else None
     if manifest_path is None:
         items = lookup.at_point(lat, lon) if lookup is not None else search_items(lat, lon, year, stac_url)
@@ -1094,7 +1196,7 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
             int(props.get("proj:epsg") or str(props["proj:code"]).removeprefix("EPSG:"))
         )
         year = items[0].datetime.year
-        manifest_path = cache / f"naip{year}" / f"{chip_id}{suffix}.manifest.json"
+        manifest_path = cache / f"{collection}{year}" / f"{chip_id}{suffix}.manifest.json"
     affine = [predictor.resolution_m, 0.0, west, 0.0, -predictor.resolution_m, north]
     bounds = tile_bounds_lonlat(affine, crs, predictor.chip_pixels, predictor.chip_pixels)
 
@@ -1105,7 +1207,7 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
     else:
         if not items:
             # A hinted but obsolete manifest supplied the grid, not STAC items.
-            year = int(manifest_path.parent.name.removeprefix("naip"))
+            year = int(manifest_path.parent.name.removeprefix(collection))
             if lookup is not None and lookup.year != year:
                 lookup = None
             items = lookup.at_point(lat, lon) if lookup is not None else search_items(lat, lon, year, stac_url)
@@ -1122,8 +1224,9 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
             resolution_m=predictor.resolution_m, bands=predictor.bands,
         )
         valid_fraction = float(valid.mean())
-        manifest = tile_manifest(year, crs, west, north, predictor.resolution_m, valid_fraction, candidates, used)
-        if used:
+        manifest = tile_manifest(year, crs, west, north, predictor.resolution_m, valid_fraction, candidates, used,
+                                 collection)
+        if used and caches_windows(stac_url):
             write_cached_tile(tif_path, image, crs=crs, west=west, north=north,
                               resolution_m=predictor.resolution_m, valid=valid)
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -1175,7 +1278,7 @@ def tile_result(predictor: "Predictor", tile: TileImagery, detections: list[dict
         predictions=records,
         city=city,
         version=version,
-        provider="naip",
+        provider=str(manifest.get("collection") or "naip"),
         acquisition=(dates[0], dates[-1], [s["item_id"] for s in manifest["sources"]]),
         raster_affine=tuple(tile.affine),
         crs=tile.crs,

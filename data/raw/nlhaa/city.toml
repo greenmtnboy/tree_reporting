@@ -26,6 +26,8 @@ removes 163 duplicates for 65 hidden trees (2.51), 8->10 breaks even
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 HAARLEM_OPENDATA = "Haarlem Open Data"

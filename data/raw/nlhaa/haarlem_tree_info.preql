@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlhaa_published_data_updated_through <- greatest(nlhaa_data_updated_through, nlhaa_community_data_updated_through, nlhaa_osm_data_updated_through);
+auto nlhaa_published_data_updated_through <- greatest(nlhaa_data_updated_through, nlhaa_community_data_updated_through, nlhaa_osm_data_updated_through, nlhaa_satellite_data_updated_through);
 
-key nlhaa_source enum<string>['HAARLEM_OPENDATA', 'COMMUNITY_NLHAA', 'OSM_NLHAA']; # originating dataset for the row
+key nlhaa_source enum<string>['HAARLEM_OPENDATA', 'COMMUNITY_NLHAA', 'OSM_NLHAA', 'SATELLITE_NLHAA']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlhaa_community_update_time (
     nlhaa_community_data_updated_through: nlhaa_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlhaa_satellite_update_time (
+    nlhaa_satellite_data_updated_through: nlhaa_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -50,6 +57,16 @@ root partial datasource nlhaa_community_tree_info extends tree_partition (
 )
 complete where city = 'NLHAA' and nlhaa_source = 'COMMUNITY_NLHAA'
 file `../community_tree_info.py`
+where city = 'NLHAA';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlhaa_satellite_tree_info extends tree_partition (
+    data_source: nlhaa_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHAA' and nlhaa_source = 'SATELLITE_NLHAA'
+file `../satellite_tree_info.py`
 where city = 'NLHAA';
 
 
