@@ -7,7 +7,7 @@ property <*>.z11_327_788_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_327_788_inputs (
     data_updated_through: z11_327_788_inputs_through
 )
-file `../tile_probe.py`('z11_327_788|USMRN|');
+file `../tile_probe.py`('z11_327_788|USMRN,USNVT|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
@@ -18,8 +18,15 @@ root datasource marin_county_tree_source (
 grain (z11_327_788_usmrn_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmrn_tree_source_v{data_version}.parquet`;
 
+key z11_327_788_usnvt_row string;
+root datasource novato_tree_source (
+    tree_id: z11_327_788_usnvt_row,
+)
+grain (z11_327_788_usnvt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnvt_tree_source_v{data_version}.parquet`;
+
 root datasource z11_327_788_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_327_788|USMRN|');
+file `../tile_trees.py`('z11_327_788|USMRN,USNVT|');
 
 datasource z11_327_788 extends world_tile_trees (
     published_data_updated_through: z11_327_788_inputs_through,

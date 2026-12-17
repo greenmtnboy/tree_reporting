@@ -1,0 +1,62 @@
+# Herndon's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit herndon_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ushrn_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ushrn_tile_files (
+    data_updated_through: ushrn_tiles_published_through
+)
+file `../tile_probe.py`('USHRN:z11_583_782,z11_583_783');
+
+root datasource ushrn_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_583_782_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_583_783_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ushrn_z11_583_782_row string;
+root datasource z11_583_782 (
+    tree_id: ushrn_z11_583_782_row,
+)
+grain (ushrn_z11_583_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_583_782_v{data_version}.parquet`;
+
+key ushrn_z11_583_783_row string;
+root datasource z11_583_783 (
+    tree_id: ushrn_z11_583_783_row,
+)
+grain (ushrn_z11_583_783_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_583_783_v{data_version}.parquet`;
+
+partial datasource herndon_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ushrn_published_data_updated_through: ushrn_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USHRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushrn_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ushrn_tree_info_v{data_version}.parquet`
+where city = 'USHRN'
+freshness by ushrn_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

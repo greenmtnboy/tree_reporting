@@ -1,0 +1,54 @@
+# Barnesville's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit barnesville_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usbnv_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usbnv_tile_files (
+    data_updated_through: usbnv_tiles_published_through
+)
+file `../tile_probe.py`('USBNV:z11_583_781');
+
+root datasource usbnv_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_583_781_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usbnv_z11_583_781_row string;
+root datasource z11_583_781 (
+    tree_id: usbnv_z11_583_781_row,
+)
+grain (usbnv_z11_583_781_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_583_781_v{data_version}.parquet`;
+
+partial datasource barnesville_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbnv_published_data_updated_through: usbnv_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USBNV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbnv_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbnv_tree_info_v{data_version}.parquet`
+where city = 'USBNV'
+freshness by usbnv_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

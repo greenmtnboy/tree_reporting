@@ -7,16 +7,79 @@ property <*>.z11_585_782_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_585_782_inputs (
     data_updated_through: z11_585_782_inputs_through
 )
-file `../tile_probe.py`('z11_585_782|USFFX,USMGC,USPGC,USWAS|USWAS');
+file `../tile_probe.py`('z11_585_782|USCCF,USCCH,USCCT,USCCW,USCVL,USFFX,USGEC,USGPK,USKNS,USMAD,USMGC,USNCC,USPGC,USRKV,USSMS,USTKP,USWAS|USWAS');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_585_782_usccf_row string;
+root datasource chevy_chase_section_five_tree_source (
+    tree_id: z11_585_782_usccf_row,
+)
+grain (z11_585_782_usccf_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usccf_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_uscch_row string;
+root datasource chevy_chase_tree_source (
+    tree_id: z11_585_782_uscch_row,
+)
+grain (z11_585_782_uscch_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscch_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_uscct_row string;
+root datasource chevy_chase_section_three_tree_source (
+    tree_id: z11_585_782_uscct_row,
+)
+grain (z11_585_782_uscct_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscct_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_usccw_row string;
+root datasource chevy_chase_view_tree_source (
+    tree_id: z11_585_782_usccw_row,
+)
+grain (z11_585_782_usccw_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usccw_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_uscvl_row string;
+root datasource chevy_chase_village_tree_source (
+    tree_id: z11_585_782_uscvl_row,
+)
+grain (z11_585_782_uscvl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscvl_tree_source_v{data_version}.parquet`;
+
 key z11_585_782_usffx_row string;
 root datasource fairfax_county_tree_source (
     tree_id: z11_585_782_usffx_row,
 )
 grain (z11_585_782_usffx_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usffx_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_usgec_row string;
+root datasource glen_echo_tree_source (
+    tree_id: z11_585_782_usgec_row,
+)
+grain (z11_585_782_usgec_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgec_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_usgpk_row string;
+root datasource garrett_park_tree_source (
+    tree_id: z11_585_782_usgpk_row,
+)
+grain (z11_585_782_usgpk_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgpk_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_uskns_row string;
+root datasource kensington_md_tree_source (
+    tree_id: z11_585_782_uskns_row,
+)
+grain (z11_585_782_uskns_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uskns_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_usmad_row string;
+root datasource martins_additions_tree_source (
+    tree_id: z11_585_782_usmad_row,
+)
+grain (z11_585_782_usmad_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmad_tree_source_v{data_version}.parquet`;
 
 key z11_585_782_usmgc_row string;
 root datasource montgomery_county_tree_source (
@@ -25,12 +88,40 @@ root datasource montgomery_county_tree_source (
 grain (z11_585_782_usmgc_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmgc_tree_source_v{data_version}.parquet`;
 
+key z11_585_782_usncc_row string;
+root datasource north_chevy_chase_tree_source (
+    tree_id: z11_585_782_usncc_row,
+)
+grain (z11_585_782_usncc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usncc_tree_source_v{data_version}.parquet`;
+
 key z11_585_782_uspgc_row string;
 root datasource prince_georges_tree_source (
     tree_id: z11_585_782_uspgc_row,
 )
 grain (z11_585_782_uspgc_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_usrkv_row string;
+root datasource rockville_tree_source (
+    tree_id: z11_585_782_usrkv_row,
+)
+grain (z11_585_782_usrkv_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrkv_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_ussms_row string;
+root datasource somerset_md_tree_source (
+    tree_id: z11_585_782_ussms_row,
+)
+grain (z11_585_782_ussms_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussms_tree_source_v{data_version}.parquet`;
+
+key z11_585_782_ustkp_row string;
+root datasource takoma_park_tree_source (
+    tree_id: z11_585_782_ustkp_row,
+)
+grain (z11_585_782_ustkp_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustkp_tree_source_v{data_version}.parquet`;
 
 key z11_585_782_uswas_row string;
 root datasource washingtondc_tree_source (
@@ -40,7 +131,7 @@ grain (z11_585_782_uswas_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswas_tree_source_v{data_version}.parquet`;
 
 root datasource z11_585_782_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_585_782|USFFX,USMGC,USPGC,USWAS|USWAS');
+file `../tile_trees.py`('z11_585_782|USCCF,USCCH,USCCT,USCCW,USCVL,USFFX,USGEC,USGPK,USKNS,USMAD,USMGC,USNCC,USPGC,USRKV,USSMS,USTKP,USWAS|USWAS');
 
 datasource z11_585_782 extends world_tile_trees (
     published_data_updated_through: z11_585_782_inputs_through,

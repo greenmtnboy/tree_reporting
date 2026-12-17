@@ -7,7 +7,7 @@ property <*>.z11_329_792_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_329_792_inputs (
     data_updated_through: z11_329_792_inputs_through
 )
-file `../tile_probe.py`('z11_329_792|USFMT,USOAK,USSMT|');
+file `../tile_probe.py`('z11_329_792|USFMT,USFTC,USOAK,USSMT|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
@@ -17,6 +17,13 @@ root datasource fremont_tree_source (
 )
 grain (z11_329_792_usfmt_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfmt_tree_source_v{data_version}.parquet`;
+
+key z11_329_792_usftc_row string;
+root datasource foster_city_tree_source (
+    tree_id: z11_329_792_usftc_row,
+)
+grain (z11_329_792_usftc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usftc_tree_source_v{data_version}.parquet`;
 
 key z11_329_792_usoak_row string;
 root datasource oakland_tree_source (
@@ -33,7 +40,7 @@ grain (z11_329_792_ussmt_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmt_tree_source_v{data_version}.parquet`;
 
 root datasource z11_329_792_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_329_792|USFMT,USOAK,USSMT|');
+file `../tile_trees.py`('z11_329_792|USFMT,USFTC,USOAK,USSMT|');
 
 datasource z11_329_792 extends world_tile_trees (
     published_data_updated_through: z11_329_792_inputs_through,

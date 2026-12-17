@@ -1,0 +1,54 @@
+# Garrett Park's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit garrett_park_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usgpk_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usgpk_tile_files (
+    data_updated_through: usgpk_tiles_published_through
+)
+file `../tile_probe.py`('USGPK:z11_585_782');
+
+root datasource usgpk_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_782_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usgpk_z11_585_782_row string;
+root datasource z11_585_782 (
+    tree_id: usgpk_z11_585_782_row,
+)
+grain (usgpk_z11_585_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_782_v{data_version}.parquet`;
+
+partial datasource garrett_park_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usgpk_published_data_updated_through: usgpk_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USGPK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgpk_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usgpk_tree_info_v{data_version}.parquet`
+where city = 'USGPK'
+freshness by usgpk_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

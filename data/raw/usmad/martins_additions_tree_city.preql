@@ -1,0 +1,54 @@
+# Martin's Additions's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit martins_additions_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usmad_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usmad_tile_files (
+    data_updated_through: usmad_tiles_published_through
+)
+file `../tile_probe.py`('USMAD:z11_585_782');
+
+root datasource usmad_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_782_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usmad_z11_585_782_row string;
+root datasource z11_585_782 (
+    tree_id: usmad_z11_585_782_row,
+)
+grain (usmad_z11_585_782_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_585_782_v{data_version}.parquet`;
+
+partial datasource martins_additions_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usmad_published_data_updated_through: usmad_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USMAD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmad_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usmad_tree_info_v{data_version}.parquet`
+where city = 'USMAD'
+freshness by usmad_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

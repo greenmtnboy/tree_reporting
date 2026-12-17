@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# San Carlos has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usscr.json), carved out of San Mateo County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the San Francisco imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usscr_published_data_updated_through <- greatest(usscr_community_data_updated_through, usscr_osm_data_updated_through, usscr_satellite_data_updated_through);
+
+key usscr_source enum<string>['COMMUNITY_USSCR', 'OSM_USSCR', 'SATELLITE_USSCR']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usscr_source_label <- concat(usscr_source, '');
+merge usscr_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USSCR's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usscr_community_update_time (
+    usscr_community_data_updated_through: usscr_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usscr_satellite_update_time (
+    usscr_satellite_data_updated_through: usscr_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usscr_osm_update_time (
+    data_updated_through: usscr_osm_data_updated_through
+)
+file `../osm_probe.py`('USSCR');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USSCR and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under San Mateo County that stands in San Carlos arrives here as
+# USSCR (`territory_city` in shared/ingest.py).
+root partial datasource usscr_community_tree_info extends tree_partition (
+    data_source: usscr_source,
+    species: ?raw_species,
+)
+complete where city = 'USSCR' and usscr_source = 'COMMUNITY_USSCR'
+file `../community_tree_info.py`
+where city = 'USSCR';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as San Mateo County's that stands in San Carlos is re-homed the
+# same way.
+root partial datasource usscr_satellite_tree_info extends tree_partition (
+    data_source: usscr_source,
+    species: ?raw_species,
+)
+complete where city = 'USSCR' and usscr_source = 'SATELLITE_USSCR'
+file `../satellite_tree_info.py`
+where city = 'USSCR';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usscr_osm_tree_info extends tree_partition (
+    data_source: usscr_source,
+    species: ?raw_species,
+)
+complete where city = 'USSCR' and usscr_source = 'OSM_USSCR'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usscr_osm_staging.parquet`
+where (raw_latitude >= 37.4747 and raw_latitude < 37.5213 and raw_longitude >= -122.3026 and raw_longitude < -122.2381);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource san_carlos_tree_source extends published_tree_info (
+    data_source: usscr_source,
+    ?species,
+    published_data_updated_through: usscr_published_data_updated_through,
+)
+complete where city = 'USSCR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usscr_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usscr_tree_source_v{data_version}.parquet`
+freshness by usscr_published_data_updated_through
+assert @source_kept(tree_id, usscr_source, 'OSM_USSCR', 0.75);

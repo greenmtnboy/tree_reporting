@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Cottage City has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usctc.json), carved out of Prince George's County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usctc_published_data_updated_through <- greatest(usctc_community_data_updated_through, usctc_osm_data_updated_through, usctc_satellite_data_updated_through);
+
+key usctc_source enum<string>['COMMUNITY_USCTC', 'OSM_USCTC', 'SATELLITE_USCTC']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usctc_source_label <- concat(usctc_source, '');
+merge usctc_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USCTC's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usctc_community_update_time (
+    usctc_community_data_updated_through: usctc_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usctc_satellite_update_time (
+    usctc_satellite_data_updated_through: usctc_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usctc_osm_update_time (
+    data_updated_through: usctc_osm_data_updated_through
+)
+file `../osm_probe.py`('USCTC');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USCTC and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Prince George's County that stands in Cottage City arrives here as
+# USCTC (`territory_city` in shared/ingest.py).
+root partial datasource usctc_community_tree_info extends tree_partition (
+    data_source: usctc_source,
+    species: ?raw_species,
+)
+complete where city = 'USCTC' and usctc_source = 'COMMUNITY_USCTC'
+file `../community_tree_info.py`
+where city = 'USCTC';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Prince George's County's that stands in Cottage City is re-homed the
+# same way.
+root partial datasource usctc_satellite_tree_info extends tree_partition (
+    data_source: usctc_source,
+    species: ?raw_species,
+)
+complete where city = 'USCTC' and usctc_source = 'SATELLITE_USCTC'
+file `../satellite_tree_info.py`
+where city = 'USCTC';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usctc_osm_tree_info extends tree_partition (
+    data_source: usctc_source,
+    species: ?raw_species,
+)
+complete where city = 'USCTC' and usctc_source = 'OSM_USCTC'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usctc_osm_staging.parquet`
+where (raw_latitude >= 38.9306 and raw_latitude < 38.9449 and raw_longitude >= -76.9589 and raw_longitude < -76.9418);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource cottage_city_tree_source extends published_tree_info (
+    data_source: usctc_source,
+    ?species,
+    published_data_updated_through: usctc_published_data_updated_through,
+)
+complete where city = 'USCTC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usctc_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usctc_tree_source_v{data_version}.parquet`
+freshness by usctc_published_data_updated_through
+assert @source_kept(tree_id, usctc_source, 'OSM_USCTC', 0.75);

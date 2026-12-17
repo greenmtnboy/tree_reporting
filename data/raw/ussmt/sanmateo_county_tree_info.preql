@@ -81,7 +81,7 @@ root partial datasource ussmt_osm_tree_info extends tree_partition (
 )
 complete where city = 'USSMT' and ussmt_source = 'OSM_USSMT'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/ussmt_osm_staging.parquet`
-where (raw_latitude >= 37.0538 and raw_latitude < 37.7093 and raw_longitude >= -122.5882 and raw_longitude < -122.0814);
+where (raw_latitude >= 37.0538 and raw_latitude < 37.7082 and raw_longitude >= -122.5882 and raw_longitude < -122.1514);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

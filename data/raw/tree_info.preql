@@ -3773,6 +3773,13 @@ root partial datasource alexandria_tree_info extends app_city_trees (
 complete where city = 'USALX'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usalx_tree_info_v{data_version}.parquet`;
 
+root partial datasource annapolis_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USANP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usanp_tree_info_v{data_version}.parquet`;
+
 root partial datasource arlington_county_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -3786,6 +3793,13 @@ root partial datasource arlington_ma_tree_info extends app_city_trees (
 )
 complete where city = 'USARL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usarl_tree_info_v{data_version}.parquet`;
+
+root partial datasource atherton_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USATH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usath_tree_info_v{data_version}.parquet`;
 
 root partial datasource atlanta_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -3846,11 +3860,39 @@ root partial datasource brookline_tree_info extends app_city_trees (
 complete where city = 'USBKL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbkl_tree_info_v{data_version}.parquet`;
 
+root partial datasource brookeville_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBKV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbkv_tree_info_v{data_version}.parquet`;
+
+root partial datasource bladensburg_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usblb_tree_info_v{data_version}.parquet`;
+
+root partial datasource belmont_ca_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBLT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usblt_tree_info_v{data_version}.parquet`;
+
 root partial datasource bend_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USBND'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbnd_tree_info_v{data_version}.parquet`;
+
+root partial datasource barnesville_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBNV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbnv_tree_info_v{data_version}.parquet`;
 
 root partial datasource boise_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -3872,6 +3914,13 @@ root partial datasource boulder_tree_info extends app_city_trees (
 complete where city = 'USBOU'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbou_tree_info_v{data_version}.parquet`;
 
+root partial datasource bowie_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBOW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbow_tree_info_v{data_version}.parquet`;
+
 root partial datasource braintree_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -3885,6 +3934,20 @@ root partial datasource berkeley_tree_info extends app_city_trees (
 complete where city = 'USBRK'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbrk_tree_info_v{data_version}.parquet`;
 
+root partial datasource burlingame_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBRL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbrl_tree_info_v{data_version}.parquet`;
+
+root partial datasource brisbane_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBRS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbrs_tree_info_v{data_version}.parquet`;
+
 root partial datasource batonrouge_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -3897,12 +3960,33 @@ root partial datasource burlington_tree_info extends app_city_trees (
 complete where city = 'USBTV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbtv_tree_info_v{data_version}.parquet`;
 
+root partial datasource belvedere_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBVD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbvd_tree_info_v{data_version}.parquet`;
+
 root partial datasource beaverton_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
 )
 complete where city = 'USBVN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbvn_tree_info_v{data_version}.parquet`;
+
+root partial datasource brentwood_md_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBWD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbwd_tree_info_v{data_version}.parquet`;
+
+root partial datasource berwyn_heights_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USBWH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbwh_tree_info_v{data_version}.parquet`;
 
 root partial datasource bozeman_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -3925,6 +4009,34 @@ root partial datasource canton_tree_info extends app_city_trees (
 complete where city = 'USCAN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscan_tree_info_v{data_version}.parquet`;
 
+root partial datasource chevy_chase_section_five_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCCF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usccf_tree_info_v{data_version}.parquet`;
+
+root partial datasource chevy_chase_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCCH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscch_tree_info_v{data_version}.parquet`;
+
+root partial datasource chevy_chase_section_three_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCCT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscct_tree_info_v{data_version}.parquet`;
+
+root partial datasource chevy_chase_view_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCCW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usccw_tree_info_v{data_version}.parquet`;
+
 root partial datasource chelsea_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -3939,6 +4051,13 @@ root partial datasource chapel_hill_tree_info extends app_city_trees (
 complete where city = 'USCHH'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uschh_tree_info_v{data_version}.parquet`;
 
+root partial datasource capitol_heights_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCHT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscht_tree_info_v{data_version}.parquet`;
+
 root partial datasource chula_vista_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -3946,11 +4065,46 @@ root partial datasource chula_vista_tree_info extends app_city_trees (
 complete where city = 'USCHV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uschv_tree_info_v{data_version}.parquet`;
 
+root partial datasource cheverly_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCHY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uschy_tree_info_v{data_version}.parquet`;
+
+root partial datasource clifton_va_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCLF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usclf_tree_info_v{data_version}.parquet`;
+
+root partial datasource colma_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCLM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usclm_tree_info_v{data_version}.parquet`;
+
 root partial datasource charlotte_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USCLT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usclt_tree_info_v{data_version}.parquet`;
+
+root partial datasource corte_madera_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCMD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscmd_tree_info_v{data_version}.parquet`;
+
+root partial datasource colmar_manor_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCMR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscmr_tree_info_v{data_version}.parquet`;
 
 root partial datasource columbus_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -3958,11 +4112,32 @@ root partial datasource columbus_tree_info extends app_city_trees (
 complete where city = 'USCOL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscol_tree_info_v{data_version}.parquet`;
 
+root partial datasource college_park_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCPK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscpk_tree_info_v{data_version}.parquet`;
+
 root partial datasource coralsprings_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USCRS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscrs_tree_info_v{data_version}.parquet`;
+
+root partial datasource cottage_city_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCTC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usctc_tree_info_v{data_version}.parquet`;
+
+root partial datasource chevy_chase_village_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USCVL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscvl_tree_info_v{data_version}.parquet`;
 
 root partial datasource danvers_tree_info extends app_city_trees (
     species: ?species,
@@ -3984,6 +4159,20 @@ root partial datasource denver_tree_info extends app_city_trees (
 complete where city = 'USDEN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usden_tree_info_v{data_version}.parquet`;
 
+root partial datasource district_heights_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USDHT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdht_tree_info_v{data_version}.parquet`;
+
+root partial datasource daly_city_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USDLY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdly_tree_info_v{data_version}.parquet`;
+
 root partial datasource durham_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -3996,12 +4185,33 @@ root partial datasource davenport_tree_info extends app_city_trees (
 complete where city = 'USDVN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdvn_tree_info_v{data_version}.parquet`;
 
+root partial datasource edmonston_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USEDM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usedm_tree_info_v{data_version}.parquet`;
+
+root partial datasource eagle_harbor_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USEHB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usehb_tree_info_v{data_version}.parquet`;
+
 root partial datasource east_lansing_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
 )
 complete where city = 'USELN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/useln_tree_info_v{data_version}.parquet`;
+
+root partial datasource east_palo_alto_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USEPA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usepa_tree_info_v{data_version}.parquet`;
 
 root partial datasource escondido_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4042,11 +4252,32 @@ root partial datasource fairfax_county_tree_info extends app_city_trees (
 complete where city = 'USFFX'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usffx_tree_info_v{data_version}.parquet`;
 
+root partial datasource forest_heights_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USFHT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfht_tree_info_v{data_version}.parquet`;
+
+root partial datasource fairmount_heights_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USFMH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfmh_tree_info_v{data_version}.parquet`;
+
 root partial datasource fremont_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USFMT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfmt_tree_info_v{data_version}.parquet`;
+
+root partial datasource fairfax_ca_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USFRX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfrx_tree_info_v{data_version}.parquet`;
 
 root partial datasource siouxfalls_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4054,12 +4285,33 @@ root partial datasource siouxfalls_tree_info extends app_city_trees (
 complete where city = 'USFSD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfsd_tree_info_v{data_version}.parquet`;
 
+root partial datasource foster_city_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USFTC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usftc_tree_info_v{data_version}.parquet`;
+
 root partial datasource fairfax_city_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
 )
 complete where city = 'USFXC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usfxc_tree_info_v{data_version}.parquet`;
+
+root partial datasource greenbelt_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USGBT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgbt_tree_info_v{data_version}.parquet`;
+
+root partial datasource glen_echo_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USGEC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgec_tree_info_v{data_version}.parquet`;
 
 root partial datasource spokane_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4073,6 +4325,34 @@ root partial datasource grandjunction_tree_info extends app_city_trees (
 complete where city = 'USGJT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgjt_tree_info_v{data_version}.parquet`;
 
+root partial datasource glenarden_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USGLD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgld_tree_info_v{data_version}.parquet`;
+
+root partial datasource garrett_park_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USGPK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgpk_tree_info_v{data_version}.parquet`;
+
+root partial datasource gaithersburg_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USGTB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgtb_tree_info_v{data_version}.parquet`;
+
+root partial datasource highland_beach_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USHBH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushbh_tree_info_v{data_version}.parquet`;
+
 root partial datasource hingham_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -4080,11 +4360,32 @@ root partial datasource hingham_tree_info extends app_city_trees (
 complete where city = 'USHIN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushin_tree_info_v{data_version}.parquet`;
 
+root partial datasource hillsborough_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USHLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushlb_tree_info_v{data_version}.parquet`;
+
+root partial datasource half_moon_bay_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USHMB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushmb_tree_info_v{data_version}.parquet`;
+
 root partial datasource houston_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USHOU'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushou_tree_info_v{data_version}.parquet`;
+
+root partial datasource herndon_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USHRN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushrn_tree_info_v{data_version}.parquet`;
 
 root partial datasource hull_tree_info extends app_city_trees (
     species: ?species,
@@ -4099,6 +4400,20 @@ root partial datasource howard_county_tree_info extends app_city_trees (
 )
 complete where city = 'USHWC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushwc_tree_info_v{data_version}.parquet`;
+
+root partial datasource hyattsville_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USHYT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushyt_tree_info_v{data_version}.parquet`;
+
+root partial datasource kensington_md_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USKNS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uskns_tree_info_v{data_version}.parquet`;
 
 root partial datasource lansing_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4118,11 +4433,25 @@ root partial datasource losangeles_tree_info extends app_city_trees (
 complete where city = 'USLAX'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslax_tree_info_v{data_version}.parquet`;
 
+root partial datasource larkspur_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USLKS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslks_tree_info_v{data_version}.parquet`;
+
 root partial datasource louisville_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USLOU'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslou_tree_info_v{data_version}.parquet`;
+
+root partial datasource laurel_md_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USLRL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslrl_tree_info_v{data_version}.parquet`;
 
 root partial datasource louisville_co_tree_info extends app_city_trees (
     species: ?species,
@@ -4130,6 +4459,13 @@ root partial datasource louisville_co_tree_info extends app_city_trees (
 )
 complete where city = 'USLSV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslsv_tree_info_v{data_version}.parquet`;
+
+root partial datasource landover_hills_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USLVH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslvh_tree_info_v{data_version}.parquet`;
 
 root partial datasource loveland_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4150,6 +4486,20 @@ root partial datasource lynn_tree_info extends app_city_trees (
 )
 complete where city = 'USLYN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslyn_tree_info_v{data_version}.parquet`;
+
+root partial datasource laytonsville_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USLYT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslyt_tree_info_v{data_version}.parquet`;
+
+root partial datasource martins_additions_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USMAD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmad_tree_info_v{data_version}.parquet`;
 
 root partial datasource marblehead_tree_info extends app_city_trees (
     species: ?species,
@@ -4185,12 +4535,26 @@ root partial datasource milton_tree_info extends app_city_trees (
 complete where city = 'USMIL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmil_tree_info_v{data_version}.parquet`;
 
+root partial datasource millbrae_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USMLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmlb_tree_info_v{data_version}.parquet`;
+
 root partial datasource malden_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
 )
 complete where city = 'USMLD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmld_tree_info_v{data_version}.parquet`;
+
+root partial datasource menlo_park_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USMNP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmnp_tree_info_v{data_version}.parquet`;
 
 root partial datasource marin_county_tree_info extends app_city_trees (
     species: ?species,
@@ -4206,6 +4570,13 @@ root partial datasource melrose_tree_info extends app_city_trees (
 complete where city = 'USMRS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmrs_tree_info_v{data_version}.parquet`;
 
+root partial datasource morningside_md_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USMSD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmsd_tree_info_v{data_version}.parquet`;
+
 root partial datasource madison_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -4218,11 +4589,25 @@ root partial datasource missoula_tree_info extends app_city_trees (
 complete where city = 'USMSO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmso_tree_info_v{data_version}.parquet`;
 
+root partial datasource mount_rainier_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USMTR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmtr_tree_info_v{data_version}.parquet`;
+
 root partial datasource mountainview_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USMTV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmtv_tree_info_v{data_version}.parquet`;
+
+root partial datasource mill_valley_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USMVL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmvl_tree_info_v{data_version}.parquet`;
 
 root partial datasource nahant_tree_info extends app_city_trees (
     species: ?species,
@@ -4236,6 +4621,27 @@ root partial datasource naples_tree_info extends app_city_trees (
 )
 complete where city = 'USNAP'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnap_tree_info_v{data_version}.parquet`;
+
+root partial datasource north_brentwood_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USNBW'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnbw_tree_info_v{data_version}.parquet`;
+
+root partial datasource north_chevy_chase_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USNCC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usncc_tree_info_v{data_version}.parquet`;
+
+root partial datasource new_carrollton_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USNCR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usncr_tree_info_v{data_version}.parquet`;
 
 root partial datasource needham_tree_info extends app_city_trees (
     species: ?species,
@@ -4255,6 +4661,13 @@ root partial datasource naperville_tree_info extends app_city_trees (
 )
 complete where city = 'USNPV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnpv_tree_info_v{data_version}.parquet`;
+
+root partial datasource novato_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USNVT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnvt_tree_info_v{data_version}.parquet`;
 
 root partial datasource newton_tree_info extends app_city_trees (
     species: ?species,
@@ -4306,6 +4719,13 @@ root partial datasource pasadena_tree_info extends app_city_trees (
 complete where city = 'USPAS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspas_tree_info_v{data_version}.parquet`;
 
+root partial datasource pacifica_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USPCF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspcf_tree_info_v{data_version}.parquet`;
+
 root partial datasource peabody_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -4351,6 +4771,13 @@ root partial datasource plano_tree_info extends app_city_trees (
 complete where city = 'USPLN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspln_tree_info_v{data_version}.parquet`;
 
+root partial datasource poolesville_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USPLV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usplv_tree_info_v{data_version}.parquet`;
+
 root partial datasource portland_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -4362,6 +4789,13 @@ root partial datasource portstlucie_tree_info extends app_city_trees (
 )
 complete where city = 'USPSL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspsl_tree_info_v{data_version}.parquet`;
+
+root partial datasource portola_valley_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USPTV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usptv_tree_info_v{data_version}.parquet`;
 
 root partial datasource providence_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4407,11 +4841,39 @@ root partial datasource richmond_tree_info extends app_city_trees (
 complete where city = 'USRIC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usric_tree_info_v{data_version}.parquet`;
 
+root partial datasource rockville_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USRKV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrkv_tree_info_v{data_version}.parquet`;
+
 root partial datasource rochester_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USROC'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usroc_tree_info_v{data_version}.parquet`;
+
+root partial datasource ross_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USROS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usros_tree_info_v{data_version}.parquet`;
+
+root partial datasource riverdale_park_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USRVP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrvp_tree_info_v{data_version}.parquet`;
+
+root partial datasource redwood_city_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USRWC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrwc_tree_info_v{data_version}.parquet`;
 
 root partial datasource sacramento_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4438,6 +4900,20 @@ root partial datasource saugus_tree_info extends app_city_trees (
 )
 complete where city = 'USSAU'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussau_tree_info_v{data_version}.parquet`;
+
+root partial datasource san_bruno_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSBR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussbr_tree_info_v{data_version}.parquet`;
+
+root partial datasource san_carlos_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSCR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usscr_tree_info_v{data_version}.parquet`;
 
 root partial datasource seattle_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4469,6 +4945,13 @@ root partial datasource stlouispark_tree_info extends app_city_trees (
 complete where city = 'USSLP'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usslp_tree_info_v{data_version}.parquet`;
 
+root partial datasource sausalito_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSLT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usslt_tree_info_v{data_version}.parquet`;
+
 root partial datasource santa_monica_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -4482,12 +4965,26 @@ root partial datasource sanmateo_tree_info extends app_city_trees (
 complete where city = 'USSMQ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmq_tree_info_v{data_version}.parquet`;
 
+root partial datasource somerset_md_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSMS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussms_tree_info_v{data_version}.parquet`;
+
 root partial datasource sanmateo_county_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
 )
 complete where city = 'USSMT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmt_tree_info_v{data_version}.parquet`;
+
+root partial datasource san_anselmo_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSNA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussna_tree_info_v{data_version}.parquet`;
 
 root partial datasource somerville_tree_info extends app_city_trees (
     species: ?species,
@@ -4502,11 +4999,32 @@ root partial datasource springfield_tree_info extends app_city_trees (
 complete where city = 'USSPF'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspf_tree_info_v{data_version}.parquet`;
 
+root partial datasource seat_pleasant_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSPL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspl_tree_info_v{data_version}.parquet`;
+
+root partial datasource san_rafael_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSRF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussrf_tree_info_v{data_version}.parquet`;
+
 root partial datasource sarasota_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USSRQ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussrq_tree_info_v{data_version}.parquet`;
+
+root partial datasource south_san_francisco_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USSSF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usssf_tree_info_v{data_version}.parquet`;
 
 root partial datasource stoughton_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4533,11 +5051,46 @@ root partial datasource tempe_tree_info extends app_city_trees (
 complete where city = 'USTEM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustem_tree_info_v{data_version}.parquet`;
 
+root partial datasource tiburon_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USTIB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustib_tree_info_v{data_version}.parquet`;
+
+root partial datasource takoma_park_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USTKP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustkp_tree_info_v{data_version}.parquet`;
+
+root partial datasource upper_marlboro_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USUMB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usumb_tree_info_v{data_version}.parquet`;
+
+root partial datasource university_park_md_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USUPK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usupk_tree_info_v{data_version}.parquet`;
+
 root partial datasource ventura_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'USVEN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usven_tree_info_v{data_version}.parquet`;
+
+root partial datasource vienna_va_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USVNA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usvna_tree_info_v{data_version}.parquet`;
 
 root partial datasource washingtondc_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -4553,6 +5106,13 @@ root partial datasource watertown_tree_info extends app_city_trees (
 complete where city = 'USWAT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswat_tree_info_v{data_version}.parquet`;
 
+root partial datasource woodside_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USWDS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswds_tree_info_v{data_version}.parquet`;
+
 root partial datasource wellesley_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
@@ -4566,6 +5126,13 @@ root partial datasource weymouth_tree_info extends app_city_trees (
 )
 complete where city = 'USWEY'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswey_tree_info_v{data_version}.parquet`;
+
+root partial datasource washington_grove_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'USWGV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswgv_tree_info_v{data_version}.parquet`;
 
 root partial datasource west_hollywood_tree_info extends app_city_trees (
     height_m: ?height_m,

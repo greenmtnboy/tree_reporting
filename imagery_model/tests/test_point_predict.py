@@ -578,8 +578,9 @@ def test_a_point_inside_a_members_polygon_is_the_familys_whatever_rectangle_hold
     from tree_predictions.point_predict import family_ground
 
     envelopes, territory = city_boxes()
-    # Foster City: San Mateo County's polygon, the City of San Mateo's rectangle.
-    foster_city = (37.5585, -122.2711 - 0.005)
-    assert owning_city(*foster_city, envelopes, territory) == "USSMQ"
-    assert family_ground({"USSFO", "USSMT"}, envelopes, territory)(*foster_city)
-    assert not family_ground({"USSFO"}, envelopes, territory)(*foster_city)
+    # Highlands-Baywood Park, unincorporated: San Mateo County's polygon, the
+    # City of San Mateo's rectangle.
+    highlands = (37.5200, -122.3450)
+    assert owning_city(*highlands, envelopes, territory) == "USSMQ"
+    assert family_ground({"USSFO", "USSMT"}, envelopes, territory)(*highlands)
+    assert not family_ground({"USSFO"}, envelopes, territory)(*highlands)

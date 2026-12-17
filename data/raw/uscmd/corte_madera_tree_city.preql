@@ -1,0 +1,62 @@
+# Corte Madera's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit corte_madera_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uscmd_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uscmd_tile_files (
+    data_updated_through: uscmd_tiles_published_through
+)
+file `../tile_probe.py`('USCMD:z11_326_790,z11_327_790');
+
+root datasource uscmd_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_790_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_790_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uscmd_z11_326_790_row string;
+root datasource z11_326_790 (
+    tree_id: uscmd_z11_326_790_row,
+)
+grain (uscmd_z11_326_790_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_326_790_v{data_version}.parquet`;
+
+key uscmd_z11_327_790_row string;
+root datasource z11_327_790 (
+    tree_id: uscmd_z11_327_790_row,
+)
+grain (uscmd_z11_327_790_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_327_790_v{data_version}.parquet`;
+
+partial datasource corte_madera_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uscmd_published_data_updated_through: uscmd_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USCMD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscmd_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscmd_tree_info_v{data_version}.parquet`
+where city = 'USCMD'
+freshness by uscmd_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

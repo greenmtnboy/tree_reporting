@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Laytonsville has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/uslyt.json), carved out of Montgomery County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto uslyt_published_data_updated_through <- greatest(uslyt_community_data_updated_through, uslyt_osm_data_updated_through, uslyt_satellite_data_updated_through);
+
+key uslyt_source enum<string>['COMMUNITY_USLYT', 'OSM_USLYT', 'SATELLITE_USLYT']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto uslyt_source_label <- concat(uslyt_source, '');
+merge uslyt_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USLYT's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource uslyt_community_update_time (
+    uslyt_community_data_updated_through: uslyt_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource uslyt_satellite_update_time (
+    uslyt_satellite_data_updated_through: uslyt_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource uslyt_osm_update_time (
+    data_updated_through: uslyt_osm_data_updated_through
+)
+file `../osm_probe.py`('USLYT');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USLYT and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Montgomery County that stands in Laytonsville arrives here as
+# USLYT (`territory_city` in shared/ingest.py).
+root partial datasource uslyt_community_tree_info extends tree_partition (
+    data_source: uslyt_source,
+    species: ?raw_species,
+)
+complete where city = 'USLYT' and uslyt_source = 'COMMUNITY_USLYT'
+file `../community_tree_info.py`
+where city = 'USLYT';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Montgomery County's that stands in Laytonsville is re-homed the
+# same way.
+root partial datasource uslyt_satellite_tree_info extends tree_partition (
+    data_source: uslyt_source,
+    species: ?raw_species,
+)
+complete where city = 'USLYT' and uslyt_source = 'SATELLITE_USLYT'
+file `../satellite_tree_info.py`
+where city = 'USLYT';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource uslyt_osm_tree_info extends tree_partition (
+    data_source: uslyt_source,
+    species: ?raw_species,
+)
+complete where city = 'USLYT' and uslyt_source = 'OSM_USLYT'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uslyt_osm_staging.parquet`
+where (raw_latitude >= 39.1996 and raw_latitude < 39.2181 and raw_longitude >= -77.153 and raw_longitude < -77.1243);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource laytonsville_tree_source extends published_tree_info (
+    data_source: uslyt_source,
+    ?species,
+    published_data_updated_through: uslyt_published_data_updated_through,
+)
+complete where city = 'USLYT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslyt_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslyt_tree_source_v{data_version}.parquet`
+freshness by uslyt_published_data_updated_through
+assert @source_kept(tree_id, uslyt_source, 'OSM_USLYT', 0.75);

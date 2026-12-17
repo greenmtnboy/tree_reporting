@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Highland Beach has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/ushbh.json), carved out of Anne Arundel County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Baltimore imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto ushbh_published_data_updated_through <- greatest(ushbh_community_data_updated_through, ushbh_osm_data_updated_through, ushbh_satellite_data_updated_through);
+
+key ushbh_source enum<string>['COMMUNITY_USHBH', 'OSM_USHBH', 'SATELLITE_USHBH']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto ushbh_source_label <- concat(ushbh_source, '');
+merge ushbh_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USHBH's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource ushbh_community_update_time (
+    ushbh_community_data_updated_through: ushbh_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource ushbh_satellite_update_time (
+    ushbh_satellite_data_updated_through: ushbh_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource ushbh_osm_update_time (
+    data_updated_through: ushbh_osm_data_updated_through
+)
+file `../osm_probe.py`('USHBH');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USHBH and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Anne Arundel County that stands in Highland Beach arrives here as
+# USHBH (`territory_city` in shared/ingest.py).
+root partial datasource ushbh_community_tree_info extends tree_partition (
+    data_source: ushbh_source,
+    species: ?raw_species,
+)
+complete where city = 'USHBH' and ushbh_source = 'COMMUNITY_USHBH'
+file `../community_tree_info.py`
+where city = 'USHBH';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Anne Arundel County's that stands in Highland Beach is re-homed the
+# same way.
+root partial datasource ushbh_satellite_tree_info extends tree_partition (
+    data_source: ushbh_source,
+    species: ?raw_species,
+)
+complete where city = 'USHBH' and ushbh_source = 'SATELLITE_USHBH'
+file `../satellite_tree_info.py`
+where city = 'USHBH';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource ushbh_osm_tree_info extends tree_partition (
+    data_source: ushbh_source,
+    species: ?raw_species,
+)
+complete where city = 'USHBH' and ushbh_source = 'OSM_USHBH'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/ushbh_osm_staging.parquet`
+where (raw_latitude >= 38.9287 and raw_latitude < 38.9347 and raw_longitude >= -76.4697 and raw_longitude < -76.4627);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource highland_beach_tree_source extends published_tree_info (
+    data_source: ushbh_source,
+    ?species,
+    published_data_updated_through: ushbh_published_data_updated_through,
+)
+complete where city = 'USHBH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushbh_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ushbh_tree_source_v{data_version}.parquet`
+freshness by ushbh_published_data_updated_through
+assert @source_kept(tree_id, ushbh_source, 'OSM_USHBH', 0.75);

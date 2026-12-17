@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Chevy Chase Village has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/uscvl.json), carved out of Montgomery County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto uscvl_published_data_updated_through <- greatest(uscvl_community_data_updated_through, uscvl_osm_data_updated_through, uscvl_satellite_data_updated_through);
+
+key uscvl_source enum<string>['COMMUNITY_USCVL', 'OSM_USCVL', 'SATELLITE_USCVL']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto uscvl_source_label <- concat(uscvl_source, '');
+merge uscvl_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USCVL's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource uscvl_community_update_time (
+    uscvl_community_data_updated_through: uscvl_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource uscvl_satellite_update_time (
+    uscvl_satellite_data_updated_through: uscvl_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource uscvl_osm_update_time (
+    data_updated_through: uscvl_osm_data_updated_through
+)
+file `../osm_probe.py`('USCVL');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USCVL and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Montgomery County that stands in Chevy Chase Village arrives here as
+# USCVL (`territory_city` in shared/ingest.py).
+root partial datasource uscvl_community_tree_info extends tree_partition (
+    data_source: uscvl_source,
+    species: ?raw_species,
+)
+complete where city = 'USCVL' and uscvl_source = 'COMMUNITY_USCVL'
+file `../community_tree_info.py`
+where city = 'USCVL';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Montgomery County's that stands in Chevy Chase Village is re-homed the
+# same way.
+root partial datasource uscvl_satellite_tree_info extends tree_partition (
+    data_source: uscvl_source,
+    species: ?raw_species,
+)
+complete where city = 'USCVL' and uscvl_source = 'SATELLITE_USCVL'
+file `../satellite_tree_info.py`
+where city = 'USCVL';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource uscvl_osm_tree_info extends tree_partition (
+    data_source: uscvl_source,
+    species: ?raw_species,
+)
+complete where city = 'USCVL' and uscvl_source = 'OSM_USCVL'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uscvl_osm_staging.parquet`
+where (raw_latitude >= 38.9625 and raw_latitude < 38.9767 and raw_longitude >= -77.0889 and raw_longitude < -77.0692);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource chevy_chase_village_tree_source extends published_tree_info (
+    data_source: uscvl_source,
+    ?species,
+    published_data_updated_through: uscvl_published_data_updated_through,
+)
+complete where city = 'USCVL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscvl_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscvl_tree_source_v{data_version}.parquet`
+freshness by uscvl_published_data_updated_through
+assert @source_kept(tree_id, uscvl_source, 'OSM_USCVL', 0.75);

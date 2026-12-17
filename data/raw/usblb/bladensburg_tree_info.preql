@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Bladensburg has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usblb.json), carved out of Prince George's County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usblb_published_data_updated_through <- greatest(usblb_community_data_updated_through, usblb_osm_data_updated_through, usblb_satellite_data_updated_through);
+
+key usblb_source enum<string>['COMMUNITY_USBLB', 'OSM_USBLB', 'SATELLITE_USBLB']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usblb_source_label <- concat(usblb_source, '');
+merge usblb_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USBLB's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usblb_community_update_time (
+    usblb_community_data_updated_through: usblb_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usblb_satellite_update_time (
+    usblb_satellite_data_updated_through: usblb_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usblb_osm_update_time (
+    data_updated_through: usblb_osm_data_updated_through
+)
+file `../osm_probe.py`('USBLB');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USBLB and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Prince George's County that stands in Bladensburg arrives here as
+# USBLB (`territory_city` in shared/ingest.py).
+root partial datasource usblb_community_tree_info extends tree_partition (
+    data_source: usblb_source,
+    species: ?raw_species,
+)
+complete where city = 'USBLB' and usblb_source = 'COMMUNITY_USBLB'
+file `../community_tree_info.py`
+where city = 'USBLB';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Prince George's County's that stands in Bladensburg is re-homed the
+# same way.
+root partial datasource usblb_satellite_tree_info extends tree_partition (
+    data_source: usblb_source,
+    species: ?raw_species,
+)
+complete where city = 'USBLB' and usblb_source = 'SATELLITE_USBLB'
+file `../satellite_tree_info.py`
+where city = 'USBLB';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usblb_osm_tree_info extends tree_partition (
+    data_source: usblb_source,
+    species: ?raw_species,
+)
+complete where city = 'USBLB' and usblb_source = 'OSM_USBLB'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usblb_osm_staging.parquet`
+where (raw_latitude >= 38.9295 and raw_latitude < 38.9535 and raw_longitude >= -76.944 and raw_longitude < -76.9098);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource bladensburg_tree_source extends published_tree_info (
+    data_source: usblb_source,
+    ?species,
+    published_data_updated_through: usblb_published_data_updated_through,
+)
+complete where city = 'USBLB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usblb_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usblb_tree_source_v{data_version}.parquet`
+freshness by usblb_published_data_updated_through
+assert @source_kept(tree_id, usblb_source, 'OSM_USBLB', 0.75);

@@ -7,10 +7,24 @@ property <*>.z11_329_794_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_329_794_inputs (
     data_updated_through: z11_329_794_inputs_through
 )
-file `../tile_probe.py`('z11_329_794|USMTV,USSJC,USSMT|');
+file `../tile_probe.py`('z11_329_794|USATH,USMNP,USMTV,USSJC,USSMT|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_329_794_usath_row string;
+root datasource atherton_tree_source (
+    tree_id: z11_329_794_usath_row,
+)
+grain (z11_329_794_usath_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usath_tree_source_v{data_version}.parquet`;
+
+key z11_329_794_usmnp_row string;
+root datasource menlo_park_tree_source (
+    tree_id: z11_329_794_usmnp_row,
+)
+grain (z11_329_794_usmnp_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmnp_tree_source_v{data_version}.parquet`;
+
 key z11_329_794_usmtv_row string;
 root datasource mountainview_tree_source (
     tree_id: z11_329_794_usmtv_row,
@@ -33,7 +47,7 @@ grain (z11_329_794_ussmt_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmt_tree_source_v{data_version}.parquet`;
 
 root datasource z11_329_794_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_329_794|USMTV,USSJC,USSMT|');
+file `../tile_trees.py`('z11_329_794|USATH,USMNP,USMTV,USSJC,USSMT|');
 
 datasource z11_329_794 extends world_tile_trees (
     published_data_updated_through: z11_329_794_inputs_through,

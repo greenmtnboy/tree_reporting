@@ -1,0 +1,64 @@
+# Chevy Chase Section Three's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USCCT"
+name = "Chevy Chase Section Three"
+slug = "chevy_chase_section_three"
+center = [-77.07409, 38.9794]
+ecoregion = 339
+ecoregion_name = "Northeast US Coastal forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "nearctic"
+bounds = [38.9766, 38.982, -77.0773, -77.0708]
+territory_note = """
+Chevy Chase Section Three's own line (boundaries/uscct.json), the Census incorporated place,
+carved out of Montgomery County (USMGC), which published its ground until
+2026-12: 2,987 rows then, 2,987 of them the Washington, DC imagery run's
+predictions.
+"""
+territory = [[38.9766, 38.982, -77.0773, -77.0708]]
+municipal_sources = []
+dedup_note = """
+Not calibrated: the default.  There is no inventory to measure OSM against,
+and the only bulk source beside it is the imagery run, which the merge
+absorbs into any other source's tree.
+"""
+dedup_cell_metres = 10
+data_freshness = "none"
+satellite = true
+predicted = true
+
+[[tree_sources]]
+label = "Community submissions, OpenStreetMap and the Washington, DC aerial-imagery run (no municipal inventory)"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier. Measure before moving it:
+`portal_cadence.py --record --city USCCT`.
+"""
+
+[jobs.osm]
+schedule = "0 5 7 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 5 4 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 13:00
+union (tests/test_cloud_jobs.py).
+"""
