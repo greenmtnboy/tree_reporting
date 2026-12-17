@@ -57,7 +57,11 @@ genus `Cedrus`.
 **DBH is `dbh_exact`, whole inches** (1..48 with a tail to 120 on the
 cottonwoods and silver maples; the `dbh` class column agrees).  A zero
 (132 rows) is no measurement and publishes as null.  The layer's
-`tree_height` (feet) has no column in the schema; it records no crown spread.
+**`tree_height` is total height in whole feet**, converted to metres and
+published as `height_m`; 0 is unmeasured and nulled.  21,678 of the 28,741 published
+trees carry one (median 15 ft, 4.6 m; 2026-12-16); 7 ft, on about 5,000
+young plantings of 1 in DBH, is the commonest value.  The seven slips past
+60 m (222-6,000 ft) are nulled by the schema.  It records no crown spread.
 
 **No planting date.**  `date_added_calc` is when the record was created in
 TreePlotter (2019 onwards), not when the tree was planted.
@@ -84,7 +88,7 @@ LAYER = FeatureLayer(
     "Treeplotter_Inventory/FeatureServer/2",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,GlobalID,archived,status,species_common,species_genus,dbh_exact"
+OUT_FIELDS = "OBJECTID,GlobalID,archived,status,species_common,species_genus,dbh_exact,tree_height"
 ID_PREFIX = "moorhead"
 
 TREE_STATUSES = frozenset({"alive", "dead", ""})
@@ -107,6 +111,7 @@ NO_NAME = frozenset({"", "n/a"})
 
 # Refuse to publish when more than this share of named rows resolve to nothing.
 MAX_UNRESOLVED_SHARE = 0.01
+FEET_TO_METRES = 0.3048
 
 # `species_common` (lower-cased) -> (taxon, cultivar).  The inventory's cultivar
 # trade names, which the shared English table does not read (it lifts only a
@@ -415,6 +420,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -428,6 +434,8 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(float(raw_dbh) if raw_dbh else None)
+        feet = attrs.get("tree_height")
+        heights.append(round(feet * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
 
     n = len(tree_id)
     return pa.table({
@@ -439,6 +447,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

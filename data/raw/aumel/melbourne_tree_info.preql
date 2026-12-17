@@ -101,6 +101,7 @@ file `./melbourne_tree_info.py`;
 # (the template binds it; the column is emitted null).
 root partial datasource port_phillip_raw_tree_info extends tree_partition (
     data_source: aumel_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'AUMEL' and aumel_source = 'PORT_PHILLIP'
 file `./port_phillip_tree_info.py`;
@@ -113,6 +114,7 @@ file `./yarra_tree_info.py`;
 
 root partial datasource glen_eira_raw_tree_info extends tree_partition (
     data_source: aumel_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'AUMEL' and aumel_source = 'GLEN_EIRA'
 file `./glen_eira_tree_info.py`;

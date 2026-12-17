@@ -411,6 +411,7 @@ partial datasource ottawa_tree_info (
     ?submission_photo_url,
     ?cultivar,
     ?crown_width_m,
+    ?height_m,
     ?significance,
     ?significance_source,
     cluster_id,

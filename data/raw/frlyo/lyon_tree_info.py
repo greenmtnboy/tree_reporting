@@ -48,8 +48,11 @@ and is converted to a diameter in inches.  8,102 rows record 0, most of them
 pits and stumps; on a tree it means unmeasured and publishes as null.
 `diametrecouronne_m` is the crown spread in whole metres (`rayoncouronne_m`
 is exactly half of it on every row) and becomes `crown_width_m`, 0 as null.
-`hauteurtotale_m` is a recorded height; the canonical schema has no column
-for one, so it is not read.
+**`hauteurtotale_m` is total height in whole metres**, on every tree
+(106,155 on 2026-12-16, no zeros; median 7, 99th percentile 27, tallest a
+41 m plane), published as `height_m`.  A quarter read 6 m, nearly
+all young plantings at the 20-25 cm nursery girth with a 2 m crown: the
+planting's size, which is kept as the height it records.
 
 **`dateplantation` is a date, but many are a year written as a holiday.**
 Of 96,160 dated rows, 12,891 fall on 1 January, 9,412 on 14 July and 4,151 on
@@ -90,7 +93,8 @@ LAYER = WfsLayer(
 
 PROPERTIES = [
     "identifiant", "codegenre", "genre", "espece", "variete", "architecture",
-    "circonference_cm", "diametrecouronne_m", "dateplantation", "commune",
+    "circonference_cm", "diametrecouronne_m", "hauteurtotale_m", "dateplantation",
+    "commune",
     "the_geom",
 ]
 
@@ -189,6 +193,7 @@ def make_transform(seen: set[str], counts: Counter):
         longitude: list[float] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             counts["read"] += 1
@@ -217,8 +222,9 @@ def make_transform(seen: set[str], counts: Counter):
             planted, bad_date = parse_plant_date(props.get("dateplantation"))
             circumference, bad_circ = parse_number(props.get("circonference_cm"))
             spread, bad_crown = parse_number(props.get("diametrecouronne_m"))
+            metres, bad_height = parse_number(props.get("hauteurtotale_m"))
             counts["unreadable_date"] += bad_date
-            counts["unreadable_number"] += bad_circ + bad_crown
+            counts["unreadable_number"] += bad_circ + bad_crown + bad_height
 
             tree_id.append(f"lyo-{ident}")
             species.append(
@@ -230,6 +236,7 @@ def make_transform(seen: set[str], counts: Counter):
             latitude.append(float(coords[1]))
             dbh.append(circumference_cm_to_dbh_inches(circumference))
             crown.append(spread)
+            height.append(metres)
 
         return pa.table(
             {
@@ -242,6 +249,7 @@ def make_transform(seen: set[str], counts: Counter):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

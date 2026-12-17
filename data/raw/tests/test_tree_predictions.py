@@ -295,6 +295,7 @@ FIXTURE_TREES = [
     ("t-new",           "Nothingia nova",       12.0,        years_ago(20),   POINT_B, 12.0, 15.0),  # under a crown five times its own
     ("t-conifer",       "Newconifer alba",      12.0,        years_ago(20),   POINT_B, 2.0, 2.0),    # its own crown, far too short
     ("t-nowhere",       "Acer platanoides",     12.0,        None,            None,    None, None),
+    ("t-recorded",      "Acer platanoides",     12.0,        None,            None,    45.0, None),   # the inventory's own, far too tall: no crown to check
     # The age fallback: a planting date and no diameter.
     ("t-aged",          "Acer platanoides",     None,        years_ago(20),   POINT_C, 40.0, 15.0),  # a diameter from age, not a measured stem
     ("t-sapling",       "Acer platanoides",     None,        years_ago(0.25), POINT_C, None, None),  # clamped to one year
@@ -488,7 +489,7 @@ def reference(rows) -> dict:
     points = {
         t["tree_id"]: (math.log10(t["dbh_cm"]), math.log10(t["height"]))
         for t in trees
-        if t["height"] and t["dbh_cm"] is not None and not shaded(t)
+        if t["height"] and t["radius"] is not None and t["dbh_cm"] is not None and not shaded(t)
         and c["height_fit_min_dbh_cm"] <= t["dbh_cm"] <= c["fit_max_dbh_cm"] and t["class"] != "none"
     }
     height_points = dict(points)
@@ -946,10 +947,12 @@ def test_an_observed_height_is_carried_beside_the_prediction(predictions):
 
 
 def test_the_height_gates(predictions, reference):
-    """Shaded and out-of-band heights are kept as height_m and not drawn."""
+    """Shaded and out-of-band LIDAR heights are kept as height_m and not
+    drawn; an inventory's recorded height (no crown) is never gated."""
     got = by_id(predictions)
     checks = {tree: got[tree]["height_check"] for tree in
-              ("t-acer-30", "t-palm", "t-new", "t-unknown", "t-conifer", "t-aged", "acer-tall-0")}
+              ("t-acer-30", "t-palm", "t-new", "t-unknown", "t-conifer", "t-aged", "acer-tall-0",
+               "t-recorded")}
     assert checks == {
         "t-acer-30": "accepted",
         "t-palm": "unchecked",
@@ -958,10 +961,11 @@ def test_the_height_gates(predictions, reference):
         "t-conifer": "out_of_band",
         "t-aged": "unchecked",
         "acer-tall-0": "out_of_band",
+        "t-recorded": "recorded",
     }
     for tree, check in checks.items():
         accepted = got[tree]["accepted_height_m"]
-        if check in ("accepted", "unchecked"):
+        if check in ("accepted", "unchecked", "recorded"):
             assert accepted == pytest.approx(got[tree]["height_m"]), tree
         else:
             assert accepted is None and got[tree]["height_m"] is not None, tree

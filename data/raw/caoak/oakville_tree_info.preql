@@ -36,6 +36,7 @@ file `../osm_probe.py`('CAOAK');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource oakville_raw_tree_info extends tree_partition (
     data_source: caoak_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'CAOAK' and caoak_source = 'OAKVILLE_OPENDATA'
 file `./oakville_tree_info.py`;

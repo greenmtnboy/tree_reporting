@@ -56,7 +56,11 @@ above 1% the build is refused.
 to 78; tenths on about a fifth of rows); 0 is unmeasured and nulled.
 
 **Crown spread is `MaxWidthft`, feet**, published in metres; 0 is
-unmeasured.  `TreeHeight` (feet) has no column in the schema.
+unmeasured.  **`TreeHeight` is total height in whole feet**, published in
+metres as `height_m`; 0 is unmeasured.  24,760 of the 24,832 published trees carry one
+(median 20 ft, 6.1 m; 2026-12-16).  The tallest real ones are 100-109 ft
+cottonwoods; a local 110 ft ceiling nulls the slips above it (115-795
+ft, every one a small tree).
 
 **Planting date is `PlantDate`**, mostly the first of a month (an estimated
 season, kept); 1899-12-30, the zero date of a spreadsheet, is a placeholder
@@ -91,7 +95,7 @@ SOURCE_URL = (
     "ParksandRec/Trees/MapServer/0"
 )
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID,GlobalID,Status,LatinName,Genus,Cultivar,PlantDate,DBH,MaxWidthft"
+OUT_FIELDS = "OBJECTID,GlobalID,Status,LatinName,Genus,Cultivar,PlantDate,DBH,MaxWidthft,TreeHeight"
 ID_PREFIX = "loveland"
 
 TREE_STATUSES = frozenset({"alive", "dead", "proposed removal", "habitat snag", ""})
@@ -126,6 +130,9 @@ PLACEHOLDER_DATES = frozenset({date(1899, 12, 30)})
 
 MAX_UNPARSED_SHARE = 0.01
 FEET_TO_METRES = 0.3048
+# The tallest real trees are 100-109 ft cottonwoods; above this the values are
+# slips on small trees (a 172 ft elm of 5 in DBH) the 60 m guard misses.
+MAX_HEIGHT_FT = 110
 
 # Optional hybrid mark, genus, then words (epithet, hybrid mark, `species`),
 # then an optional quoted cultivar.
@@ -247,6 +254,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -264,6 +272,11 @@ def transform(features: list[dict]) -> pa.Table:
         dbh.append(positive(attrs.get("DBH")))
         width_ft = positive(attrs.get("MaxWidthft"))
         crown.append(width_ft * FEET_TO_METRES if width_ft is not None else None)
+        height_ft = positive(attrs.get("TreeHeight"))
+        if height_ft is not None and height_ft <= MAX_HEIGHT_FT:
+            heights.append(round(height_ft * FEET_TO_METRES, 2))
+        else:
+            heights.append(None)
 
     n = len(tree_id)
     return pa.table({
@@ -276,6 +289,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

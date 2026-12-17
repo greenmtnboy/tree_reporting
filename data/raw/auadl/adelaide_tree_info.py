@@ -40,8 +40,10 @@ Field choices:
     `Easting`/`Northing` columns to within a micrometre on all 6,029 rows that
     carry both, so no projection library is needed.
   * `plant_date` is null: the file carries an age class (`Mature`, `Semi
-    mature`, ...) and no date.  Height, vigour and structure are not part of
-    the canonical schema.
+    mature`, ...) and no date.  Vigour and structure are not part of the
+    canonical schema.
+  * `height_m` <- `Height (Inspection)`, whole metres: 5,789 rows
+    on 2026-12-16, median 7, 1 to 21 m, no zeros; the 242 blanks are null.
 """
 
 import math
@@ -72,6 +74,7 @@ ID_FIELD = "Asset ID (Identifier)"
 SPECIES_FIELD = "Species Name (Inspection)"
 CIRCUMFERENCE_FIELD = "Circum (Inspection)"
 GEOMETRY_FIELD = "Geometry"
+HEIGHT_FIELD = "Height (Inspection)"
 REQUIRED_FIELDS = (ID_FIELD, SPECIES_FIELD, CIRCUMFERENCE_FIELD, GEOMETRY_FIELD)
 
 # Circumference band (spaces removed) -> midpoint in centimetres.
@@ -134,6 +137,15 @@ def parse_circumference(value: str | None) -> float | None:
     return circumference_cm_to_dbh_inches(cm)
 
 
+def parse_height(value: str | None) -> float | None:
+    """Whole metres; blank, unreadable or non-positive is no measurement."""
+    try:
+        metres = float((value or "").strip())
+    except ValueError:
+        return None
+    return metres if metres > 0 else None
+
+
 def has_asset_id(record: dict) -> bool:
     return bool((record.get(ID_FIELD) or "").strip())
 
@@ -158,6 +170,7 @@ def transform(rows: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for rec in rows:
         _unparsed["rows"] += 1
@@ -171,6 +184,7 @@ def transform(rows: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(parse_circumference(rec.get(CIRCUMFERENCE_FIELD)))
+        height.append(parse_height(rec.get(HEIGHT_FIELD)))
 
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -180,6 +194,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

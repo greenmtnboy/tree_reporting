@@ -55,7 +55,10 @@ counts as unreadable and above 1% the ingest refuses.
 **Crown width is `Spread`**, metres of crown spread (median 6 m; 3 m in the
 smallest trunk band, 15 m at 101-125 cm).  Zero or negative (1,375 standing
 trees) and anything above 40 m (one row, 68 m on a 16 m pine) are null.
-`Height` (metres) has no canonical column.  `Age` and `Age_Class` are bands,
+**`Height` is total height in metres**, published as `height_m`:
+51,865 standing trees record a positive height on 2026-12-16, median 11 m.
+0 (1,351) is unmeasured and publishes as null; the seven values over 60 m
+(78 to 812) are nulled by the shared guard.  `Age` and `Age_Class` are bands,
 not planting dates, so `plant_date` is null on every row.
 """
 
@@ -82,7 +85,7 @@ LAYER = FeatureLayer(
     timeout=180,
 )
 
-OUT_FIELDS = "OBJECTID,TreeCode,Species,Felled,Vitality,Trunk,Spread"
+OUT_FIELDS = "OBJECTID,TreeCode,Species,Felled,Vitality,Trunk,Spread,Height"
 
 NOT_A_TREE = frozenset({'"Possible treeplanting site"'})
 
@@ -215,6 +218,13 @@ def spread_m(value) -> float | None:
     return spread
 
 
+def height_m(value) -> float | None:
+    """Recorded height; 0 is unmeasured."""
+    if value is None or value <= 0:
+        return None
+    return round(float(value), 2)
+
+
 def is_tree(feature: dict) -> bool:
     rec = feature.get("attributes") or {}
     if clean(rec.get("Felled")) == "Yes":
@@ -241,6 +251,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         _rows_read += 1
@@ -263,6 +274,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(diameter_cm / 2.54 if diameter_cm else None)
         crown.append(spread_m(rec.get("Spread")))
+        height.append(height_m(rec.get("Height")))
 
     return pa.table(
         {
@@ -275,6 +287,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

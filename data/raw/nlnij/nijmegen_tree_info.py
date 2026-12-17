@@ -44,7 +44,10 @@ not know is counted, and more than 1% of them refuses the build.
 `crown_width_m`; 0 (4,924 rows) is "not measured" and is nulled.
 **`PLANTJAAR` is the planting year**, published as 1 January of it.  The
 spikes at round years (1970, 1980, ...) are estimated plantings and are kept.
-`HOOGTE_EXACT` (height) is not published.
+**`HOOGTE_EXACT` is total height in metres**, to the centimetre (65,828
+trees on 2026-12-16, median 12.9, 95th percentile 24.4), published as
+`height_m`; 0 (4,932 rows) is "not measured" and is nulled, and the
+one 68.7 m tree is past the schema's 60 m height guard.
 
 Dead trees (`TOEKOMSTVERWACHTING` Dood, 591) are trees and stay; the
 register holds no stumps or empty sites (no such species or status value).
@@ -76,7 +79,7 @@ LAYER = WfsLayer(
     "extern_BOR_Groen:GRN_BOMEN",
     timeout=300,
 )
-PROPERTIES = ["ID", "BOOMSOORT", "PLANTJAAR", "STAMDIAMETER", "KROONDIAMETER", "GEOMETRIE"]
+PROPERTIES = ["ID", "BOOMSOORT", "PLANTJAAR", "STAMDIAMETER", "KROONDIAMETER", "HOOGTE_EXACT", "GEOMETRIE"]
 ID_PREFIX = "nijmegen-"
 
 # `STAMDIAMETER` classes, cm -> midpoint.
@@ -197,7 +200,7 @@ def check_dbh_classes() -> None:
         )
 
 
-def crown_metres(value) -> float | None:
+def positive_metres(value) -> float | None:
     if value is None:
         return None
     metres = float(value)
@@ -213,7 +216,7 @@ def keep(feature: dict) -> bool:
 
 def transform(features: list[dict]) -> pa.Table:
     tree_id, species, cultivar, plant_date = [], [], [], []
-    latitude, longitude, dbh, crown_width = [], [], [], []
+    latitude, longitude, dbh, crown_width, height = [], [], [], [], []
     for feature in features:
         rec = feature.get("properties") or {}
         coords = (feature.get("geometry") or {}).get("coordinates") or [None, None]
@@ -225,7 +228,8 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(coords[0])
         latitude.append(coords[1])
         dbh.append(dbh_inches(rec.get("STAMDIAMETER")))
-        crown_width.append(crown_metres(rec.get("KROONDIAMETER")))
+        crown_width.append(positive_metres(rec.get("KROONDIAMETER")))
+        height.append(positive_metres(rec.get("HOOGTE_EXACT")))
     n = len(tree_id)
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -237,6 +241,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown_width, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

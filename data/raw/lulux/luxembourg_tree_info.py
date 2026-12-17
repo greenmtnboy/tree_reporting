@@ -23,9 +23,11 @@ displayed with attribution only, not licensed for reuse.
     publish as Unknown.
   * **`PFLANZDATUM`** is a date at local midnight; 19,000 of 21,600 are a 1
     January, a year.  A date after this year (one 2923) is dropped.
-  * **`KRONENDURCHMESSER`** is the crown diameter in metres.  `BAUMHOEHE`
-    (height) is not published: heights come from the LIDAR lookup
-    (docs/TREE_HEIGHT.md), never a source.  No trunk diameter.
+  * **`KRONENDURCHMESSER`** is the crown diameter in metres.
+  * **`BAUMHOEHE`** is the height in metres (on all 24,039 trees on
+    2026-12-16; median 8, max 40), published as `height_m`; the LIDAR
+    lookup fills only trees without one (docs/TREE_HEIGHT.md).  No trunk
+    diameter.
 
 The layer also holds 353 city-owned trees in Roeser, Hesperange, Walferdange
 and Strassen; `validate_coordinates` clips them to the city's line.
@@ -46,7 +48,7 @@ LAYER = FeatureLayer(
     "https://maps.vdl.lu/arcgis/rest/services/DYNDATA/SCENERY/FeatureServer/0",
     timeout=180,
 )
-FIELDS = "OBJECTID,BAUMID,BAUMART,SORTE,KRONENDURCHMESSER,PFLANZDATUM"
+FIELDS = "OBJECTID,BAUMID,BAUMART,SORTE,KRONENDURCHMESSER,BAUMHOEHE,PFLANZDATUM"
 DATA_SOURCE = "LUXEMBOURG_VDL"
 NOT_NAMED = {"k.a.", "baumgruppe-gemischt"}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -82,12 +84,14 @@ def read(row: dict, register: Register) -> Tree | None:
     else:
         species, cultivar = parse_name(name)
     crown = row.get("KRONENDURCHMESSER")
+    height = row.get("BAUMHOEHE")
     return Tree(
         number=guid(row.get("BAUMID")),
         species=species,
         cultivar=cultivar_of(row.get("SORTE")) or cultivar,
         planted=planted(row.get("PFLANZDATUM")),
         crown_m=float(crown) if crown else None,
+        height_m=float(height) if height and height > 0 else None,
     )
 
 

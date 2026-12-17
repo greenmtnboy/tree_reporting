@@ -55,9 +55,11 @@ column marking any row as something other than a tree.
 **DBH is `DBH`, inches** (median 15; spikes at 4, 9, 15, 21, 27 and 33 are
 six-inch size-class midpoints, recorded as a class rather than a tape
 measurement); -1 (13,761 rows) and 0 are unmeasured and nulled.
-`HEIGHT_TOTAL` is total height in feet (-1 when unmeasured); the canonical
-schema has no recorded-height column, so it is not emitted.  No planting
-date and no crown spread are recorded.
+**`HEIGHT_TOTAL` is total height in feet** (20,398 rows on 2026-12-16;
+median 35 ft, spikes at multiples of 5), converted to metres and published as
+`height_m`; -1 (32,469 rows) and 0 are unmeasured and nulled, and
+the two past 60 m (220 and 351 ft) fall to the shared height guard.  No
+planting date and no crown spread are recorded.
 """
 
 import sys
@@ -88,7 +90,8 @@ SOURCE_URL = (
     "Pinellas_County_Tree_Inventory/FeatureServer/23"
 )
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID,GLOBALID,SPECIES,DBH"
+OUT_FIELDS = "OBJECTID,GLOBALID,SPECIES,DBH,HEIGHT_TOTAL"
+FEET_TO_METRES = 0.3048
 ID_PREFIX = "pinellas"
 
 MAX_UNPARSED_SHARE = 0.01
@@ -354,6 +357,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -369,6 +373,8 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         diameter = attrs.get("DBH")
         dbh.append(float(diameter) if diameter is not None and diameter > 0 else None)
+        feet = attrs.get("HEIGHT_TOTAL")
+        height.append(round(float(feet) * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
 
     n = len(tree_id)
     return pa.table({
@@ -379,6 +385,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

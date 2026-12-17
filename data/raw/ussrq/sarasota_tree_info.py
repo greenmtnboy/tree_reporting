@@ -53,8 +53,10 @@ fill value (it is the maximum of every integer field, 703 times in
 
 **`dateplanted`** is recorded on 14,898 right-of-way trees (1982-2023, often
 the first of a month); the nine 1970-01-06 values are an epoch stamp, not a
-planting, and are nulled.  `treeheight` (feet) is recorded but the schema has
-no height column; no crown spread is recorded (`crownclass` is empty).
+planting, and are nulled.  **`treeheight` is total height in whole feet**
+(57,279 standing trees on 2026-12-16, median 18 ft, maximum 99), converted to
+metres and published as `height_m`; 0 and the 99 fill value are
+nulled.  No crown spread is recorded (`crownclass` is empty).
 """
 
 import re
@@ -76,11 +78,12 @@ from shared.ingest import (  # noqa: E402
 
 SOURCE_URL = "https://ags3.scgov.net/server/rest/services/Hosted/TreeInventory/FeatureServer/0"
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "objectid,treeid,genusname,diameterbreastheight,dateplanted,existstatus"
+OUT_FIELDS = "objectid,treeid,genusname,diameterbreastheight,dateplanted,existstatus,treeheight"
 ID_PREFIX = "sarasota"
 
 REMOVED = "removed"
 DBH_FILL = 99
+FEET_TO_METRES = 0.3048
 # Plant dates before this are the epoch stamp (1970-01-06), not plantings.
 PLANT_DATE_MIN = date(1971, 1, 1)
 
@@ -154,6 +157,13 @@ def parse_dbh(value) -> float | None:
     return number
 
 
+def parse_height(value) -> float | None:
+    """`treeheight` feet as metres; 0 and the integer fill value (99) are no height."""
+    if value is None or value <= 0 or value == DBH_FILL:
+        return None
+    return round(float(value) * FEET_TO_METRES, 2)
+
+
 def parse_plant_date(value) -> date | None:
     planted = esri_ms_to_date(value)
     if planted is not None and planted < PLANT_DATE_MIN:
@@ -179,6 +189,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -189,6 +200,7 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(parse_dbh(attrs.get("diameterbreastheight")))
+        height.append(parse_height(attrs.get("treeheight")))
 
     n = len(tree_id)
     return pa.table({
@@ -199,6 +211,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

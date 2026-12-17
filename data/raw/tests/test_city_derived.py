@@ -104,8 +104,11 @@ def test_no_dependency_entry_stands_in_for_the_edge():
 def test_heights_come_from_the_citys_own_parquet_or_are_null(code: str):
     text = derived_model(code).read_text(encoding="utf-8")
     surveyed = sync_city_derived.has_heights(code)
-    assert ("    height_m: ?height_m," in text) == surveyed, code
-    assert ("cast(null as float)'''): ?height_m" in text) == (not surveyed), code
+    # Every city's file has height_m (its inventory's, else LIDAR's); only a
+    # surveyed one has the crown's radius.
+    assert "    height_m: ?height_m," in text, code
+    assert ("    height_crown_radius_m: ?height_crown_radius_m," in text) == surveyed, code
+    assert ("cast(null as float)'''): ?height_crown_radius_m" in text) == (not surveyed), code
 
 
 def test_heights_are_read_where_a_city_publishes_them():

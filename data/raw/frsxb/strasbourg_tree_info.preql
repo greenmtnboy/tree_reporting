@@ -36,6 +36,7 @@ file `../osm_probe.py`('FRSXB');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource strasbourg_raw_tree_info extends tree_partition (
     data_source: frsxb_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'FRSXB' and frsxb_source = 'STRASBOURG_OPENDATA'
 file `./strasbourg_tree_info.py`;

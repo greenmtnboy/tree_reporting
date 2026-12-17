@@ -56,8 +56,8 @@ with no species.
 indica median 3), divided by 2.54.  `0` (6,192 rows, mostly the rural road
 trees) is an unmeasured tree and publishes as null; the shared guard nulls a
 handful of impossible values (24124, 3035, ...).  `height` is a band (`<
-5m`, `5-10m`, ...) on 11% of rows, and the schema has no recorded-height
-column, so it is not published.  No planting date, crown or status is
+5m`, `5-10m`, ...) on 11% of rows, and a band is not a height, so it is
+not published.  No planting date, crown or status is
 recorded.
 """
 

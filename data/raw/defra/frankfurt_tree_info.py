@@ -47,7 +47,12 @@ decimal comma, `2,5`), published as `crown_width_m`.  `Pflanzjahr` is a
 planting year (1630-2028; decades are heaped -- 1980, 1990, 1970 -- because
 old trees' years are estimates, which is not a stamped default), published
 as January 1 of that year; the shared schema nulls the future 2028.
-`Baumhöhe` (height, m) has no canonical column.  The file has no status
+**`Baumhöhe` is total height in whole metres** (positive on 166,539
+rows on 2026-12-16; median 12, 99th percentile 28), published as
+`height_m`.  The 356 zeros are unmeasured and nulled; the tallest
+real trees are 36-42 m beeches, planes and poplars, and the sixteen past
+`MAX_HEIGHT_M` (48-89 m on girths of 25-314 cm: a 56 m manna ash, an 89 m
+Norway maple) are slips and nulled.  The file has no status
 column: no removed trees, stumps or planting sites are flagged in it.
 
 Coordinates are ETRS89 / UTM 32N (`ETRS 89 Rechtswert` easting, `ETRS 89
@@ -90,6 +95,9 @@ FIELD_NAME = "Lateinischer Name"
 FIELD_CROWN = "Kronen Durchmesser in Meter"
 FIELD_CIRCUMFERENCE = "Stamm Umfang in cm"
 FIELD_YEAR = "Pflanzjahr"
+FIELD_HEIGHT = "Baumhöhe"
+# Taller than any tree in the cadastre; the tallest real ones are 42 m.
+MAX_HEIGHT_M = 45
 REQUIRED_FIELDS = (
     FIELD_ID,
     FIELD_NORTHING,
@@ -98,6 +106,7 @@ REQUIRED_FIELDS = (
     FIELD_CROWN,
     FIELD_CIRCUMFERENCE,
     FIELD_YEAR,
+    FIELD_HEIGHT,
 )
 
 # Above this share of unreadable non-blank values in a numeric column, the
@@ -251,6 +260,7 @@ def make_transform(counts: Counts):
         longitude: list[float] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for record in records:
             source_id = clean(record.get(FIELD_ID))
@@ -282,6 +292,8 @@ def make_transform(counts: Counts):
             longitude.append(lon)
             dbh.append(circumference_cm_to_dbh_inches(circ))
             crown.append(counts.number(record, FIELD_CROWN))
+            metres = counts.number(record, FIELD_HEIGHT)
+            height.append(metres if metres is not None and 0 < metres <= MAX_HEIGHT_M else None)
 
         return pa.table(
             {
@@ -293,6 +305,7 @@ def make_transform(counts: Counts):
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

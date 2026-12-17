@@ -36,6 +36,7 @@ file `../osm_probe.py`('USEUG');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource eugene_raw_tree_info extends tree_partition (
     data_source: useug_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USEUG' and useug_source = 'EUGENE_OPENDATA'
 file `./eugene_tree_info.py`;

@@ -243,9 +243,13 @@ end;
 # on a shrub beside a mature tree. The band is the fit's own spread, so a
 # genus that varies more is given more room.
 #
-# A tree whose stem nobody measured keeps its survey height, `unchecked`. A
-# shaded or out-of-band tree falls back to its predicted height on the map;
-# `height_m` keeps what the survey said, for curation.
+# A height the inventory recorded is the tree's own, `recorded`: the gates
+# exist for a LIDAR crown matched to the wrong tree, and a recorded height has
+# no crown to mismatch (its `height_crown_radius_m` is null; the tile sets one
+# only on the heights it looked up, shared/tile_build.py). A tree whose stem
+# nobody measured keeps its survey height, `unchecked`. A shaded or
+# out-of-band tree falls back to its predicted height on the map; `height_m`
+# keeps what the survey said, for curation.
 #
 # Imagery detections stay `unchecked` by design: a detection is canopy top
 # seen from above, so the survey height at its point is its own, and the
@@ -261,6 +265,7 @@ auto height_gate_high <- @height_gate(height_band_sigmas, height_sigma);
 
 auto height_check <- case
     when height_m is null then null
+    when height_crown_radius_m is null then 'recorded'
     when not height_stem_measured or allometric_height_m is null then 'unchecked'
     when height_shaded then 'shaded'
     when height_m > allometric_height_m * height_gate_high then 'out_of_band'
@@ -268,10 +273,11 @@ auto height_check <- case
     else 'accepted'
 end;
 
-# The height the map draws: the survey's where it passed or could not be
-# checked, else nothing, and the map falls back to predicted_height_m.
+# The height the map draws: the inventory's, or the survey's where it passed
+# or could not be checked, else nothing, and the map falls back to
+# predicted_height_m.
 auto accepted_height_m <- case
-    when height_check = 'accepted' or height_check = 'unchecked' then height_m
+    when height_check = 'recorded' or height_check = 'accepted' or height_check = 'unchecked' then height_m
     else null
 end;
 

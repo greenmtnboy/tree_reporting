@@ -36,6 +36,7 @@ file `../osm_probe.py`('USPIE');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource pinellas_raw_tree_info extends tree_partition (
     data_source: uspie_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USPIE' and uspie_source = 'PINELLAS_COUNTY_OPENDATA'
 file `./pinellas_tree_info.py`;

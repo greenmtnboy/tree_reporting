@@ -62,8 +62,8 @@ system-maintained per-feature id: unique and non-null by construction, and
 this server, so their uniqueness cannot be shown, and GlobalID is preferred
 anyway.  A row without one is dropped and counted.
 
-`HEIGHT_FT` is a 10-ft class and is not published (heights come from
-LIDAR).  Coordinates are the point geometry reprojected server-side from
+`HEIGHT_FT` is a 10-ft class and is not published: a band is not a
+height.  Coordinates are the point geometry reprojected server-side from
 State Plane (EPSG:2230) to WGS84; the layer's `LATITUDE`/`LONGITUDE`
 attribute columns are almost all null.
 """

@@ -56,7 +56,10 @@ as unreadable and above 1% the ingest refuses.
 in `spreadr`, the r for radius) is a crown radius -- median 1.4 m under 20 cm
 DBH, 3.8 m at 40-60 cm and 7 m at 100-120 cm, exactly half Basingstoke's
 crown spreads at the same diameters -- so the published width is double it,
-as Belfast (`gbbfs/`) does.  `HEIGHT` (metres) has no canonical column.
+as Belfast (`gbbfs/`) does.  **`HEIGHT` is total height in metres** (`12.0m`),
+published as `height_m`: 22,749 of 23,025 rows on 2026-12-16, median
+10 m.  266 are blank; the ten overflowed entries (`112.m`, `910.m`) are
+unreadable and null, and the five over 60 m are nulled by the shared guard.
 There is no planting date, so `plant_date` is null on every row.
 """
 
@@ -84,15 +87,16 @@ LAYER = FeatureLayer(
     timeout=180,
 )
 
-OUT_FIELDS = "OBJECTID,TREECODE,SPECIES,TRUNK,SPREAD"
+OUT_FIELDS = "OBJECTID,TREECODE,SPECIES,TRUNK,SPREAD,HEIGHT"
 
 NOT_A_TREE = frozenset({"'Marker - sign' (NO INSPECTION)"})
 
-# Refuse when more than this share of `TRUNK` or `SPREAD` values cannot be read.
+# Refuse when more than this share of `TRUNK`, `SPREAD` or `HEIGHT` values cannot be read.
 MAX_UNREADABLE_SHARE = 0.01
 
 _TRUNK = re.compile(r"(\d+(?:\.\d+)?)\s*cm")
 _SPREAD = re.compile(r"(\d+(?:\.\d+)?)\s*m")
+_HEIGHT = _SPREAD
 
 # `SPECIES` (whitespace collapsed) -> (species, cultivar) for every name that
 # is not a clean binomial with an optional quoted cultivar.
@@ -177,7 +181,7 @@ _counts: dict[str, int] = {
     "no TREECODE": 0,
     "not a tree (marker sign)": 0,
 }
-_unreadable: dict[str, dict[str, int]] = {"TRUNK": {}, "SPREAD": {}}
+_unreadable: dict[str, dict[str, int]] = {"TRUNK": {}, "SPREAD": {}, "HEIGHT": {}}
 _rows_read = 0
 
 
@@ -224,6 +228,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         _rows_read += 1
@@ -245,6 +250,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(diameter_cm / 2.54 if diameter_cm else None)
         crown.append(2 * radius_m if radius_m else None)
+        height.append(measure(rec.get("HEIGHT"), _HEIGHT, "HEIGHT"))
 
     return pa.table(
         {
@@ -257,6 +263,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

@@ -54,8 +54,13 @@ Otherwise `DBH_RANGE`, a 6-inch class (`0-6`, `07-12`, ... `25-30`, `31+`),
 is read as the class midpoint (Oxnard's rule); the open top class takes 34 in
 (half a band past its floor).  `---` is no measurement.  An unseen class
 counts as unreadable, and more than 1% unreadable refuses the build.
-`HEIGHT_ACT`/`HEIGHT_RAN` are heights in feet and are not published (height
-comes from LIDAR); `CROWN_ACT` is 0 on every row, so there is no crown spread.
+**`HEIGHT_ACT` is the measured total height in whole feet** (about 26,400
+trees on 2026-12-16, median 30 ft; its values sit inside the `HEIGHT_RAN`
+class, which is how the unit was checked), converted to metres and published
+as `height_m`; 0 is unmeasured and nulled, and the six slips past
+60 m (335 to 1,200 ft) fall to the shared height guard.  `HEIGHT_RAN` is a
+15-ft class and is not read.  `CROWN_ACT` is 0 on every row, so there is no
+crown spread.
 """
 
 import re
@@ -79,7 +84,11 @@ LAYER = FeatureLayer(
     "OpenData_AssetsOther_Trees/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,GlobalID,BOTANICAL,DBH_ACTUAL,DBH_RANGE,MAINTENANC,LATITUDE,LONGITUDE"
+OUT_FIELDS = (
+    "OBJECTID,GlobalID,BOTANICAL,DBH_ACTUAL,DBH_RANGE,MAINTENANC,LATITUDE,LONGITUDE,"
+    "HEIGHT_ACT"
+)
+FEET_TO_METRES = 0.3048
 ID_PREFIX = "ventura"
 
 # Refuse to publish when more than this share of rows cannot be read.
@@ -212,6 +221,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -223,6 +233,8 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(dbh_inches(attrs))
+        feet = attrs.get("HEIGHT_ACT")
+        height.append(round(float(feet) * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
 
     n = len(tree_id)
     return pa.table({
@@ -233,6 +245,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

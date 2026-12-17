@@ -36,6 +36,7 @@ file `../osm_probe.py`('CAPEN');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource penticton_raw_tree_info extends tree_partition (
     data_source: capen_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'CAPEN' and capen_source = 'PENTICTON_OPENDATA'
 file `./penticton_tree_info.py`;

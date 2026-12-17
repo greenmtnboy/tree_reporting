@@ -20,9 +20,10 @@ the consumers that read all of them (the crown rollup).
 The jobs sit between the `# >>> sync_city_derived: jobs` markers in
 trilogy.toml and are rewritten whole. A derived model reads its city's parquet
 through a root named like the city job's managed output, which is the edge
-trilogy-cloud orders the tick by. A city whose model
-imports tree_height.preql reads its LIDAR heights from its own parquet; any
-other binds them to a typed null. Pass --check to only report what would
+trilogy-cloud orders the tick by. Every city reads `height_m` (its
+inventory's recorded height, else the LIDAR crown's) from its own parquet; a
+city under a LIDAR survey also reads the crown's radius, and any other binds
+that to a typed null. Pass --check to only report what would
 change (tests/test_city_derived.py fails while anything would).
 """
 
@@ -46,7 +47,7 @@ JOBS_MARKERS = ("# >>> sync_city_derived: jobs\n", "# <<< sync_city_derived: job
 
 HEIGHTS = """    height_m: ?height_m,
     height_crown_radius_m: ?height_crown_radius_m,"""
-NO_HEIGHTS = """    raw('''cast(null as float)'''): ?height_m,
+NO_HEIGHTS = """    height_m: ?height_m,
     raw('''cast(null as float)'''): ?height_crown_radius_m,"""
 
 

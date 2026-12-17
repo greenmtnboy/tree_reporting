@@ -31,8 +31,10 @@ CSV (semicolon-separated, UTF-8 with a BOM, decimal commas):
   X, Y           -> ETRS89 / UTM zone 30N metres (EPSG:25830), converted here
   PERIMETRO      -> trunk circumference at 1.3 m in cm (publisher's structure
                     document; median 45, p99 198) -> DBH inches
-  ALTURA_TOTAL   -> total height in metres; not mapped (no recorded-height
-                    column in the canonical schema)
+  ALTURA_TOTAL   -> height_m: total height in metres, in half metres
+                    (797,893 positive of 799,110 in the July 2026 release;
+                    median 6, p99 20).  The 177 zeros are null; the six past
+                    60 m (to 1,755) fall to the shared height guard.
 
 No planting date, crown spread, or status column is published; the shapefile
 form carries vitality and health classes, but a dead tree is still a tree.
@@ -67,7 +69,7 @@ _RESOURCE_NAME = re.compile(r"^\s*Arbolado\s+(\d{4})\s*$", re.IGNORECASE)
 
 ID_PREFIX = "madrid-"
 
-# Above this share of unreadable coordinates or circumferences the export's
+# Above this share of unreadable coordinates, circumferences or heights the export's
 # format has changed (a different separator or decimal mark), and publishing
 # would silently drop trees or diameters.
 MAX_UNREADABLE = 0.01
@@ -188,7 +190,7 @@ def iter_row_chunks():
     yield from iter_csv_row_chunks(resource["url"], delimiter=";")
 
 
-_counts = {"rows": 0, "no_id": 0, "bad_xy": 0, "bad_perimeter": 0}
+_counts = {"rows": 0, "no_id": 0, "bad_xy": 0, "bad_perimeter": 0, "bad_height": 0}
 
 
 def transform(rows: list[dict]) -> pa.Table:
@@ -199,6 +201,7 @@ def transform(rows: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for rec in rows:
         _counts["rows"] += 1
@@ -220,6 +223,11 @@ def transform(rows: list[dict]) -> pa.Table:
         except ValueError:
             _counts["bad_perimeter"] += 1
             perimeter = None
+        try:
+            metres = _number(rec.get("ALTURA_TOTAL"))
+        except ValueError:
+            _counts["bad_height"] += 1
+            metres = None
 
         name, selection = split_species(rec.get("ESPECIE"))
         tree_id.append(f"{ID_PREFIX}{asset}")
@@ -229,6 +237,7 @@ def transform(rows: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(circumference_cm_to_dbh_inches(perimeter))
+        height.append(metres if metres is not None and metres > 0 else None)
 
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -239,6 +248,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 
@@ -246,7 +256,7 @@ def check_counts() -> None:
     rows = _counts["rows"] or 1
     if _counts["no_id"]:
         print(f"Madrid: dropped {_counts['no_id']} row(s) with no ASSETNUM", file=sys.stderr)
-    for key in ("bad_xy", "bad_perimeter"):
+    for key in ("bad_xy", "bad_perimeter", "bad_height"):
         if _counts[key]:
             print(f"Madrid: {_counts[key]} row(s) with {key}", file=sys.stderr)
         if _counts[key] / rows > MAX_UNREADABLE:

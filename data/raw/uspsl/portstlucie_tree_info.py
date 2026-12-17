@@ -56,8 +56,10 @@ is noticed.  Palms are named to species like any other tree.
 
 **`DBH` is diameter at breast height in whole inches** (live oaks at a median
 of 12, Sabal palms at 12-14); 0 and the few garbage values (1,418, 4,075) are
-nulled by the schema.  `Height` is feet and has no column in the schema;
-`Trunks`, `Value`, `Condition` and `Inspected` (an inspection date, not a
+nulled by the schema.  **`Height` is total height in whole feet** (35,092
+trees on 2026-12-16; median 17 ft), converted to metres and published as
+`height_m`; the four zeros are nulled, and the five slips past 60 m
+(230 to 1,622 ft) fall to the shared height guard.  `Trunks`, `Value`, `Condition` and `Inspected` (an inspection date, not a
 planting date) are not mapped.  There is no planting date and no crown
 spread.  `Dead` trees (132, `Condition`) stay: a dead tree is a tree.  The
 layer carries no status column for removed trees or empty sites.
@@ -89,7 +91,8 @@ LAYER = FeatureLayer(
 )
 SOURCE_URL = LAYER.base
 
-OUT_FIELDS = "OBJECTID,DBH,CommonName,BotanicalName"
+OUT_FIELDS = "OBJECTID,DBH,CommonName,BotanicalName,Height"
+FEET_TO_METRES = 0.3048
 
 # `BotanicalName` values that are not a name at all.
 NOT_A_NAME = frozenset({"#n/a", "0", "n/a", "na", "none", "unknown"})
@@ -162,6 +165,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -174,6 +178,8 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         raw_dbh = rec.get("DBH")
         dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+        feet = rec.get("Height")
+        height.append(round(float(feet) * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
 
     n = len(tree_id)
     return pa.table(
@@ -185,6 +191,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

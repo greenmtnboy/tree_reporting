@@ -61,8 +61,12 @@ build is refused.
 **DBH is `DBH_IN`, inches** (a string: median 7, 99th percentile 42, max
 135; `NA` is unmeasured); a non-numeric value other than `NA` counts as
 unreadable, above 1% refused.  **Crown spread is `SPREAD_FT`, feet**, in
-3-ft classes (3..90), converted to metres.  `HEIGHT` (feet) has no
-canonical column.  `INSTALLDATE` is empty on every row: no planting dates.
+3-ft classes (3..90), converted to metres.  **`HEIGHT` is total height in
+feet**, estimated in 5-ft steps (5..180), converted to metres and published
+as `height_m`; 0 is unmeasured and nulled.  34,352 of
+the 34,445 published trees carry one (median 20 ft, 6.1 m; checked
+2026-12-16); the tallest, 150-180 ft, are blue gums and redwoods.
+`INSTALLDATE` is empty on every row: no planting dates.
 """
 
 import re
@@ -94,7 +98,7 @@ from shared.species.english import COMMON_NAME_SPECIES  # noqa: E402
 
 SOURCE_URL = "https://gis.cityofberkeley.info/arcgis3/rest/services/Parks/Trees/MapServer/0"
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID,FACILITYID,SPECIES,OTHER_TREE,ICON_TYPE,DBH_IN,SPREAD_FT,Date_Removed,INSTALLDATE"
+OUT_FIELDS = "OBJECTID,FACILITYID,SPECIES,OTHER_TREE,ICON_TYPE,DBH_IN,SPREAD_FT,HEIGHT,Date_Removed,INSTALLDATE"
 ID_PREFIX = "berkeley"
 
 KEPT_ICONS = frozenset({"T"})
@@ -357,6 +361,10 @@ def crown_width(raw) -> float | None:
     return round(feet * FEET_TO_METRES, 3) if feet > 0 else None
 
 
+def height(raw) -> float | None:
+    return round(float(raw) * FEET_TO_METRES, 2) if raw is not None and raw > 0 else None
+
+
 def plant_date(raw) -> date | None:
     value = esri_ms_to_date(raw)
     if value is not None:
@@ -382,6 +390,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -393,6 +402,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(diameter(attrs.get("DBH_IN")))
         crown.append(crown_width(attrs.get("SPREAD_FT")))
+        heights.append(height(attrs.get("HEIGHT")))
 
     n = len(tree_id)
     return pa.table({
@@ -404,6 +414,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

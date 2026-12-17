@@ -47,8 +47,8 @@ Field choices:
     typed-in placeholders, not Victorian plantings.  About 5,300 credible
     dates remain, mostly 2007-2026.
   * `diameter_at_breast_height` is null: the layer records no trunk size.
-    `TREE_HEIGHT` (filled on 14% of rows, almost all young trees) is not part
-    of the canonical schema.
+  * `height_m` <- `TREE_HEIGHT`, metres: filled on 2,434 rows (14%)
+    on 2026-12-16, almost all young trees (median 2, 0.4 to 30), no zeros.
   * `latitude`/`longitude` from the point geometry, reprojected server-side
     from Web Mercator with `outSR=4326`.
 """
@@ -75,7 +75,7 @@ LAYER = FeatureLayer(
 )
 SOURCE_URL = LAYER.url
 
-OUT_FIELDS = "OBJECTID,TREE_ID,BOTANICAL_NAME,DATE_PLANTED,RETIRED"
+OUT_FIELDS = "OBJECTID,TREE_ID,BOTANICAL_NAME,DATE_PLANTED,TREE_HEIGHT,RETIRED"
 
 # The inventory load date, stamped on two thirds of the layer.
 PLACEHOLDER_PLANT_DATE = date(2019, 5, 10)
@@ -155,6 +155,7 @@ def transform(rows: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in rows:
         rec = feature.get("attributes") or {}
@@ -165,6 +166,8 @@ def transform(rows: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(None)
+        tall = rec.get("TREE_HEIGHT")
+        height.append(float(tall) if tall is not None and tall > 0 else None)
 
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -174,6 +177,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

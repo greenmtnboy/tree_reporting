@@ -36,6 +36,7 @@ file `../osm_probe.py`('USPSL');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource portstlucie_raw_tree_info extends tree_partition (
     data_source: uspsl_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USPSL' and uspsl_source = 'PORT_ST_LUCIE_OPENDATA'
 file `./portstlucie_tree_info.py`;

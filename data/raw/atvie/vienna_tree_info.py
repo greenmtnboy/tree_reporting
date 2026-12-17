@@ -55,7 +55,7 @@ class takes 22.5 m.  0 ("nicht bekannt") is null; an unknown code counts as
 unreadable and more than 1% unreadable refuses the build.  The code is read
 rather than the text because the two disagree on a few dozen rows (`4` with
 `>21 m`), and the code is the column the register types.  `BAUMHOEHE` is a
-height class and is not published (height comes from LIDAR).
+height class and is not published: a band is not a height.
 
 `BEZIRK` is the district number (1-23; null on 595 rows of the waterworks'
 and Danube authority's estates) and rides the shared `borough` column as the

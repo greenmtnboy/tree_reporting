@@ -57,7 +57,11 @@ rule), and the values sit inside their `dbh_range` band.  0 (12,950 trees)
 is unmeasured and becomes null.  `dbh_range` and `circumference` are bands
 (the latter in mm) and are not used.  **`canopy_m` is the crown spread in
 whole metres** (median 4); 0 and the handful of impossible values (330,
-580) fall to the shared crown guard.  `height_m` has no canonical column.
+580) fall to the shared crown guard.  **`height_m` is total height in whole
+metres** (61,122 trees; median 5, 95th percentile 19), published as
+`height_m`; 0 (4,030) and -1 are unmeasured and become null, and the
+six past 60 m (65 to 120) fall to the shared height guard.  The text `height`
+field is a band and is not used.
 
 **`planted_date`** is text, `YYYY-MM-DD hh:mm:ss`, on about 3,000 trees,
 nearly all 2022-2026 plantings; the date part is read as the council's local
@@ -91,7 +95,7 @@ LAYER = FeatureLayer(
     "Tree_Inventory_All%20View/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,id,status,genus,species,variety,dbh,canopy_m,planted_date"
+OUT_FIELDS = "OBJECTID,id,status,genus,species,variety,dbh,canopy_m,height_m,planted_date"
 
 CITY_CODE = "AULTV"
 ID_PREFIX = "ltv"
@@ -284,6 +288,7 @@ class Latrobe:
         longitude: list[float | None] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -299,6 +304,8 @@ class Latrobe:
             dbh.append(float(cm) / CM_PER_INCH if cm is not None and cm > 0 else None)
             width = rec.get("canopy_m")
             crown.append(float(width) if width is not None and width > 0 else None)
+            metres = rec.get("height_m")
+            height.append(float(metres) if metres is not None and metres > 0 else None)
 
         n = len(tree_id)
         return pa.table(
@@ -312,6 +319,7 @@ class Latrobe:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 
