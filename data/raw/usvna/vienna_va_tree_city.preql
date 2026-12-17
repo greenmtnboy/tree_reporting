@@ -1,0 +1,53 @@
+# Vienna, VA's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit vienna_va_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usvna_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usvna_tile_files (
+    data_updated_through: usvna_tiles_published_through
+)
+file `../tile_probe.py`('USVNA:z11_584_783');
+
+root datasource usvna_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_783_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usvna_z11_584_783_row string;
+root datasource z11_584_783 (
+    tree_id: usvna_z11_584_783_row,
+)
+grain (usvna_z11_584_783_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_584_783_v{data_version}.parquet`;
+
+partial datasource vienna_va_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usvna_published_data_updated_through: usvna_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USVNA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usvna_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usvna_tree_info_v{data_version}.parquet`
+where city = 'USVNA'
+freshness by usvna_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

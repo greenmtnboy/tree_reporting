@@ -7,10 +7,17 @@ property <*>.z11_583_780_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_583_780_inputs (
     data_updated_through: z11_583_780_inputs_through
 )
-file `../tile_probe.py`('z11_583_780|USMGC|');
+file `../tile_probe.py`('z11_583_780|USBNV,USMGC|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_583_780_usbnv_row string;
+root datasource barnesville_tree_source (
+    tree_id: z11_583_780_usbnv_row,
+)
+grain (z11_583_780_usbnv_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbnv_tree_source_v{data_version}.parquet`;
+
 key z11_583_780_usmgc_row string;
 root datasource montgomery_county_tree_source (
     tree_id: z11_583_780_usmgc_row,
@@ -19,7 +26,7 @@ grain (z11_583_780_usmgc_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmgc_tree_source_v{data_version}.parquet`;
 
 root datasource z11_583_780_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_583_780|USMGC|');
+file `../tile_trees.py`('z11_583_780|USBNV,USMGC|');
 
 datasource z11_583_780 extends world_tile_trees (
     published_data_updated_through: z11_583_780_inputs_through,

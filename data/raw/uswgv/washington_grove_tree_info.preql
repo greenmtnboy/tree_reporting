@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Washington Grove has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/uswgv.json), carved out of Montgomery County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto uswgv_published_data_updated_through <- greatest(uswgv_community_data_updated_through, uswgv_osm_data_updated_through, uswgv_satellite_data_updated_through);
+
+key uswgv_source enum<string>['COMMUNITY_USWGV', 'OSM_USWGV', 'SATELLITE_USWGV']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto uswgv_source_label <- concat(uswgv_source, '');
+merge uswgv_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USWGV's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource uswgv_community_update_time (
+    uswgv_community_data_updated_through: uswgv_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource uswgv_satellite_update_time (
+    uswgv_satellite_data_updated_through: uswgv_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource uswgv_osm_update_time (
+    data_updated_through: uswgv_osm_data_updated_through
+)
+file `../osm_probe.py`('USWGV');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USWGV and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Montgomery County that stands in Washington Grove arrives here as
+# USWGV (`territory_city` in shared/ingest.py).
+root partial datasource uswgv_community_tree_info extends tree_partition (
+    data_source: uswgv_source,
+    species: ?raw_species,
+)
+complete where city = 'USWGV' and uswgv_source = 'COMMUNITY_USWGV'
+file `../community_tree_info.py`
+where city = 'USWGV';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Montgomery County's that stands in Washington Grove is re-homed the
+# same way.
+root partial datasource uswgv_satellite_tree_info extends tree_partition (
+    data_source: uswgv_source,
+    species: ?raw_species,
+)
+complete where city = 'USWGV' and uswgv_source = 'SATELLITE_USWGV'
+file `../satellite_tree_info.py`
+where city = 'USWGV';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource uswgv_osm_tree_info extends tree_partition (
+    data_source: uswgv_source,
+    species: ?raw_species,
+)
+complete where city = 'USWGV' and uswgv_source = 'OSM_USWGV'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswgv_osm_staging.parquet`
+where (raw_latitude >= 39.1344 and raw_latitude < 39.1475 and raw_longitude >= -77.1803 and raw_longitude < -77.166);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource washington_grove_tree_source extends published_tree_info (
+    data_source: uswgv_source,
+    ?species,
+    published_data_updated_through: uswgv_published_data_updated_through,
+)
+complete where city = 'USWGV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswgv_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uswgv_tree_source_v{data_version}.parquet`
+freshness by uswgv_published_data_updated_through
+assert @source_kept(tree_id, uswgv_source, 'OSM_USWGV', 0.75);

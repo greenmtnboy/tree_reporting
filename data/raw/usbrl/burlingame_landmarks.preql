@@ -1,0 +1,32 @@
+import ..landmark_common;
+
+# Freshness probe for Burlingame, California's landmarks: the newest `EDIT_DATE`
+# over the NPS National Register rows inside `CITY_BOUNDS["USBRL"]`, so the
+# weekly landmark lane only rebuilds the parquet when the register changed.
+root datasource burlingame_landmarks_update_time (
+    data_updated_through: usbrl_landmark_data_updated_through
+)
+file `../landmarks_probe.py#nrhp`('USBRL');
+
+# Burlingame's National Register listings (the National Park Service's
+# nrhp_locations MapServer cut to the town's line), read live.  `lm_type`
+# names the register and `register_number` the NRIS reference number.
+root partial datasource raw_burlingame_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'USBRL'
+file `./burlingame_landmarks.py`;
+
+partial datasource burlingame_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    usbrl_landmark_data_updated_through,
+)
+complete where city = 'USBRL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/usbrl_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/usbrl_landmark_info_v{data_version}.parquet`
+freshness by usbrl_landmark_data_updated_through;

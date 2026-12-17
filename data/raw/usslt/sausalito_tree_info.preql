@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Sausalito has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usslt.json), carved out of Marin County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the San Francisco imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usslt_published_data_updated_through <- greatest(usslt_community_data_updated_through, usslt_osm_data_updated_through, usslt_satellite_data_updated_through);
+
+key usslt_source enum<string>['COMMUNITY_USSLT', 'OSM_USSLT', 'SATELLITE_USSLT']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usslt_source_label <- concat(usslt_source, '');
+merge usslt_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USSLT's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usslt_community_update_time (
+    usslt_community_data_updated_through: usslt_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usslt_satellite_update_time (
+    usslt_satellite_data_updated_through: usslt_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usslt_osm_update_time (
+    data_updated_through: usslt_osm_data_updated_through
+)
+file `../osm_probe.py`('USSLT');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USSLT and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Marin County that stands in Sausalito arrives here as
+# USSLT (`territory_city` in shared/ingest.py).
+root partial datasource usslt_community_tree_info extends tree_partition (
+    data_source: usslt_source,
+    species: ?raw_species,
+)
+complete where city = 'USSLT' and usslt_source = 'COMMUNITY_USSLT'
+file `../community_tree_info.py`
+where city = 'USSLT';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Marin County's that stands in Sausalito is re-homed the
+# same way.
+root partial datasource usslt_satellite_tree_info extends tree_partition (
+    data_source: usslt_source,
+    species: ?raw_species,
+)
+complete where city = 'USSLT' and usslt_source = 'SATELLITE_USSLT'
+file `../satellite_tree_info.py`
+where city = 'USSLT';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usslt_osm_tree_info extends tree_partition (
+    data_source: usslt_source,
+    species: ?raw_species,
+)
+complete where city = 'USSLT' and usslt_source = 'OSM_USSLT'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usslt_osm_staging.parquet`
+where (raw_latitude >= 37.8441 and raw_latitude < 37.8732 and raw_longitude >= -122.5102 and raw_longitude < -122.4748);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource sausalito_tree_source extends published_tree_info (
+    data_source: usslt_source,
+    ?species,
+    published_data_updated_through: usslt_published_data_updated_through,
+)
+complete where city = 'USSLT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usslt_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usslt_tree_source_v{data_version}.parquet`
+freshness by usslt_published_data_updated_through
+assert @source_kept(tree_id, usslt_source, 'OSM_USSLT', 0.75);

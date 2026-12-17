@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Eagle Harbor has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usehb.json), carved out of Prince George's County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usehb_published_data_updated_through <- greatest(usehb_community_data_updated_through, usehb_osm_data_updated_through, usehb_satellite_data_updated_through);
+
+key usehb_source enum<string>['COMMUNITY_USEHB', 'OSM_USEHB', 'SATELLITE_USEHB']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usehb_source_label <- concat(usehb_source, '');
+merge usehb_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USEHB's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usehb_community_update_time (
+    usehb_community_data_updated_through: usehb_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usehb_satellite_update_time (
+    usehb_satellite_data_updated_through: usehb_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usehb_osm_update_time (
+    data_updated_through: usehb_osm_data_updated_through
+)
+file `../osm_probe.py`('USEHB');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USEHB and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Prince George's County that stands in Eagle Harbor arrives here as
+# USEHB (`territory_city` in shared/ingest.py).
+root partial datasource usehb_community_tree_info extends tree_partition (
+    data_source: usehb_source,
+    species: ?raw_species,
+)
+complete where city = 'USEHB' and usehb_source = 'COMMUNITY_USEHB'
+file `../community_tree_info.py`
+where city = 'USEHB';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Prince George's County's that stands in Eagle Harbor is re-homed the
+# same way.
+root partial datasource usehb_satellite_tree_info extends tree_partition (
+    data_source: usehb_source,
+    species: ?raw_species,
+)
+complete where city = 'USEHB' and usehb_source = 'SATELLITE_USEHB'
+file `../satellite_tree_info.py`
+where city = 'USEHB';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usehb_osm_tree_info extends tree_partition (
+    data_source: usehb_source,
+    species: ?raw_species,
+)
+complete where city = 'USEHB' and usehb_source = 'OSM_USEHB'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usehb_osm_staging.parquet`
+where (raw_latitude >= 38.5638 and raw_latitude < 38.5728 and raw_longitude >= -76.6929 and raw_longitude < -76.6816);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource eagle_harbor_tree_source extends published_tree_info (
+    data_source: usehb_source,
+    ?species,
+    published_data_updated_through: usehb_published_data_updated_through,
+)
+complete where city = 'USEHB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usehb_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usehb_tree_source_v{data_version}.parquet`
+freshness by usehb_published_data_updated_through
+assert @source_kept(tree_id, usehb_source, 'OSM_USEHB', 0.75);

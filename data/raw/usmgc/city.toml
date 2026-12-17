@@ -3,7 +3,7 @@
 code = "USMGC"
 name = "Montgomery County, MD"
 slug = "montgomery_county"
-center = [-77.1528, 39.084]
+center = [-77.0669, 39.1532]
 osm_name = "Montgomery County"
 ecoregion = 339
 ecoregion_name = "Northeast US Coastal forests"

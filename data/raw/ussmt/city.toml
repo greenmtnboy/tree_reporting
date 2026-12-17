@@ -3,7 +3,7 @@
 code = "USSMT"
 name = "San Mateo County, CA"
 slug = "sanmateo_county"
-center = [-122.2364, 37.4852]
+center = [-122.2003, 37.4783]
 osm_name = "San Mateo County"
 ecoregion = 423
 ecoregion_name = "California interior chaparral and woodlands"
@@ -19,7 +19,7 @@ Francisco's bulk prediction run covers a poster circle that reaches Daly City,
 Brisbane and Colma, and much of that ground is in no incorporated place, so the
 city is the county, as around DC and Baltimore.
 """
-territory = [[37.0538, 37.7093, -122.5882, -122.0814]]
+territory = [[37.0538, 37.7082, -122.5882, -122.1514]]
 municipal_sources = []
 dedup_cell_metres = 10
 data_freshness = "none"

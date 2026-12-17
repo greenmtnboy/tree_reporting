@@ -7,7 +7,7 @@ property <*>.z11_327_791_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_327_791_inputs (
     data_updated_through: z11_327_791_inputs_through
 )
-file `../tile_probe.py`('z11_327_791|USBRK,USMRN,USOAK,USSFO|');
+file `../tile_probe.py`('z11_327_791|USBRK,USBVD,USMRN,USOAK,USSFO,USSLT,USTIB|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
@@ -17,6 +17,13 @@ root datasource berkeley_tree_source (
 )
 grain (z11_327_791_usbrk_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbrk_tree_source_v{data_version}.parquet`;
+
+key z11_327_791_usbvd_row string;
+root datasource belvedere_tree_source (
+    tree_id: z11_327_791_usbvd_row,
+)
+grain (z11_327_791_usbvd_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbvd_tree_source_v{data_version}.parquet`;
 
 key z11_327_791_usmrn_row string;
 root datasource marin_county_tree_source (
@@ -39,8 +46,22 @@ root datasource sf_tree_source (
 grain (z11_327_791_ussfo_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussfo_tree_source_v{data_version}.parquet`;
 
+key z11_327_791_usslt_row string;
+root datasource sausalito_tree_source (
+    tree_id: z11_327_791_usslt_row,
+)
+grain (z11_327_791_usslt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usslt_tree_source_v{data_version}.parquet`;
+
+key z11_327_791_ustib_row string;
+root datasource tiburon_tree_source (
+    tree_id: z11_327_791_ustib_row,
+)
+grain (z11_327_791_ustib_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustib_tree_source_v{data_version}.parquet`;
+
 root datasource z11_327_791_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_327_791|USBRK,USMRN,USOAK,USSFO|');
+file `../tile_trees.py`('z11_327_791|USBRK,USBVD,USMRN,USOAK,USSFO,USSLT,USTIB|');
 
 datasource z11_327_791 extends world_tile_trees (
     published_data_updated_through: z11_327_791_inputs_through,

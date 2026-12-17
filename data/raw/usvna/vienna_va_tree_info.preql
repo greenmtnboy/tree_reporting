@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Vienna has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usvna.json), carved out of Fairfax County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usvna_published_data_updated_through <- greatest(usvna_community_data_updated_through, usvna_osm_data_updated_through, usvna_satellite_data_updated_through);
+
+key usvna_source enum<string>['COMMUNITY_USVNA', 'OSM_USVNA', 'SATELLITE_USVNA']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usvna_source_label <- concat(usvna_source, '');
+merge usvna_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USVNA's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usvna_community_update_time (
+    usvna_community_data_updated_through: usvna_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usvna_satellite_update_time (
+    usvna_satellite_data_updated_through: usvna_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usvna_osm_update_time (
+    data_updated_through: usvna_osm_data_updated_through
+)
+file `../osm_probe.py`('USVNA');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USVNA and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Fairfax County that stands in Vienna arrives here as
+# USVNA (`territory_city` in shared/ingest.py).
+root partial datasource usvna_community_tree_info extends tree_partition (
+    data_source: usvna_source,
+    species: ?raw_species,
+)
+complete where city = 'USVNA' and usvna_source = 'COMMUNITY_USVNA'
+file `../community_tree_info.py`
+where city = 'USVNA';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Fairfax County's that stands in Vienna is re-homed the
+# same way.
+root partial datasource usvna_satellite_tree_info extends tree_partition (
+    data_source: usvna_source,
+    species: ?raw_species,
+)
+complete where city = 'USVNA' and usvna_source = 'SATELLITE_USVNA'
+file `../satellite_tree_info.py`
+where city = 'USVNA';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usvna_osm_tree_info extends tree_partition (
+    data_source: usvna_source,
+    species: ?raw_species,
+)
+complete where city = 'USVNA' and usvna_source = 'OSM_USVNA'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usvna_osm_staging.parquet`
+where (raw_latitude >= 38.8784 and raw_latitude < 38.9219 and raw_longitude >= -77.2848 and raw_longitude < -77.2409);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource vienna_va_tree_source extends published_tree_info (
+    data_source: usvna_source,
+    ?species,
+    published_data_updated_through: usvna_published_data_updated_through,
+)
+complete where city = 'USVNA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usvna_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usvna_tree_source_v{data_version}.parquet`
+freshness by usvna_published_data_updated_through
+assert @source_kept(tree_id, usvna_source, 'OSM_USVNA', 0.75);

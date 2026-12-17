@@ -1432,8 +1432,10 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USAAC": (),
     "USACO": ("AURORA_CO_OPENDATA",),
     "USALX": (),
+    "USANP": (),
     "USARC": ("ARLINGTON",),
     "USARL": ("ARLINGTON_MA",),
+    "USATH": (),
     "USATL": ("TREES_ATLANTA",),
     "USAUR": (),
     "USAUS": ("AUSTIN_OPENDATA",),
@@ -1443,69 +1445,126 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USBEV": (),
     "USBIS": ("BISMARCK_OPENDATA",),
     "USBKL": ("BROOKLINE",),
+    "USBKV": (),
+    "USBLB": (),
+    "USBLT": (),
     "USBND": ("BEND_OPENDATA",),
+    "USBNV": (),
     "USBOI": ("BOISE_OPENDATA",),
     "USBOS": ("CITY_OF_BOSTON", "ARNOLD_ARBORETUM", "NORTHEASTERN"),
     "USBOU": ("BOULDER_OPENDATA",),
+    "USBOW": (),
     "USBRA": (),
     "USBRK": ("BERKELEY_OPENDATA",),
+    "USBRL": (),
+    "USBRS": (),
     "USBTR": ("BATON_ROUGE_OPENDATA",),
     "USBTV": ("BURLINGTON_OPENDATA",),
+    "USBVD": (),
     "USBVN": ("BEAVERTON",),
+    "USBWD": (),
+    "USBWH": (),
     "USBZN": ("BOZEMAN_OPENDATA",),
     "USCAM": ("CAMBRIDGE", "MIT"),
     "USCAN": (),
+    "USCCF": (),
+    "USCCH": (),
+    "USCCT": (),
+    "USCCW": (),
     "USCHE": (),
     "USCHH": (),
+    "USCHT": (),
     "USCHV": (),
+    "USCHY": (),
+    "USCLF": (),
+    "USCLM": (),
     "USCLT": ("CHARLOTTE_OPENDATA",),
+    "USCMD": (),
+    "USCMR": (),
     "USCOL": ("COLUMBUS_OPENDATA",),
+    "USCPK": (),
     "USCRS": ("CORAL_SPRINGS_OPENDATA",),
+    "USCTC": (),
+    "USCVL": (),
     "USDAN": (),
     "USDED": ("DEDHAM",),
     "USDEN": ("DENVER_OPENDATA",),
+    "USDHT": (),
+    "USDLY": (),
     "USDUR": ("DURHAM_OPENDATA",),
     "USDVN": ("DAVENPORT_OPENDATA",),
+    "USEDM": (),
+    "USEHB": (),
     "USELN": ("EAST_LANSING",),
+    "USEPA": (),
     "USESC": ("ESCONDIDO_OPENDATA",),
     "USEUG": ("EUGENE_OPENDATA",),
     "USEVE": (),
     "USEVN": ("EVANSTON_OPENDATA",),
     "USFCH": ("FALLS_CHURCH",),
     "USFFX": (),
+    "USFHT": (),
+    "USFMH": (),
     "USFMT": ("FREMONT_OPENDATA",),
+    "USFRX": (),
     "USFSD": ("SIOUXFALLS_OPENDATA",),
+    "USFTC": (),
     "USFXC": (),
+    "USGBT": (),
+    "USGEC": (),
     "USGEG": ("SPOKANE_OPENDATA",),
     "USGJT": ("GRAND_JUNCTION_OPENDATA",),
+    "USGLD": (),
+    "USGPK": (),
+    "USGTB": (),
+    "USHBH": (),
     "USHIN": (),
+    "USHLB": (),
+    "USHMB": (),
     "USHOU": ("HOUSTON_OPENDATA",),
+    "USHRN": (),
     "USHUL": (),
     "USHWC": (),
+    "USHYT": (),
+    "USKNS": (),
     "USLAN": ("LANSING_OPENDATA",),
     "USLAS": ("LAS_VEGAS_OPENDATA",),
     "USLAX": ("LOSANGELES_OPENDATA",),
+    "USLKS": (),
     "USLOU": ("LOUISVILLE_OPENDATA",),
+    "USLRL": (),
     "USLSV": (),
+    "USLVH": (),
     "USLVL": ("LOVELAND_OPENDATA",),
     "USLYF": (),
     "USLYN": (),
+    "USLYT": (),
+    "USMAD": (),
     "USMBH": (),
     "USMED": (),
     "USMGC": (),
     "USMHD": ("MOORHEAD_OPENDATA",),
     "USMIL": (),
+    "USMLB": (),
     "USMLD": (),
+    "USMNP": (),
     "USMRN": (),
     "USMRS": (),
+    "USMSD": (),
     "USMSN": ("MADISON_OPENDATA",),
     "USMSO": ("MISSOULA_OPENDATA",),
+    "USMTR": (),
     "USMTV": ("MOUNTAIN_VIEW_OPENDATA",),
+    "USMVL": (),
     "USNAH": (),
     "USNAP": ("NAPLES_OPENDATA",),
+    "USNBW": (),
+    "USNCC": (),
+    "USNCR": (),
     "USNEE": (),
     "USNOL": ("NEW_ORLEANS_OPENDATA",),
     "USNPV": ("NAPERVILLE_OPENDATA",),
+    "USNVT": (),
     "USNWT": (),
     "USNYC": ("NYC_OPENDATA",),
     "USOAK": ("OAKLAND_OPENDATA",),
@@ -1514,6 +1573,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USOSW": (),
     "USOXR": ("OXNARD_OPENDATA",),
     "USPAS": ("PASADENA_OPENDATA",),
+    "USPCF": (),
     "USPEA": (),
     "USPGC": (),
     "USPHL": ("PHILADELPHIA_OPENDATA",),
@@ -1521,8 +1581,10 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USPIT": ("PITTSBURGH_OPENDATA",),
     "USPLF": ("PLAINFIELD_PARK_DISTRICT",),
     "USPLN": ("PLANO_OPENDATA",),
+    "USPLV": (),
     "USPOR": ("PORTLAND_OPENDATA",),
     "USPSL": ("PORT_ST_LUCIE_OPENDATA",),
+    "USPTV": (),
     "USPVD": ("PROVIDENCE_OPENDATA",),
     "USPWM": ("PORTLAND_ME_OPENDATA",),
     "USQCY": (),
@@ -1530,31 +1592,50 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USRDL": ("REDLANDS_OPENDATA",),
     "USREV": (),
     "USRIC": ("RICHMOND_OPENDATA",),
+    "USRKV": (),
     "USROC": ("ROCHESTER_OPENDATA",),
+    "USROS": (),
+    "USRVP": (),
+    "USRWC": (),
     "USSAC": ("SACRAMENTO_OPENDATA",),
     "USSAL": ("SALEM_MA",),
     "USSAN": ("SANDIEGO_OPENDATA",),
     "USSAU": (),
+    "USSBR": (),
+    "USSCR": (),
     "USSEA": ("SEATTLE_OPENDATA",),
     "USSFO": ("SF_OPENDATA",),
     "USSJC": ("SANJOSE_OPENDATA",),
     "USSLM": ("SALEM_OPENDATA",),
     "USSLP": ("ST_LOUIS_PARK_OPENDATA",),
+    "USSLT": (),
     "USSMO": ("SANTA_MONICA_OPENDATA",),
     "USSMQ": ("SAN_MATEO_OPENDATA",),
+    "USSMS": (),
     "USSMT": (),
+    "USSNA": (),
     "USSOM": ("SOMERVILLE",),
     "USSPF": ("SPRINGFIELD_MO_OPENDATA",),
+    "USSPL": (),
+    "USSRF": (),
     "USSRQ": ("SARASOTA_COUNTY_OPENDATA",),
+    "USSSF": (),
     "USSTO": ("STOUGHTON_OPENDATA",),
     "USSWA": (),
     "USSYR": ("SYRACUSE_OPENDATA",),
     "USTEM": ("TEMPE_OPENDATA",),
+    "USTIB": (),
+    "USTKP": (),
+    "USUMB": (),
+    "USUPK": (),
     "USVEN": ("VENTURA_OPENDATA",),
+    "USVNA": (),
     "USWAS": ("WASHINGTONDC_OPENDATA", "NPS_NAMA_CHERRY"),
     "USWAT": ("WATERTOWN",),
+    "USWDS": (),
     "USWEL": (),
     "USWEY": (),
+    "USWGV": (),
     "USWHO": ("WEST_HOLLYWOOD",),
     "USWLT": (),
     "USWNC": (),
@@ -2112,8 +2193,10 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USAAC": "OSM_USAAC",
     "USACO": "OSM_USACO",
     "USALX": "OSM_USALX",
+    "USANP": "OSM_USANP",
     "USARC": "OSM_USARC",
     "USARL": "OSM_USARL",
+    "USATH": "OSM_USATH",
     "USATL": "OSM_USATL",
     "USAUR": "OSM_USAUR",
     "USAUS": "OSM_USAUS",
@@ -2123,69 +2206,126 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USBEV": "OSM_USBEV",
     "USBIS": "OSM_USBIS",
     "USBKL": "OSM_USBKL",
+    "USBKV": "OSM_USBKV",
+    "USBLB": "OSM_USBLB",
+    "USBLT": "OSM_USBLT",
     "USBND": "OSM_USBND",
+    "USBNV": "OSM_USBNV",
     "USBOI": "OSM_USBOI",
     "USBOS": "OSM_USBOS",
     "USBOU": "OSM_USBOU",
+    "USBOW": "OSM_USBOW",
     "USBRA": "OSM_USBRA",
     "USBRK": "OSM_USBRK",
+    "USBRL": "OSM_USBRL",
+    "USBRS": "OSM_USBRS",
     "USBTR": "OSM_USBTR",
     "USBTV": "OSM_USBTV",
+    "USBVD": "OSM_USBVD",
     "USBVN": "OSM_USBVN",
+    "USBWD": "OSM_USBWD",
+    "USBWH": "OSM_USBWH",
     "USBZN": "OSM_USBZN",
     "USCAM": "OSM_USCAM",
     "USCAN": "OSM_USCAN",
+    "USCCF": "OSM_USCCF",
+    "USCCH": "OSM_USCCH",
+    "USCCT": "OSM_USCCT",
+    "USCCW": "OSM_USCCW",
     "USCHE": "OSM_USCHE",
     "USCHH": "OSM_USCHH",
+    "USCHT": "OSM_USCHT",
     "USCHV": "OSM_USCHV",
+    "USCHY": "OSM_USCHY",
+    "USCLF": "OSM_USCLF",
+    "USCLM": "OSM_USCLM",
     "USCLT": "OSM_USCLT",
+    "USCMD": "OSM_USCMD",
+    "USCMR": "OSM_USCMR",
     "USCOL": "OSM_USCOL",
+    "USCPK": "OSM_USCPK",
     "USCRS": "OSM_USCRS",
+    "USCTC": "OSM_USCTC",
+    "USCVL": "OSM_USCVL",
     "USDAN": "OSM_USDAN",
     "USDED": "OSM_USDED",
     "USDEN": "OSM_USDEN",
+    "USDHT": "OSM_USDHT",
+    "USDLY": "OSM_USDLY",
     "USDUR": "OSM_USDUR",
     "USDVN": "OSM_USDVN",
+    "USEDM": "OSM_USEDM",
+    "USEHB": "OSM_USEHB",
     "USELN": "OSM_USELN",
+    "USEPA": "OSM_USEPA",
     "USESC": "OSM_USESC",
     "USEUG": "OSM_USEUG",
     "USEVE": "OSM_USEVE",
     "USEVN": "OSM_USEVN",
     "USFCH": "OSM_USFCH",
     "USFFX": "OSM_USFFX",
+    "USFHT": "OSM_USFHT",
+    "USFMH": "OSM_USFMH",
     "USFMT": "OSM_USFMT",
+    "USFRX": "OSM_USFRX",
     "USFSD": "OSM_USFSD",
+    "USFTC": "OSM_USFTC",
     "USFXC": "OSM_USFXC",
+    "USGBT": "OSM_USGBT",
+    "USGEC": "OSM_USGEC",
     "USGEG": "OSM_USGEG",
     "USGJT": "OSM_USGJT",
+    "USGLD": "OSM_USGLD",
+    "USGPK": "OSM_USGPK",
+    "USGTB": "OSM_USGTB",
+    "USHBH": "OSM_USHBH",
     "USHIN": "OSM_USHIN",
+    "USHLB": "OSM_USHLB",
+    "USHMB": "OSM_USHMB",
     "USHOU": "OSM_USHOU",
+    "USHRN": "OSM_USHRN",
     "USHUL": "OSM_USHUL",
     "USHWC": "OSM_USHWC",
+    "USHYT": "OSM_USHYT",
+    "USKNS": "OSM_USKNS",
     "USLAN": "OSM_USLAN",
     "USLAS": "OSM_USLAS",
     "USLAX": "OSM_USLAX",
+    "USLKS": "OSM_USLKS",
     "USLOU": "OSM_USLOU",
+    "USLRL": "OSM_USLRL",
     "USLSV": "OSM_USLSV",
+    "USLVH": "OSM_USLVH",
     "USLVL": "OSM_USLVL",
     "USLYF": "OSM_USLYF",
     "USLYN": "OSM_USLYN",
+    "USLYT": "OSM_USLYT",
+    "USMAD": "OSM_USMAD",
     "USMBH": "OSM_USMBH",
     "USMED": "OSM_USMED",
     "USMGC": "OSM_USMGC",
     "USMHD": "OSM_USMHD",
     "USMIL": "OSM_USMIL",
+    "USMLB": "OSM_USMLB",
     "USMLD": "OSM_USMLD",
+    "USMNP": "OSM_USMNP",
     "USMRN": "OSM_USMRN",
     "USMRS": "OSM_USMRS",
+    "USMSD": "OSM_USMSD",
     "USMSN": "OSM_USMSN",
     "USMSO": "OSM_USMSO",
+    "USMTR": "OSM_USMTR",
     "USMTV": "OSM_USMTV",
+    "USMVL": "OSM_USMVL",
     "USNAH": "OSM_USNAH",
     "USNAP": "OSM_USNAP",
+    "USNBW": "OSM_USNBW",
+    "USNCC": "OSM_USNCC",
+    "USNCR": "OSM_USNCR",
     "USNEE": "OSM_USNEE",
     "USNOL": "OSM_USNOL",
     "USNPV": "OSM_USNPV",
+    "USNVT": "OSM_USNVT",
     "USNWT": "OSM_USNWT",
     "USNYC": "OSM_USNYC",
     "USOAK": "OSM_USOAK",
@@ -2194,6 +2334,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USOSW": "OSM_USOSW",
     "USOXR": "OSM_USOXR",
     "USPAS": "OSM_USPAS",
+    "USPCF": "OSM_USPCF",
     "USPEA": "OSM_USPEA",
     "USPGC": "OSM_USPGC",
     "USPHL": "OSM_USPHL",
@@ -2201,8 +2342,10 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USPIT": "OSM_USPIT",
     "USPLF": "OSM_USPLF",
     "USPLN": "OSM_USPLN",
+    "USPLV": "OSM_USPLV",
     "USPOR": "OSM_USPOR",
     "USPSL": "OSM_USPSL",
+    "USPTV": "OSM_USPTV",
     "USPVD": "OSM_USPVD",
     "USPWM": "OSM_USPWM",
     "USQCY": "OSM_USQCY",
@@ -2210,31 +2353,50 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USRDL": "OSM_USRDL",
     "USREV": "OSM_USREV",
     "USRIC": "OSM_USRIC",
+    "USRKV": "OSM_USRKV",
     "USROC": "OSM_USROC",
+    "USROS": "OSM_USROS",
+    "USRVP": "OSM_USRVP",
+    "USRWC": "OSM_USRWC",
     "USSAC": "OSM_USSAC",
     "USSAL": "OSM_USSAL",
     "USSAN": "OSM_USSAN",
     "USSAU": "OSM_USSAU",
+    "USSBR": "OSM_USSBR",
+    "USSCR": "OSM_USSCR",
     "USSEA": "OSM_USSEA",
     "USSFO": "OSM_USSFO",
     "USSJC": "OSM_USSJC",
     "USSLM": "OSM_USSLM",
     "USSLP": "OSM_USSLP",
+    "USSLT": "OSM_USSLT",
     "USSMO": "OSM_USSMO",
     "USSMQ": "OSM_USSMQ",
+    "USSMS": "OSM_USSMS",
     "USSMT": "OSM_USSMT",
+    "USSNA": "OSM_USSNA",
     "USSOM": "OSM_USSOM",
     "USSPF": "OSM_USSPF",
+    "USSPL": "OSM_USSPL",
+    "USSRF": "OSM_USSRF",
     "USSRQ": "OSM_USSRQ",
+    "USSSF": "OSM_USSSF",
     "USSTO": "OSM_USSTO",
     "USSWA": "OSM_USSWA",
     "USSYR": "OSM_USSYR",
     "USTEM": "OSM_USTEM",
+    "USTIB": "OSM_USTIB",
+    "USTKP": "OSM_USTKP",
+    "USUMB": "OSM_USUMB",
+    "USUPK": "OSM_USUPK",
     "USVEN": "OSM_USVEN",
+    "USVNA": "OSM_USVNA",
     "USWAS": "OSM_USWAS",
     "USWAT": "OSM_USWAT",
+    "USWDS": "OSM_USWDS",
     "USWEL": "OSM_USWEL",
     "USWEY": "OSM_USWEY",
+    "USWGV": "OSM_USWGV",
     "USWHO": "OSM_USWHO",
     "USWLT": "OSM_USWLT",
     "USWNC": "OSM_USWNC",
@@ -2796,8 +2958,10 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USAAC": (38.706, 39.242, -76.845, -76.344),
     "USACO": (39.53, 39.85, -104.95, -104.45),
     "USALX": (38.78, 38.85, -77.149, -77.032),
+    "USANP": (38.9424, 39.003, -76.5398, -76.4698),
     "USARC": (38.822, 38.939, -77.177, -77.027),
     "USARL": (42.3974, 42.4363, -71.2027, -71.1322),
+    "USATH": (37.4241, 37.4768, -122.2337, -122.1678),
     "USATL": (33.5, 34.1, -84.75, -84.05),
     "USAUR": (41.6798, 41.8222, -88.4083, -88.2049),
     "USAUS": (30.05, 30.55, -98.05, -97.45),
@@ -2807,24 +2971,47 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USBEV": (42.4959, 42.5916, -70.9224, -70.7335),
     "USBIS": (46.72, 46.89, -100.85, -100.68),
     "USBKL": (42.28, 42.36, -71.19, -71.09),
+    "USBKV": (39.1765, 39.1853, -77.0634, -77.0557),
+    "USBLB": (38.9295, 38.9535, -76.944, -76.9098),
+    "USBLT": (37.497, 37.5343, -122.3289, -122.261),
     "USBND": (43.99, 44.13, -121.39, -121.23),
+    "USBNV": (39.2122, 39.2279, -77.3916, -77.3721),
     "USBOI": (43.5021, 43.7, -116.37, -116.08),
     "USBOS": (42.15, 42.55, -71.25, -70.74),
     "USBOU": (39.95, 40.13, -105.35, -105.15),
+    "USBOW": (38.8864, 39.0141, -76.8001, -76.6915),
     "USBRA": (42.1683, 42.2385, -71.0495, -70.9601),
     "USBRK": (37.83, 37.92, -122.368, -122.22),
+    "USBRL": (37.5682, 37.6076, -122.4037, -122.3308),
+    "USBRS": (37.6717, 37.7085, -122.4266, -122.2519),
     "USBTR": (30.22, 30.72, -91.32, -90.84),
     "USBTV": (44.35, 44.6, -73.35, -73.1),
+    "USBVD": (37.8523, 37.8877, -122.4889, -122.4515),
     "USBVN": (45.4246, 45.543, -122.8778, -122.7436),
+    "USBWD": (38.935, 38.9541, -76.9628, -76.9494),
+    "USBWH": (38.9851, 39.0017, -76.923, -76.9013),
     "USBZN": (45.62, 45.74, -111.13, -110.9842),
     "USCAM": (42.34, 42.42, -71.17, -71.05),
     "USCAN": (42.1376, 42.228, -71.1781, -71.0666),
+    "USCCF": (38.9811, 38.9866, -77.0773, -77.0699),
+    "USCCH": (38.9766, 38.9882, -77.0922, -77.0772),
+    "USCCT": (38.9766, 38.982, -77.0773, -77.0708),
+    "USCCW": (39.0152, 39.0237, -77.088, -77.0742),
     "USCHE": (42.3832, 42.4143, -71.0553, -71.0093),
     "USCHH": (35.8695, 35.9752, -79.0832, -78.9954),
+    "USCHT": (38.8566, 38.8905, -76.9217, -76.8346),
     "USCHV": (32.578, 32.6857, -117.1239, -116.9277),
+    "USCHY": (38.9123, 38.9395, -76.9287, -76.8992),
+    "USCLF": (38.7752, 38.7852, -77.393, -77.3802),
+    "USCLM": (37.6653, 37.6889, -122.4707, -122.4326),
     "USCLT": (35.0, 35.45, -81.05, -80.6),
+    "USCMD": (37.9078, 37.9423, -122.5398, -122.4813),
+    "USCMR": (38.9182, 38.9383, -76.953, -76.9359),
     "USCOL": (39.8, 40.16, -83.2108, -82.77),
+    "USCPK": (38.9706, 39.025, -76.9654, -76.909),
     "USCRS": (26.22, 26.32, -80.31, -80.19),
+    "USCTC": (38.9306, 38.9449, -76.9589, -76.9418),
+    "USCVL": (38.9625, 38.9767, -77.0889, -77.0692),
     "USDAN": (42.5403, 42.6133, -71.0029, -70.9079),
     "USDED": (42.2092, 42.2805, -71.2318, -71.1307),
     # Denver reaches a long way past its county line, and the inventory
@@ -2835,48 +3022,82 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     # of them as bad coordinates.  These bounds exist to catch a geocoding
     # error, not to assert a municipal boundary.
     "USDEN": (39.45, 39.95, -105.65, -104.55),
+    "USDHT": (38.8515, 38.8673, -76.9052, -76.874),
+    "USDLY": (37.6485, 37.7093, -122.5009, -122.4051),
     "USDUR": (35.85, 36.15, -79.05, -78.7),
     "USDVN": (41.45, 41.63, -90.7, -90.49),
+    "USEDM": (38.9431, 38.958, -76.9397, -76.9249),
+    "USEHB": (38.5638, 38.5728, -76.6929, -76.6816),
     "USELN": (42.6969, 42.8019, -84.5133, -84.4388),
+    "USEPA": (37.4518, 37.4842, -122.1566, -122.1132),
     "USESC": (33.04, 33.2117, -117.16, -116.95),
     "USEUG": (43.97, 44.14, -123.22, -122.98),
     "USEVE": (42.3865, 42.4243, -71.0765, -71.0282),
     "USEVN": (42.0, 42.09, -87.75, -87.65),
     "USFCH": (38.867, 38.905, -77.2, -77.145),
     "USFFX": (38.599, 39.063, -77.542, -77.036),
+    "USFHT": (38.7896, 38.8215, -77.0218, -76.9884),
+    "USFMH": (38.8955, 38.9058, -76.9236, -76.9103),
     "USFMT": (37.44, 37.61, -122.1492, -121.86),
+    "USFRX": (37.973, 38.0098, -122.6172, -122.5793),
     "USFSD": (43.45, 43.6454, -96.8607, -96.5981),
+    "USFTC": (37.5334, 37.6065, -122.2885, -122.156),
     "USFXC": (38.827, 38.877, -77.341, -77.263),
+    "USGBT": (38.9719, 39.0148, -76.9196, -76.86),
+    "USGEC": (38.9638, 38.9729, -77.1484, -77.1361),
     "USGEG": (47.58, 47.76, -117.6041, -117.3),
     "USGJT": (39.01, 39.16, -108.7, -108.45),
+    "USGLD": (38.9171, 38.9403, -76.8769, -76.8412),
+    "USGPK": (39.0304, 39.0442, -77.0996, -77.0854),
+    "USGTB": (39.1026, 39.1683, -77.2583, -77.1711),
+    "USHBH": (38.9287, 38.9347, -76.4697, -76.4627),
     "USHIN": (42.1575, 42.2747, -70.9335, -70.827),
+    "USHLB": (37.53, 37.5809, -122.3936, -122.3284),
+    "USHMB": (37.4249, 37.5208, -122.4769, -122.4165),
     "USHOU": (29.45, 30.156, -95.9098, -95.0),
+    "USHRN": (38.9532, 38.9892, -77.4136, -77.365),
     "USHUL": (42.258, 42.3725, -70.9604, -70.8003),
     "USHWC": (39.098, 39.374, -77.192, -76.691),
+    "USHYT": (38.9438, 38.9852, -76.9747, -76.937),
+    "USKNS": (39.0188, 39.0353, -77.0814, -77.0679),
     "USLAN": (42.63, 42.8, -84.7013, -84.4176),
     "USLAS": (36.1, 36.4015, -115.42, -115.05),
     "USLAX": (33.7, 34.35, -118.7, -118.1),
+    "USLKS": (37.9216, 37.9589, -122.5533, -122.5013),
     "USLOU": (37.99, 38.3803, -85.95, -85.4),
+    "USLRL": (39.0762, 39.1146, -76.8936, -76.827),
     "USLSV": (39.9396, 39.9982, -105.1893, -105.1073),
+    "USLVH": (38.937, 38.9512, -76.9125, -76.8843),
     "USLVL": (40.34, 40.48, -105.29, -104.96),
     "USLYF": (42.5016, 42.5741, -71.0752, -70.9869),
     "USLYN": (42.4382, 42.5123, -71.0117, -70.9014),
+    "USLYT": (39.1996, 39.2181, -77.153, -77.1243),
+    "USMAD": (38.9739, 38.9848, -77.0725, -77.0665),
     "USMBH": (42.4554, 42.5288, -70.8991, -70.7675),
     "USMED": (42.3962, 42.4535, -71.1499, -71.0712),
     "USMGC": (38.929, 39.359, -77.533, -76.883),
     "USMHD": (46.8, 46.96, -96.82, -96.6477),
     "USMIL": (42.2007, 42.2781, -71.1308, -71.0313),
+    "USMLB": (37.5816, 37.615, -122.425, -122.3725),
     "USMLD": (42.4125, 42.4448, -71.0895, -71.0203),
+    "USMNP": (37.4168, 37.5344, -122.2293, -122.0814),
     "USMRN": (37.81, 38.326, -123.14, -122.342),
     "USMRS": (42.4388, 42.476, -71.083, -71.0258),
+    "USMSD": (38.8116, 38.8354, -76.9028, -76.8738),
     "USMSN": (42.98, 43.2, -89.58, -89.2318),
     "USMSO": (46.78, 46.97, -114.15, -113.89),
+    "USMTR": (38.9315, 38.9541, -76.9745, -76.9555),
     "USMTV": (37.35, 37.47, -122.13, -122.03),
+    "USMVL": (37.8863, 37.9295, -122.5771, -122.5139),
     "USNAH": (42.384, 42.4569, -70.9621, -70.8514),
     "USNAP": (26.05, 26.3, -81.85, -81.7),
+    "USNBW": (38.9417, 38.9486, -76.9551, -76.9465),
+    "USNCC": (38.9989, 39.005, -77.0775, -77.0708),
+    "USNCR": (38.9468, 38.9815, -76.8943, -76.8641),
     "USNEE": (42.2548, 42.3166, -71.3013, -71.1882),
     "USNOL": (29.85, 30.2, -90.15, -89.6),
     "USNPV": (41.66, 41.83, -88.3, -88.05),
+    "USNVT": (38.0393, 38.1479, -122.6237, -122.4813),
     "USNWT": (42.2829, 42.3679, -71.2703, -71.1568),
     "USNYC": (40.45, 40.95, -74.3, -73.65),
     "USOAK": (37.6317, 37.89, -122.3559, -122.11),
@@ -2885,6 +3106,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USOSW": (41.6372, 41.7194, -88.4185, -88.2602),
     "USOXR": (34.1179, 34.27, -119.336, -119.11),
     "USPAS": (34.1, 34.26, -118.21, -118.05),
+    "USPCF": (37.5663, 37.6668, -122.5154, -122.4439),
     "USPEA": (42.4947, 42.5704, -71.0349, -70.9127),
     "USPGC": (38.53, 39.136, -77.091, -76.665),
     "USPHL": (39.86, 40.14, -75.29, -74.95),
@@ -2892,8 +3114,10 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USPIT": (40.36, 40.51, -80.1, -79.86),
     "USPLF": (41.5692, 41.6802, -88.3026, -88.1628),
     "USPLN": (32.99, 33.14, -96.87, -96.61),
+    "USPLV": (39.1204, 39.1627, -77.4369, -77.3882),
     "USPOR": (45.42, 45.66, -122.84, -122.47),
     "USPSL": (27.19, 27.39, -80.5407, -80.24),
+    "USPTV": (37.3382, 37.4013, -122.254, -122.1895),
     "USPVD": (41.77, 41.87, -71.48, -71.3696),
     "USPWM": (43.5443, 43.74, -70.35, -69.9758),
     "USQCY": (42.2041, 42.3136, -71.0932, -70.9376),
@@ -2901,31 +3125,50 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USRDL": (34.0, 34.1027, -117.26, -117.0524),
     "USREV": (42.3881, 42.4502, -71.0332, -70.9507),
     "USRIC": (37.44, 37.61, -77.61, -77.38),
+    "USRKV": (39.0532, 39.1214, -77.2003, -77.1078),
     "USROC": (43.1, 43.27, -77.7017, -77.53),
+    "USROS": (37.9552, 37.9731, -122.5827, -122.5404),
+    "USRVP": (38.951, 38.9757, -76.9431, -76.9031),
+    "USRWC": (37.4472, 37.5696, -122.2912, -122.1397),
     "USSAC": (38.43, 38.7, -121.57, -121.36),
     "USSAL": (42.4818, 42.5521, -70.95, -70.7435),
     "USSAN": (32.53, 33.12, -117.31, -116.5456),
     "USSAU": (42.4308, 42.5052, -71.0543, -70.9685),
+    "USSBR": (37.6046, 37.6424, -122.4728, -122.3999),
+    "USSCR": (37.4747, 37.5213, -122.3026, -122.2381),
     "USSEA": (47.48, 47.74, -122.46, -122.2198),
     "USSFO": (37.6, 37.93, -122.62, -122.28),
     "USSJC": (37.12, 37.47, -122.05, -121.58),
     "USSLM": (44.83, 45.03, -123.14, -122.92),
     "USSLP": (44.91, 44.99, -93.42, -93.32),
+    "USSLT": (37.8441, 37.8732, -122.5102, -122.4748),
     "USSMO": (33.9668, 34.0506, -118.5632, -118.44),
     "USSMQ": (37.5, 37.6022, -122.37, -122.26),
+    "USSMS": (38.962, 38.9706, -77.102, -77.0886),
     "USSMT": (37.049, 37.714, -122.593, -122.076),
+    "USSNA": (37.9674, 37.9995, -122.5868, -122.5502),
     "USSOM": (42.36, 42.43, -71.15, -71.06),
     "USSPF": (37.08, 37.28, -93.44, -93.174),
+    "USSPL": (38.8866, 38.9034, -76.9129, -76.8465),
+    "USSRF": (37.9368, 38.0291, -122.5898, -122.4349),
     "USSRQ": (26.93, 27.4, -82.86, -82.05),
+    "USSSF": (37.6339, 37.6734, -122.4719, -122.2205),
     "USSTO": (42.85, 42.97, -89.3, -89.11),
     "USSWA": (42.4495, 42.4909, -70.9342, -70.8386),
     "USSYR": (42.98, 43.09, -76.21, -76.07),
     "USTEM": (33.3, 33.48, -112.05, -111.8),
+    "USTIB": (37.8424, 37.921, -122.5072, -122.4186),
+    "USTKP": (38.9656, 38.9983, -77.0231, -76.9847),
+    "USUMB": (38.8067, 38.8219, -76.7776, -76.742),
+    "USUPK": (38.9645, 38.9789, -76.9543, -76.9379),
     "USVEN": (34.2, 34.3715, -119.37, -119.12),
+    "USVNA": (38.8784, 38.9219, -77.2848, -77.2409),
     "USWAS": (38.78, 39.01, -77.15, -76.88),
     "USWAT": (42.35, 42.4, -71.23, -71.13),
+    "USWDS": (37.3716, 37.461, -122.3034, -122.2232),
     "USWEL": (42.2696, 42.3281, -71.3298, -71.2275),
     "USWEY": (42.1355, 42.2896, -70.9813, -70.902),
+    "USWGV": (39.1344, 39.1475, -77.1803, -77.166),
     "USWHO": (34.07, 34.11, -118.4, -118.34),
     "USWLT": (42.3536, 42.4245, -71.2861, -71.1941),
     "USWNC": (42.4355, 42.4739, -71.1897, -71.1095),
@@ -4851,6 +5094,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # land no incorporated place covers, so the DC-metro cities are counties
     # and their towns stay inside them.
     "USALX": ((38.7852, 38.845, -77.1444, -77.0372),),
+    # Annapolis's own line (boundaries/usanp.json), the Census incorporated place,
+    # carved out of Anne Arundel County (USAAC), which published its ground until
+    # 2026-12: 195,241 rows then, 195,231 of them the Baltimore imagery run's
+    # predictions.
+    "USANP": ((38.9424, 39.003, -76.5398, -76.4698),),
     # Arlington County's own line (boundaries/usarc.json), the Census county
     # layer: in Virginia the county or independent city is the local
     # government for land no incorporated place covers, so the DC-metro cities
@@ -4858,6 +5106,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # Part of Northern Virginia (USNVA) until 2026-11.
     "USARC": ((38.8273, 38.9344, -77.1723, -77.0321),),
     "USARL": ((42.3974, 42.4363, -71.2027, -71.1322),),
+    # Atherton's own line (boundaries/usath.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 115,508 rows then, 114,571 of them the San Francisco imagery run's
+    # predictions.
+    "USATH": ((37.4241, 37.4768, -122.2337, -122.1678),),
     # The City of Atlanta's Census TIGER place (boundaries/usatl.json);
     # this rectangle is its envelope.
     # Trees Atlanta also plants in the towns around it (Decatur, Dunwoody, East
@@ -4880,29 +5133,144 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # of the inventory), is clipped.
     "USBIS": ((46.7511, 46.8815, -100.8456, -100.6885),),
     "USBKL": ((42.2945, 42.3519, -71.179, -71.1055),),
+    # Brookeville's own line (boundaries/usbkv.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 3,935 rows then, 3,935 of them the Washington, DC imagery run's
+    # predictions.
+    "USBKV": ((39.1765, 39.1853, -77.0634, -77.0557),),
+    # Bladensburg's own line (boundaries/usblb.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 16,528 rows then, 16,495 of them the Washington, DC imagery run's
+    # predictions.
+    "USBLB": ((38.9295, 38.9535, -76.944, -76.9098),),
+    # Belmont's own line (boundaries/usblt.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 70,282 rows then, 69,811 of them the San Francisco imagery run's
+    # predictions.
+    "USBLT": ((37.497, 37.5343, -122.3289, -122.261),),
     "USBND": ((43.9991, 44.1238, -121.3825, -121.2435),),
+    # Barnesville's own line (boundaries/usbnv.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 7,295 rows then, 7,295 of them the Washington, DC imagery run's
+    # predictions.
+    "USBNV": ((39.2122, 39.2279, -77.3916, -77.3721),),
     "USBOI": ((43.5021, 43.6923, -116.3657, -116.0941),),
     # Boston's own line (boundaries/usbos.json), not the metro box it had
     # while its model published the towns around it.
     "USBOS": ((42.2279, 42.4009, -71.1913, -70.7488),),
     "USBOU": ((39.9569, 40.0945, -105.3015, -105.1783),),
+    # Bowie's own line (boundaries/usbow.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 358,920 rows then, 358,918 of them the Washington, DC imagery run's
+    # predictions.
+    "USBOW": ((38.8864, 39.0141, -76.8001, -76.6915),),
     "USBRA": ((42.1683, 42.2385, -71.0495, -70.9601),),
     "USBRK": ((37.8357, 37.9059, -122.3678, -122.2341),),
+    # Burlingame's own line (boundaries/usbrl.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 58,919 rows then, 57,178 of them the San Francisco imagery run's
+    # predictions.
+    "USBRL": ((37.5682, 37.6076, -122.4037, -122.3308),),
+    # Brisbane's own line (boundaries/usbrs.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 23,541 rows then, 23,494 of them the San Francisco imagery run's
+    # predictions.
+    "USBRS": ((37.6717, 37.7085, -122.4266, -122.2519),),
     # East Baton Rouge Parish, the Census TIGER county (boundaries/usbtr.json): the
     # City-Parish government that keeps the inventory covers all of it;
     # this rectangle is its envelope.
     "USBTR": ((30.3124, 30.7195, -91.3166, -90.8441),),
     "USBTV": ((44.4459, 44.5399, -73.2771, -73.1762),),
+    # Belvedere's own line (boundaries/usbvd.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 11,472 rows then, 11,434 of them the San Francisco imagery run's
+    # predictions.
+    "USBVD": ((37.8523, 37.8877, -122.4889, -122.4515),),
     "USBVN": ((45.4246, 45.543, -122.8778, -122.7436),),
+    # Brentwood's own line (boundaries/usbwd.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 6,642 rows then, 6,639 of them the Washington, DC imagery run's
+    # predictions.
+    "USBWD": ((38.935, 38.9541, -76.9628, -76.9494),),
+    # Berwyn Heights's own line (boundaries/usbwh.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 13,625 rows then, 13,625 of them the Washington, DC imagery run's
+    # predictions.
+    "USBWH": ((38.9851, 39.0017, -76.923, -76.9013),),
     "USBZN": ((45.6328, 45.7333, -111.1198, -110.9842),),
     "USCAM": ((42.3524, 42.4043, -71.1604, -71.0639),),
     "USCAN": ((42.1376, 42.228, -71.1781, -71.0666),),
+    # Chevy Chase Section Five's own line (boundaries/usccf.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 2,984 rows then, 2,984 of them the Washington, DC imagery run's
+    # predictions.
+    "USCCF": ((38.9811, 38.9866, -77.0773, -77.0699),),
+    # Chevy Chase's own line (boundaries/uscch.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 12,556 rows then, 12,554 of them the Washington, DC imagery run's
+    # predictions.
+    "USCCH": ((38.9766, 38.9882, -77.0922, -77.0772),),
+    # Chevy Chase Section Three's own line (boundaries/uscct.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 2,987 rows then, 2,987 of them the Washington, DC imagery run's
+    # predictions.
+    "USCCT": ((38.9766, 38.982, -77.0773, -77.0708),),
+    # Chevy Chase View's own line (boundaries/usccw.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 6,896 rows then, 6,896 of them the Washington, DC imagery run's
+    # predictions.
+    "USCCW": ((39.0152, 39.0237, -77.088, -77.0742),),
     "USCHE": ((42.3832, 42.4143, -71.0553, -71.0093),),
     "USCHH": ((35.8695, 35.9752, -79.0832, -78.9954),),
+    # Capitol Heights's own line (boundaries/uscht.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 45,426 rows then, 45,389 of them the Washington, DC imagery run's
+    # predictions.
+    "USCHT": ((38.8566, 38.8905, -76.9217, -76.8346),),
     "USCHV": ((32.578, 32.6857, -117.1239, -116.9277),),
+    # Cheverly's own line (boundaries/uschy.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 28,427 rows then, 28,406 of them the Washington, DC imagery run's
+    # predictions.
+    "USCHY": ((38.9123, 38.9395, -76.9287, -76.8992),),
+    # Clifton's own line (boundaries/usclf.json), the Census incorporated place,
+    # carved out of Fairfax County (USFFX), which published its ground until
+    # 2026-12: 4,454 rows then, 4,454 of them the Washington, DC imagery run's
+    # predictions.
+    "USCLF": ((38.7752, 38.7852, -77.393, -77.3802),),
+    # Colma's own line (boundaries/usclm.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 13,175 rows then, 13,016 of them the San Francisco imagery run's
+    # predictions.
+    "USCLM": ((37.6653, 37.6889, -122.4707, -122.4326),),
     "USCLT": ((35.0104, 35.4003, -81.0117, -80.6347),),
+    # Corte Madera's own line (boundaries/uscmd.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 61,150 rows then, 61,149 of them the San Francisco imagery run's
+    # predictions.
+    "USCMD": ((37.9078, 37.9423, -122.5398, -122.4813),),
+    # Colmar Manor's own line (boundaries/uscmr.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 9,287 rows then, 9,284 of them the Washington, DC imagery run's
+    # predictions.
+    "USCMR": ((38.9182, 38.9383, -76.953, -76.9359),),
     "USCOL": ((39.8086, 40.1574, -83.2108, -82.7713),),
+    # College Park's own line (boundaries/uscpk.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 103,050 rows then, 103,009 of them the Washington, DC imagery run's
+    # predictions.
+    "USCPK": ((38.9706, 39.025, -76.9654, -76.909),),
     "USCRS": ((26.2294, 26.3111, -80.2975, -80.2018),),
+    # Cottage City's own line (boundaries/usctc.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 5,008 rows then, 5,008 of them the Washington, DC imagery run's
+    # predictions.
+    "USCTC": ((38.9306, 38.9449, -76.9589, -76.9418),),
+    # Chevy Chase Village's own line (boundaries/uscvl.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 9,766 rows then, 9,764 of them the Washington, DC imagery run's
+    # predictions.
+    "USCVL": ((38.9625, 38.9767, -77.0889, -77.0692),),
     "USDAN": ((42.5403, 42.6133, -71.0029, -70.9079),),
     "USDED": ((42.2092, 42.2805, -71.2318, -71.1307),),
     # Denver's own line (boundaries/usden.json), not the metro box: the box
@@ -4910,9 +5278,34 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # Denver's, and its inventory's Mountain Parks trees (~16 km west) are
     # outside the city.
     "USDEN": ((39.6143, 39.9142, -105.11, -104.5995),),
+    # District Heights's own line (boundaries/usdht.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 15,328 rows then, 15,328 of them the Washington, DC imagery run's
+    # predictions.
+    "USDHT": ((38.8515, 38.8673, -76.9052, -76.874),),
+    # Daly City's own line (boundaries/usdly.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 63,468 rows then, 63,399 of them the San Francisco imagery run's
+    # predictions.
+    "USDLY": ((37.6485, 37.7093, -122.5009, -122.4051),),
     "USDUR": ((35.8663, 36.1371, -79.0076, -78.7488),),
     "USDVN": ((41.4606, 41.6243, -90.688, -90.4907),),
+    # Edmonston's own line (boundaries/usedm.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 5,144 rows then, 5,144 of them the Washington, DC imagery run's
+    # predictions.
+    "USEDM": ((38.9431, 38.958, -76.9397, -76.9249),),
+    # Eagle Harbor's own line (boundaries/usehb.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 4,215 rows then, 4,215 of them the Washington, DC imagery run's
+    # predictions.
+    "USEHB": ((38.5638, 38.5728, -76.6929, -76.6816),),
     "USELN": ((42.6969, 42.8019, -84.5133, -84.4388),),
+    # East Palo Alto's own line (boundaries/usepa.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 25,843 rows then, 25,187 of them the San Francisco imagery run's
+    # predictions.
+    "USEPA": ((37.4518, 37.4842, -122.1566, -122.1132),),
     "USESC": ((33.0572, 33.2117, -117.1462, -116.9938),),
     # The City of Eugene's Census TIGER place (boundaries/useug.json), which leaves
     # out the River Road and Santa Clara enclaves;
@@ -4932,23 +5325,98 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # are counties and their towns stay inside them.
     # Part of Northern Virginia (USNVA) until 2026-11.
     "USFFX": ((38.6045, 39.0577, -77.5371, -77.0413),),
+    # Forest Heights's own line (boundaries/usfht.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 36,053 rows then, 36,052 of them the Washington, DC imagery run's
+    # predictions.
+    "USFHT": ((38.7896, 38.8215, -77.0218, -76.9884),),
+    # Fairmount Heights's own line (boundaries/usfmh.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 4,091 rows then, 4,091 of them the Washington, DC imagery run's
+    # predictions.
+    "USFMH": ((38.8955, 38.9058, -76.9236, -76.9103),),
     "USFMT": ((37.4541, 37.6067, -122.1492, -121.8701),),
+    # Fairfax's own line (boundaries/usfrx.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 62,918 rows then, 62,918 of them the San Francisco imagery run's
+    # predictions.
+    "USFRX": ((37.973, 38.0098, -122.6172, -122.5793),),
     "USFSD": ((43.4642, 43.6454, -96.8607, -96.5981),),
+    # Foster City's own line (boundaries/usftc.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 39,184 rows then, 38,958 of them the San Francisco imagery run's
+    # predictions.
+    "USFTC": ((37.5334, 37.6065, -122.2885, -122.156),),
     # The City of Fairfax's own line (boundaries/usfxc.json), the Census county
     # layer (GEOID 51600): an independent city, and so a hole in Fairfax County
     # (USFFX), whose courthouse complex is in turn a piece of the county inside it.
     # Its inventory is public only as an unofficial copy (docs/REJECTED_SOURCES.md).
     "USFXC": ((38.8328, 38.8717, -77.3351, -77.2686),),
+    # Greenbelt's own line (boundaries/usgbt.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 159,691 rows then, 159,650 of them the Washington, DC imagery run's
+    # predictions.
+    "USGBT": ((38.9719, 39.0148, -76.9196, -76.86),),
+    # Glen Echo's own line (boundaries/usgec.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 3,084 rows then, 3,084 of them the Washington, DC imagery run's
+    # predictions.
+    "USGEC": ((38.9638, 38.9729, -77.1484, -77.1361),),
     "USGEG": ((47.5867, 47.7588, -117.6041, -117.3038),),
     "USGJT": ((39.0194, 39.1534, -108.6759, -108.4595),),
+    # Glenarden's own line (boundaries/usgld.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 18,274 rows then, 18,274 of them the Washington, DC imagery run's
+    # predictions.
+    "USGLD": ((38.9171, 38.9403, -76.8769, -76.8412),),
+    # Garrett Park's own line (boundaries/usgpk.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 6,976 rows then, 6,976 of them the Washington, DC imagery run's
+    # predictions.
+    "USGPK": ((39.0304, 39.0442, -77.0996, -77.0854),),
+    # Gaithersburg's own line (boundaries/usgtb.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 176,782 rows then, 174,351 of them the Washington, DC imagery run's
+    # predictions.
+    "USGTB": ((39.1026, 39.1683, -77.2583, -77.1711),),
+    # Highland Beach's own line (boundaries/ushbh.json), the Census incorporated place,
+    # carved out of Anne Arundel County (USAAC), which published its ground until
+    # 2026-12: 1,805 rows then, 1,805 of them the Baltimore imagery run's
+    # predictions.
+    "USHBH": ((38.9287, 38.9347, -76.4697, -76.4627),),
     "USHIN": ((42.1575, 42.2747, -70.9335, -70.827),),
+    # Hillsborough's own line (boundaries/ushlb.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 131,508 rows then, 131,477 of them the San Francisco imagery run's
+    # predictions.
+    "USHLB": ((37.53, 37.5809, -122.3936, -122.3284),),
+    # Half Moon Bay's own line (boundaries/ushmb.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 41,806 rows then, 41,789 of them the San Francisco imagery run's
+    # predictions.
+    "USHMB": ((37.4249, 37.5208, -122.4769, -122.4165),),
     "USHOU": ((29.5162, 30.156, -95.9098, -95.0126),),
+    # Herndon's own line (boundaries/ushrn.json), the Census incorporated place,
+    # carved out of Fairfax County (USFFX), which published its ground until
+    # 2026-12: 68,066 rows then, 67,835 of them the Washington, DC imagery run's
+    # predictions.
+    "USHRN": ((38.9532, 38.9892, -77.4136, -77.365),),
     "USHUL": ((42.258, 42.3725, -70.9604, -70.8003),),
     # Howard County's own line (boundaries/ushwc.json), the Census county layer
     # (GEOID 24027): in Maryland the county is the local government for land no
     # incorporated place covers, so the Baltimore-metro cities are counties, as
     # around DC, and their towns stay inside them.
     "USHWC": ((39.1031, 39.3694, -77.1872, -76.6964),),
+    # Hyattsville's own line (boundaries/ushyt.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 46,313 rows then, 46,310 of them the Washington, DC imagery run's
+    # predictions.
+    "USHYT": ((38.9438, 38.9852, -76.9747, -76.937),),
+    # Kensington's own line (boundaries/uskns.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 9,651 rows then, 9,499 of them the Washington, DC imagery run's
+    # predictions.
+    "USKNS": ((39.0188, 39.0353, -77.0814, -77.0679),),
     "USLAN": ((42.6474, 42.7949, -84.7013, -84.4176),),
     "USLAS": ((36.1295, 36.4015, -115.4066, -115.0621),),
     # Los Angeles's own line (boundaries/uslax.json), not the basin box it had
@@ -4957,13 +5425,38 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # its edges) and ~59% of OSM (Inglewood, Pasadena, Palos Verdes and the
     # other cities in the box).
     "USLAX": ((33.7036, 34.3374, -118.6682, -118.1552),),
+    # Larkspur's own line (boundaries/uslks.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 69,203 rows then, 69,201 of them the San Francisco imagery run's
+    # predictions.
+    "USLKS": ((37.9216, 37.9589, -122.5533, -122.5013),),
     "USLOU": ((37.9972, 38.3803, -85.9472, -85.4048),),
+    # Laurel's own line (boundaries/uslrl.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 60,397 rows then, 60,339 of them the Washington, DC imagery run's
+    # predictions.
+    "USLRL": ((39.0762, 39.1146, -76.8936, -76.827),),
     "USLSV": ((39.9396, 39.9982, -105.1893, -105.1073),),
+    # Landover Hills's own line (boundaries/uslvh.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 6,474 rows then, 6,474 of them the Washington, DC imagery run's
+    # predictions.
+    "USLVH": ((38.937, 38.9512, -76.9125, -76.8843),),
     # The City of Loveland's Census TIGER place (boundaries/uslvl.json);
     # this rectangle is its envelope.
     "USLVL": ((40.3489, 40.4657, -105.1597, -104.9623),),
     "USLYF": ((42.5016, 42.5741, -71.0752, -70.9869),),
     "USLYN": ((42.4382, 42.5123, -71.0117, -70.9014),),
+    # Laytonsville's own line (boundaries/uslyt.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 17,057 rows then, 17,056 of them the Washington, DC imagery run's
+    # predictions.
+    "USLYT": ((39.1996, 39.2181, -77.153, -77.1243),),
+    # Martin's Additions's own line (boundaries/usmad.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 3,595 rows then, 3,595 of them the Washington, DC imagery run's
+    # predictions.
+    "USMAD": ((38.9739, 38.9848, -77.0725, -77.0665),),
     "USMBH": ((42.4554, 42.5288, -70.8991, -70.7675),),
     "USMED": ((42.3962, 42.4535, -71.1499, -71.0712),),
     # Montgomery County's own line (boundaries/usmgc.json), the Census county
@@ -4973,21 +5466,66 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USMGC": ((38.9343, 39.3536, -77.5277, -76.8885),),
     "USMHD": ((46.811, 46.9487, -96.8002, -96.6477),),
     "USMIL": ((42.2007, 42.2781, -71.1308, -71.0313),),
+    # Millbrae's own line (boundaries/usmlb.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 47,301 rows then, 47,070 of them the San Francisco imagery run's
+    # predictions.
+    "USMLB": ((37.5816, 37.615, -122.425, -122.3725),),
     "USMLD": ((42.4125, 42.4448, -71.0895, -71.0203),),
+    # Menlo Park's own line (boundaries/usmnp.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 93,124 rows then, 63,644 of them the San Francisco imagery run's
+    # predictions.
+    "USMNP": ((37.4168, 37.5344, -122.2293, -122.0814),),
     # Marin County's own line (boundaries/usmrn.json), the Census county layer
     # (GEOID 06041). San Francisco's bulk prediction run covers a poster circle that
     # reaches the Headlands, Sausalito and Tiburon, and much of that ground is in no
     # incorporated place, so the city is the county, as around DC and Baltimore.
     "USMRN": ((37.8151, 38.3213, -123.1346, -122.3474),),
     "USMRS": ((42.4388, 42.476, -71.083, -71.0258),),
+    # Morningside's own line (boundaries/usmsd.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 10,871 rows then, 10,871 of them the Washington, DC imagery run's
+    # predictions.
+    "USMSD": ((38.8116, 38.8354, -76.9028, -76.8738),),
     "USMSN": ((42.9982, 43.1721, -89.5717, -89.2318),),
     "USMSO": ((46.7915, 46.95, -114.1273, -113.9104),),
+    # Mount Rainier's own line (boundaries/usmtr.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 12,245 rows then, 12,208 of them the Washington, DC imagery run's
+    # predictions.
+    "USMTR": ((38.9315, 38.9541, -76.9745, -76.9555),),
     "USMTV": ((37.354, 37.4699, -122.1177, -122.0449),),
+    # Mill Valley's own line (boundaries/usmvl.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 126,865 rows then, 126,863 of them the San Francisco imagery run's
+    # predictions.
+    "USMVL": ((37.8863, 37.9295, -122.5771, -122.5139),),
     "USNAH": ((42.384, 42.4569, -70.9621, -70.8514),),
     "USNAP": ((26.0789, 26.2113, -81.8204, -81.7666),),
+    # North Brentwood's own line (boundaries/usnbw.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 1,427 rows then, 1,427 of them the Washington, DC imagery run's
+    # predictions.
+    "USNBW": ((38.9417, 38.9486, -76.9551, -76.9465),),
+    # North Chevy Chase's own line (boundaries/usncc.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 2,900 rows then, 2,900 of them the Washington, DC imagery run's
+    # predictions.
+    "USNCC": ((38.9989, 39.005, -77.0775, -77.0708),),
+    # New Carrollton's own line (boundaries/usncr.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 29,129 rows then, 29,129 of them the Washington, DC imagery run's
+    # predictions.
+    "USNCR": ((38.9468, 38.9815, -76.8943, -76.8641),),
     "USNEE": ((42.2548, 42.3166, -71.3013, -71.1882),),
     "USNOL": ((29.8666, 30.1987, -90.1401, -89.625),),
     "USNPV": ((41.6662, 41.8219, -88.2354, -88.0885),),
+    # Novato's own line (boundaries/usnvt.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 426,449 rows then, 425,315 of them the San Francisco imagery run's
+    # predictions.
+    "USNVT": ((38.0393, 38.1479, -122.6237, -122.4813),),
     "USNWT": ((42.2829, 42.3679, -71.2703, -71.1568),),
     "USNYC": ((40.4765, 40.9178, -74.2589, -73.7001),),
     "USOAK": ((37.6317, 37.8854, -122.3559, -122.1147),),
@@ -4996,6 +5534,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USOSW": ((41.6372, 41.7194, -88.4185, -88.2602),),
     "USOXR": ((34.1179, 34.261, -119.336, -119.1195),),
     "USPAS": ((34.1172, 34.2516, -118.1983, -118.0656),),
+    # Pacifica's own line (boundaries/uspcf.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 106,930 rows then, 106,902 of them the San Francisco imagery run's
+    # predictions.
+    "USPCF": ((37.5663, 37.6668, -122.5154, -122.4439),),
     "USPEA": ((42.4947, 42.5704, -71.0349, -70.9127),),
     # Prince George's County's own line (boundaries/uspgc.json), the Census
     # county layer: in Maryland the county is the local government for land no
@@ -5010,8 +5553,18 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USPIT": ((40.3615, 40.5011, -80.0954, -79.8658),),
     "USPLF": ((41.5692, 41.6802, -88.3026, -88.1628),),
     "USPLN": ((32.9972, 33.1255, -96.8601, -96.613),),
+    # Poolesville's own line (boundaries/usplv.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 68,969 rows then, 68,969 of them the Washington, DC imagery run's
+    # predictions.
+    "USPLV": ((39.1204, 39.1627, -77.4369, -77.3882),),
     "USPOR": ((45.4325, 45.6529, -122.8368, -122.472),),
     "USPSL": ((27.2055, 27.3746, -80.5407, -80.2442),),
+    # Portola Valley's own line (boundaries/usptv.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 225,932 rows then, 225,820 of them the San Francisco imagery run's
+    # predictions.
+    "USPTV": ((37.3382, 37.4013, -122.254, -122.1895),),
     "USPVD": ((41.7723, 41.8619, -71.4725, -71.3696),),
     "USPWM": ((43.5443, 43.7277, -70.3474, -69.9758),),
     "USQCY": ((42.2041, 42.3136, -71.0932, -70.9376),),
@@ -5019,11 +5572,41 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USRDL": ((34.0034, 34.1027, -117.2491, -117.0524),),
     "USREV": ((42.3881, 42.4502, -71.0332, -70.9507),),
     "USRIC": ((37.4465, 37.6029, -77.6012, -77.3855),),
+    # Rockville's own line (boundaries/usrkv.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 258,168 rows then, 257,495 of them the Washington, DC imagery run's
+    # predictions.
+    "USRKV": ((39.0532, 39.1214, -77.2003, -77.1078),),
     "USROC": ((43.1033, 43.2691, -77.7017, -77.5311),),
+    # Ross's own line (boundaries/usros.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 51,368 rows then, 51,368 of them the San Francisco imagery run's
+    # predictions.
+    "USROS": ((37.9552, 37.9731, -122.5827, -122.5404),),
+    # Riverdale Park's own line (boundaries/usrvp.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 28,493 rows then, 28,428 of them the Washington, DC imagery run's
+    # predictions.
+    "USRVP": ((38.951, 38.9757, -76.9431, -76.9031),),
+    # Redwood City's own line (boundaries/usrwc.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 151,627 rows then, 150,023 of them the San Francisco imagery run's
+    # predictions.
+    "USRWC": ((37.4472, 37.5696, -122.2912, -122.1397),),
     "USSAC": ((38.4378, 38.6857, -121.5602, -121.3627),),
     "USSAL": ((42.4818, 42.5521, -70.95, -70.7435),),
     "USSAN": ((32.5347, 33.1142, -117.2823, -116.5456),),
     "USSAU": ((42.4308, 42.5052, -71.0543, -70.9685),),
+    # San Bruno's own line (boundaries/ussbr.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 69,036 rows then, 68,793 of them the San Francisco imagery run's
+    # predictions.
+    "USSBR": ((37.6046, 37.6424, -122.4728, -122.3999),),
+    # San Carlos's own line (boundaries/usscr.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 79,935 rows then, 79,855 of them the San Francisco imagery run's
+    # predictions.
+    "USSCR": ((37.4747, 37.5213, -122.3026, -122.2381),),
     "USSEA": ((47.4821, 47.7353, -122.4598, -122.2198),),
     # The City and County of San Francisco's Census TIGER place, without the
     # Farallon Islands (boundaries/ussfo.json, fetched with `--within`);
@@ -5034,35 +5617,100 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USSJC": ((37.1231, 37.4692, -122.0457, -121.5858),),
     "USSLM": ((44.8507, 45.0166, -123.123, -122.9352),),
     "USSLP": ((44.9196, 44.9786, -93.4106, -93.3286),),
+    # Sausalito's own line (boundaries/usslt.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 33,530 rows then, 33,530 of them the San Francisco imagery run's
+    # predictions.
+    "USSLT": ((37.8441, 37.8732, -122.5102, -122.4748),),
     # Santa Monica sits inside Los Angeles' box and is carved out of it.
     "USSMO": ((33.9668, 34.0506, -118.5632, -118.4435),),
     "USSMQ": ((37.5125, 37.6022, -122.355, -122.2749),),
+    # Somerset's own line (boundaries/ussms.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 6,520 rows then, 6,517 of them the Washington, DC imagery run's
+    # predictions.
+    "USSMS": ((38.962, 38.9706, -77.102, -77.0886),),
     # San Mateo County's own line (boundaries/ussmt.json), the Census county layer
     # (GEOID 06081) without the City of San Mateo, which keeps its own inventory and
     # is a city of its own (`tools/fetch_boundary.py --minus USSMQ`). San
     # Francisco's bulk prediction run covers a poster circle that reaches Daly City,
     # Brisbane and Colma, and much of that ground is in no incorporated place, so the
     # city is the county, as around DC and Baltimore.
-    "USSMT": ((37.0538, 37.7093, -122.5882, -122.0814),),
+    "USSMT": ((37.0538, 37.7082, -122.5882, -122.1514),),
+    # San Anselmo's own line (boundaries/ussna.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 72,936 rows then, 72,935 of them the San Francisco imagery run's
+    # predictions.
+    "USSNA": ((37.9674, 37.9995, -122.5868, -122.5502),),
     "USSOM": ((42.3725, 42.4182, -71.1347, -71.0726),),
     "USSPF": ((37.0885, 37.2771, -93.4132, -93.174),),
+    # Seat Pleasant's own line (boundaries/usspl.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 13,334 rows then, 13,334 of them the Washington, DC imagery run's
+    # predictions.
+    "USSPL": ((38.8866, 38.9034, -76.9129, -76.8465),),
+    # San Rafael's own line (boundaries/ussrf.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 323,085 rows then, 322,966 of them the San Francisco imagery run's
+    # predictions.
+    "USSRF": ((37.9368, 38.0291, -122.5898, -122.4349),),
     # Sarasota County, the Census TIGER county (boundaries/ussrq.json), the body
     # that keeps the inventory;
     # this rectangle is its envelope.
     "USSRQ": ((26.9452, 27.3914, -82.8508, -82.0564),),
+    # South San Francisco's own line (boundaries/usssf.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 79,990 rows then, 79,434 of them the San Francisco imagery run's
+    # predictions.
+    "USSSF": ((37.6339, 37.6734, -122.4719, -122.2205),),
     "USSTO": ((42.9034, 42.9481, -89.2622, -89.1807),),
     "USSWA": ((42.4495, 42.4909, -70.9342, -70.8386),),
     "USSYR": ((42.9841, 43.0862, -76.2045, -76.0742),),
     "USTEM": ((33.32, 33.4647, -111.9786, -111.8772),),
+    # Tiburon's own line (boundaries/ustib.json), the Census incorporated place,
+    # carved out of Marin County (USMRN), which published its ground until
+    # 2026-12: 83,746 rows then, 83,738 of them the San Francisco imagery run's
+    # predictions.
+    "USTIB": ((37.8424, 37.921, -122.5072, -122.4186),),
+    # Takoma Park's own line (boundaries/ustkp.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 49,547 rows then, 49,546 of them the Washington, DC imagery run's
+    # predictions.
+    "USTKP": ((38.9656, 38.9983, -77.0231, -76.9847),),
+    # Upper Marlboro's own line (boundaries/usumb.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 17,596 rows then, 17,596 of them the Washington, DC imagery run's
+    # predictions.
+    "USUMB": ((38.8067, 38.8219, -76.7776, -76.742),),
+    # University Park's own line (boundaries/usupk.json), the Census incorporated place,
+    # carved out of Prince George's County (USPGC), which published its ground until
+    # 2026-12: 12,112 rows then, 12,112 of them the Washington, DC imagery run's
+    # predictions.
+    "USUPK": ((38.9645, 38.9789, -76.9543, -76.9379),),
     "USVEN": ((34.2339, 34.3715, -119.3488, -119.1452),),
+    # Vienna's own line (boundaries/usvna.json), the Census incorporated place,
+    # carved out of Fairfax County (USFFX), which published its ground until
+    # 2026-12: 54,923 rows then, 54,712 of them the Washington, DC imagery run's
+    # predictions.
+    "USVNA": ((38.8784, 38.9219, -77.2848, -77.2409),),
     # The District's line (boundaries/uswas.json) runs along the Potomac's
     # Virginia shore; its neighbours are the county cities around it (Arlington
     # County, Alexandria, Fairfax County, Montgomery and Prince George's), whose
     # county lines meet it.
     "USWAS": ((38.7916, 38.9959, -77.1198, -76.9093),),
     "USWAT": ((42.3584, 42.3861, -71.2171, -71.1399),),
+    # Woodside's own line (boundaries/uswds.json), the Census incorporated place,
+    # carved out of San Mateo County (USSMT), which published its ground until
+    # 2026-12: 249,375 rows then, 248,884 of them the San Francisco imagery run's
+    # predictions.
+    "USWDS": ((37.3716, 37.461, -122.3034, -122.2232),),
     "USWEL": ((42.2696, 42.3281, -71.3298, -71.2275),),
     "USWEY": ((42.1355, 42.2896, -70.9813, -70.902),),
+    # Washington Grove's own line (boundaries/uswgv.json), the Census incorporated place,
+    # carved out of Montgomery County (USMGC), which published its ground until
+    # 2026-12: 9,805 rows then, 9,805 of them the Washington, DC imagery run's
+    # predictions.
+    "USWGV": ((39.1344, 39.1475, -77.1803, -77.166),),
     # West Hollywood's own line (boundaries/uswho.json), an enclave between
     # Los Angeles and Beverly Hills.  Its inventory was a partition of Los
     # Angeles's model until 2026-11.
@@ -7041,6 +7689,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 8m adds 139 true for 186 false (8.7% false).
     "USACO": 6,
     "USALX": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USANP": 10,
     # Calibrated 2026-11-06 as part of Northern Virginia (USNVA) on its first build
     # (31,351 staged OSM nodes against 37,828 Arlington and Falls Church anchors).
     # Mutual-NN 92.1% in the 2-5 m band (n=581) collapsing to 31.8% in 5-10 m
@@ -7053,6 +7705,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # outweighs the true one (20m: +5 true/+7 false); 10m costs 5.9% false
     # flags at 64.9% recall.  Default kept, as Salem's and Dedham's.
     "USARL": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USATH": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 10,878 staged OSM nodes against 98,921 Trees Atlanta plantings.  Mutual-NN
     # 85.3% in 2-5 m, 57.1% in 5-10 m (n=163, a coin flip): a 5 m guarantee,
@@ -7079,9 +7735,25 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 6 m adds 9 true for 8 false.
     "USBIS": 4,
     "USBKL": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBKV": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBLB": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBLT": 10,
     # Calibrated 2026-11-23 (osm_dedup_validation): 4m flags 303, 0 false;
     # 6m adds 15 true for 9 false.
     "USBND": 4,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBNV": 10,
     # osm_dedup_validation (2026-11-23): 8 m flags 1,269, 29 false (2.3%), recall 94%;
     # 10 m adds 12 true for 16 false.
     "USBOI": 8,
@@ -7098,33 +7770,97 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
+    "USBOW": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
     "USBRA": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 199, 4.0% false;
     # 8m adds 8 true for 6 false (6.6% false).
     "USBRK": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBRL": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBRS": 10,
     # osm_dedup_validation (2026-11-23): 6 m flags 155, 7 false (4.5%), recall 64%;
     # 8 m adds 7 true for 2 false. OSM is sparse here (1,930 trees).
     "USBTR": 6,
     # 63.6% over n=22: duplicate-dominated, on a very small band.
     "USBTV": 20,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBVD": 10,
     # Beaverton: NOT YET CALIBRATED: default; measure after the first build.
     "USBVN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBWD": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USBWH": 10,
     # Calibrated 2026-11-28 (osm_dedup_validation): 4m flags 93, 1.1% false;
     # 6m adds 12 true for 14 false (12.6% false).
     "USBZN": 4,
     "USCAM": 10,
     "USCAN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCCF": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCCH": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCCT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCCW": 10,
     "USCHE": 10,
     # Chapel Hill: no inventory, so nothing to calibrate against.  Default.
     "USCHH": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCHT": 10,
     # Chula Vista: no inventory, so nothing to calibrate against.  Default.
     "USCHV": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCHY": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCLF": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCLM": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 23,187 staged OSM nodes against 191,412 inventory anchors.  Mutual-NN
     # 95.8% in 2-5 m, 42.5% in 5-10 m (n=1,002): a 5 m guarantee caps it at 10.
     # Marginal table: 6->8 removes 243 duplicates for 137 hidden trees (1.77),
     # 8->10 removes 122 for 230 (0.53), so 8 m is where the paying stops.
     "USCLT": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCMD": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCMR": 10,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run).
     # 20,320 staged OSM nodes against 170,308 anchors.  Mutual-NN 85.3% in
@@ -7132,15 +7868,35 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 4->6 removes 261 duplicates for 126 hidden trees (2.07),
     # 6->8 removes 83 for 167 (0.50), so 6 m.
     "USCOL": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCPK": 10,
     # Calibrated 2026-11-28 (osm_dedup_validation): 10m flags 48, 0 false;
     # 14m adds 1 true for 1 false.
     "USCRS": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCTC": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USCVL": 10,
     "USDAN": 10,
     "USDED": 10,
     # 76.4% mutual-NN in the 2-5 m band collapsing to 17.3% in 5-10 m
     # (n=20,233) -- as sharp a break as any wired city.  Median planting
     # spacing 8.2 m, so 20 m would reach the next tree in the row.  No osm_ref.
     "USDEN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USDHT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USDLY": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 11,366 staged OSM nodes against 23,842 anchors.  Mutual-NN 72.3% in
     # 5-10 m, 44.4% in 10-20 m (n=90): a 10 m guarantee caps it at 20.
@@ -7150,8 +7906,20 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-23 (osm_dedup_validation): only 24 OSM trees sit on
     # inventory trees; 4m flags 4, 0 false; 6m adds a false one.
     "USDVN": 4,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USEDM": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USEHB": 10,
     # East Lansing: NOT YET CALIBRATED: default; measure after the first build.
     "USELN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USEPA": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 4m flags 211, 2.8% false;
     # 6m adds 44 true for 11 false but reaches 6.4% false.
     "USESC": 4,
@@ -7175,13 +7943,37 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # (n=264): guarantee 5 m.
     "USFCH": 10,
     "USFFX": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USFHT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USFMH": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 37, 2.7% false;
     # 8m adds 7 true for 2 false but reaches 6.5% false.
     "USFMT": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USFRX": 10,
     # osm_dedup_validation (2026-11-22): 6 m flags 1,245, 0.9% false, 85.6% recall;
     # 8 m adds 62 for 28 more false.
     "USFSD": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USFTC": 10,
     "USFXC": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USGBT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USGEC": 10,
     # Calibrated 2026-11-20: 6 m keeps 4.5 true per false at the margin; 8 m
     # adds 26 duplicates for 23 false matches (1.13).
     "USGEG": 6,
@@ -7191,7 +7983,31 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
+    "USGLD": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USGPK": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USGTB": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USHBH": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
     "USHIN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USHLB": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USHMB": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 24,731 staged OSM nodes against 215,139 anchors.  Mutual-NN 61.6% in
     # 5-10 m, 28.8% in 10-20 m (n=594): a 10 m guarantee caps it at 20.
@@ -7201,8 +8017,20 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
+    "USHRN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
     "USHUL": 10,
     "USHWC": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USHYT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USKNS": 10,
     # osm_dedup_validation (2026-11-23): 4 m flags 18, 0 false; OSM barely overlaps
     # the inventory (3,816 OSM trees, 104 near one); 6 m is 13% false.
     "USLAN": 4,
@@ -7213,16 +8041,36 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 5 m break.  The old 20 m cell (67.2% over n=296) was measured against the
     # 1990s Socrata inventory, whose coordinates were truncated to ~90 m.
     "USLAX": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USLKS": 10,
     # Calibrated 2026-11-18: 6 m keeps 2.0 true per false at the margin;
     # 8 m falls to 0.36 (dense planting projects).
     "USLOU": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USLRL": 10,
     # Louisville, CO: no inventory, so nothing to calibrate against.  Default.
     "USLSV": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USLVH": 10,
     # Calibrated 2026-11-28 (osm_dedup_validation): 6m flags 119, 0.8% false;
     # 8m adds 4 true for 4 false.
     "USLVL": 6,
     "USLYF": 10,
     "USLYN": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USLYT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USMAD": 10,
     "USMBH": 10,
     "USMED": 10,
     "USMGC": 10,
@@ -7230,18 +8078,38 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 6m adds 73 true for 32 false (5.3% false).
     "USMHD": 4,
     "USMIL": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USMLB": 10,
     "USMLD": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USMNP": 10,
     "USMRN": 10,
     "USMRS": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USMSD": 10,
     # Calibrated 2026-11-20 (osm_dedup_validation): 6 m keeps 4.1 true per false
     # at the margin; 8 m drops below 1 (0.93).
     "USMSN": 6,
     # osm_dedup_validation (2026-11-23): 6 m flags 180, 9 false (5.0%), recall 62%;
     # 8 m adds 22 true for 8 false.
     "USMSO": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USMTR": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 6m flags 376, 4.5% false;
     # 8m adds 24 true for 12 false (7.0% false).
     "USMTV": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USMVL": 10,
     "USNAH": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 12,738 staged OSM nodes against 29,366 anchors.  Mutual-NN 70.2% in
@@ -7249,6 +8117,18 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 81 duplicates for 17 hidden trees (4.76), 4->6 removes 10 for 16
     # (0.62), so the paying stops at 4 m.
     "USNAP": 4,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USNBW": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USNCC": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USNCR": 10,
     "USNEE": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
     # 941 staged OSM nodes against 104,407 anchors.  Mutual-NN stays above 60%
@@ -7263,6 +8143,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 4->6 removes 464 duplicates for 38 hidden trees (12.2),
     # 6->8 removes 136 for 153 (0.89), so 6 m.
     "USNPV": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USNVT": 10,
     # Newton, Milton, Peabody, Lynn, Medford, Quincy: no inventory, so
     # nothing to calibrate against; community submissions are the only
     # anchors, and a predicted row never anchors.  Default.
@@ -7285,6 +8169,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-30 (osm_dedup_validation): 10m flags 3,334, 3.7% false;
     # 14m adds 152 true for 79 false (1.92) and reaches 5.7% false.
     "USPAS": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USPCF": 10,
     "USPEA": 10,
     "USPGC": 10,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
@@ -7309,6 +8197,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-23 (osm_dedup_validation): 8m flags 232, 3.4% false;
     # marginal 4.0 true per false at 8m, 0.25 at 10m.
     "USPLN": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USPLV": 10,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run).
     # 30,058 staged OSM nodes against 277,939 anchors.  Mutual-NN 94.5% in
@@ -7319,6 +8211,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-23): 6 m flags 41, 0 false, recall 55%;
     # 8 m adds 7 true for 2 false. OSM is sparse here (775 trees).
     "USPSL": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USPTV": 10,
     # osm_dedup_validation 2026-11-21: 6m 1273/53 (4.2%), marginal 3.8; 8m 1.8.
     "USPVD": 6,
     # Calibrated 2026-11-28 (osm_dedup_validation): 8m flags 147, 1.4% false;
@@ -7334,8 +8230,24 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-20: 8 m keeps 2.6 true per false at the margin; 10 m
     # is barely above 1 (1.14) at 7.8% false, so stop at 8.
     "USRIC": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USRKV": 10,
     # osm_dedup_validation 2026-11-20: thin OSM (56 matched); no false flags through 8m, 10m adds only a false one.
     "USROC": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USROS": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USRVP": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USRWC": 10,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run).
     # 9,654 staged OSM nodes against 106,242 anchors.  Mutual-NN 94.3% in
@@ -7356,6 +8268,14 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Saugus, Needham, Swampscott, Waltham, Marblehead, Revere, Malden: no
     # inventory, so nothing to calibrate against.  Default.
     "USSAU": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSBR": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSCR": 10,
     # Calibrated 2026-11-16 before the first build (tools/osm_dedup_validation.py
     # --inventory-parquet on a local ingest run).
     # 23,081 staged OSM nodes against 239,240 anchors.  Mutual-NN 88.7% in
@@ -7378,13 +8298,25 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-28 (osm_dedup_validation): 10m flags 98, 0 false;
     # 14m is not a calibrated size, 20m is 5.1% false.
     "USSLP": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSLT": 10,
     # Calibrated 2026-11-20: 8 m keeps 4.3 true per false at the margin;
     # 10 m drops below 1 (0.80).
     "USSMO": 8,
     # Calibrated 2026-11-28 (osm_dedup_validation): 8m flags 330, 4.2% false;
     # 10m adds 6 true for 6 false (5.8% false).
     "USSMQ": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSMS": 10,
     "USSMT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSNA": 10,
     # Boston's cell, not a copy of it: these five towns' inventories were
     # partitions of Boston's model when its cell was grounded at the 5 m
     # break, so that measurement was taken over these rows.  Re-measure a
@@ -7393,9 +8325,21 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-23): 6 m flags 305, 13 false (4.3%), recall 73%;
     # 8 m adds 16 true for 9 false.
     "USSPF": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSPL": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSRF": 10,
     # Calibrated 2026-11-28 (osm_dedup_validation): 8m flags 73, 2.7% false;
     # 10m adds 0 true for 1 false.
     "USSRQ": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USSSF": 10,
     # Uncalibratable for now, so the default: OSM had no tree node in
     # Stoughton when it was wired (OSM_UNMAPPED_CITIES), and the cell only
     # decides which OSM or community rows fold into an inventory tree.
@@ -7407,17 +8351,45 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Tempe is the reference calibration: mutual-NN >=88% below 5 m (99.7%
     # under 2 m), collapsing to 25% in the 5-10 m band.
     "USTEM": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USTIB": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USTKP": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USUMB": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USUPK": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): about 8% false at every size from 2m (a flat floor, not the cell);
     # 8m adds 4 true for 1 false, 10m adds nothing, 14m adds 3 for 7.
     "USVEN": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USVNA": 10,
     # 35.1% over n=558.
     "USWAS": 10,
     "USWAT": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USWDS": 10,
     "USWEL": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USWEY": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against,
+    # and the only bulk source beside it is the imagery run, which the merge
+    # absorbs into any other source's tree.
+    "USWGV": 10,
     # Not calibratable: OSM has 2 trees inside the line (2026-11).  10 m is the
     # cell these rows were deduplicated at as a partition of Los Angeles.
     "USWHO": 10,
@@ -7977,8 +8949,10 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USAAC": "Anne Arundel County",
     "USACO": "Aurora, CO",
     "USALX": "Alexandria",
+    "USANP": "Annapolis",
     "USARC": "Arlington County",
     "USARL": "Arlington, MA",
+    "USATH": "Atherton",
     "USATL": "Atlanta",
     "USAUR": "Aurora, IL",
     "USAUS": "Austin",
@@ -7988,69 +8962,126 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USBEV": "Beverly",
     "USBIS": "Bismarck",
     "USBKL": "Brookline",
+    "USBKV": "Brookeville",
+    "USBLB": "Bladensburg",
+    "USBLT": "Belmont, CA",
     "USBND": "Bend",
+    "USBNV": "Barnesville",
     "USBOI": "Boise",
     "USBOS": "Boston",
     "USBOU": "Boulder",
+    "USBOW": "Bowie",
     "USBRA": "Braintree",
     "USBRK": "Berkeley",
+    "USBRL": "Burlingame",
+    "USBRS": "Brisbane",
     "USBTR": "Baton Rouge",
     "USBTV": "Burlington",
+    "USBVD": "Belvedere",
     "USBVN": "Beaverton",
+    "USBWD": "Brentwood, MD",
+    "USBWH": "Berwyn Heights",
     "USBZN": "Bozeman",
     "USCAM": "Cambridge",
     "USCAN": "Canton",
+    "USCCF": "Chevy Chase Section Five",
+    "USCCH": "Chevy Chase",
+    "USCCT": "Chevy Chase Section Three",
+    "USCCW": "Chevy Chase View",
     "USCHE": "Chelsea",
     "USCHH": "Chapel Hill",
+    "USCHT": "Capitol Heights",
     "USCHV": "Chula Vista",
+    "USCHY": "Cheverly",
+    "USCLF": "Clifton, VA",
+    "USCLM": "Colma",
     "USCLT": "Charlotte",
+    "USCMD": "Corte Madera",
+    "USCMR": "Colmar Manor",
     "USCOL": "Columbus",
+    "USCPK": "College Park",
     "USCRS": "Coral Springs",
+    "USCTC": "Cottage City",
+    "USCVL": "Chevy Chase Village",
     "USDAN": "Danvers",
     "USDED": "Dedham",
     "USDEN": "Denver",
+    "USDHT": "District Heights",
+    "USDLY": "Daly City",
     "USDUR": "Durham",
     "USDVN": "Davenport",
+    "USEDM": "Edmonston",
+    "USEHB": "Eagle Harbor",
     "USELN": "East Lansing",
+    "USEPA": "East Palo Alto",
     "USESC": "Escondido",
     "USEUG": "Eugene",
     "USEVE": "Everett",
     "USEVN": "Evanston",
     "USFCH": "Falls Church",
     "USFFX": "Fairfax County",
+    "USFHT": "Forest Heights",
+    "USFMH": "Fairmount Heights",
     "USFMT": "Fremont",
+    "USFRX": "Fairfax, CA",
     "USFSD": "Sioux Falls",
+    "USFTC": "Foster City",
     "USFXC": "Fairfax",
+    "USGBT": "Greenbelt",
+    "USGEC": "Glen Echo",
     "USGEG": "Spokane",
     "USGJT": "Grand Junction",
+    "USGLD": "Glenarden",
+    "USGPK": "Garrett Park",
+    "USGTB": "Gaithersburg",
+    "USHBH": "Highland Beach",
     "USHIN": "Hingham",
+    "USHLB": "Hillsborough",
+    "USHMB": "Half Moon Bay",
     "USHOU": "Houston",
+    "USHRN": "Herndon",
     "USHUL": "Hull",
     "USHWC": "Howard County",
+    "USHYT": "Hyattsville",
+    "USKNS": "Kensington, MD",
     "USLAN": "Lansing",
     "USLAS": "Las Vegas",
     "USLAX": "Los Angeles",
+    "USLKS": "Larkspur",
     "USLOU": "Louisville",
+    "USLRL": "Laurel, MD",
     "USLSV": "Louisville, CO",
+    "USLVH": "Landover Hills",
     "USLVL": "Loveland",
     "USLYF": "Lynnfield",
     "USLYN": "Lynn",
+    "USLYT": "Laytonsville",
+    "USMAD": "Martin's Additions",
     "USMBH": "Marblehead",
     "USMED": "Medford",
     "USMGC": "Montgomery County",
     "USMHD": "Moorhead",
     "USMIL": "Milton",
+    "USMLB": "Millbrae",
     "USMLD": "Malden",
+    "USMNP": "Menlo Park",
     "USMRN": "Marin County",
     "USMRS": "Melrose",
+    "USMSD": "Morningside, MD",
     "USMSN": "Madison",
     "USMSO": "Missoula",
+    "USMTR": "Mount Rainier",
     "USMTV": "Mountain View",
+    "USMVL": "Mill Valley",
     "USNAH": "Nahant",
     "USNAP": "Naples",
+    "USNBW": "North Brentwood",
+    "USNCC": "North Chevy Chase",
+    "USNCR": "New Carrollton",
     "USNEE": "Needham",
     "USNOL": "New Orleans",
     "USNPV": "Naperville",
+    "USNVT": "Novato",
     "USNWT": "Newton",
     "USNYC": "New York City",
     "USOAK": "Oakland",
@@ -8059,6 +9090,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USOSW": "Oswego, IL",
     "USOXR": "Oxnard",
     "USPAS": "Pasadena",
+    "USPCF": "Pacifica",
     "USPEA": "Peabody",
     "USPGC": "Prince George's County",
     "USPHL": "Philadelphia",
@@ -8066,8 +9098,10 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USPIT": "Pittsburgh",
     "USPLF": "Plainfield, IL",
     "USPLN": "Plano",
+    "USPLV": "Poolesville",
     "USPOR": "Portland",
     "USPSL": "Port St. Lucie",
+    "USPTV": "Portola Valley",
     "USPVD": "Providence",
     "USPWM": "Portland, ME",
     "USQCY": "Quincy",
@@ -8075,31 +9109,50 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USRDL": "Redlands",
     "USREV": "Revere",
     "USRIC": "Richmond",
+    "USRKV": "Rockville",
     "USROC": "Rochester, NY",
+    "USROS": "Ross",
+    "USRVP": "Riverdale Park",
+    "USRWC": "Redwood City",
     "USSAC": "Sacramento",
     "USSAL": "Salem, MA",
     "USSAN": "San Diego",
     "USSAU": "Saugus",
+    "USSBR": "San Bruno",
+    "USSCR": "San Carlos",
     "USSEA": "Seattle",
     "USSFO": "San Francisco",
     "USSJC": "San Jose",
     "USSLM": "Salem",
     "USSLP": "St. Louis Park",
+    "USSLT": "Sausalito",
     "USSMO": "Santa Monica",
     "USSMQ": "San Mateo",
+    "USSMS": "Somerset, MD",
     "USSMT": "San Mateo County",
+    "USSNA": "San Anselmo",
     "USSOM": "Somerville",
     "USSPF": "Springfield",
+    "USSPL": "Seat Pleasant",
+    "USSRF": "San Rafael",
     "USSRQ": "Sarasota County",
+    "USSSF": "South San Francisco",
     "USSTO": "Stoughton, WI",
     "USSWA": "Swampscott",
     "USSYR": "Syracuse",
     "USTEM": "Tempe",
+    "USTIB": "Tiburon",
+    "USTKP": "Takoma Park",
+    "USUMB": "Upper Marlboro",
+    "USUPK": "University Park, MD",
     "USVEN": "Ventura",
+    "USVNA": "Vienna, VA",
     "USWAS": "Washington DC",
     "USWAT": "Watertown",
+    "USWDS": "Woodside",
     "USWEL": "Wellesley",
     "USWEY": "Weymouth",
+    "USWGV": "Washington Grove",
     "USWHO": "West Hollywood",
     "USWLT": "Waltham",
     "USWNC": "Winchester",
@@ -8110,56 +9163,137 @@ OSM_CITY_NAMES: dict[str, str] = {
 SATELLITE_DATA_SOURCES: dict[str, str] = {
     "USAAC": "SATELLITE_USAAC",
     "USALX": "SATELLITE_USALX",
+    "USANP": "SATELLITE_USANP",
     "USARC": "SATELLITE_USARC",
     "USARL": "SATELLITE_USARL",
+    "USATH": "SATELLITE_USATH",
     "USBAL": "SATELLITE_USBAL",
     "USBCO": "SATELLITE_USBCO",
     "USBEL": "SATELLITE_USBEL",
     "USBEV": "SATELLITE_USBEV",
     "USBKL": "SATELLITE_USBKL",
+    "USBKV": "SATELLITE_USBKV",
+    "USBLB": "SATELLITE_USBLB",
+    "USBLT": "SATELLITE_USBLT",
+    "USBNV": "SATELLITE_USBNV",
     "USBOS": "SATELLITE_USBOS",
+    "USBOW": "SATELLITE_USBOW",
     "USBRA": "SATELLITE_USBRA",
+    "USBRL": "SATELLITE_USBRL",
+    "USBRS": "SATELLITE_USBRS",
+    "USBVD": "SATELLITE_USBVD",
+    "USBWD": "SATELLITE_USBWD",
+    "USBWH": "SATELLITE_USBWH",
     "USCAM": "SATELLITE_USCAM",
     "USCAN": "SATELLITE_USCAN",
+    "USCCF": "SATELLITE_USCCF",
+    "USCCH": "SATELLITE_USCCH",
+    "USCCT": "SATELLITE_USCCT",
+    "USCCW": "SATELLITE_USCCW",
     "USCHE": "SATELLITE_USCHE",
+    "USCHT": "SATELLITE_USCHT",
+    "USCHY": "SATELLITE_USCHY",
+    "USCLF": "SATELLITE_USCLF",
+    "USCLM": "SATELLITE_USCLM",
+    "USCMD": "SATELLITE_USCMD",
+    "USCMR": "SATELLITE_USCMR",
+    "USCPK": "SATELLITE_USCPK",
+    "USCTC": "SATELLITE_USCTC",
+    "USCVL": "SATELLITE_USCVL",
     "USDAN": "SATELLITE_USDAN",
     "USDED": "SATELLITE_USDED",
+    "USDHT": "SATELLITE_USDHT",
+    "USDLY": "SATELLITE_USDLY",
+    "USEDM": "SATELLITE_USEDM",
+    "USEHB": "SATELLITE_USEHB",
+    "USEPA": "SATELLITE_USEPA",
     "USEVE": "SATELLITE_USEVE",
     "USFCH": "SATELLITE_USFCH",
     "USFFX": "SATELLITE_USFFX",
+    "USFHT": "SATELLITE_USFHT",
+    "USFMH": "SATELLITE_USFMH",
+    "USFRX": "SATELLITE_USFRX",
+    "USFTC": "SATELLITE_USFTC",
     "USFXC": "SATELLITE_USFXC",
+    "USGBT": "SATELLITE_USGBT",
+    "USGEC": "SATELLITE_USGEC",
+    "USGLD": "SATELLITE_USGLD",
+    "USGPK": "SATELLITE_USGPK",
+    "USGTB": "SATELLITE_USGTB",
+    "USHBH": "SATELLITE_USHBH",
     "USHIN": "SATELLITE_USHIN",
+    "USHLB": "SATELLITE_USHLB",
+    "USHMB": "SATELLITE_USHMB",
+    "USHRN": "SATELLITE_USHRN",
     "USHUL": "SATELLITE_USHUL",
     "USHWC": "SATELLITE_USHWC",
+    "USHYT": "SATELLITE_USHYT",
+    "USKNS": "SATELLITE_USKNS",
     "USLAX": "SATELLITE_USLAX",
+    "USLKS": "SATELLITE_USLKS",
+    "USLRL": "SATELLITE_USLRL",
+    "USLVH": "SATELLITE_USLVH",
     "USLYF": "SATELLITE_USLYF",
     "USLYN": "SATELLITE_USLYN",
+    "USLYT": "SATELLITE_USLYT",
+    "USMAD": "SATELLITE_USMAD",
     "USMBH": "SATELLITE_USMBH",
     "USMED": "SATELLITE_USMED",
     "USMGC": "SATELLITE_USMGC",
     "USMIL": "SATELLITE_USMIL",
+    "USMLB": "SATELLITE_USMLB",
     "USMLD": "SATELLITE_USMLD",
+    "USMNP": "SATELLITE_USMNP",
     "USMRN": "SATELLITE_USMRN",
     "USMRS": "SATELLITE_USMRS",
+    "USMSD": "SATELLITE_USMSD",
+    "USMTR": "SATELLITE_USMTR",
+    "USMVL": "SATELLITE_USMVL",
     "USNAH": "SATELLITE_USNAH",
+    "USNBW": "SATELLITE_USNBW",
+    "USNCC": "SATELLITE_USNCC",
+    "USNCR": "SATELLITE_USNCR",
     "USNEE": "SATELLITE_USNEE",
+    "USNVT": "SATELLITE_USNVT",
     "USNWT": "SATELLITE_USNWT",
     "USNYC": "SATELLITE_USNYC",
+    "USPCF": "SATELLITE_USPCF",
     "USPEA": "SATELLITE_USPEA",
     "USPGC": "SATELLITE_USPGC",
+    "USPLV": "SATELLITE_USPLV",
+    "USPTV": "SATELLITE_USPTV",
     "USQCY": "SATELLITE_USQCY",
     "USREV": "SATELLITE_USREV",
+    "USRKV": "SATELLITE_USRKV",
+    "USROS": "SATELLITE_USROS",
+    "USRVP": "SATELLITE_USRVP",
+    "USRWC": "SATELLITE_USRWC",
     "USSAL": "SATELLITE_USSAL",
     "USSAU": "SATELLITE_USSAU",
+    "USSBR": "SATELLITE_USSBR",
+    "USSCR": "SATELLITE_USSCR",
     "USSFO": "SATELLITE_USSFO",
+    "USSLT": "SATELLITE_USSLT",
     "USSMQ": "SATELLITE_USSMQ",
+    "USSMS": "SATELLITE_USSMS",
     "USSMT": "SATELLITE_USSMT",
+    "USSNA": "SATELLITE_USSNA",
     "USSOM": "SATELLITE_USSOM",
+    "USSPL": "SATELLITE_USSPL",
+    "USSRF": "SATELLITE_USSRF",
+    "USSSF": "SATELLITE_USSSF",
     "USSWA": "SATELLITE_USSWA",
+    "USTIB": "SATELLITE_USTIB",
+    "USTKP": "SATELLITE_USTKP",
+    "USUMB": "SATELLITE_USUMB",
+    "USUPK": "SATELLITE_USUPK",
+    "USVNA": "SATELLITE_USVNA",
     "USWAS": "SATELLITE_USWAS",
     "USWAT": "SATELLITE_USWAT",
+    "USWDS": "SATELLITE_USWDS",
     "USWEL": "SATELLITE_USWEL",
     "USWEY": "SATELLITE_USWEY",
+    "USWGV": "SATELLITE_USWGV",
     "USWHO": "SATELLITE_USWHO",
     "USWLT": "SATELLITE_USWLT",
     "USWNC": "SATELLITE_USWNC",
@@ -8170,55 +9304,136 @@ SATELLITE_DATA_SOURCES: dict[str, str] = {
 PREDICTED_DATA_SOURCES: dict[str, str] = {
     "USAAC": "PREDICTED_USAAC",
     "USALX": "PREDICTED_USALX",
+    "USANP": "PREDICTED_USANP",
     "USARC": "PREDICTED_USARC",
     "USARL": "PREDICTED_USARL",
+    "USATH": "PREDICTED_USATH",
     "USBAL": "PREDICTED_USBAL",
     "USBCO": "PREDICTED_USBCO",
     "USBEL": "PREDICTED_USBEL",
     "USBEV": "PREDICTED_USBEV",
     "USBKL": "PREDICTED_USBKL",
+    "USBKV": "PREDICTED_USBKV",
+    "USBLB": "PREDICTED_USBLB",
+    "USBLT": "PREDICTED_USBLT",
+    "USBNV": "PREDICTED_USBNV",
     "USBOS": "PREDICTED_USBOS",
+    "USBOW": "PREDICTED_USBOW",
     "USBRA": "PREDICTED_USBRA",
+    "USBRL": "PREDICTED_USBRL",
+    "USBRS": "PREDICTED_USBRS",
+    "USBVD": "PREDICTED_USBVD",
+    "USBWD": "PREDICTED_USBWD",
+    "USBWH": "PREDICTED_USBWH",
     "USCAM": "PREDICTED_USCAM",
     "USCAN": "PREDICTED_USCAN",
+    "USCCF": "PREDICTED_USCCF",
+    "USCCH": "PREDICTED_USCCH",
+    "USCCT": "PREDICTED_USCCT",
+    "USCCW": "PREDICTED_USCCW",
     "USCHE": "PREDICTED_USCHE",
+    "USCHT": "PREDICTED_USCHT",
+    "USCHY": "PREDICTED_USCHY",
+    "USCLF": "PREDICTED_USCLF",
+    "USCLM": "PREDICTED_USCLM",
+    "USCMD": "PREDICTED_USCMD",
+    "USCMR": "PREDICTED_USCMR",
+    "USCPK": "PREDICTED_USCPK",
+    "USCTC": "PREDICTED_USCTC",
+    "USCVL": "PREDICTED_USCVL",
     "USDAN": "PREDICTED_USDAN",
     "USDED": "PREDICTED_USDED",
+    "USDHT": "PREDICTED_USDHT",
+    "USDLY": "PREDICTED_USDLY",
+    "USEDM": "PREDICTED_USEDM",
+    "USEHB": "PREDICTED_USEHB",
+    "USEPA": "PREDICTED_USEPA",
     "USEVE": "PREDICTED_USEVE",
     "USFCH": "PREDICTED_USFCH",
     "USFFX": "PREDICTED_USFFX",
+    "USFHT": "PREDICTED_USFHT",
+    "USFMH": "PREDICTED_USFMH",
+    "USFRX": "PREDICTED_USFRX",
+    "USFTC": "PREDICTED_USFTC",
     "USFXC": "PREDICTED_USFXC",
+    "USGBT": "PREDICTED_USGBT",
+    "USGEC": "PREDICTED_USGEC",
+    "USGLD": "PREDICTED_USGLD",
+    "USGPK": "PREDICTED_USGPK",
+    "USGTB": "PREDICTED_USGTB",
+    "USHBH": "PREDICTED_USHBH",
     "USHIN": "PREDICTED_USHIN",
+    "USHLB": "PREDICTED_USHLB",
+    "USHMB": "PREDICTED_USHMB",
+    "USHRN": "PREDICTED_USHRN",
     "USHUL": "PREDICTED_USHUL",
     "USHWC": "PREDICTED_USHWC",
+    "USHYT": "PREDICTED_USHYT",
+    "USKNS": "PREDICTED_USKNS",
     "USLAX": "PREDICTED_USLAX",
+    "USLKS": "PREDICTED_USLKS",
+    "USLRL": "PREDICTED_USLRL",
+    "USLVH": "PREDICTED_USLVH",
     "USLYF": "PREDICTED_USLYF",
     "USLYN": "PREDICTED_USLYN",
+    "USLYT": "PREDICTED_USLYT",
+    "USMAD": "PREDICTED_USMAD",
     "USMBH": "PREDICTED_USMBH",
     "USMED": "PREDICTED_USMED",
     "USMGC": "PREDICTED_USMGC",
     "USMIL": "PREDICTED_USMIL",
+    "USMLB": "PREDICTED_USMLB",
     "USMLD": "PREDICTED_USMLD",
+    "USMNP": "PREDICTED_USMNP",
     "USMRN": "PREDICTED_USMRN",
     "USMRS": "PREDICTED_USMRS",
+    "USMSD": "PREDICTED_USMSD",
+    "USMTR": "PREDICTED_USMTR",
+    "USMVL": "PREDICTED_USMVL",
     "USNAH": "PREDICTED_USNAH",
+    "USNBW": "PREDICTED_USNBW",
+    "USNCC": "PREDICTED_USNCC",
+    "USNCR": "PREDICTED_USNCR",
     "USNEE": "PREDICTED_USNEE",
+    "USNVT": "PREDICTED_USNVT",
     "USNWT": "PREDICTED_USNWT",
+    "USPCF": "PREDICTED_USPCF",
     "USPEA": "PREDICTED_USPEA",
     "USPGC": "PREDICTED_USPGC",
+    "USPLV": "PREDICTED_USPLV",
+    "USPTV": "PREDICTED_USPTV",
     "USQCY": "PREDICTED_USQCY",
     "USREV": "PREDICTED_USREV",
+    "USRKV": "PREDICTED_USRKV",
+    "USROS": "PREDICTED_USROS",
+    "USRVP": "PREDICTED_USRVP",
+    "USRWC": "PREDICTED_USRWC",
     "USSAL": "PREDICTED_USSAL",
     "USSAU": "PREDICTED_USSAU",
+    "USSBR": "PREDICTED_USSBR",
+    "USSCR": "PREDICTED_USSCR",
     "USSFO": "PREDICTED_USSFO",
+    "USSLT": "PREDICTED_USSLT",
     "USSMQ": "PREDICTED_USSMQ",
+    "USSMS": "PREDICTED_USSMS",
     "USSMT": "PREDICTED_USSMT",
+    "USSNA": "PREDICTED_USSNA",
     "USSOM": "PREDICTED_USSOM",
+    "USSPL": "PREDICTED_USSPL",
+    "USSRF": "PREDICTED_USSRF",
+    "USSSF": "PREDICTED_USSSF",
     "USSWA": "PREDICTED_USSWA",
+    "USTIB": "PREDICTED_USTIB",
+    "USTKP": "PREDICTED_USTKP",
+    "USUMB": "PREDICTED_USUMB",
+    "USUPK": "PREDICTED_USUPK",
+    "USVNA": "PREDICTED_USVNA",
     "USWAS": "PREDICTED_USWAS",
     "USWAT": "PREDICTED_USWAT",
+    "USWDS": "PREDICTED_USWDS",
     "USWEL": "PREDICTED_USWEL",
     "USWEY": "PREDICTED_USWEY",
+    "USWGV": "PREDICTED_USWGV",
     "USWHO": "PREDICTED_USWHO",
     "USWLT": "PREDICTED_USWLT",
     "USWNC": "PREDICTED_USWNC",

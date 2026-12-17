@@ -7,7 +7,7 @@ property <*>.z11_586_781_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_586_781_inputs (
     data_updated_through: z11_586_781_inputs_through
 )
-file `../tile_probe.py`('z11_586_781|USAAC,USBCO,USHWC,USMGC,USPGC|');
+file `../tile_probe.py`('z11_586_781|USAAC,USBCO,USHWC,USLRL,USMGC,USPGC|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
@@ -32,6 +32,13 @@ root datasource howard_county_tree_source (
 grain (z11_586_781_ushwc_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushwc_tree_source_v{data_version}.parquet`;
 
+key z11_586_781_uslrl_row string;
+root datasource laurel_md_tree_source (
+    tree_id: z11_586_781_uslrl_row,
+)
+grain (z11_586_781_uslrl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslrl_tree_source_v{data_version}.parquet`;
+
 key z11_586_781_usmgc_row string;
 root datasource montgomery_county_tree_source (
     tree_id: z11_586_781_usmgc_row,
@@ -47,7 +54,7 @@ grain (z11_586_781_uspgc_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspgc_tree_source_v{data_version}.parquet`;
 
 root datasource z11_586_781_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_586_781|USAAC,USBCO,USHWC,USMGC,USPGC|');
+file `../tile_trees.py`('z11_586_781|USAAC,USBCO,USHWC,USLRL,USMGC,USPGC|');
 
 datasource z11_586_781 extends world_tile_trees (
     published_data_updated_through: z11_586_781_inputs_through,

@@ -3,7 +3,7 @@
 code = "USMRN"
 name = "Marin County, CA"
 slug = "marin_county"
-center = [-122.5311, 37.9735]
+center = [-122.565, 38.038]
 osm_name = "Marin County"
 ecoregion = 423
 ecoregion_name = "California interior chaparral and woodlands"

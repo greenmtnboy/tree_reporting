@@ -7,10 +7,66 @@ property <*>.z11_328_793_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_328_793_inputs (
     data_updated_through: z11_328_793_inputs_through
 )
-file `../tile_probe.py`('z11_328_793|USSMQ,USSMT|');
+file `../tile_probe.py`('z11_328_793|USATH,USBLT,USBRL,USFTC,USHLB,USMNP,USRWC,USSCR,USSMQ,USSMT,USWDS|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_328_793_usath_row string;
+root datasource atherton_tree_source (
+    tree_id: z11_328_793_usath_row,
+)
+grain (z11_328_793_usath_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usath_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_usblt_row string;
+root datasource belmont_ca_tree_source (
+    tree_id: z11_328_793_usblt_row,
+)
+grain (z11_328_793_usblt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usblt_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_usbrl_row string;
+root datasource burlingame_tree_source (
+    tree_id: z11_328_793_usbrl_row,
+)
+grain (z11_328_793_usbrl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbrl_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_usftc_row string;
+root datasource foster_city_tree_source (
+    tree_id: z11_328_793_usftc_row,
+)
+grain (z11_328_793_usftc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usftc_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_ushlb_row string;
+root datasource hillsborough_tree_source (
+    tree_id: z11_328_793_ushlb_row,
+)
+grain (z11_328_793_ushlb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ushlb_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_usmnp_row string;
+root datasource menlo_park_tree_source (
+    tree_id: z11_328_793_usmnp_row,
+)
+grain (z11_328_793_usmnp_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmnp_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_usrwc_row string;
+root datasource redwood_city_tree_source (
+    tree_id: z11_328_793_usrwc_row,
+)
+grain (z11_328_793_usrwc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrwc_tree_source_v{data_version}.parquet`;
+
+key z11_328_793_usscr_row string;
+root datasource san_carlos_tree_source (
+    tree_id: z11_328_793_usscr_row,
+)
+grain (z11_328_793_usscr_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usscr_tree_source_v{data_version}.parquet`;
+
 key z11_328_793_ussmq_row string;
 root datasource sanmateo_tree_source (
     tree_id: z11_328_793_ussmq_row,
@@ -25,8 +81,15 @@ root datasource sanmateo_county_tree_source (
 grain (z11_328_793_ussmt_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmt_tree_source_v{data_version}.parquet`;
 
+key z11_328_793_uswds_row string;
+root datasource woodside_tree_source (
+    tree_id: z11_328_793_uswds_row,
+)
+grain (z11_328_793_uswds_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uswds_tree_source_v{data_version}.parquet`;
+
 root datasource z11_328_793_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_328_793|USSMQ,USSMT|');
+file `../tile_trees.py`('z11_328_793|USATH,USBLT,USBRL,USFTC,USHLB,USMNP,USRWC,USSCR,USSMQ,USSMT,USWDS|');
 
 datasource z11_328_793 extends world_tile_trees (
     published_data_updated_through: z11_328_793_inputs_through,

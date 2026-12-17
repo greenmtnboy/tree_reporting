@@ -317,8 +317,8 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (38.9807, -77.0910): ("USMGC", "USWAS"),  # downtown Bethesda
         (38.9907, -77.0261): ("USMGC", "USWAS"),  # downtown Silver Spring
         (38.9601, -77.0757): ("USWAS", "USMGC"),  # Friendship Heights, DC side
-        (38.9807, -76.9369): ("USPGC", "USMGC"),  # College Park
-        (38.8828, -76.9161): ("USPGC", "USWAS"),  # Capitol Heights
+        (38.9807, -76.9369): ("USCPK", "USMGC"),  # College Park, its own city since the county towns split
+        (38.8828, -76.9161): ("USCHT", "USWAS"),  # Capitol Heights
         (38.7830, -77.0168): ("USPGC", "USALX"),  # National Harbor
         (38.8462, -77.3064): ("USFXC", "USFFX"),  # Old Town Fairfax, an independent city inside the county
         (38.8316, -77.3080): ("USFFX", "USFXC"),  # George Mason University, just south of the line
@@ -334,15 +334,19 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (39.2673, -76.7983): ("USHWC", "USBCO"),  # Ellicott City
         (39.2154, -76.7114): ("USHWC", "USAAC"),  # Elkridge
         (39.2719, -76.7319): ("USBCO", "USHWC"),  # Catonsville
-        # Marin and San Mateo counties meet San Francisco's city limits; the City of San Mateo is cut out of its county.
-        (37.8591, -122.4853): ("USMRN", "USSFO"),  # Sausalito
+        # Marin and San Mateo counties meet San Francisco's city limits; their incorporated towns are cut out of the counties.
+        (37.8591, -122.4853): ("USSLT", "USSFO"),  # Sausalito
         (37.8325, -122.4795): ("USMRN", "USSFO"),  # the Golden Gate Bridge's north end
         (37.8078, -122.4750): ("USSFO", "USMRN"),  # its south end
-        (37.6879, -122.4702): ("USSMT", "USSFO"),  # Daly City
-        (37.6808, -122.4000): ("USSMT", "USSFO"),  # Brisbane
+        (37.6879, -122.4702): ("USDLY", "USSFO"),  # Daly City
+        (37.6808, -122.4000): ("USBRS", "USSFO"),  # Brisbane
         (37.7110, -122.4400): ("USSFO", "USSMT"),  # Crocker-Amazon, just inside the city line
         (37.5630, -122.3255): ("USSMQ", "USSMT"),  # downtown San Mateo
-        (37.5841, -122.3661): ("USSMT", "USSMQ"),  # Burlingame
+        (37.5841, -122.3661): ("USBRL", "USSMQ"),  # Burlingame
+        # The counties keep the ground in no incorporated place.
+        (37.8800, -122.5300): ("USMRN", "USMVL"),  # Strawberry, between Mill Valley and Tiburon
+        (37.4783, -122.2003): ("USSMT", "USRWC"),  # North Fair Oaks, beside Redwood City
+        (39.1532, -77.0669): ("USMGC", "USRKV"),  # Olney
     }
     for (lat, lon), (owner, other) in cases.items():
         assert in_city_territory(owner, lat, lon), (lat, lon, owner)

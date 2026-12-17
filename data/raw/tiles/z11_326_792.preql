@@ -7,10 +7,17 @@ property <*>.z11_326_792_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_326_792_inputs (
     data_updated_through: z11_326_792_inputs_through
 )
-file `../tile_probe.py`('z11_326_792|USSFO,USSMT|');
+file `../tile_probe.py`('z11_326_792|USPCF,USSFO,USSMT|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_326_792_uspcf_row string;
+root datasource pacifica_tree_source (
+    tree_id: z11_326_792_uspcf_row,
+)
+grain (z11_326_792_uspcf_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspcf_tree_source_v{data_version}.parquet`;
+
 key z11_326_792_ussfo_row string;
 root datasource sf_tree_source (
     tree_id: z11_326_792_ussfo_row,
@@ -26,7 +33,7 @@ grain (z11_326_792_ussmt_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussmt_tree_source_v{data_version}.parquet`;
 
 root datasource z11_326_792_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_326_792|USSFO,USSMT|');
+file `../tile_trees.py`('z11_326_792|USPCF,USSFO,USSMT|');
 
 datasource z11_326_792 extends world_tile_trees (
     published_data_updated_through: z11_326_792_inputs_through,

@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# Upper Marlboro has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usumb.json), carved out of Prince George's County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the Washington, DC imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usumb_published_data_updated_through <- greatest(usumb_community_data_updated_through, usumb_osm_data_updated_through, usumb_satellite_data_updated_through);
+
+key usumb_source enum<string>['COMMUNITY_USUMB', 'OSM_USUMB', 'SATELLITE_USUMB']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usumb_source_label <- concat(usumb_source, '');
+merge usumb_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USUMB's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usumb_community_update_time (
+    usumb_community_data_updated_through: usumb_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usumb_satellite_update_time (
+    usumb_satellite_data_updated_through: usumb_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usumb_osm_update_time (
+    data_updated_through: usumb_osm_data_updated_through
+)
+file `../osm_probe.py`('USUMB');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USUMB and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Prince George's County that stands in Upper Marlboro arrives here as
+# USUMB (`territory_city` in shared/ingest.py).
+root partial datasource usumb_community_tree_info extends tree_partition (
+    data_source: usumb_source,
+    species: ?raw_species,
+)
+complete where city = 'USUMB' and usumb_source = 'COMMUNITY_USUMB'
+file `../community_tree_info.py`
+where city = 'USUMB';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as Prince George's County's that stands in Upper Marlboro is re-homed the
+# same way.
+root partial datasource usumb_satellite_tree_info extends tree_partition (
+    data_source: usumb_source,
+    species: ?raw_species,
+)
+complete where city = 'USUMB' and usumb_source = 'SATELLITE_USUMB'
+file `../satellite_tree_info.py`
+where city = 'USUMB';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usumb_osm_tree_info extends tree_partition (
+    data_source: usumb_source,
+    species: ?raw_species,
+)
+complete where city = 'USUMB' and usumb_source = 'OSM_USUMB'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usumb_osm_staging.parquet`
+where (raw_latitude >= 38.8067 and raw_latitude < 38.8219 and raw_longitude >= -76.7776 and raw_longitude < -76.742);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource upper_marlboro_tree_source extends published_tree_info (
+    data_source: usumb_source,
+    ?species,
+    published_data_updated_through: usumb_published_data_updated_through,
+)
+complete where city = 'USUMB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usumb_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usumb_tree_source_v{data_version}.parquet`
+freshness by usumb_published_data_updated_through
+assert @source_kept(tree_id, usumb_source, 'OSM_USUMB', 0.75);

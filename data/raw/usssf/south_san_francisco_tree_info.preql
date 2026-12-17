@@ -1,0 +1,102 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..satellite_tree_info;
+import ..tree_dedup;
+
+# South San Francisco has no municipal tree inventory on an open portal.  It is a
+# community-only city (EXTENDING.md), its territory drawn by its real
+# boundary (boundaries/usssf.json), carved out of San Mateo County: community
+# submissions and OSM, plus the reviewed detections and the bulk predictions
+# of the San Francisco imagery run that stand inside it, which the world tiles give it
+# (docs/WORLD_TILES.md).  No municipal term in its watermark.
+
+auto usssf_published_data_updated_through <- greatest(usssf_community_data_updated_through, usssf_osm_data_updated_through, usssf_satellite_data_updated_through);
+
+key usssf_source enum<string>['COMMUNITY_USSSF', 'OSM_USSSF', 'SATELLITE_USSSF']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usssf_source_label <- concat(usssf_source, '');
+merge usssf_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USSSF's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usssf_community_update_time (
+    usssf_community_data_updated_through: usssf_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource usssf_satellite_update_time (
+    usssf_satellite_data_updated_through: usssf_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usssf_osm_update_time (
+    data_updated_through: usssf_osm_data_updated_through
+)
+file `../osm_probe.py`('USSSF');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USSSF and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under San Mateo County that stands in South San Francisco arrives here as
+# USSSF (`territory_city` in shared/ingest.py).
+root partial datasource usssf_community_tree_info extends tree_partition (
+    data_source: usssf_source,
+    species: ?raw_species,
+)
+complete where city = 'USSSF' and usssf_source = 'COMMUNITY_USSSF'
+file `../community_tree_info.py`
+where city = 'USSSF';
+
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.  A
+# detection reviewed as San Mateo County's that stands in South San Francisco is re-homed the
+# same way.
+root partial datasource usssf_satellite_tree_info extends tree_partition (
+    data_source: usssf_source,
+    species: ?raw_species,
+)
+complete where city = 'USSSF' and usssf_source = 'SATELLITE_USSSF'
+file `../satellite_tree_info.py`
+where city = 'USSSF';
+
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usssf_osm_tree_info extends tree_partition (
+    data_source: usssf_source,
+    species: ?raw_species,
+)
+complete where city = 'USSSF' and usssf_source = 'OSM_USSSF'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usssf_osm_staging.parquet`
+where (raw_latitude >= 37.6339 and raw_latitude < 37.6734 and raw_longitude >= -122.4719 and raw_longitude < -122.2205);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` line is the same guard for
+# OSM; predicted rows carry none.
+partial datasource south_san_francisco_tree_source extends published_tree_info (
+    data_source: usssf_source,
+    ?species,
+    published_data_updated_through: usssf_published_data_updated_through,
+)
+complete where city = 'USSSF'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usssf_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usssf_tree_source_v{data_version}.parquet`
+freshness by usssf_published_data_updated_through
+assert @source_kept(tree_id, usssf_source, 'OSM_USSSF', 0.75);
