@@ -91,6 +91,39 @@ OSM_UNMAPPED_CITIES: frozenset[str] = frozenset(
         # in the envelope around it.
         "USWNT",
         "USLYF",
+        # 2026-12-17: 0 nodes inside the polygon, for 30 of the 81 towns carved
+        # from the Marin, San Mateo and Washington-area counties; the same
+        # answer held 51,415 nodes, 29,480 of them in Menlo Park.
+        "USBKV",
+        "USBNV",
+        "USBWH",
+        "USCCF",
+        "USCCT",
+        "USCCW",
+        "USCLF",
+        "USCTC",
+        "USDHT",
+        "USEDM",
+        "USEHB",
+        "USFMH",
+        "USFRX",
+        "USGEC",
+        "USGLD",
+        "USGPK",
+        "USHBH",
+        "USLVH",
+        "USMAD",
+        "USMSD",
+        "USNBW",
+        "USNCC",
+        "USNCR",
+        "USPLV",
+        "USROS",
+        "USSLT",
+        "USSPL",
+        "USUMB",
+        "USUPK",
+        "USWGV",
     }
 )
 
