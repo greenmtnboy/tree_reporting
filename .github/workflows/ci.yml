@@ -78,7 +78,8 @@ jobs:
   # tests are per city: a helper that rereads every model or the job table on
   # each call makes the suite quadratic in the city count, so cache it.
   data-tests:
-    timeout-minutes: 10
+    # 7 to 8.5 minutes on most runners, past 10 on a slow one (#374, #375).
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
