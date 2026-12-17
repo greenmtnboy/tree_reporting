@@ -36,6 +36,7 @@ file `../osm_probe.py`('USGEG');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource spokane_raw_tree_info extends tree_partition (
     data_source: usgeg_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USGEG' and usgeg_source = 'SPOKANE_OPENDATA'
 file `./spokane_tree_info.py`;

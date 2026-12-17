@@ -36,6 +36,7 @@ file `../osm_probe.py`('USVEN');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource ventura_raw_tree_info extends tree_partition (
     data_source: usven_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USVEN' and usven_source = 'VENTURA_OPENDATA'
 file `./ventura_tree_info.py`;

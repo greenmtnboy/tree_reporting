@@ -56,7 +56,7 @@ was checked.  Otherwise `DBH`, a 6-inch class (`0-6`, `07-12`, ... `25-30`,
 takes 34 in (Vienna's rule, half a band past its floor).  `---` and `0` are
 no measurement.  An unseen class or a non-numeric `ACTUALDBH` counts as
 unreadable, and more than 1% unreadable refuses the build.  `HEIGHT` is a
-height class in feet and is not published (height comes from LIDAR); the
+height class in feet and is not published (a band is not a height); the
 layer has no crown spread and no planting date.
 """
 

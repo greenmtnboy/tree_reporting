@@ -36,6 +36,7 @@ file `../osm_probe.py`('USBRK');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource berkeley_raw_tree_info extends tree_partition (
     data_source: usbrk_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USBRK' and usbrk_source = 'BERKELEY_OPENDATA'
 file `./berkeley_tree_info.py`;

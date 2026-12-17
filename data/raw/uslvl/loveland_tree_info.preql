@@ -36,6 +36,7 @@ file `../osm_probe.py`('USLVL');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource loveland_raw_tree_info extends tree_partition (
     data_source: uslvl_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USLVL' and uslvl_source = 'LOVELAND_OPENDATA'
 file `./loveland_tree_info.py`;

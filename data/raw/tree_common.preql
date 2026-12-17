@@ -9,6 +9,7 @@ property tree_id.significance string; # why this tree is notable, a short blurb 
 property tree_id.significance_source string; # where the significance came from: a register's name or a URL; null when the reviewer wrote it
 property tree_id.plant_date date; # date the tree was planted
 property tree_id.crown_width_m float; # observed crown spread in metres, where a source measured or read one: a municipal crown-spread field, an OSM diameter_crown tag, or a reviewed satellite detection's crown read from the image by the model. Null for most trees; the allometric estimate from DBH is tree_predictions' predicted_crown_width_m, never this.
+property tree_id.height_m float; # the tree's best known total height in metres: the inventory's own recorded height where it has one (a field measurement or estimate; methods vary by city), else the LIDAR canopy survey's crown over the tree as published (height_crown_radius_m is set only then); null where neither has one. Never the allometric estimate (predicted_height_m).
 property tree_id.diameter_at_breast_height float; # diameter at breast height - standard forestry measure of tree diameter at about 4.5 feet above ground
 # Degrees to seven decimals (about 1 cm), stored as Parquet DECIMAL: the
 # scaled integer packs to about a third of a DOUBLE's bytes. The merge in

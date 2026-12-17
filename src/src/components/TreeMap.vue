@@ -1122,7 +1122,7 @@ interface PopupTreeRow {
   dbh: number | null
   /** Observed crown spread in metres, where a source recorded one; null for most trees. */
   crown_width_m: number | null
-  /** LIDAR height in metres, where the city has a canopy survey. */
+  /** Best known height in metres: the inventory's recorded height, else a LIDAR survey's crown. */
   height_m: number | null
   /** The allometric height from the trunk diameter; null where nothing to size from. */
   predicted_height_m: number | null
@@ -1735,12 +1735,13 @@ function formatCrownWidth(value: number | null | undefined) {
 
 /**
  * A measured height as measured; a predicted one rounded to the metre and
- * marked as an estimate. Every measured height today is the 2024 LIDAR
- * surveys' (docs/TREE_HEIGHT.md).
+ * marked as an estimate. A measured height is the inventory's own where it
+ * recorded one, else a LIDAR survey's; the row does not say which
+ * (docs/TREE_HEIGHT.md).
  */
 function formatTreeHeight(tree: Pick<PopupTreeRow, 'height_m' | 'predicted_height_m'>): { value: string; hint: string } | null {
   if (validTreeHeight(tree.height_m)) {
-    return { value: `${tree.height_m.toFixed(1)} m (${Math.round(tree.height_m * 3.28084)} ft)`, hint: 'aerial LIDAR, 2024' }
+    return { value: `${tree.height_m.toFixed(1)} m (${Math.round(tree.height_m * 3.28084)} ft)`, hint: 'measured' }
   }
   if (validTreeHeight(tree.predicted_height_m)) {
     const metres = Math.round(tree.predicted_height_m)

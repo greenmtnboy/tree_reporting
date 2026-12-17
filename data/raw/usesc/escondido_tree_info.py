@@ -48,9 +48,12 @@ row (`0-6`, `07-12`, ... `31+`, `---` for none).  A measured value wins;
 otherwise the class midpoint, Denver's rule: the open `31+` gets its bound
 plus half the common width (34).  An `ACTUAL_DBH` that is neither blank nor
 a number, or a class that is not in the table, counts as unreadable; above
-1% of rows the build is refused.  `ACTUALHEIGHT` (feet, zero on 96% of rows)
-and `HEIGHT_RANGE` are heights, which the schema has no column for.  No
-planting date or crown spread is recorded.
+1% of rows the build is refused.  **`ACTUALHEIGHT` is a measured total
+height in whole feet**, zero (unmeasured, nulled) on 96% of rows; where set
+it is converted to metres and published as `height_m`: 2,083 of the 46,441 published trees
+carry one (median 20 ft, 6.1 m; max 100 ft; 2026-12-16).  `HEIGHT_RANGE`,
+WCA's height class, is not read.  No planting date or crown spread is
+recorded.
 
 Geometry is stored in California State Plane VI feet (EPSG 2230) and read in
 WGS84 (`outSR=4326`); it agrees with the layer's own `LATITUDE`/`LONGITUDE`
@@ -78,7 +81,7 @@ SOURCE_URL = (
     "TreeInventory/FeatureServer/0"
 )
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID,FACILITYID,BOTANICAL_NAME,ACTUAL_DBH,DBH_RANGE"
+OUT_FIELDS = "OBJECTID,FACILITYID,BOTANICAL_NAME,ACTUAL_DBH,DBH_RANGE,ACTUALHEIGHT"
 ID_PREFIX = "escondido"
 
 # `BOTANICAL_NAME` values (lower-cased) that are a site, not a tree.
@@ -98,6 +101,7 @@ DBH_CLASS_MIDPOINT_IN: dict[str, float] = {
 NO_DBH_CLASS = frozenset({"---", ""})
 
 MAX_UNPARSED_SHARE = 0.01
+FEET_TO_METRES = 0.3048
 
 
 def clean(value) -> str | None:
@@ -208,6 +212,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -217,6 +222,8 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(parse_dbh(attrs.get("ACTUAL_DBH"), attrs.get("DBH_RANGE")))
+        feet = attrs.get("ACTUALHEIGHT")
+        heights.append(round(feet * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
     COUNTS.rows += len(tree_id)
 
     n = len(tree_id)
@@ -228,6 +235,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

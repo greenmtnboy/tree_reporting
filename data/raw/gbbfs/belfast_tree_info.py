@@ -50,9 +50,12 @@ sycamore, lime and oak), divided by 2.54.  The schema nulls zero, negative and
 >200 in.  **`Spread` is a crown *radius* in metres**: at 45-55 cm DBH it
 averages 4.8 against Nottingham's 9.4 m `Crown_Spread_m` (whose
 `Crown_Radius_m` is exactly half), and 8.2 against 17.5 at 105-115 cm, so
-`crown_width_m = 2 * Spread`.  `Height` (m) has no canonical column.  There is
-no planting date.  A DBH or Spread that is neither numeric nor NULL is
-counted, and over 1% of rows refuses the run.
+`crown_width_m = 2 * Spread`.  **`Height` is total height in metres**,
+published as `height_m`: 46,513 standing rows record a positive
+height on 2026-12-16, median 15 m; 0 and the one negative (-20) publish as
+null, and the ten values over 60 m (to 412) are nulled by the shared guard.
+There is no planting date.  A DBH, Spread or Height that is neither numeric
+nor NULL is counted, and over 1% of rows refuses the run.
 
 **About 3,200 standing trees lie outside Belfast's box** -- street trees in
 Newtownabbey, Holywood, Newtownards, Bangor, Lisburn and Ballymena -- plus 35
@@ -85,7 +88,7 @@ from shared.platforms.ckan import CkanResource, resource_download_url
 # Kept in step with belfast_update_time.py.
 RESOURCE = CkanResource("admin.opendatani.gov.uk", "b501ba21-e26d-46d6-b854-26a95db78dd9")
 
-REQUIRED_FIELDS = ("Specie", "AGE", "DBH", "Spread", "Longitude", "Latitude")
+REQUIRED_FIELDS = ("Specie", "AGE", "DBH", "Spread", "Longitude", "Latitude", "Height")
 
 FELLED = "Felling"
 NO_VALUE = frozenset({"", "NULL", "N/A"})
@@ -111,7 +114,7 @@ SPELLING_FIXES: dict[str, str] = {
 _PARENTHETICAL = re.compile(r"\s*\([^)]*\)\s*$")
 
 DROPPED = {"felled": 0, "no location": 0}
-UNPARSED = {"DBH": 0, "Spread": 0, "rows": 0}
+UNPARSED = {"DBH": 0, "Spread": 0, "Height": 0, "rows": 0}
 
 
 def clean_species(value: str | None) -> str | None:
@@ -173,6 +176,7 @@ def transform(rows: list[dict]) -> pa.Table:
     longitude: list[float] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for rec in rows:
         UNPARSED["rows"] += 1
@@ -185,6 +189,8 @@ def transform(rows: list[dict]) -> pa.Table:
         dbh.append(dbh_cm / 2.54 if dbh_cm is not None else None)
         radius = number(rec.get("Spread"), "Spread")
         crown.append(2 * radius if radius is not None and radius > 0 else None)
+        tall = number(rec.get("Height"), "Height")
+        height.append(tall if tall is not None and tall > 0 else None)
 
     n = len(tree_id)
     return pa.table(
@@ -197,13 +203,14 @@ def transform(rows: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 
 
 def check_parsing() -> None:
     rows = UNPARSED["rows"]
-    for field in ("DBH", "Spread"):
+    for field in ("DBH", "Spread", "Height"):
         bad = UNPARSED[field]
         if rows and bad / rows > MAX_UNPARSED_FRACTION:
             raise RuntimeError(

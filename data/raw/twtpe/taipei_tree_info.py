@@ -42,8 +42,11 @@ files publish nothing else for position.
 unmeasured sentinel (53 street rows, 9,266 park rows) and goes to null; the
 top end has a park row at 2,637 cm and a street row at 245 against 99th
 percentiles of 75 and 91, and `enforce_tree_schema`'s cap takes the ones that
-cannot be a trunk.  `TreeHeight` is read and dropped (no canonical column; it
-also carries a 2,023 m tree).
+cannot be a trunk.  **`TreeHeight` is total height in metres** (174,842
+positive rows on 2026-12-16, median 9.1, 99th percentiles 19 and 21),
+published as `height_m`.  0 (52 rows) is unmeasured and goes to
+null, and so does anything past 40 m: the tallest believable rows are 35 m,
+and the 22 above that (43, 60, 75 ... 797 and a 2,023 m tree) are slips.
 
 **`SurveyDate` is a survey date, not a planting date**, and is not published
 as one: the model would read a 2022 survey of a fifty-year-old banyan as a
@@ -81,6 +84,8 @@ PARK_TREES = "https://tppkl.blob.core.windows.net/blobfs/TaipeiParkTree.csv"
 # left to `enforce_tree_schema`, whose cap is a guard against a wrong column
 # rather than a unit converter.
 MIN_DIAMETER_CM = 1.0
+# Heights in metres; past this the files hold only slips (60, 75, ... 2,023).
+MAX_HEIGHT_M = 40.0
 
 
 def read_csv(url: str, label: str) -> list[dict]:
@@ -98,6 +103,14 @@ def parse_dbh(value) -> float | None:
     if diameter < MIN_DIAMETER_CM:
         return None
     return cm_to_inches(diameter)
+
+
+def parse_height(value) -> float | None:
+    try:
+        metres = float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return metres if 0 < metres <= MAX_HEIGHT_M else None
 
 
 def parse_point(row: dict) -> tuple[float, float] | None:
@@ -122,6 +135,7 @@ def transform(rows: list[dict], label: str) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    height: list[float | None] = []
     unusable = 0
 
     for row in rows:
@@ -138,6 +152,7 @@ def transform(rows: list[dict], label: str) -> pa.Table:
         latitude.append(point[0])
         longitude.append(point[1])
         dbh.append(parse_dbh(row.get("Diameter")))
+        height.append(parse_height(row.get("TreeHeight")))
 
     print(
         f"{label}: dropped {unusable} row(s) with no id or no usable grid "
@@ -154,6 +169,7 @@ def transform(rows: list[dict], label: str) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 

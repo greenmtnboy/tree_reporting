@@ -36,6 +36,7 @@ file `../osm_probe.py`('GBFAR');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource fareham_raw_tree_info extends tree_partition (
     data_source: gbfar_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'GBFAR' and gbfar_source = 'FAREHAM_OPENDATA'
 file `./fareham_tree_info.py`;

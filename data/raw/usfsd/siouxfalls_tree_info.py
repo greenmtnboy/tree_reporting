@@ -60,8 +60,10 @@ unreadable values.
 
 **DBH is `Diameter`, inches** (kept trees: median ~10, 99th percentile ~35);
 `0` is the unmeasured placeholder and is nulled.  **`Spread` is the crown
-width in feet**, converted to metres, `0` nulled.  `Height` (feet) has no
-canonical column.
+width in feet**, converted to metres, `0` nulled.  **`Height` is total
+height in feet**, converted to metres and published as `height_m`; `0` is unmeasured and
+nulled.  51,063 of the 53,544 published trees carry one (median 30 ft,
+9.1 m; max 115 ft; 2026-12-16).
 
 **Planting date** is `InstallYear` (a year domain), as 1 January of that
 year.  2019 is the year of the citywide inventory, stamped on 29,220 rows
@@ -94,7 +96,7 @@ LAYER = FeatureLayer(
 )
 OUT_FIELDS = (
     "OBJECTID,GlobalID,SiteType,Genus,Species,FullName,CommonName,"
-    "Diameter,Spread,InstallYear"
+    "Diameter,Spread,Height,InstallYear"
 )
 ID_PREFIX = "siouxfalls"
 
@@ -412,6 +414,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -433,6 +436,8 @@ def transform(features: list[dict]) -> pa.Table:
         dbh.append(positive(attrs.get("Diameter")))
         spread = positive(attrs.get("Spread"))
         crown.append(spread * FEET_TO_M if spread is not None else None)
+        feet = positive(attrs.get("Height"))
+        heights.append(round(feet * FEET_TO_M, 2) if feet is not None else None)
 
     n = len(tree_id)
     return pa.table({
@@ -445,6 +450,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

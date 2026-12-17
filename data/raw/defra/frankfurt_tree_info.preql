@@ -36,6 +36,7 @@ file `../osm_probe.py`('DEFRA');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource frankfurt_raw_tree_info extends tree_partition (
     data_source: defra_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DEFRA' and defra_source = 'FRANKFURT_OPENDATA'
 file `./frankfurt_tree_info.py`;

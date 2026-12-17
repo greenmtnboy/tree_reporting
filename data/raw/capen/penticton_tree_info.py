@@ -65,7 +65,10 @@ parse-failure guard refuses more than 1% unreadable names.
 p95 76, max 254), converted to inches; zero is "not measured".
 **`SPREAD` is the crown spread in metres** (median 4, p95 13.7; the
 feet-converted values -- 0.9144, 12.192 -- show it) and goes to
-`crown_width_m`; zero is not measured.  `HEIGHT` (metres) has no column.
+`crown_width_m`; zero is not measured.  **`HEIGHT` is total height in metres**
+(alias "Tree Height (m)"; on 6,504 kept trees on 2026-12-16, median 7, max
+50, no zeros; like `SPREAD`, many are feet converted -- 21.336 is 70 ft),
+published as `height_m`.
 
 **`PLANTDATE`** is read as a Pacific-time date (the layer's
 `dateFieldsTimeReference`; the server returns real UTC instants).  The City
@@ -103,7 +106,7 @@ LAYER = FeatureLayer(
     "https://maps.penticton.ca/utility/rest/services/External_PRD/Parks/MapServer/1355",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,GlobalID,Status,TYPE,GENUS,SPECIES,DBH,SPREAD,PLANTDATE"
+OUT_FIELDS = "OBJECTID,GlobalID,Status,TYPE,GENUS,SPECIES,DBH,SPREAD,HEIGHT,PLANTDATE"
 
 STATUS_KEPT = "ACT"
 STATUS_DROPPED = frozenset({"REM"})
@@ -377,6 +380,7 @@ class Penticton:
         longitude: list[float | None] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -396,6 +400,8 @@ class Penticton:
             dbh.append(cm_to_inches(cm) if cm is not None and cm > 0 else None)
             spread = rec.get("SPREAD")
             crown.append(float(spread) if spread is not None and spread > 0 else None)
+            metres = rec.get("HEIGHT")
+            height.append(float(metres) if metres is not None and metres > 0 else None)
 
         n = len(tree_id)
         return pa.table(
@@ -408,6 +414,7 @@ class Penticton:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

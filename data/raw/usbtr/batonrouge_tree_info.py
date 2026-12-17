@@ -50,8 +50,13 @@ mapped.
 
 **DBH is `DBH`, inches** (median 8, 99th percentile 45, a 0-480 range domain);
 `0` is unmeasured and nulled.  `AlternateDBH` holds a handful of values
-(24, 36, 60) that are not diameters and is not read.  `Height` (feet, mostly
-0) has no canonical column.
+(24, 36, 60) that are not diameters and is not read.  **`Height` is total height
+in feet**, filled on about a fifth of the layer (0 is unmeasured and nulled;
+`HeightClass` is the band it falls in), converted to metres and published as
+`height_m`.  14,803
+published trees carry one (median 25 ft, 7.6 m; 2026-12-16).  The tallest real
+heights are 95-120 ft pines and oaks; a local 150 ft ceiling nulls the eight
+slips above it (189-463 ft, 1,718 and 2,569 ft), none of them a large tree.
 
 **Planting date** is `DatePlanted`: 1899-12-30 (Excel's day zero) is stamped
 on 70,656 rows and is nulled; the rest run 2013-2023.
@@ -83,7 +88,7 @@ SOURCE_URL = (
     "Tree_Inventory_Map1/FeatureServer/7"
 )
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID_1,GlobalID,LatinName,Status,OldStatus,DBH,DatePlanted,RemovalDate"
+OUT_FIELDS = "OBJECTID_1,GlobalID,LatinName,Status,OldStatus,DBH,Height,DatePlanted,RemovalDate"
 ID_PREFIX = "batonrouge"
 
 KEPT_STATUSES = frozenset({"alive", "dead", "critical root/trunk failure"})
@@ -104,6 +109,10 @@ DROPPED_OLD_STATUSES = frozenset({
 EARLIEST_PLANT_DATE = date(1900, 1, 1)
 
 MAX_UNPARSED_SHARE = 0.01
+FEET_TO_METRES = 0.3048
+# The tallest real heights are 95-120 ft pines and oaks; a 189 ft live oak of
+# 14 in DBH is a slip the shared 60 m guard does not catch.
+MAX_HEIGHT_FT = 150
 
 # i-Tree growth-form placeholders: `{Broadleaf|Conifer|Palm} {Deciduous|
 # Evergreen} {Small|Medium|Large} Other`.
@@ -224,6 +233,12 @@ def plant_date(raw) -> date | None:
     return value
 
 
+def height(raw) -> float | None:
+    if raw is None or raw <= 0 or raw > MAX_HEIGHT_FT:
+        return None
+    return round(raw * FEET_TO_METRES, 2)
+
+
 def iter_chunks():
     yield from iter_features(
         LAYER,
@@ -242,6 +257,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    heights: list[float | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -261,6 +277,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         diameter = attrs.get("DBH")
         dbh.append(float(diameter) if diameter is not None and diameter > 0 else None)
+        heights.append(height(attrs.get("Height")))
 
     n = len(tree_id)
     return pa.table({
@@ -272,6 +289,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "height_m": pa.array(heights, type=pa.float64()),
     })
 
 

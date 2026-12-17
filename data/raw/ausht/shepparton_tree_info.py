@@ -53,8 +53,7 @@ tree by up to half a band.  Centimetres of diameter by the values
 21-50), its midpoint published as `crown_width_m`.  A midpoint that is not
 the middle of its band, or is not a number, counts as unreadable, and more
 than 1% unreadable in either column refuses the build.  `height` is a band
-as well and the schema has no recorded-height column, so it is not
-published.  No planting date or status is recorded; `location`
+as well, and a band is not a height, so it is not published.  No planting date or status is recorded; `location`
 (`Naturestrip`, `Park`, `Median`, ...) is the setting, not a site status.
 """
 

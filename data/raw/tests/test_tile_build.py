@@ -92,8 +92,9 @@ def staged(tree_id: str, point: tuple[float, float], **extra) -> dict:
 
 
 def write_sources(path: Path, rows: list[dict]) -> str:
-    # A city's source file carries only its own columns: no height, no borough.
-    schema = pa.schema([f for f in TILE_SCHEMA if f.name not in ("height_m", "height_crown_radius_m", "borough")])
+    # A city's source file carries only its own columns: its inventory's
+    # recorded height, but no LIDAR crown and no borough.
+    schema = pa.schema([f for f in TILE_SCHEMA if f.name not in ("height_crown_radius_m", "borough")])
     table = pa.table({f.name: pa.array([r.get(f.name) for r in rows], type=f.type) for f in schema}, schema=schema)
     pq.write_table(table, path)
     return str(path)
@@ -125,6 +126,7 @@ def tile(tmp_path_factory):
     inventory_tree = at()
     lone = at(dlat=40)
     pair = at(dlat=80), at(dlat=80, dlon=1)
+    measured = at(dlat=120)
     # Either side of the tile's northern edge, which runs through Rockville:
     # inside the margin and outside the tile, and just inside it.
     past_edge = round(NORTH + CELL_LAT * 0.2, 7), LON
@@ -132,6 +134,7 @@ def tile(tmp_path_factory):
     sources = write_sources(work / "src.parquet", [
         source_row("m-1", inventory_tree),
         source_row("m-edge", past_edge),
+        source_row("m-measured", measured, height_m=7.5),
     ])
     tally = Tally.new()
     records = [
@@ -147,6 +150,7 @@ def tile(tmp_path_factory):
     canopy = write_canopy(work / "canopy.parquet", {
         canopy_cell(lone): (18.5, 4.0),
         canopy_cell(inventory_tree): (11.0, 3.0),
+        canopy_cell(measured): (20.0, 5.0),
     })
     con = duckdb.connect()
     table, counts = settle(con, X, Y, [sources], prediction_table(rows), [canopy])
@@ -208,12 +212,21 @@ def test_every_row_takes_the_crown_over_its_position(tile):
     assert rows["pred-lone"]["height_crown_radius_m"] == 4.0
     assert rows["m-1"]["height_m"] == 11.0
     assert rows["pred-pair-a"]["height_m"] is None
-    assert counts["with height"] == 2
+    assert counts["with LIDAR height"] == 2
+
+
+def test_a_recorded_height_is_kept_under_a_crown(tile):
+    # The inventory's height is the tree's; the survey only fills a gap.
+    rows, _, _ = tile
+    assert rows["m-measured"]["height_m"] == 7.5
+    assert rows["m-measured"]["height_crown_radius_m"] is None
 
 
 def test_the_tile_has_one_schema(tile):
     rows, counts, _ = tile
-    assert counts == {"sources": 1, "predictions": 3, "absorbed": 2, "with height": 2}
+    assert counts == {
+        "sources": 2, "predictions": 3, "absorbed": 2, "with height": 3, "with LIDAR height": 2,
+    }
 
 
 def test_a_prediction_in_no_predicting_city_belongs_to_none():

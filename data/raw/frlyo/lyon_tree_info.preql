@@ -36,6 +36,7 @@ file `../osm_probe.py`('FRLYO');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource lyon_raw_tree_info extends tree_partition (
     data_source: frlyo_source,
+    height_m: ?raw_height_m,
     borough: ?borough,
 )
 complete where city = 'FRLYO' and frlyo_source = 'LYON_OPENDATA'

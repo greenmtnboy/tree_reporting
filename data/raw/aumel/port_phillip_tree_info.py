@@ -31,7 +31,11 @@ City of Melbourne's `mel-` ids or another council's.
   surveyor's year estimate, not a placeholder (median diameter falls steadily
   from 100 cm for 1900 to 3 cm for 2021), so it is published, year-precise.
 * `location` (`street`/`park`/`council`) is not a site status; every row is a
-  tree.  `height` has no canonical column.
+  tree.
+* `height` is total height in metres, published as `height_m`:
+  positive on 44,382 rows (2026-12-16), median 6.  The open-topped class
+  `25+` (94 rows) is read as its floor, 25 m; `0` (2,050 rows) is null, and
+  the one `2000` falls to the shared 60 m guard.
 """
 
 import sys
@@ -54,7 +58,7 @@ from shared.ingest import (
 RESOURCE = CkanResource(
     "data.gov.au/data", "dd8aa3f7-d5c2-459b-af5c-9b31a6848455", timeout=180
 )
-FIELDS = "ref,lat,lon,species,dbh,crown,planted"
+FIELDS = "ref,lat,lon,species,dbh,crown,height,planted"
 
 # The open-topped class at the top of the diameter field.
 OPEN_TOP_DBH = {"200+": 200.0}
@@ -94,6 +98,12 @@ def parse_dbh_cm(value) -> float | None:
         return None
 
 
+def parse_height_m(value) -> float | None:
+    text = clean(value)
+    metres = as_float(text.rstrip("+") if text else None)
+    return metres if metres is not None and metres > 0 else None
+
+
 def parse_planted(value) -> date | None:
     """`d/mm/yyyy` (and the odd `yyyy-mm-dd`) to a date; anything else null."""
     text = clean(value)
@@ -117,6 +127,7 @@ def transform(rows: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for rec in rows:
         ref = clean(rec.get("ref"))
@@ -129,6 +140,7 @@ def transform(rows: list[dict]) -> pa.Table:
         longitude.append(as_float(rec.get("lon")))
         dbh.append(cm_to_inches(parse_dbh_cm(rec.get("dbh"))))
         crown.append(as_float(rec.get("crown")))
+        height.append(parse_height_m(rec.get("height")))
 
     n = len(tree_id)
     return pa.table({
@@ -140,6 +152,7 @@ def transform(rows: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "height_m": pa.array(height, type=pa.float64()),
     })
 
 

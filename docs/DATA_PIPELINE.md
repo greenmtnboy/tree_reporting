@@ -133,7 +133,7 @@ Rules:
 
 A city's own model (`{slug}_tree_info.preql`, hand-written) merges its
 sources into `{code}_tree_source_v2.parquet` and nothing more: no prediction,
-no height. The world tiles (`docs/WORLD_TILES.md`) add those, and
+and no height but its inventory's own. The world tiles (`docs/WORLD_TILES.md`) add those, and
 `{slug}_tree_city.preql`, which `tools/sync_tiles.py` writes, reads the city's
 tiles `where city = '{code}'` into the contract file `{code}_tree_info_v2`.
 A city is never merged whole any more, so its size is bounded by nothing but
@@ -352,8 +352,8 @@ and only there:
 
 A prediction run and a LIDAR table cover ground, not a city, so neither is
 read by a city: the world tiles stage predictions one file a tile, give each
-row to the predicting city whose territory holds it, and look every tree's
-height up in the canopy tables over the tile (`CANOPY_STAGED_WITH` names the
+row to the predicting city whose territory holds it, and look up the height
+of every tree its inventory did not measure in the canopy tables over the tile (`CANOPY_STAGED_WITH` names the
 table a carved town's ground is in). See `docs/WORLD_TILES.md`.
 
 ## Position correction (`raw/tree_position.preql`)

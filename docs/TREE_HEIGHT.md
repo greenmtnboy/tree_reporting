@@ -1,7 +1,10 @@
 # Tree height
 
-An optional `height_m` on every tree row, filled where a city publishes a
-LIDAR canopy survey. Boston's metro is the pilot, from two surveys:
+An optional `height_m` on every tree row: the tree's best known height. It
+is the inventory's own recorded height where the city records one (below),
+else the LIDAR canopy survey's crown over the tree, where a city has a
+survey. LIDAR is a supplement, never authoritative. Boston's metro is the
+LIDAR pilot, from two surveys:
 
 | Survey | Layer | Crowns | Shape | Units |
 |---|---|---|---|---|
@@ -42,6 +45,62 @@ The lookup is the world tile's (`attach_heights` in
 `data/canopy_staging/{code}_canopy_staging.preql` (`canopy-usbos`,
 `canopy-uswas`), and the
 tests are `data/raw/tests/test_tree_height.py`.
+
+## Recorded height: the inventory's own
+
+A height the inventory itself recorded (a field measurement or estimate;
+methods vary by city) is the tree's `height_m`. The LIDAR lookup fills only
+the trees that have none, so `height_crown_radius_m` is set exactly where
+the height is LIDAR's, and null where it is the inventory's:
+
+- **Ingest**: a city script emits `height_m`; `enforce_tree_schema` nulls
+  zero, negative and anything over `RECORDED_HEIGHT_MAX_M` (60 m, the
+  lookup's own ceiling) with a count in the log, and backfills a typed null
+  for every source without one. Feet are converted in the script, and a
+  source's own placeholder (Latrobe's 0, Sarasota's 99, Christchurch's 0.1)
+  or obvious slips under 60 m (a 160 ft cherry) are nulled there.
+- **Merge**: `tree_partition` binds `raw_height_m` to a literal null, so only
+  a partition that re-binds it (`height_m: ?raw_height_m`) reads a column.
+  The merge takes the municipal rows' value for the cluster
+  (`tree_dedup.preql`): no approved report, OSM tag or imagery row carries
+  one. Every city's `{code}_tree_source` carries the column.
+- **The tile**: `attach_heights` (`shared/tile_build.py`) writes the crown's
+  height and radius only on rows whose `height_m` is still null: a coalesce,
+  inventory first. Every city's `{code}_tree_info_v2` carries `height_m`;
+  a surveyed city's also carries the radius.
+- **The gates**: `height_check` is `recorded` for a height with no crown
+  radius, and a recorded height is always accepted
+  (`tree_predictions.preql`). The shading and band gates exist for a crown
+  matched to the wrong tree, which a recorded height cannot be. So the map
+  draws an inventory's height wherever it has one (`accepted_height_m`, via
+  each city's derived model, which now reads `height_m` for every city).
+- **The fits** stay LIDAR's: `height_fit_tree` requires a crown radius
+  (`allometry_fits.preql`), so the height model is unchanged until someone
+  decides to let fifty cities' inventories train it.
+
+Bands and classes (`5-10 m`, `boomhoogteklasse`, `01-15`) are never read: a
+band is not a height. Fields only a sliver of a city carries (Prince
+George's 182 rows), and fields that are not a tree's height (Wodonga's
+breast height, Columbus's 0.1-0.7) are left out too.
+
+Wired on 2026-12-16 (counts are trees with a positive value at the source):
+
+| Region | City (field, positive rows; metres unless the row says feet) |
+|---|---|
+| Australia | Sydney (`TreeHeight`, 49.6k), Latrobe (`height_m`, 61.1k), Adelaide (`Height (Inspection)`, 5.8k), Bassendean (`height_metre`, 11.8k), Cockburn (`Approx_Height_m`, 73.9k), Colac Otway (`Height_m`, 3.3k), Geelong (`height`, 191.5k), Glen Eira (`Height`, 59.1k), Port Phillip (`height`, 44.4k), Perth (`TREE_HEIGHT`, 2.4k) |
+| New Zealand | Christchurch (`Height`, 134k), Wellington (`height`, 13.8k) |
+| Asia | Taipei (`TreeHeight`, 174.8k), Tokyo (`樹高(m)` / `height`, 228k) |
+| Europe | Frankfurt (`Baumhöhe`, 166.5k), Leipzig (`baumhoehe`, 175.9k), Geneva (`HAUTEUR_TOTALE`, 137.9k), Luxembourg (`BAUMHOEHE`, 24k), Madrid (`ALTURA_TOTAL`, 797.9k), Milan (`h_m`, 254.2k), Bordeaux (`hauteur`, 60.2k), Lyon (`hauteurtotale_m`, 106.2k), Rennes (`hauteur`, 49.6k), Strasbourg (`si_hauteur`, 81.5k), Nijmegen (`HOOGTE_EXACT`, 65.8k), Belfast (`Height`, 46.5k), Basingstoke (`Height`, 51.9k), Fareham (`HEIGHT`, 22.7k), Nottingham (`Height_m`, 43.8k) |
+| South America | Buenos Aires (`altura_arbol`, 365.9k) |
+| Canada | Medicine Hat (`HEIGHT_M`, 24.3k), Oakville (`HEIGHT`, 157k), Penticton (`HEIGHT`, 6.5k), Surrey (`HEIGHT_M`, 1.4k) |
+| United States (feet) | Naples (`Height`, 29.4k), Washington DC's NPS cherries (`TreeHeight`, 3.5k), Berkeley (34.4k), Baton Rouge (14.8k), Bismarck (24.3k), Coral Springs (23k), Escondido (`ACTUALHEIGHT`, 2.1k), Eugene (85.2k), Loveland (24.8k), Moorhead (21.7k), Pinellas (`HEIGHT_TOTAL`, 20.4k), Pittsburgh (33k), Port St. Lucie (35.1k), San Jose (258.4k), Sarasota (57.3k), Sioux Falls (51.1k), Spokane (92k), Ventura (`HEIGHT_ACT`, 26.4k) |
+
+Each script's docstring has its field's unit, median and junk. Left for a
+decision: Bogotá's `Altura_Total` (1.48M rows, but two in three values look
+computed, repeated to eight decimals), Bristol's `CROWN_HEIGHT` (tracks the
+crown like a total height, but named and undefined as a crown height),
+Cologne's `Höhe_-_m` (the WFS refused every connection), and Brest's `HAUTT`
+(the portal licenses only the names).
 
 ## Why it is a lookup and not a source
 

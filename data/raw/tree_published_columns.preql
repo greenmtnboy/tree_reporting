@@ -8,5 +8,4 @@
 import tree_common;
 
 property tree_id.data_source string; # originating dataset, as every city materialises it and the rollup carries it
-property tree_id.height_m float; # tree height in metres from a LIDAR canopy survey, as the city published it; null where the tree is under no surveyed crown
-property tree_id.height_crown_radius_m float; # radius in metres of the crown height_m came from, as the city published it
+property tree_id.height_crown_radius_m float; # radius in metres of the LIDAR crown height_m came from, as the city published it; null where height_m is the inventory's own (tree_common) or absent

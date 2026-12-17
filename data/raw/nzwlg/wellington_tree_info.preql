@@ -36,6 +36,7 @@ file `../osm_probe.py`('NZWLG');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource wellington_raw_tree_info extends tree_partition (
     data_source: nzwlg_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'NZWLG' and nzwlg_source = 'WELLINGTON_OPENDATA'
 file `./wellington_tree_info.py`;

@@ -36,6 +36,7 @@ file `../osm_probe.py`('FRRNS');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource rennes_raw_tree_info extends tree_partition (
     data_source: frrns_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'FRRNS' and frrns_source = 'RENNES_OPENDATA'
 file `./rennes_tree_info.py`;

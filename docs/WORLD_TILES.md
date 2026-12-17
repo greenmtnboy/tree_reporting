@@ -22,6 +22,7 @@ staged predictions, one file a tile ---+--- canopy staging, per survey
                                        |
 tile-{x}-{y}     the source rows inside the tile, the tile's predictions
                  not absorbed by a source tree, LIDAR height for every row
+                 whose inventory recorded none
                  -> tiles/z11_{x}_{y}_v2.parquet
                                        |
 city-{code}      the tiles of the city, `where city = '{code}'`
@@ -53,11 +54,14 @@ model and the imagery tools read the per-city files as before.
   a prediction, which is absorbed by any other tree and lends it nothing. A
   surviving prediction publishes as a one-row cluster, as it always has
   (`cluster_id = tree_id`, `merged_sources = data_source`).
-- **Heights.** Every row in the tile, source or prediction, takes the LIDAR
-  crown over its published position from the canopy tables that touch the
-  tile (the snap-grid cell lookup of `shared/tile_build.py`), so a survey
-  covers ground, not a city. Only the cities a survey covers publish the two
-  height columns (`has_heights` in `tools/sync_tiles.py`).
+- **Heights.** A source row arrives with its inventory's recorded
+  `height_m` or none. Every row still without one, source or prediction,
+  takes the LIDAR crown over its published position from the canopy tables
+  that touch the tile (the snap-grid cell lookup of `shared/tile_build.py`),
+  so a survey covers ground, not a city: LIDAR supplements the inventory,
+  never overrides it (docs/TREE_HEIGHT.md). Every city publishes `height_m`;
+  only the cities a survey covers publish `height_crown_radius_m`
+  (`has_heights` in `tools/sync_tiles.py`).
 
 What changes in the values: an inventory tree no longer lists the predictions
 it absorbed in `merged_sources`/`merged_tree_ids`; a prediction is matched

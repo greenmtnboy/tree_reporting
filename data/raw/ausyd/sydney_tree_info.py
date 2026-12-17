@@ -56,9 +56,11 @@ circumference would put the median mature tree at 8 cm.  No zero or null
 values; the one 1,004 cm fig is past the schema's 5 m guard and is nulled
 there.  **`TreeCanopyNS` is the crown spread north-south in metres** (median
 5, max 41) and is published as `crown_width_m`; the 41 m one is past the
-schema's 40 m guard.  `TreeHeight` (metres) has no canonical column and is
-not read; nor are `Tree_Age` (Young / Semi-Mature / Mature / Over-Mature) and
-`TreeType`.  The layer records no planting date.
+schema's 40 m guard.  **`TreeHeight` is total height in metres**
+(on every row; median 8, 95th percentile 20), published as
+`height_m`; the four values past 36 m (70, 114, 134, 812) are
+keying slips and fall to the schema's 60 m height guard.  `Tree_Age` (Young /
+Semi-Mature / Mature / Over-Mature) and `TreeType` are not read.  The layer records no planting date.
 """
 
 import json
@@ -88,7 +90,7 @@ LAYER = FeatureLayer(
     timeout=180,
 )
 SOURCE_URL = LAYER.base
-FIELDS = ("OBJECTID", "asset_id", "SpeciesName", "DBH_in_cm", "TreeCanopyNS", "Tree_Status")
+FIELDS = ("OBJECTID", "asset_id", "SpeciesName", "DBH_in_cm", "TreeCanopyNS", "TreeHeight", "Tree_Status")
 ID_PREFIX = "syd-"
 
 # The City's asset numbers: letters then digits (`TS07572`, `TP00841`,
@@ -221,6 +223,7 @@ class Sydney:
         longitude: list[float | None] = []
         dbh: list[float | None] = []
         crown: list[float | None] = []
+        height: list[float | None] = []
 
         for feature in features:
             rec = feature["attributes"]
@@ -240,6 +243,7 @@ class Sydney:
             diameter_cm = positive(rec["DBH_in_cm"])
             dbh.append(diameter_cm / 2.54 if diameter_cm is not None else None)
             crown.append(positive(rec["TreeCanopyNS"]))
+            height.append(positive(rec["TreeHeight"]))
 
         n = len(tree_id)
         return pa.table(
@@ -253,6 +257,7 @@ class Sydney:
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
                 "crown_width_m": pa.array(crown, type=pa.float64()),
+                "height_m": pa.array(height, type=pa.float64()),
             }
         )
 

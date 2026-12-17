@@ -82,14 +82,14 @@ def test_every_tile_and_city_has_its_job(world):
 @pytest.mark.parametrize("code", sorted(MUNICIPAL_DATA_SOURCES))
 def test_the_city_model_publishes_only_sources(code: str, world):
     """The hand-written model writes {code}_tree_source and no prediction or
-    height: the tile adds those, and a city reading them too would count
-    them twice."""
+    LIDAR height: the tile adds those, and a city reading them too would
+    count them twice. (An inventory's own `height_m` is a source column.)"""
     city = world.by_code[code]
     text = sync_tiles.source_model(city).read_text(encoding="utf-8")
     assert f"partial datasource {city.slug}_tree_source extends published_tree_info (" in text
     assert f"trees/{city.lc}_tree_source_v{{data_version}}.parquet" in text
     assert f"trees/{city.lc}_tree_info_v" not in text
-    for gone in ("predicted_tree_info", "tree_height;", "height_m", "canopy_height"):
+    for gone in ("predicted_tree_info", "tree_height;", "height_crown_radius_m", "canopy_height"):
         assert gone not in text, f"{code} still reads {gone}"
 
 
@@ -105,14 +105,15 @@ def test_the_read_back_keeps_the_contract(code: str, world):
     nullable = "?species," in sync_tiles.target_lines(city)
     expected = tuple("?species" if c == "species" and nullable else c for c in sync_tiles.BASE)
     assert tuple(columns[:len(sync_tiles.BASE)]) == expected
-    assert ("?height_m" in columns) == sync_tiles.has_heights(code)
+    assert "?height_m" in columns
+    assert ("?height_crown_radius_m" in columns) == sync_tiles.has_heights(code)
     for column in columns:
         assert f"    {column},\n" in text, f"{code}'s read-back does not write {column}"
 
 
 def test_every_contract_column_is_a_tile_column():
     """Each column a city file writes, by its concept (the right of any `:`)."""
-    lines = [*sync_tiles.BASE, *sync_tiles.EXTRAS.values(), "?height_m", "?height_crown_radius_m"]
+    lines = [*sync_tiles.BASE, *sync_tiles.EXTRAS.values(), "?height_crown_radius_m"]
     for line in lines:
         concept = line.split(":")[-1].strip().lstrip("?")
         assert concept in TILE_COLUMNS, line

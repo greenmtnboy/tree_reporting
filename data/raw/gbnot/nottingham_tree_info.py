@@ -67,7 +67,11 @@ most of them planting pits) is published as null.  Every value above
 
 **Crown width is `Crown_Spread_m`**, the spread in metres; `Crown_Radius_m`
 is exactly half of it on every row with both.  Zero is nulled; the schema
-nulls the one 98 m value.  `Height_m` has no canonical column.
+nulls the one 98 m value.  **`Height_m` is total height in metres** (to the
+nearest 2 m, as the description says), published as `height_m`:
+43,831 of 45,521 rows on 2026-12-16, median 11 m.  0 (1,690, mostly planting
+pits) is null; the 30 values over 60 m are keying slips (`910`, `1417`,
+`84222`) and the shared guard nulls them.
 """
 
 import re
@@ -91,7 +95,7 @@ LAYER = FeatureLayer(
     "Trees__NCC_Maintained_/FeatureServer/63"
 )
 
-OUT_FIELDS = "OBJECTID,Tree_ID,Species,Common_Name,Age,Trunk_DBH_cm,Crown_Spread_m"
+OUT_FIELDS = "OBJECTID,Tree_ID,Species,Common_Name,Age,Trunk_DBH_cm,Crown_Spread_m,Height_m"
 
 # `Age` values that record a site or a retired record, not a standing tree.
 NOT_A_TREE_AGES = frozenset({"stump", "unused", "new location", "tree pit exists", "~~~"})
@@ -188,6 +192,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     crown: list[float | None] = []
+    height: list[float | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -203,6 +208,7 @@ def transform(features: list[dict]) -> pa.Table:
             _counts["dbh_slip"] += 1
             raw_dbh = None
         spread = rec.get("Crown_Spread_m")
+        tall = rec.get("Height_m")
 
         tree_id.append(f"nott-{raw_id}")
         species.append(name)
@@ -211,6 +217,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         dbh.append(float(raw_dbh) / 2.54 if raw_dbh else None)
         crown.append(float(spread) if spread else None)
+        height.append(float(tall) if tall is not None and tall > 0 else None)
 
     return pa.table(
         {
@@ -223,6 +230,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
+            "height_m": pa.array(height, type=pa.float64()),
         }
     )
 
