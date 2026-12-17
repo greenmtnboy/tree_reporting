@@ -94,10 +94,12 @@ jobs:
       # --no-project: these are uv inline scripts and loose modules, not a
       # packaged project, so uv has nothing to install from. The dependency
       # list mirrors the `# /// script` blocks the tests import through.
+      # One worker per runner core. `loadfile` keeps a file on one worker, so its
+      # module fixtures (minutes of planning, in places) are built once.
       run: >
         uv run --no-project
-        --with pytest --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb<2" --with requests --with tifffile --with pyproj
-        python -m pytest tests -q
+        --with pytest --with pytest-xdist --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb<2" --with requests --with tifffile --with pyproj
+        python -m pytest tests -q -n 4 --dist loadfile --durations 25
 
   rendering-tests:
     timeout-minutes: 5
