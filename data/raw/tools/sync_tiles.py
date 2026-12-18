@@ -226,7 +226,7 @@ def tile_jobs_model() -> str:
     row of its last select."""
     return f"""# The tile jobs, a row each (docs/WORLD_TILES.md): what the tile entry's
 # `for_each` in trilogy.toml reads. `x`, `y` and `inputs` become the job's
-# parameters. `memory` is typed as std.cloud's `memory_mb`, which is what
+# parameters. `memory` is typed as std.cloud's `job_memory_mb`, which is what
 # makes it the job's memory rather than a fourth parameter.
 {NOTE.format(what="the cities' manifests")}
 import std.cloud;
@@ -234,7 +234,7 @@ import std.cloud;
 key x int; # the tile's z11 column
 key y int; # and row
 property <x, y>.inputs string; # name|source cities|canopy tables
-property <x, y>.memory int::memory_mb; # only where a tile needs more than the entry's
+property <x, y>.memory int::job_memory_mb; # only where a tile needs more than the entry's
 
 datasource tile_jobs (
     x: x,
@@ -315,7 +315,7 @@ assert @predictions_kept(tree_id, 0.25);
 def jobs_block() -> str:
     """One entry for every tile job: `trilogy cloud sync` runs TILE_JOBS and
     makes a job of each row it selects (pytrilogy >= 0.3.594). The column
-    it types as `memory_mb` overrides the entry's; its other columns are the
+    it types as `job_memory_mb` overrides the entry's; its other columns are the
     job's parameters."""
     return f"""{JOBS_MARKERS[0]}[[cloud.job]]
 key = "tile-{{x}}-{{y}}"
