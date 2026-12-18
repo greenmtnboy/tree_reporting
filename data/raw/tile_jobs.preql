@@ -1,0 +1,20 @@
+# The tile jobs, a row each (docs/WORLD_TILES.md): what the tile entry's
+# `for_each` in trilogy.toml reads. `x`, `y` and `inputs` become the job's
+# parameters; `memory_mb`, where set, its memory.
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+key x int; # the tile's z11 column
+key y int; # and row
+property <x, y>.inputs string; # name|source cities|canopy tables
+property <x, y>.memory_mb int; # only where a tile needs more than the entry's
+
+datasource tile_jobs (
+    x: x,
+    y: y,
+    inputs: inputs,
+    memory_mb: ?memory_mb,
+)
+grain (x, y)
+file `./tiles.csv`;
+
+select x, y, inputs, memory_mb order by x asc, y asc;

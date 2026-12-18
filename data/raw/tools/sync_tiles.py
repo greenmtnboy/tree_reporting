@@ -8,13 +8,14 @@ Every tree is settled in a Web Mercator z11 tile. From the manifests this writes
                                    published to tiles/z11_{x}_{y}_v2.parquet
   raw/tiles.csv                    a row for each tile a city's territory
                                    touches: the parameters of its job
+  raw/tile_jobs.preql              those rows as a model, selected
   raw/{code}/{slug}_tree_city.preql  the city's published parquet,
                                    {code}_tree_info_v2.parquet, read back from
                                    its tiles: what every consumer reads
 
 and the entry between the `sync_tiles: jobs` markers in trilogy.toml, which
-`trilogy cloud sync` reads as a `tile-{x}-{y}` job for each row of
-tiles.csv. tools/sync_cities.py writes each city's
+`trilogy cloud sync` reads as a `tile-{x}-{y}` job for each row
+tile_jobs.preql selects. tools/sync_cities.py writes each city's
 `source-{code}` (its hand-written tree model, on the city's own cron) and
 `city-{code}` (the file above); tiles, cities and their derived jobs share
 TILE_SCHEDULE, so the platform orders them by the datasources they name.
@@ -48,6 +49,7 @@ from shared.world_tiles import MARGIN, tile_name, tiles_of_boxes  # noqa: E402
 BUCKET = "trilogy_public_models/duckdb/trees"
 TILE_MODEL = RAW / "tile.preql"
 TILE_ROWS = RAW / "tiles.csv"
+TILE_JOBS = RAW / "tile_jobs.preql"
 TILES = RAW / "tiles"  # a model a tile, before the one model: removed where found
 TOML = DATA / "trilogy.toml"
 JOBS_MARKERS = ("# >>> sync_tiles: jobs\n", "# <<< sync_tiles: jobs\n")
@@ -219,6 +221,31 @@ assert @predictions_kept(tree_id, 0.25);
 """
 
 
+def tile_jobs_model() -> str:
+    """The tile jobs as a model: `for_each` runs it and makes a job of every
+    row of its last select."""
+    return f"""# The tile jobs, a row each (docs/WORLD_TILES.md): what the tile entry's
+# `for_each` in trilogy.toml reads. `x`, `y` and `inputs` become the job's
+# parameters; `memory_mb`, where set, its memory.
+{NOTE.format(what="the cities' manifests")}
+key x int; # the tile's z11 column
+key y int; # and row
+property <x, y>.inputs string; # name|source cities|canopy tables
+property <x, y>.memory_mb int; # only where a tile needs more than the entry's
+
+datasource tile_jobs (
+    x: x,
+    y: y,
+    inputs: inputs,
+    memory_mb: ?memory_mb,
+)
+grain (x, y)
+file `./{TILE_ROWS.name}`;
+
+select x, y, inputs, memory_mb order by x asc, y asc;
+"""
+
+
 def tile_rows(world: World) -> list[dict[str, str]]:
     """A row a tile job: its parameters, and its memory where it differs."""
     predicted = {c.code for c in world.cities if c.predicted}
@@ -283,9 +310,10 @@ assert @predictions_kept(tree_id, 0.25);
 
 
 def jobs_block() -> str:
-    """One entry for every tile job: `trilogy cloud sync` makes a job of each
-    row of TILE_ROWS (pytrilogy >= 0.3.594). A row's `memory_mb` overrides the
-    entry's; its other columns are the job's parameters."""
+    """One entry for every tile job: `trilogy cloud sync` runs TILE_JOBS and
+    makes a job of each row it selects (pytrilogy >= 0.3.594). A row's
+    `memory_mb` overrides the entry's; its other columns are the job's
+    parameters."""
     return f"""{JOBS_MARKERS[0]}[[cloud.job]]
 key = "tile-{{x}}-{{y}}"
 name = "urban-tree-tile-{{x}}-{{y}}"
@@ -294,7 +322,7 @@ operation = "refresh"
 schedule = "{TILE_SCHEDULE}"
 timeout_seconds = {TILE_TIMEOUT}
 memory_mb = {TILE_MEMORY}
-for_each = "raw/{TILE_ROWS.name}"
+for_each = "raw/{TILE_JOBS.name}"
 
 {JOBS_MARKERS[1]}"""
 
@@ -319,7 +347,7 @@ def tile_jobs(world: World) -> dict[str, dict]:
 
 def planned() -> dict[Path, str]:
     world = World(load_all())
-    files = {TILE_MODEL: tile_model(), TILE_ROWS: rows_csv(world)}
+    files = {TILE_MODEL: tile_model(), TILE_ROWS: rows_csv(world), TILE_JOBS: tile_jobs_model()}
     for city in world.cities:
         files[city.path.parent / f"{city.slug}_tree_city.preql"] = city_model(world, city)
     toml = TOML.read_text(encoding="utf-8")

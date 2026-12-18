@@ -40,8 +40,9 @@ model and the imagery tools read the per-city files as before.
   ever cuts a tile, never joins across one. The tiles are every z11 tile a
   city's territory touches (2,180 on 2026-12-15, 1,603 of them holding trees);
   there is one model for all of them, `raw/tile.preql`, and a job for each:
-  `tools/sync_tiles.py` writes `raw/tiles.csv`, a row a tile, and the one
-  `[[cloud.job]]` entry whose `for_each` names it (see "One model, a job a
+  `tools/sync_tiles.py` writes `raw/tiles.csv`, a row a tile,
+  `raw/tile_jobs.preql`, which selects them, and the one `[[cloud.job]]`
+  entry whose `for_each` names that script (see "One model, a job a
   tile" below).
 - **Sources.** A tile reads the source file of every city whose territory
   touches the tile or its margin, limited to the tile plus `MARGIN` (0.005
@@ -110,18 +111,19 @@ Every tile job runs `raw/tile.preql`. What makes it a tile is its parameters:
 | `x`, `y` | `321`, `707` | the file the job publishes, `tiles/z11_{x}_{y}_v2.parquet` |
 | `inputs` | `z11_321_707\|CAVIC\|` | the argument of `tile_probe.py` and `tile_trees.py`: name, source cities, canopy tables |
 
-`raw/tiles.csv` holds a row a tile, and one entry in `trilogy.toml` declares
-the jobs:
+`raw/tiles.csv` holds a row a tile, `raw/tile_jobs.preql` binds it as a
+datasource and selects it, and one entry in `trilogy.toml` declares the jobs:
 
 ```toml
 [[cloud.job]]
 key = "tile-{x}-{y}"
 name = "urban-tree-tile-{x}-{y}"
 entrypoint = "raw/tile.preql"
-for_each = "raw/tiles.csv"
+for_each = "raw/tile_jobs.preql"
 ```
 
-`trilogy cloud sync` makes a job of each row. A column named for a job
+`trilogy cloud sync` runs the script and makes a job of each row of its last
+select. A column named for a job
 setting (`memory_mb`, for the tiles holding predictions) sets it for that
 row's job; the other columns are its parameters. The jobs keep the keys they
 had when each had a model of its own, so their history carries over.

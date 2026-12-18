@@ -241,9 +241,11 @@ exclude = [
     # The per-city manifests (~2 KB each, ~440 KB in all): workstation input
     # to tools/sync_cities.py, which writes everything a job reads from them.
     "raw/*/city.toml",
-    # The tile jobs' parameters, a row a tile: read by `trilogy cloud sync`
-    # (the `for_each` of the tile entry below), never by a worker.
+    # The tile jobs' parameters, a row a tile, and the model that selects
+    # them: read by `trilogy cloud sync` (the `for_each` of the tile entry
+    # below), never by a worker.
     "raw/tiles.csv",
+    "raw/tile_jobs.preql",
     "raw/enrichment/admin/*",
     "raw/enrichment/backfill.py",
     # The manual counterparts of scheduled extracts, and the one-off geocoders
@@ -27513,10 +27515,11 @@ memory_mb = 2048
 
 # The world tiles every tree is settled in (docs/WORLD_TILES.md), written by
 # raw/tools/sync_tiles.py: one job a tile, on the daily tick the cities read
-# back from them share. One entry declares them all: `for_each` makes a job of
-# every row of raw/tiles.csv, whose `x`, `y` and `inputs` columns are the job's
-# parameters (raw/tile.preql reads them) and whose `memory_mb`, where set,
-# overrides the entry's. Needs pytrilogy >= 0.3.594 to sync.
+# back from them share. One entry declares them all: `for_each` runs
+# raw/tile_jobs.preql (raw/tiles.csv as a model) and makes a job of every row
+# it selects. `x`, `y` and `inputs` are the job's parameters (raw/tile.preql
+# reads them); `memory_mb`, where set, overrides the entry's. Needs
+# pytrilogy >= 0.3.594 to sync.
 # >>> sync_tiles: jobs
 [[cloud.job]]
 key = "tile-{x}-{y}"
@@ -27526,7 +27529,7 @@ operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
 memory_mb = 2048
-for_each = "raw/tiles.csv"
+for_each = "raw/tile_jobs.preql"
 
 # <<< sync_tiles: jobs
 

@@ -65,13 +65,14 @@ def test_the_tile_argument_round_trips(world):
 
 def test_every_tile_and_city_has_its_job(world):
     jobs = jobs_by_key()
-    # One entry stands for every tile job: `trilogy cloud sync` makes a job of
-    # each row of tiles.csv, with the row's columns as its parameters.
+    # One entry stands for every tile job: `trilogy cloud sync` runs
+    # tile_jobs.preql and makes a job of each row, its columns the parameters.
     entry = jobs["tile-{x}-{y}"]
     assert entry["entrypoint"] == "raw/tile.preql"
     assert entry["schedule"] == sync_tiles.TILE_SCHEDULE
     assert entry["memory_mb"] == sync_tiles.TILE_MEMORY
-    assert (RAW_DIR.parent / entry["for_each"]) == sync_tiles.TILE_ROWS
+    assert (RAW_DIR.parent / entry["for_each"]) == sync_tiles.TILE_JOBS
+    assert f"file `./{sync_tiles.TILE_ROWS.name}`" in sync_tiles.TILE_JOBS.read_text(encoding="utf-8")
     with sync_tiles.TILE_ROWS.open(encoding="utf-8", newline="") as handle:
         rows = {(int(r["x"]), int(r["y"])): r for r in csv.DictReader(handle)}
     assert set(rows) == set(world.tiles)
