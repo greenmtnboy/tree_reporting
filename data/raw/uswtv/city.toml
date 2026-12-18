@@ -10,23 +10,27 @@ usda_zone = 6
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "nearctic"
 bounds = [40.07, 40.17, -83.0, -82.86]
-territory = [[40.07, 40.17, -83.0, -82.86]]
+territory_note = """
+The envelope of boundaries/uswtv.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[40.0889, 40.1516, -82.9716, -82.8804]]
 municipal_sources = ["WESTERVILLE_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): no false pairs through 14m (24 OSM trees matched); 20m adds 1 true for 3 false. The default 10m kept.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
 
 [labels]
-WESTERVILLE_OPENDATA = "Westerville Open Data"
+WESTERVILLE_OPENDATA = "City of Westerville Trees"
 
 [[tree_sources]]
-label = "TODO: Westerville tree inventory source"
-url = "TODO"
+label = "City of Westerville - Westerville Trees (Public) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=63e094e5e18742d4a70f5c4bb02c246a"
 
 [[landmark_sources]]
-label = "TODO: Westerville landmark source"
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 10 12 * * SUN,WED"

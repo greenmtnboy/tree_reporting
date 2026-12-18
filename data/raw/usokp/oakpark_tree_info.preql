@@ -36,6 +36,7 @@ file `../osm_probe.py`('USOKP');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource oakpark_raw_tree_info extends tree_partition (
     data_source: usokp_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USOKP' and usokp_source = 'OAK_PARK_OPENDATA'
 file `./oakpark_tree_info.py`;
@@ -63,7 +64,7 @@ root partial datasource usokp_osm_tree_info extends tree_partition (
 )
 complete where city = 'USOKP' and usokp_source = 'OSM_USOKP'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usokp_osm_staging.parquet`
-where (raw_latitude >= 41.85 and raw_latitude < 41.92 and raw_longitude >= -87.82 and raw_longitude < -87.76);
+where (raw_latitude >= 41.8649 and raw_latitude < 41.9093 and raw_longitude >= -87.8058 and raw_longitude < -87.7741);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

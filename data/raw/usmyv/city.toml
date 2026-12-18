@@ -9,24 +9,28 @@ ecoregion_name = "Southern Great Lakes forests"
 usda_zone = 6
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "nearctic"
-bounds = [40.18, 40.29, -83.43, -83.31]
-territory = [[40.18, 40.29, -83.43, -83.31]]
+bounds = [40.18, 40.29, -83.43, -83.27]
+territory_note = """
+The envelope of boundaries/usmyv.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[40.1857, 40.2755, -83.4128, -83.2836]]
 municipal_sources = ["MARYSVILLE_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+2026-12-18: no OSM trees in the territory (OSM_UNMAPPED_CITIES); nothing to calibrate, the default 10m kept.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
 
 [labels]
-MARYSVILLE_OPENDATA = "Marysville Open Data"
+MARYSVILLE_OPENDATA = "City of Marysville Urban Forestry"
 
 [[tree_sources]]
-label = "TODO: Marysville tree inventory source"
-url = "TODO"
+label = "City of Marysville Parks and Recreation, Division of Urban Forestry - Forestry Tree Sites (Public) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=064a909d01044913982be789fabe2cb5"
 
 [[landmark_sources]]
-label = "TODO: Marysville landmark source"
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 20 12 * * WED,SAT"

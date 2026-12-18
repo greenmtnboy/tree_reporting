@@ -63,7 +63,7 @@ root partial datasource uswtv_osm_tree_info extends tree_partition (
 )
 complete where city = 'USWTV' and uswtv_source = 'OSM_USWTV'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswtv_osm_staging.parquet`
-where (raw_latitude >= 40.07 and raw_latitude < 40.17 and raw_longitude >= -83.0 and raw_longitude < -82.86);
+where (raw_latitude >= 40.0889 and raw_latitude < 40.1516 and raw_longitude >= -82.9716 and raw_longitude < -82.8804);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

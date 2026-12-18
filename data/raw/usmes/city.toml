@@ -9,24 +9,32 @@ ecoregion_name = "Sonoran desert"
 usda_zone = 10
 biome = "Deserts & Xeric Shrublands"
 realm = "nearctic"
-bounds = [33.26, 33.51, -111.91, -111.57]
-territory = [[33.26, 33.51, -111.91, -111.57]]
+bounds = [33.26, 33.52, -111.91, -111.57]
+territory_note = """
+The envelope of boundaries/usmes.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[33.2773, 33.5124, -111.8946, -111.5806]]
 municipal_sources = ["MESA_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): 4m adds 284 true for 34 false, 6m 65 for 8, 8m 18 for 19 (the trade turns).
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]
-MESA_OPENDATA = "Mesa Open Data"
+MESA_OPENDATA = "City of Mesa Tree Inventory"
 
 [[tree_sources]]
-label = "TODO: Mesa tree inventory source"
-url = "TODO"
+label = "City of Mesa with West Coast Arborists, Inc. - Tree Inventory (MesaAZiTreeInventory) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=1ffffa1b76ee46a7bc8dbce482f6d0a9"
 
 [[landmark_sources]]
-label = "TODO: Mesa landmark source"
+label = "City of Mesa - Historic Landmarks (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://gis.mesaaz.gov/mesaaz/rest/services/Planning/PlanningLayers/MapServer/10"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 30 12 * * SUN,WED"

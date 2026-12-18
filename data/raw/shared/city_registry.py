@@ -3173,7 +3173,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USMCI": (41.65, 41.78, -86.96, -86.8),
     "USMDR": (27.7784, 27.8126, -82.8133, -82.7707),
     "USMED": (42.3962, 42.4535, -71.1499, -71.0712),
-    "USMES": (33.26, 33.51, -111.91, -111.57),
+    "USMES": (33.26, 33.52, -111.91, -111.57),
     "USMGC": (38.929, 39.359, -77.533, -76.883),
     "USMHD": (46.8, 46.96, -96.82, -96.6477),
     "USMIL": (42.2007, 42.2781, -71.1308, -71.0313),
@@ -3188,7 +3188,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USMTR": (38.9315, 38.9541, -76.9745, -76.9555),
     "USMTV": (37.35, 37.47, -122.13, -122.03),
     "USMVL": (37.8863, 37.9295, -122.5771, -122.5139),
-    "USMYV": (40.18, 40.29, -83.43, -83.31),
+    "USMYV": (40.18, 40.29, -83.43, -83.27),
     "USNAH": (42.384, 42.4569, -70.9621, -70.8514),
     "USNAP": (26.05, 26.3, -81.85, -81.7),
     "USNBW": (38.9417, 38.9486, -76.9551, -76.9465),
@@ -5328,7 +5328,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 11,472 rows then, 11,434 of them the San Francisco imagery run's
     # predictions.
     "USBVD": ((37.8523, 37.8877, -122.4889, -122.4515),),
-    "USBVH": ((34.04, 34.12, -118.44, -118.36),),
+    # The envelope of boundaries/usbvh.json (US Census TIGER place); the polygon is the territory.
+    "USBVH": ((34.0527, 34.1125, -118.4271, -118.372),),
     "USBVN": ((45.4246, 45.543, -122.8778, -122.7436),),
     # Brentwood's own line (boundaries/usbwd.json), the Census incorporated place,
     # carved out of Prince George's County (USPGC), which published its ground until
@@ -5396,7 +5397,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 61,150 rows then, 61,149 of them the San Francisco imagery run's
     # predictions.
     "USCMD": ((37.9078, 37.9423, -122.5398, -122.4813),),
-    "USCMO": ((34.18, 34.27, -119.12, -118.94),),
+    # The envelope of boundaries/uscmo.json (US Census TIGER place); the polygon is the territory.
+    "USCMO": ((34.1913, 34.2527, -119.1095, -118.9578),),
     # Colmar Manor's own line (boundaries/uscmr.json), the Census incorporated place,
     # carved out of Prince George's County (USPGC), which published its ground until
     # 2026-12: 9,287 rows then, 9,284 of them the Washington, DC imagery run's
@@ -5639,13 +5641,15 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # predictions.
     "USMAD": ((38.9739, 38.9848, -77.0725, -77.0665),),
     "USMBH": ((42.4554, 42.5288, -70.8991, -70.7675),),
-    "USMCI": ((41.65, 41.78, -86.96, -86.8),),
+    # The envelope of boundaries/usmci.json (US Census TIGER place); the polygon is the territory.
+    "USMCI": ((41.6652, 41.7536, -86.9328, -86.816),),
     # Madeira Beach's own line (boundaries/usmdr.json), the Census incorporated place,
     # carved out of Pinellas County (USPIE), which published its ground until
     # 2026-12: 81 rows of Pinellas County's inventory then.
     "USMDR": ((27.7784, 27.8126, -82.8133, -82.7707),),
     "USMED": ((42.3962, 42.4535, -71.1499, -71.0712),),
-    "USMES": ((33.26, 33.51, -111.91, -111.57),),
+    # The envelope of boundaries/usmes.json (US Census TIGER place); the polygon is the territory.
+    "USMES": ((33.2773, 33.5124, -111.8946, -111.5806),),
     # Montgomery County's own line (boundaries/usmgc.json), the Census county
     # layer: in Maryland the county is the local government for land no
     # incorporated place covers, so the DC-metro cities are counties and their
@@ -5688,7 +5692,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 126,865 rows then, 126,863 of them the San Francisco imagery run's
     # predictions.
     "USMVL": ((37.8863, 37.9295, -122.5771, -122.5139),),
-    "USMYV": ((40.18, 40.29, -83.43, -83.31),),
+    # The envelope of boundaries/usmyv.json (US Census TIGER place); the polygon is the territory.
+    "USMYV": ((40.1857, 40.2755, -83.4128, -83.2836),),
     "USNAH": ((42.384, 42.4569, -70.9621, -70.8514),),
     "USNAP": ((26.0789, 26.2113, -81.8204, -81.7666),),
     # North Brentwood's own line (boundaries/usnbw.json), the Census incorporated place,
@@ -5725,7 +5730,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USNWT": ((42.2829, 42.3679, -71.2703, -71.1568),),
     "USNYC": ((40.4765, 40.9178, -74.2589, -73.7001),),
     "USOAK": ((37.6317, 37.8854, -122.3559, -122.1147),),
-    "USOKP": ((41.85, 41.92, -87.82, -87.76),),
+    # The envelope of boundaries/usokp.json (US Census TIGER place); the polygon is the territory.
+    "USOKP": ((41.8649, 41.9093, -87.8058, -87.7741),),
     # Oldsmar's own line (boundaries/usold.json), the Census incorporated place,
     # carved out of Pinellas County (USPIE), which published its ground until
     # 2026-12: 323 rows of Pinellas County's inventory then.
@@ -5926,7 +5932,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # carved out of Pinellas County (USPIE), which published its ground until
     # 2026-12: none of them from Pinellas County's inventory then.
     "USTRE": ((27.734, 27.7961, -82.791, -82.7533),),
-    "USUAR": ((39.97, 40.08, -83.12, -83.03),),
+    # The envelope of boundaries/usuar.json (US Census TIGER place); the polygon is the territory.
+    "USUAR": ((39.9892, 40.0656, -83.1046, -83.0425),),
     # Upper Marlboro's own line (boundaries/usumb.json), the Census incorporated place,
     # carved out of Prince George's County (USPGC), which published its ground until
     # 2026-12: 17,596 rows then, 17,596 of them the Washington, DC imagery run's
@@ -5972,7 +5979,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USWLT": ((42.3536, 42.4245, -71.2861, -71.1941),),
     "USWNC": ((42.4355, 42.4739, -71.1897, -71.1095),),
     "USWNT": ((42.3535, 42.4075, -71.0104, -70.9178),),
-    "USWTV": ((40.07, 40.17, -83.0, -82.86),),
+    # The envelope of boundaries/uswtv.json (US Census TIGER place); the polygon is the territory.
+    "USWTV": ((40.0889, 40.1516, -82.9716, -82.8804),),
     # Zachary's own line (boundaries/uszac.json), the Census incorporated place,
     # carved out of East Baton Rouge Parish (USBTR), which published its ground until
     # 2026-12: none of them from East Baton Rouge Parish's inventory then.
@@ -8068,8 +8076,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USBVD": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USBVH": 10,
+    # Calibrated 2026-12-18 (osm_dedup_validation): a flat ~17% false floor from 2m (palms in rows); 6m adds 10 true for 1 false, 8m 6 for 2, 10m 2 for 2.
+    "USBVH": 8,
     # Beaverton: NOT YET CALIBRATED: default; measure after the first build.
     "USBVN": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
@@ -8135,7 +8143,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USCMD": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Calibrated 2026-12-18 (osm_dedup_validation): only 43 OSM trees near the inventory; no false pair through 14m. Too few to calibrate: the default 10m kept.
     "USCMO": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
@@ -8376,14 +8384,14 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # absorbs into any other source's tree.
     "USMAD": 10,
     "USMBH": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Calibrated 2026-12-18 (osm_dedup_validation): 38 OSM trees near the inventory; no false pair through 20m. Too few to calibrate: the default 10m kept.
     "USMCI": 10,
     # Pinellas County's calibration (USPIE): the same inventory, whose rows here were
     # part of what it measured, and the same OSM mappers.
     "USMDR": 6,
     "USMED": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USMES": 10,
+    # Calibrated 2026-12-18 (osm_dedup_validation): 4m adds 284 true for 34 false, 6m 65 for 8, 8m 18 for 19 (the trade turns).
+    "USMES": 6,
     "USMGC": 10,
     # Calibrated 2026-11-24 (osm_dedup_validation): 4m flags 1059, 2.8% false;
     # 6m adds 73 true for 32 false (5.3% false).
@@ -8421,7 +8429,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USMVL": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # 2026-12-18: no OSM trees in the territory (OSM_UNMAPPED_CITIES); nothing to calibrate, the default 10m kept.
     "USMYV": 10,
     "USNAH": 10,
     # Calibrated 2026-11-12 on the first build (tools/osm_dedup_validation.py).
@@ -8473,8 +8481,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USNYC": 10,
     # osm_dedup_validation 2026-11-21: 6m 839/27 (3.2%), marginal 8.2; 8m 1.4.
     "USOAK": 6,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USOKP": 10,
+    # Calibrated 2026-12-18 (osm_dedup_validation): no false pair through 6m (95 of 115 OSM trees matched); 8m adds only 5 false.
+    "USOKP": 6,
     # Pinellas County's calibration (USPIE): the same inventory, whose rows here were
     # part of what it measured, and the same OSM mappers.
     "USOLD": 6,
@@ -8714,8 +8722,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USTPS": 6,
     # Not calibrated: the default.  There is no inventory to measure OSM against.
     "USTRE": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "USUAR": 10,
+    # Calibrated 2026-12-18 (osm_dedup_validation): 4m adds 124 true for 7 false, 6m 36 for 14, 8m 19 for 18 (the trade turns).
+    "USUAR": 6,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -8756,7 +8764,7 @@ DEDUP_CELL_METRES: dict[str, int] = {
     "USWLT": 10,
     "USWNC": 10,
     "USWNT": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Calibrated 2026-12-18 (osm_dedup_validation): no false pairs through 14m (24 OSM trees matched); 20m adds 1 true for 3 false. The default 10m kept.
     "USWTV": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against.
     "USZAC": 10,

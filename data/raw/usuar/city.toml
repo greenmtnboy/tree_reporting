@@ -10,23 +10,27 @@ usda_zone = 6
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "nearctic"
 bounds = [39.97, 40.08, -83.12, -83.03]
-territory = [[39.97, 40.08, -83.12, -83.03]]
+territory_note = """
+The envelope of boundaries/usuar.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[39.9892, 40.0656, -83.1046, -83.0425]]
 municipal_sources = ["UPPER_ARLINGTON_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): 4m adds 124 true for 7 false, 6m 36 for 14, 8m 19 for 18 (the trade turns).
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]
-UPPER_ARLINGTON_OPENDATA = "Upper Arlington Open Data"
+UPPER_ARLINGTON_OPENDATA = "City of Upper Arlington"
 
 [[tree_sources]]
-label = "TODO: Upper Arlington tree inventory source"
-url = "TODO"
+label = "City of Upper Arlington - Trees (Trees view) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=df906c3349344416b47e278760f95c3f"
 
 [[landmark_sources]]
-label = "TODO: Upper Arlington landmark source"
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 20 12 * * SUN,WED"

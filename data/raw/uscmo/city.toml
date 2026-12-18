@@ -10,23 +10,27 @@ usda_zone = 10
 biome = "Mediterranean Forests, Woodlands & Scrub"
 realm = "nearctic"
 bounds = [34.18, 34.27, -119.12, -118.94]
-territory = [[34.18, 34.27, -119.12, -118.94]]
+territory_note = """
+The envelope of boundaries/uscmo.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[34.1913, 34.2527, -119.1095, -118.9578]]
 municipal_sources = ["CAMARILLO_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): only 43 OSM trees near the inventory; no false pair through 14m. Too few to calibrate: the default 10m kept.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
 
 [labels]
-CAMARILLO_OPENDATA = "Camarillo Open Data"
+CAMARILLO_OPENDATA = "City of Camarillo"
 
 [[tree_sources]]
-label = "TODO: Camarillo tree inventory source"
-url = "TODO"
+label = "City of Camarillo - Trees (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=788757ea49dc48b4bbde3f55d968c908"
 
 [[landmark_sources]]
-label = "TODO: Camarillo landmark source"
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 10 12 * * MON,THU"

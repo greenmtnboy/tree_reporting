@@ -1,4 +1,4 @@
-# Michigan City's published parquet: its trees in the 4 world tiles its
+# Michigan City's published parquet: its trees in the 2 world tiles its
 # ground touches (docs/WORLD_TILES.md). What every consumer reads.
 # Written by tools/sync_tiles.py: edit michigancity_tree_info.preql or city.toml, not this.
 
@@ -8,22 +8,13 @@ property <*>.usmci_tiles_published_through datetime; # when the newest of the ci
 root datasource usmci_tile_files (
     data_updated_through: usmci_tiles_published_through
 )
-file `../tile_probe.py`('USMCI:z11_529_761,z11_529_762,z11_530_761,z11_530_762');
+file `../tile_probe.py`('USMCI:z11_529_762,z11_530_762');
 
 root datasource usmci_tiles extends world_tile_trees ()
 file [
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_529_761_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_529_762_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_530_761_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_530_762_v{data_version}.parquet`
 ];
-
-key usmci_z11_529_761_row string;
-root datasource z11_529_761 (
-    tree_id: usmci_z11_529_761_row,
-)
-grain (usmci_z11_529_761_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_529_761_v{data_version}.parquet`;
 
 key usmci_z11_529_762_row string;
 root datasource z11_529_762 (
@@ -31,13 +22,6 @@ root datasource z11_529_762 (
 )
 grain (usmci_z11_529_762_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_529_762_v{data_version}.parquet`;
-
-key usmci_z11_530_761_row string;
-root datasource z11_530_761 (
-    tree_id: usmci_z11_530_761_row,
-)
-grain (usmci_z11_530_761_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_530_761_v{data_version}.parquet`;
 
 key usmci_z11_530_762_row string;
 root datasource z11_530_762 (

@@ -10,23 +10,31 @@ usda_zone = 10
 biome = "Mediterranean Forests, Woodlands & Scrub"
 realm = "nearctic"
 bounds = [34.04, 34.12, -118.44, -118.36]
-territory = [[34.04, 34.12, -118.44, -118.36]]
+territory_note = """
+The envelope of boundaries/usbvh.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[34.0527, 34.1125, -118.4271, -118.372]]
 municipal_sources = ["BEVERLY_HILLS_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): a flat ~17% false floor from 2m (palms in rows); 6m adds 10 true for 1 false, 8m 6 for 2, 10m 2 for 2.
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 8
 data_freshness = "probe"
 
 [labels]
-BEVERLY_HILLS_OPENDATA = "Beverly Hills Open Data"
+BEVERLY_HILLS_OPENDATA = "City of Beverly Hills Trees"
 
 [[tree_sources]]
-label = "TODO: Beverly Hills tree inventory source"
-url = "TODO"
+label = "City of Beverly Hills - Trees of Beverly Hills (OpenData_BeverlyHillsGeoHub) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=fdf9005441a947a482175f7e5e0f3762"
 
 [[landmark_sources]]
-label = "TODO: Beverly Hills landmark source"
+label = "City of Beverly Hills - Golden Shield cultural sites (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://gis.beverlyhills.org/VBH/HistoricTour/"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 20 12 * * MON,THU"

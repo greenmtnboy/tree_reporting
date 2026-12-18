@@ -63,7 +63,7 @@ root partial datasource uscmo_osm_tree_info extends tree_partition (
 )
 complete where city = 'USCMO' and uscmo_source = 'OSM_USCMO'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uscmo_osm_staging.parquet`
-where (raw_latitude >= 34.18 and raw_latitude < 34.27 and raw_longitude >= -119.12 and raw_longitude < -118.94);
+where (raw_latitude >= 34.1913 and raw_latitude < 34.2527 and raw_longitude >= -119.1095 and raw_longitude < -118.9578);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

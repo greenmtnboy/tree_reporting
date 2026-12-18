@@ -63,7 +63,7 @@ root partial datasource usbvh_osm_tree_info extends tree_partition (
 )
 complete where city = 'USBVH' and usbvh_source = 'OSM_USBVH'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbvh_osm_staging.parquet`
-where (raw_latitude >= 34.04 and raw_latitude < 34.12 and raw_longitude >= -118.44 and raw_longitude < -118.36);
+where (raw_latitude >= 34.0527 and raw_latitude < 34.1125 and raw_longitude >= -118.4271 and raw_longitude < -118.372);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

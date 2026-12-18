@@ -36,6 +36,7 @@ file `../osm_probe.py`('USMCI');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource michigancity_raw_tree_info extends tree_partition (
     data_source: usmci_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'USMCI' and usmci_source = 'MICHIGAN_CITY_OPENDATA'
 file `./michigancity_tree_info.py`;
@@ -63,7 +64,7 @@ root partial datasource usmci_osm_tree_info extends tree_partition (
 )
 complete where city = 'USMCI' and usmci_source = 'OSM_USMCI'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usmci_osm_staging.parquet`
-where (raw_latitude >= 41.65 and raw_latitude < 41.78 and raw_longitude >= -86.96 and raw_longitude < -86.8);
+where (raw_latitude >= 41.6652 and raw_latitude < 41.7536 and raw_longitude >= -86.9328 and raw_longitude < -86.816);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

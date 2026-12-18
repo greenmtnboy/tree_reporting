@@ -10,23 +10,27 @@ usda_zone = 6
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "nearctic"
 bounds = [41.65, 41.78, -86.96, -86.8]
-territory = [[41.65, 41.78, -86.96, -86.8]]
+territory_note = """
+The envelope of boundaries/usmci.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[41.6652, 41.7536, -86.9328, -86.816]]
 municipal_sources = ["MICHIGAN_CITY_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): 38 OSM trees near the inventory; no false pair through 20m. Too few to calibrate: the default 10m kept.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
 
 [labels]
-MICHIGAN_CITY_OPENDATA = "Michigan City Open Data"
+MICHIGAN_CITY_OPENDATA = "Michigan City Tree Inventory"
 
 [[tree_sources]]
-label = "TODO: Michigan City tree inventory source"
-url = "TODO"
+label = "City of Michigan City - Michigan City Trees for Public View (Great Lakes Urban Forestry inventory, Aug 2025) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=85b7a9bdcb904f77b6815680b7c166de"
 
 [[landmark_sources]]
-label = "TODO: Michigan City landmark source"
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 30 12 * * MON,THU"

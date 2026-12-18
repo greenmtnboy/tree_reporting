@@ -10,23 +10,31 @@ usda_zone = 6
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
 bounds = [41.85, 41.92, -87.82, -87.76]
-territory = [[41.85, 41.92, -87.82, -87.76]]
+territory_note = """
+The envelope of boundaries/usokp.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[41.8649, 41.9093, -87.8058, -87.7741]]
 municipal_sources = ["OAK_PARK_OPENDATA"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Calibrated 2026-12-18 (osm_dedup_validation): no false pair through 6m (95 of 115 OSM trees matched); 8m adds only 5 false.
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]
-OAK_PARK_OPENDATA = "Oak Park Open Data"
+OAK_PARK_OPENDATA = "Village of Oak Park Tree Inventory"
 
 [[tree_sources]]
-label = "TODO: Oak Park tree inventory source"
-url = "TODO"
+label = "Village of Oak Park Forestry Division and Graf Tree Care - Tree Inventory (Graf Tree Data Sharing) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=402e05e1ced64931b8908178c095bd0f"
 
 [[landmark_sources]]
-label = "TODO: Oak Park landmark source"
+label = "Village of Oak Park - Historic Building Dataset, local historic landmarks (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=5a02234ddbed497a809810430a61853a"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
 [jobs.city]
 schedule = "0 10 12 * * WED,SAT"

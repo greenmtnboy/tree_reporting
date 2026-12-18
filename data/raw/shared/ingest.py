@@ -900,6 +900,7 @@ SPECIES_SYNONYMS: dict[str, str] = {
     "Aesculus octandra": "Aesculus flava",
     "Quercus prinus": "Quercus montana",
     "Quercus sargentii": "Quercus x sargentii",  # Brimbank
+    "Ulmus x parvifolia": "Ulmus parvifolia",  # Upper Arlington: no hybrid
 }
 
 
@@ -2274,6 +2275,16 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Toona sinenis": "Toona sinensis",
     "Ulmua": "Ulmus",
     "Ziziphus ziziphus": "Ziziphus jujuba",
+    "Metasequoia glyptostoboides": "Metasequoia glyptostroboides",  # Westerville
+    "Sassafrass albidum": "Sassafras albidum",  # Westerville
+    "Quercus velutinia": "Quercus velutina",  # Upper Arlington
+    "Thuja occidentalus": "Thuja occidentalis",  # Upper Arlington
+    "Gletitsia triacanthos": "Gleditsia triacanthos",  # Upper Arlington
+    "Juniperus chinesis": "Juniperus chinensis",  # Upper Arlington
+    "Malus pumilia": "Malus pumila",  # Upper Arlington
+    "Taxodium ascenderis": "Taxodium ascendens",  # Upper Arlington
+    "Pyrus x bretscherderii": "Pyrus x bretschneideri",  # Upper Arlington
+    "Euonymous europaeus": "Euonymus europaeus",  # Upper Arlington
 }
 
 
