@@ -2,16 +2,20 @@
 
 Every tree is settled in a Web Mercator z11 tile. From the manifests this writes
 
-  raw/tiles/z11_{x}_{y}.preql      one per tile a city's territory touches: the
-                                   source rows of every city within MARGIN of
-                                   it, its staged predictions, LIDAR heights;
+  raw/tile.preql                   the one tile model: the source rows of
+                                   every city within MARGIN of the tile, its
+                                   staged predictions, LIDAR heights;
                                    published to tiles/z11_{x}_{y}_v2.parquet
+  raw/tiles.csv                    a row for each tile a city's territory
+                                   touches: the parameters of its job
+  raw/tile_jobs.preql              those rows as a model, selected
   raw/{code}/{slug}_tree_city.preql  the city's published parquet,
                                    {code}_tree_info_v2.parquet, read back from
                                    its tiles: what every consumer reads
 
-and the jobs between the `sync_tiles: jobs` markers in trilogy.toml: a
-`tile-{x}-{y}` for each tile. tools/sync_cities.py writes each city's
+and the entry between the `sync_tiles: jobs` markers in trilogy.toml, which
+`trilogy cloud sync` reads as a `tile-{x}-{y}` job for each row
+tile_jobs.preql selects. tools/sync_cities.py writes each city's
 `source-{code}` (its hand-written tree model, on the city's own cron) and
 `city-{code}` (the file above); tiles, cities and their derived jobs share
 TILE_SCHEDULE, so the platform orders them by the datasources they name.
@@ -22,6 +26,8 @@ anything. Edit the city's tree model or its manifest, never a file this writes.
 
 from __future__ import annotations
 
+import csv
+import io
 import re
 import sys
 from dataclasses import dataclass
@@ -41,7 +47,10 @@ from shared.tile_build import TileInputs  # noqa: E402
 from shared.world_tiles import MARGIN, tile_name, tiles_of_boxes  # noqa: E402
 
 BUCKET = "trilogy_public_models/duckdb/trees"
-TILES = RAW / "tiles"
+TILE_MODEL = RAW / "tile.preql"
+TILE_ROWS = RAW / "tiles.csv"
+TILE_JOBS = RAW / "tile_jobs.preql"
+TILES = RAW / "tiles"  # a model a tile, before the one model: removed where found
 TOML = DATA / "trilogy.toml"
 JOBS_MARKERS = ("# >>> sync_tiles: jobs\n", "# <<< sync_tiles: jobs\n")
 NOTE = "# Written by tools/sync_tiles.py: edit {what}, not this.\n"
@@ -175,43 +184,91 @@ def published(path: str) -> str:
     return f"file f`{url(path)}`:f`gcs://{BUCKET}/{path}`"
 
 
-# Keep the generated models' prose short: 2,203 tiles ship in the cloud bundle
-# (tests/test_cloud_jobs.py budgets it), so a sentence per tile is ~250 KB.
-# The `{x}_row` datasources name the files a model reads by the names their
-# jobs write, so a city's source-{code} runs before its tiles, and its tiles
-# before the city.
-def tile_model(world: World, inputs: TileInputs) -> str:
-    name = inputs.name
-    edges = "".join(f"""
-key {name}_{code.lower()}_row string;
-root datasource {world.by_code[code].slug}_tree_source (
-    tree_id: {name}_{code.lower()}_row,
-)
-grain ({name}_{code.lower()}_row)
-file f`{url(f"{code.lower()}_tree_source_v{{data_version}}.parquet")}`;
-""" for code in inputs.sources)
-    return f"""# World tile {name} (docs/WORLD_TILES.md).
-{NOTE.format(what="the cities' manifests")}
-import ..tile_common;
+# One model for every tile. A tile job hands it the tile as parameters
+# (`[[cloud.job]] for_each`, TILE_ROWS): `x` and `y` name the file it
+# publishes, `inputs` is the argument of the two programs. The platform
+# identifies each job's output by that file, so a city-{code} job, whose model
+# names its tiles' files, waits on exactly its own tiles.
+def tile_model() -> str:
+    return f"""# A world tile (docs/WORLD_TILES.md): one model, a job per tile.
+{NOTE.format(what="the cities' manifests")}#
+# Locally, with a row of tiles.csv:
+#   trilogy refresh raw/tile.preql --param x=321 --param y=707 --param 'inputs=z11_321_707|CAVIC|'
 
-property <*>.{name}_inputs_through datetime; # the newest of the tile's inputs
-root datasource {name}_inputs (
-    data_updated_through: {name}_inputs_through
-)
-file `../tile_probe.py`('{inputs.argument()}');
-{edges}
-root datasource {name}_trees extends world_tile_trees ()
-file `../tile_trees.py`('{inputs.argument()}');
+import tile_common;
 
-datasource {name} extends world_tile_trees (
-    published_data_updated_through: {name}_inputs_through,
+param x string; # the tile's z11 column
+param y string; # and row
+param inputs string; # name|source cities|canopy tables (shared/tile_build.py TileInputs)
+
+property <*>.tile_inputs_through datetime; # the newest of the tile's inputs
+root datasource tile_inputs (
+    data_updated_through: tile_inputs_through
 )
-{published(f"tiles/{name}_v{{data_version}}.parquet")}
+file `./tile_probe.py`(inputs);
+
+root datasource tile_trees extends world_tile_trees ()
+file `./tile_trees.py`(inputs);
+
+datasource world_tile extends world_tile_trees (
+    published_data_updated_through: tile_inputs_through,
+)
+{published("tiles/z11_{x}_{y}_v{data_version}.parquet")}
 where tree_id is not null
-freshness by {name}_inputs_through
+freshness by tile_inputs_through
 assert @sources_kept(tree_id, 0.75)
 assert @predictions_kept(tree_id, 0.25);
 """
+
+
+def tile_jobs_model() -> str:
+    """The tile jobs as a model: `for_each` runs it and makes a job of every
+    row of its last select."""
+    return f"""# The tile jobs, a row each (docs/WORLD_TILES.md): what the tile entry's
+# `for_each` in trilogy.toml reads. `x`, `y` and `inputs` become the job's
+# parameters. `memory` is typed as std.cloud's `job_memory_mb`, which is what
+# makes it the job's memory rather than a fourth parameter.
+{NOTE.format(what="the cities' manifests")}
+import std.cloud;
+
+key x int; # the tile's z11 column
+key y int; # and row
+property <x, y>.inputs string; # name|source cities|canopy tables
+property <x, y>.memory int::job_memory_mb; # only where a tile needs more than the entry's
+
+datasource tile_jobs (
+    x: x,
+    y: y,
+    inputs: inputs,
+    memory_mb: ?memory,
+)
+grain (x, y)
+file `./{TILE_ROWS.name}`;
+
+select x, y, inputs, memory order by x asc, y asc;
+"""
+
+
+def tile_rows(world: World) -> list[dict[str, str]]:
+    """A row a tile job: its parameters, and its memory where it differs."""
+    predicted = {c.code for c in world.cities if c.predicted}
+    return [
+        {
+            "x": str(x),
+            "y": str(y),
+            "inputs": inputs.argument(),
+            "memory_mb": str(TILE_MEMORY_PREDICTED) if predicted & set(inputs.sources) else "",
+        }
+        for (x, y), inputs in world.tiles.items()
+    ]
+
+
+def rows_csv(world: World) -> str:
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=["x", "y", "inputs", "memory_mb"], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(tile_rows(world))
+    return out.getvalue()
 
 
 def city_model(world: World, city: City) -> str:
@@ -255,39 +312,55 @@ assert @predictions_kept(tree_id, 0.25);
 """
 
 
-def jobs_block(world: World) -> str:
-    predicted = {c.code for c in world.cities if c.predicted}
-    out = [JOBS_MARKERS[0]]
-    for tile, inputs in world.tiles.items():
-        memory = TILE_MEMORY_PREDICTED if predicted & set(inputs.sources) else TILE_MEMORY
-        key = inputs.name.removeprefix("z11_").replace("_", "-")
-        out.append(f"""[[cloud.job]]
-key = "tile-{key}"
-name = "urban-tree-tile-{key}"
-entrypoint = "raw/tiles/{inputs.name}.preql"
+def jobs_block() -> str:
+    """One entry for every tile job: `trilogy cloud sync` runs TILE_JOBS and
+    makes a job of each row it selects (pytrilogy >= 0.3.595). The column
+    it types as `job_memory_mb` overrides the entry's; its other columns are the
+    job's parameters."""
+    return f"""{JOBS_MARKERS[0]}[[cloud.job]]
+key = "tile-{{x}}-{{y}}"
+name = "urban-tree-tile-{{x}}-{{y}}"
+entrypoint = "raw/{TILE_MODEL.name}"
 operation = "refresh"
 schedule = "{TILE_SCHEDULE}"
 timeout_seconds = {TILE_TIMEOUT}
-memory_mb = {memory}
+memory_mb = {TILE_MEMORY}
+for_each = "raw/{TILE_JOBS.name}"
 
-""")
-    out.append(JOBS_MARKERS[1])
-    return "".join(out)
+{JOBS_MARKERS[1]}"""
+
+
+def tile_jobs(world: World) -> dict[str, dict]:
+    """The tile jobs the entry stands for, by key, as a sync expands them."""
+    jobs = {}
+    for row in tile_rows(world):
+        key = f"tile-{row['x']}-{row['y']}"
+        jobs[key] = {
+            "key": key,
+            "name": f"urban-tree-{key}",
+            "entrypoint": f"raw/{TILE_MODEL.name}",
+            "operation": "refresh",
+            "schedule": TILE_SCHEDULE,
+            "timeout_seconds": TILE_TIMEOUT,
+            "memory_mb": int(row["memory_mb"] or TILE_MEMORY),
+            "parameters": {k: row[k] for k in ("x", "y", "inputs")},
+        }
+    return jobs
 
 
 def planned() -> dict[Path, str]:
     world = World(load_all())
-    files = {TILES / f"{inputs.name}.preql": tile_model(world, inputs) for inputs in world.tiles.values()}
+    files = {TILE_MODEL: tile_model(), TILE_ROWS: rows_csv(world), TILE_JOBS: tile_jobs_model()}
     for city in world.cities:
         files[city.path.parent / f"{city.slug}_tree_city.preql"] = city_model(world, city)
     toml = TOML.read_text(encoding="utf-8")
     start, end = toml.index(JOBS_MARKERS[0]), toml.index(JOBS_MARKERS[1]) + len(JOBS_MARKERS[1])
-    files[TOML] = toml[:start] + jobs_block(world) + toml[end:]
+    files[TOML] = toml[:start] + jobs_block() + toml[end:]
     return files
 
 
 def leftovers(files: dict[Path, str]) -> list[Path]:
-    """A tile no city touches any more, or a city file of a city gone."""
+    """A city file of a city gone, or a tile model from before there was one."""
     found = [*TILES.glob("z11_*.preql"), *RAW.glob("*/*_tree_city.preql")]
     return sorted(p for p in found if p not in files)
 
@@ -303,11 +376,12 @@ def main(argv: list[str]) -> int:
     if len(stale) + len(gone) > 40:
         print(f"{'would change' if '--check' in argv else 'changed'} {len(stale) + len(gone)} files")
     if "--check" not in argv:
-        TILES.mkdir(exist_ok=True)
         for p in stale:
             p.write_text(files[p], encoding="utf-8", newline="\n")
         for p in gone:
             p.unlink()
+        if TILES.is_dir() and not any(TILES.iterdir()):
+            TILES.rmdir()
     return 1 if "--check" in argv and (stale or gone) else 0
 
 

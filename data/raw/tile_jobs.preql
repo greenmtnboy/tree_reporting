@@ -1,0 +1,23 @@
+# The tile jobs, a row each (docs/WORLD_TILES.md): what the tile entry's
+# `for_each` in trilogy.toml reads. `x`, `y` and `inputs` become the job's
+# parameters. `memory` is typed as std.cloud's `job_memory_mb`, which is what
+# makes it the job's memory rather than a fourth parameter.
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+
+import std.cloud;
+
+key x int; # the tile's z11 column
+key y int; # and row
+property <x, y>.inputs string; # name|source cities|canopy tables
+property <x, y>.memory int::job_memory_mb; # only where a tile needs more than the entry's
+
+datasource tile_jobs (
+    x: x,
+    y: y,
+    inputs: inputs,
+    memory_mb: ?memory,
+)
+grain (x, y)
+file `./tiles.csv`;
+
+select x, y, inputs, memory order by x asc, y asc;

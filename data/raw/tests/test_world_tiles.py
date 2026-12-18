@@ -1,4 +1,4 @@
-"""The world tiles' wiring (docs/WORLD_TILES.md): every tile model, every
+"""The world tiles' wiring (docs/WORLD_TILES.md): the tile model, every
 city's read-back model and their jobs are what tools/sync_tiles.py writes, and
 together they keep the published contract. What a tile does with its rows is
 test_tile_build.py.
@@ -6,6 +6,7 @@ test_tile_build.py.
 
 from __future__ import annotations
 
+import csv
 import re
 import sys
 from pathlib import Path
@@ -64,14 +65,29 @@ def test_the_tile_argument_round_trips(world):
 
 def test_every_tile_and_city_has_its_job(world):
     jobs = jobs_by_key()
-    for inputs in world.tiles.values():
+    # One entry stands for every tile job: `trilogy cloud sync` runs
+    # tile_jobs.preql and makes a job of each row, its columns the parameters.
+    entry = jobs["tile-{x}-{y}"]
+    assert entry["entrypoint"] == "raw/tile.preql"
+    assert entry["schedule"] == sync_tiles.TILE_SCHEDULE
+    assert entry["memory_mb"] == sync_tiles.TILE_MEMORY
+    assert (RAW_DIR.parent / entry["for_each"]) == sync_tiles.TILE_JOBS
+    assert f"file `./{sync_tiles.TILE_ROWS.name}`" in sync_tiles.TILE_JOBS.read_text(encoding="utf-8")
+    with sync_tiles.TILE_ROWS.open(encoding="utf-8", newline="") as handle:
+        rows = {(int(r["x"]), int(r["y"])): r for r in csv.DictReader(handle)}
+    assert set(rows) == set(world.tiles)
+    tile_jobs = sync_tiles.tile_jobs(world)
+    for tile, inputs in world.tiles.items():
+        row = rows[tile]
         key = "tile-" + inputs.name.removeprefix("z11_").replace("_", "-")
-        job = jobs.get(key)
-        assert job, f"{inputs.name} has no {key} job"
-        assert job["entrypoint"] == f"raw/tiles/{inputs.name}.preql"
-        assert job["schedule"] == sync_tiles.TILE_SCHEDULE
+        job = tile_jobs[key]
+        # The key is the job's identity on the platform: it must not move.
+        assert key == f"tile-{row['x']}-{row['y']}"
+        assert TileInputs.parse(row["inputs"]) == inputs
+        assert job["parameters"] == {"x": row["x"], "y": row["y"], "inputs": row["inputs"]}
         predicted = set(PREDICTED_DATA_SOURCES) & set(inputs.sources)
         assert job["memory_mb"] == (sync_tiles.TILE_MEMORY_PREDICTED if predicted else sync_tiles.TILE_MEMORY)
+        assert row["memory_mb"] == (str(sync_tiles.TILE_MEMORY_PREDICTED) if predicted else "")
     for city in world.cities:
         city_job, source_job = jobs.get(f"city-{city.lc}"), jobs.get(f"source-{city.lc}")
         assert source_job and source_job["entrypoint"] == f"raw/{city.lc}/{city.slug}_tree_info.preql"

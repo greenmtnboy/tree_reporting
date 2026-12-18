@@ -553,6 +553,14 @@ class DeclaredSource:
     is_root: bool
 
 
+# The tile model is one script every tile job runs with its own parameters
+# (docs/WORLD_TILES.md); any tile's stand in for reading it here.
+MODEL_PARAMETERS = {"tile.preql": {"x": "321", "y": "707", "inputs": "z11_321_707|CAVIC|"}}
+# Read by `trilogy cloud sync` to name the tile jobs, never run as a model.
+# Its `std.cloud` import needs the CLI that reads `for_each`.
+SYNC_ONLY = frozenset({"tile_jobs.preql"})
+
+
 @cache
 def every_datasource() -> tuple[DeclaredSource, ...]:
     """Every datasource every model under data/ declares, as Trilogy reads it."""
@@ -560,7 +568,10 @@ def every_datasource() -> tuple[DeclaredSource, ...]:
 
     found = []
     for path in sorted(RAW_DIR.parent.rglob("*.preql")):
+        if path.name in SYNC_ONLY:
+            continue
         env = Environment(working_path=path.parent)
+        env.set_parameters(**MODEL_PARAMETERS.get(path.name, {}))
         env.parse(path.read_text(encoding="utf-8"))
         for name, ds in env.datasources.items():
             address = ds.address
