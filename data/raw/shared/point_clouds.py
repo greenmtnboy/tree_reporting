@@ -1,13 +1,15 @@
-"""LIDAR crowns from raw point clouds, for the crown import (shared/canopy.py).
+"""LIDAR segments grown from raw point clouds, for the LIDAR segment import
+(shared/canopy.py).
 
 NOT a uv inline script -- an importable module, like `shared.canopy`.
 
-Two surveys publish points rather than crowns: AHN5 over Amsterdam and the
-District of Columbia's 2024 flight.  Their crowns are grown here, in two
+Two surveys publish points rather than segments: AHN5 over Amsterdam and the
+District of Columbia's 2024 flight.  Their segments -- one per crown the
+segmentation finds -- are grown here, in two
 stages, so a job never holds more than one tile of points and a crown on a
 tile's edge is grown whole:
 
-1. **Canopy height, per tile** (`lidar-{survey}-{batch}` jobs, `tile_chm`):
+1. **Canopy height, per tile** (`lidar-chm-{survey}-{batch}` jobs, `tile_chm`):
    a tile's classified points become a 0.5 m canopy height model (CHM) on a
    grid fixed in the survey's CRS -- the lowest ground return per cell, gaps
    filled coarse-to-fine; the highest vegetation return per cell, closed with
@@ -15,7 +17,7 @@ tile's edge is grown whole:
    difference.  Only cells at least HEIGHT_MIN_M tall are kept.  The grid is
    global, so neighbouring tiles' cells meet exactly; each batch of tiles is
    one parquet (`staging/lidar/{survey}_chm_{batch}.parquet`).
-2. **Crowns, per window** (the `crowns-{code}` job, `window_crowns`): 1 km
+2. **Segments, per window** (the `lidar-segments-{code}` job, `window_segments`): 1 km
    windows of the joined CHM plus a 20 m margin.  Treetops are local maxima
    of the lightly smoothed CHM, with a search radius that grows with height,
    thinned so no two are closer than the taller one's radius; each top's
@@ -25,9 +27,9 @@ tile's edge is grown whole:
    AREA_MIN_M2 is a pole or a sign and is dropped.  A window keeps the crowns
    whose top is inside it, so every crown is grown once.
 
-A crown is a circle at its treetop: the 99th percentile of its cells' height,
-and the radius of a circle of its area.  That is the crown import's shape
-(CROWN_SCHEMA), the same as a published crown layer's.
+A segment is a circle at its treetop: the 99th percentile of its cells' height,
+and the radius of a circle of its area.  That is the LIDAR segment import's shape
+(SEGMENT_SCHEMA), the same as a published segment layer's.
 """
 
 from __future__ import annotations
@@ -483,7 +485,7 @@ def grow(chm: np.ndarray, rows: np.ndarray, cols: np.ndarray, heights: np.ndarra
     return labels.reshape(h, w)
 
 
-def window_crowns(
+def window_segments(
     chm: np.ndarray,
     origin: tuple[int, int],
     keep: tuple[int, int, int, int],
@@ -515,7 +517,7 @@ def window_crowns(
     x = (ix[inside] + 0.5) * CELL_M
     y = (iy[inside] + 0.5) * CELL_M
     return {
-        "crown_id": np.array([f"{survey.label}-{round(a * 10)}-{round(b * 10)}" for a, b in zip(x, y, strict=True)],
+        "segment_id": np.array([f"{survey.label}-{round(a * 10)}-{round(b * 10)}" for a, b in zip(x, y, strict=True)],
                              dtype=object),
         "x": x,
         "y": y,
@@ -538,7 +540,7 @@ def chm_window(cells: dict[str, np.ndarray], bounds: tuple[int, int, int, int]) 
     return grid
 
 
-def survey_crowns(
+def survey_segments(
     survey: PointCloudSurvey,
     read_cells: Callable[[tuple[int, int, int, int]], dict[str, np.ndarray]],
     windows: Iterable[tuple[int, int]],
@@ -550,7 +552,7 @@ def survey_crowns(
     to_lonlat = Transformer.from_crs(survey.crs, "EPSG:4326", always_xy=True)
     step = int(WINDOW_M / CELL_M)
     margin = int(MARGIN_M / CELL_M)
-    out: dict[str, list] = {"crown_id": [], "latitude": [], "longitude": [], "height_m": [], "radius_m": []}
+    out: dict[str, list] = {"segment_id": [], "latitude": [], "longitude": [], "height_m": [], "radius_m": []}
     count = 0
     for wx, wy in windows:
         keep = (wx * step, wy * step, (wx + 1) * step, (wy + 1) * step)
@@ -558,16 +560,16 @@ def survey_crowns(
         chm = chm_window(read_cells(bounds), bounds)
         if np.isnan(chm).all():
             continue
-        found = window_crowns(chm, (bounds[0], bounds[3] - 1), keep, survey)
+        found = window_segments(chm, (bounds[0], bounds[3] - 1), keep, survey)
         lon, lat = to_lonlat.transform(found["x"], found["y"])
-        out["crown_id"].extend(found["crown_id"].tolist())
+        out["segment_id"].extend(found["segment_id"].tolist())
         out["latitude"].extend(np.round(lat, 7).tolist())
         out["longitude"].extend(np.round(lon, 7).tolist())
         out["height_m"].extend(found["height_m"].tolist())
         out["radius_m"].extend(found["radius_m"].tolist())
         count += 1
         if count % 50 == 0:
-            print(f"{survey.label}: {count} windows, {len(out['crown_id'])} crowns", file=sys.stderr)
+            print(f"{survey.label}: {count} windows, {len(out['segment_id'])} segments", file=sys.stderr)
     return out
 
 
@@ -633,8 +635,8 @@ def batch_chm(survey: PointCloudSurvey, batch: int, workdir: Path) -> pa.Table:
     })
 
 
-def staged_survey_crowns(survey: PointCloudSurvey) -> pa.Table:
-    """A survey's crowns (CROWN_SCHEMA), grown from its staged batches.
+def staged_survey_segments(survey: PointCloudSurvey) -> pa.Table:
+    """A survey's segments (SEGMENT_SCHEMA), grown from its staged batches.
 
     Every batch is downloaded (a few MB a tile) and refused if it was staged
     before the survey's watermark; then each 1 km window is grown from the
@@ -645,7 +647,7 @@ def staged_survey_crowns(survey: PointCloudSurvey) -> pa.Table:
     import pyarrow.compute as pc
     import pyarrow.dataset as ds
 
-    from shared.canopy import CROWN_SCHEMA, LIDAR_STAGED_THROUGH
+    from shared.canopy import SEGMENT_SCHEMA, LIDAR_STAGED_THROUGH
     from shared.ingest import staging_url
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -662,7 +664,7 @@ def staged_survey_crowns(survey: PointCloudSurvey) -> pa.Table:
             watermark = LIDAR_STAGED_THROUGH[survey.label]
             if staged is None or staged.replace(tzinfo=staged.tzinfo or timezone.utc) < watermark:
                 raise RuntimeError(f"{survey.label} batch {batch} was staged through {staged}, before "
-                                   f"{watermark:%Y-%m-%d}: run lidar-{survey.label.lower().replace('_', '-')}-{batch:02d}")
+                                   f"{watermark:%Y-%m-%d}: run lidar-chm-{survey.label.lower().replace('_', '-')}-{batch:02d}")
             files.append(path)
         cells = ds.dataset(files)
         windows = np.unique(cells.to_table(columns=["window"]).column(0).to_numpy())
@@ -677,14 +679,14 @@ def staged_survey_crowns(survey: PointCloudSurvey) -> pa.Table:
             cell = table.column("cell").to_numpy()
             return {"ix": cell // CELL_STRIDE, "iy": cell % CELL_STRIDE, "chm_dm": table.column("chm_dm").to_numpy()}
 
-        found = survey_crowns(survey, read, [(int(w) // WINDOW_STRIDE, int(w) % WINDOW_STRIDE) for w in windows])
-    n = len(found["crown_id"])
+        found = survey_segments(survey, read, [(int(w) // WINDOW_STRIDE, int(w) % WINDOW_STRIDE) for w in windows])
+    n = len(found["segment_id"])
     return pa.table({
-        "crown_id": found["crown_id"],
-        "crown_source": [survey.label] * n,
+        "segment_id": found["segment_id"],
+        "segment_source": [survey.label] * n,
         "survey_year": [survey.year] * n,
         "latitude": found["latitude"],
         "longitude": found["longitude"],
         "height_m": found["height_m"],
         "radius_m": found["radius_m"],
-    }, schema=CROWN_SCHEMA)
+    }, schema=SEGMENT_SCHEMA)

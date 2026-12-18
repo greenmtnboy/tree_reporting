@@ -36,28 +36,31 @@ the staged column is metres.  The surveys are one-off snapshots (Boston's and
 Cambridge's 2024, DC's 2022) that will not move until the next flight, so the
 jobs that stage this run by hand, not on a cron (see docs/TREE_HEIGHT.md).
 
-The crown import
-----------------
+The LIDAR segment import
+------------------------
 
-The crowns themselves are staged first, one table per owner
-(`staging/{code}_crowns.parquet`, `build_crown_table`): every survey over the
-owner's ground in one shape -- a circle at the crown's top or centroid, its
-height and radius in metres, its survey and the survey's year -- whether the
-survey published crowns (a `CanopyLayer`, read from its portal) or only a
-classified point cloud (a `PointCloudSurvey`, grown into crowns by
-shared/point_clouds.py from canopy height models staged a batch of tiles at a
-time).  The height lookup is rasterised from that table, and anything else
-that needs crowns (the imagery reviewer's height review) reads it rather than
-the portals.  A survey can be in the table and out of the lookup
-(`lookup=False`): DC's 2022 crowns stay for review, but its 2024 flight is
+The surveys' segments -- the objects each survey's segmentation drew, one per
+crown it found -- are staged first, one table per owner
+(`staging/{code}_lidar_segments.parquet`, `build_segment_table`): every
+survey over the owner's ground in one shape -- a circle at the segment's top
+or centroid, its height and radius in metres, its survey and the survey's
+year -- whether the survey published its segments (a `CanopyLayer`, read
+from its portal) or only a classified point cloud (a `PointCloudSurvey`,
+segmented by shared/point_clouds.py from canopy height models staged a batch
+of tiles at a time).  "Segment", not "crown", because a crown is what the
+imagery model predicts; a segment is a survey's, and is never a tree row.
+The height lookup is rasterised from that table, and anything else that needs
+the surveys (the imagery reviewer's height review) reads it rather than the
+portals.  A survey can be in the table and out of the lookup
+(`lookup=False`): DC's 2022 segments stay for review, but its 2024 flight is
 what the map's heights come from.
 
-    lidar-{survey}-{nn}   tiles -> canopy height cells (canopy_staging/lidar/)
-    crowns-{code}         layers + point clouds -> {code}_crowns.parquet
-    canopy-{code}         crowns -> {code}_canopy_height.parquet
+    lidar-chm-{survey}-{nn}   tiles -> canopy height cells (canopy_staging/lidar/)
+    lidar-segments-{code}     layers + point clouds -> {code}_lidar_segments.parquet
+    canopy-{code}             segments -> {code}_canopy_height.parquet
 
 Each stage refuses an input staged before its own watermark, so firing them
-out of order fails rather than publishing yesterday's crowns as today's.
+out of order fails rather than publishing yesterday's segments as today's.
 tools/sync_canopy.py writes the staging models and their jobs from the
 registries below.
 """
@@ -115,7 +118,7 @@ RADIUS_MAX_M = 15.0
 class CanopyLayer:
     """One published crown segmentation."""
 
-    label: str  # crown_source in the staged table, e.g. BOSTON_LIDAR_2024
+    label: str  # segment_source in the staged table, e.g. BOSTON_LIDAR_2024
     layer: FeatureLayer
     height_field: str
     radius_field: str
@@ -126,19 +129,19 @@ class CanopyLayer:
     # as the equal-area circle's radius.
     radius_kind: str = "radius"
     where: str = "1=1"
-    # Whether the height lookup reads it, or it is in the crown table only.
+    # Whether the height lookup reads it, or it is in the segment table only.
     lookup: bool = True
 
 
 @dataclass(frozen=True)
 class PointCloudSurvey:
     """One flight's classified point cloud: where its tiles are and how to
-    read vegetation out of them.  The crowns are grown by
+    read vegetation out of them.  The segments are grown by
     shared/point_clouds.py; this is only the registry, so that what imports
     it needs no numpy."""
 
-    label: str  # crown_source, and the crown id's prefix
-    owner: str  # the city whose crown table holds it
+    label: str  # segment_source, and the segment id's prefix
+    owner: str  # the city whose segment table holds it
     year: int
     crs: str  # horizontal CRS of the tiles; each file's header must agree
     ground: tuple[int, ...]
@@ -219,7 +222,7 @@ CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
         # modelled from the height (about 0.66 x for tall trees), so for these
         # crowns the radius says no more than the height does.
         #
-        # In the crown table for review, out of the lookup: the District's
+        # In the segment table for review, out of the lookup: the District's
         # 2024 flight (DC_LIDAR_2024 below) covers the same ground two years
         # later, from the points themselves.
         CanopyLayer(
@@ -285,7 +288,7 @@ POINT_CLOUD_SURVEYS: dict[str, PointCloudSurvey] = {
 # The point-cloud staging watermark, per survey: a batch of tiles is
 # re-staged when this moves (a new flight, or a change to the canopy height
 # model in shared/point_clouds.py).  Its own, because re-staging means
-# downloading every tile again: bumping an owner's crowns must not.
+# downloading every tile again: bumping an owner's segments must not.
 LIDAR_STAGED_THROUGH: dict[str, datetime] = {
     "NL_AHN5_2023": datetime(2026, 12, 18, tzinfo=timezone.utc),
     "DC_LIDAR_2024": datetime(2026, 12, 18, tzinfo=timezone.utc),
@@ -293,7 +296,7 @@ LIDAR_STAGED_THROUGH: dict[str, datetime] = {
 
 
 def canopy_owners() -> tuple[str, ...]:
-    """Every city that owns a crown table, sorted."""
+    """Every city that owns a segment table, sorted."""
     return tuple(sorted({*CANOPY_LAYERS, *(s.owner for s in POINT_CLOUD_SURVEYS.values())}))
 
 
@@ -312,18 +315,18 @@ def lookup_sources(owner: str) -> tuple[str, ...]:
         + [survey.label for survey in owner_point_clouds(owner) if survey.lookup]
     )
 
-CROWN_COLUMNS: dict[str, pa.DataType] = {
-    "crown_id": pa.string(),
-    "crown_source": pa.string(),
+SEGMENT_COLUMNS: dict[str, pa.DataType] = {
+    "segment_id": pa.string(),
+    "segment_source": pa.string(),
     "survey_year": pa.int32(),
     "latitude": pa.float64(),
     "longitude": pa.float64(),
     "height_m": pa.float64(),
     "radius_m": pa.float64(),
 }
-CROWN_SCHEMA = pa.schema(CROWN_COLUMNS)
-# The staged crown table: the crowns, and the owner they are staged under.
-CROWN_TABLE_SCHEMA = pa.schema({"city": pa.string(), **CROWN_COLUMNS})
+SEGMENT_SCHEMA = pa.schema(SEGMENT_COLUMNS)
+# The staged segment table: the segments, and the owner they are staged under.
+SEGMENT_TABLE_SCHEMA = pa.schema({"city": pa.string(), **SEGMENT_COLUMNS})
 
 HEIGHT_COLUMNS: dict[str, pa.DataType] = {
     "city": pa.string(),
@@ -372,9 +375,9 @@ def height_staging_name(city_code: str) -> str:
     return f"{CANOPY_STAGED_WITH.get(city_code, city_code).lower()}_canopy_height.parquet"
 
 
-def crown_staging_name(city_code: str) -> str:
-    """The staged crown table, `{code}_crowns.parquet`, holding *city_code*'s crowns."""
-    return f"{CANOPY_STAGED_WITH.get(city_code, city_code).lower()}_crowns.parquet"
+def segment_staging_name(city_code: str) -> str:
+    """The staged segment table, `{code}_lidar_segments.parquet`, holding *city_code*'s segments."""
+    return f"{CANOPY_STAGED_WITH.get(city_code, city_code).lower()}_lidar_segments.parquet"
 
 
 def chm_staging_name(survey: str, batch: int) -> str:
@@ -406,13 +409,13 @@ def crown_radius_ft(source: CanopyLayer, value: float) -> float:
     raise ValueError(f"{source.label}: unknown radius_kind {source.radius_kind!r}")
 
 
-def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
+def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
     """One layer's crowns as centroid, height and radius, in metres.
 
     A polygon layer is asked for its centroids (`returnCentroid`), so neither
     shape ever crosses the wire as a ring.
     """
-    columns: dict[str, list] = {name: [] for name in CROWN_COLUMNS}
+    columns: dict[str, list] = {name: [] for name in SEGMENT_COLUMNS}
     extra = {"returnCentroid": "true", "outSR": "4326"} if source.geometry == "polygon" else None
     for page in iter_features(
         source.layer,
@@ -430,49 +433,49 @@ def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
             radius_ft = _as_float(attrs.get(source.radius_field))
             if height_ft is None or radius_ft is None:
                 continue
-            columns["crown_id"].append(f"{source.label}-{attrs['OBJECTID']}")
-            columns["crown_source"].append(source.label)
+            columns["segment_id"].append(f"{source.label}-{attrs['OBJECTID']}")
+            columns["segment_source"].append(source.label)
             columns["survey_year"].append(source.survey_year)
             columns["latitude"].append(point.get("y"))
             columns["longitude"].append(point.get("x"))
             columns["height_m"].append(round(height_ft * FEET_TO_METRES, 2))
             columns["radius_m"].append(round(crown_radius_ft(source, radius_ft) * FEET_TO_METRES, 2))
-        print(f"{source.label}: {len(columns['crown_id'])} crowns read", file=sys.stderr)
-    return pa.table(columns, schema=CROWN_SCHEMA)
+        print(f"{source.label}: {len(columns['segment_id'])} crowns read", file=sys.stderr)
+    return pa.table(columns, schema=SEGMENT_SCHEMA)
 
 
-def build_crown_table(owner: str, *, point_cloud_crowns=None) -> pa.Table:
-    """The owner's crown table: every layer's crowns read from its portal, and
+def build_segment_table(owner: str, *, point_cloud_segments=None) -> pa.Table:
+    """The owner's segment table: every layer's segments read from its portal, and
     every point-cloud survey's grown from its staged canopy height cells
-    (*point_cloud_crowns* overrides the latter, for tests)."""
+    (*point_cloud_segments* overrides the latter, for tests)."""
     if owner not in canopy_owners():
-        raise ValueError(f"{owner} owns no crown table; add a survey to CANOPY_LAYERS or POINT_CLOUD_SURVEYS")
-    if point_cloud_crowns is None:
-        from shared.point_clouds import staged_survey_crowns as point_cloud_crowns
-    parts = [fetch_layer_crowns(layer) for layer in owner_layers(owner)]
-    parts += [point_cloud_crowns(survey) for survey in owner_point_clouds(owner)]
-    crowns = pa.concat_tables([part.cast(CROWN_SCHEMA) for part in parts])
-    if pc.count_distinct(crowns.column("crown_id")).as_py() != crowns.num_rows:
-        raise RuntimeError(f"{owner} crown table repeats a crown_id")
+        raise ValueError(f"{owner} owns no segment table; add a survey to CANOPY_LAYERS or POINT_CLOUD_SURVEYS")
+    if point_cloud_segments is None:
+        from shared.point_clouds import staged_survey_segments as point_cloud_segments
+    parts = [fetch_layer_segments(layer) for layer in owner_layers(owner)]
+    parts += [point_cloud_segments(survey) for survey in owner_point_clouds(owner)]
+    crowns = pa.concat_tables([part.cast(SEGMENT_SCHEMA) for part in parts])
+    if pc.count_distinct(crowns.column("segment_id")).as_py() != crowns.num_rows:
+        raise RuntimeError(f"{owner} segment table repeats a segment_id")
     for label in [layer.label for layer in owner_layers(owner)] + [s.label for s in owner_point_clouds(owner)]:
-        n = pc.sum(pc.equal(crowns.column("crown_source"), label)).as_py() or 0
+        n = pc.sum(pc.equal(crowns.column("segment_source"), label)).as_py() or 0
         if n == 0:
-            raise RuntimeError(f"{owner}: {label} contributed no crowns")
-        print(f"{owner}: {label} {n} crowns", file=sys.stderr)
+            raise RuntimeError(f"{owner}: {label} contributed no segments")
+        print(f"{owner}: {label} {n} segments", file=sys.stderr)
     city = pa.array([owner] * crowns.num_rows, pa.string())
-    return crowns.add_column(0, "city", city).cast(CROWN_TABLE_SCHEMA)
+    return crowns.add_column(0, "city", city).cast(SEGMENT_TABLE_SCHEMA)
 
 
-def staged_crowns(owner: str) -> pa.Table:
-    """The owner's staged crown table, refused if it was staged before the
-    owner's watermark (crowns-{code} has not run since it moved)."""
+def staged_segments(owner: str) -> pa.Table:
+    """The owner's staged segment table, refused if it was staged before the
+    owner's watermark (lidar-segments-{code} has not run since it moved)."""
     import pyarrow.parquet as pq
 
     from shared.ingest import staging_url
     from shared.point_clouds import download
 
     with tempfile.TemporaryDirectory() as tmp:
-        path = download(staging_url(crown_staging_name(owner)), Path(tmp) / "crowns.parquet")
+        path = download(staging_url(segment_staging_name(owner)), Path(tmp) / "crowns.parquet")
         table = pq.read_table(path)
     _refuse_stale(table, "canopy_staged_through", CANOPY_STAGED_THROUGH[owner], f"{owner} crowns")
     return table
@@ -492,7 +495,7 @@ def _refuse_stale(table: pa.Table, column: str, watermark: datetime, what: str) 
 def height_sql(crowns: str, city_code: str) -> str:
     """One row per grid cell under a crown, keyed as raw/tree_height.preql keys a tree.
 
-    *crowns* is a relation shaped like CROWN_SCHEMA.  Each crown enumerates the
+    *crowns* is a relation shaped like SEGMENT_SCHEMA.  Each crown enumerates the
     cells of its bounding square, keeps those whose centre is inside its
     (clamped) circle, and each cell keeps the crown with the smallest
     distance-over-radius; ties go to the taller crown, then the lower id, so
@@ -502,7 +505,7 @@ def height_sql(crowns: str, city_code: str) -> str:
     return f"""
 WITH crowns AS (
     SELECT
-        crown_id, crown_source, latitude, longitude, height_m,
+        segment_id, segment_source, latitude, longitude, height_m,
         least(greatest(radius_m, {RADIUS_MIN_M}), {RADIUS_MAX_M}) AS r,
         111320.0 AS m_lat,
         111320.0 * cos(radians(latitude)) AS m_lon
@@ -520,7 +523,7 @@ spans AS (
 ),
 cells AS (
     SELECT
-        s.crown_id, s.crown_source, s.height_m, s.r,
+        s.segment_id, s.segment_source, s.height_m, s.r,
         x.x AS xi, y.y AS yi,
         sqrt(
             power(((x.x + 0.5) * {lon_deg} - s.longitude) * s.m_lon, 2)
@@ -533,10 +536,10 @@ cells AS (
 SELECT
     '{city_code}' AS city,
     xi * {mult} + yi AS canopy_cell,
-    arg_min(crown_id, [d / r, -height_m]) AS canopy_crown_id,
+    arg_min(segment_id, [d / r, -height_m]) AS canopy_crown_id,
     arg_min(height_m, [d / r, -height_m]) AS canopy_height_m,
     arg_min(r, [d / r, -height_m]) AS canopy_crown_radius_m,
-    arg_min(crown_source, [d / r, -height_m]) AS canopy_source
+    arg_min(segment_source, [d / r, -height_m]) AS canopy_source
 FROM cells
 WHERE d <= r
 GROUP BY xi, yi
@@ -545,14 +548,14 @@ ORDER BY canopy_cell
 
 
 def build_height_table(city_code: str, crowns: pa.Table | None = None, *, connection=None) -> pa.Table:
-    """The whole lookup for one city, from its staged crown table's lookup
-    surveys.  *crowns* (CROWN_SCHEMA) overrides the staged table."""
+    """The whole lookup for one city, from its staged segment table's lookup
+    surveys.  *crowns* (SEGMENT_SCHEMA) overrides the staged table."""
     import duckdb
 
     if crowns is None:
-        staged = staged_crowns(city_code)
-        keep = pc.is_in(staged.column("crown_source"), pa.array(lookup_sources(city_code)))
-        crowns = staged.filter(keep).select(list(CROWN_COLUMNS))
+        staged = staged_segments(city_code)
+        keep = pc.is_in(staged.column("segment_source"), pa.array(lookup_sources(city_code)))
+        crowns = staged.filter(keep).select(list(SEGMENT_COLUMNS))
     con = connection or duckdb.connect()
     con.register("crowns_in", crowns)
     result = con.execute(height_sql("crowns_in", city_code))

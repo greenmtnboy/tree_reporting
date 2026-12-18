@@ -20,7 +20,7 @@ Washington, DC is the second, from two layers off the District's LIDAR:
 | `DC_LIDAR_2024` | [Classified_LAS_2024](https://imagery.dcgis.dc.gov/dcgis/rest/services/Lidar/Classified_LAS_2024/ImageServer) (DC OCTO, QL1, CC0) | grown from the points | treetop + equal-area radius | metres |
 
 Since December 2026 the map's DC heights come from the street trees' crowns
-and the 2024 flight; the 2022 estimated trees stay in DC's crown table, for
+and the 2024 flight; the 2022 estimated trees stay in DC's segment table, for
 review, out of the lookup (`lookup=False` in `CANOPY_LAYERS`).
 
 Amsterdam and the eighteen municipalities around it (the PDOK prediction
@@ -58,7 +58,7 @@ so `data/raw/shared/point_clouds.py` grows them, in two staged steps (our own
 reader for LAS, `shared/las.py`; `lazrs` for LAZ decompression, the one
 dependency):
 
-1. **Canopy height, per batch of tiles** (`lidar-{survey}-{nn}`): each tile
+1. **Canopy height, per batch of tiles** (`lidar-chm-{survey}-{nn}`): each tile
    is downloaded, read and deleted in turn. Ground returns give the lowest
    z per 0.5 m cell (gaps under buildings and water filled coarse-to-fine),
    vegetation returns the highest, closed with a 3x3 maximum so a leaf-off
@@ -68,7 +68,7 @@ dependency):
    cells meet exactly. A tile whose vegetation was flown in another year is
    refused (DC's tiles carry 2022 ground and building fill, so the check is on
    vegetation only).
-2. **Crowns, per 1 km window** (inside `crowns-{code}`): treetops are local
+2. **Segments, per 1 km window** (inside `lidar-segments-{code}`): treetops are local
    maxima of the 3x3-smoothed canopy height, the search radius growing with
    height (1 m + 0.06 m per metre, at most 4 m); each top grows a ring at a
    time over cells at least 40% of its height and never higher than the cell
@@ -93,16 +93,19 @@ in 7 s and 0.7M cells (1.1 MB staged); a DC tile 12M points, 2 s, 2M cells
 662 sub-tiles (~170 GB to download, in 17 batches); DC 328 tiles (~115 GB,
 16 batches).
 
-## The crown import
+## The LIDAR segment import
 
-Every survey, published or grown, is staged into one crown table per owner
-before anything is rasterised: `staging/{code}_crowns.parquet`, one row per
-crown with its `crown_source`, `survey_year`, position, `height_m` and
-`radius_m` (`build_crown_table`, `crowns-{code}`). The lookup is built from
+Every survey, published or grown, is staged into one segment table per owner
+before anything is rasterised: `staging/{code}_lidar_segments.parquet`, one
+row per segment (a crown the survey found) with its `segment_id`,
+`segment_source`, `survey_year`, position, `height_m` and `radius_m`
+(`build_segment_table`, `lidar-segments-{code}`). "Segment" rather than
+"crown" because a crown is what the imagery model predicts; a segment is a
+survey's object, never a tree row. The lookup is built from
 that table's lookup surveys (`canopy-{code}`), and the imagery reviewer's
 height review reads it instead of the portals and point clouds, so nothing
 downstream queries a survey live. The stages are fired by hand in order --
-the batches, the crowns, the lookup -- and each refuses an input staged
+the `lidar-chm` batches, the segments, the lookup -- and each refuses an input staged
 before its own watermark (`LIDAR_STAGED_THROUGH` per survey,
 `CANOPY_STAGED_THROUGH` per owner, both in `shared/canopy.py`).
 `tools/sync_canopy.py` writes every staging model and job from the
@@ -111,8 +114,8 @@ registries.
 The lookup is the world tile's (`attach_heights` in
 `data/raw/shared/tile_build.py`, `docs/WORLD_TILES.md`), the builder is
 `data/raw/shared/canopy.py`, the staging models are
-`data/canopy_staging/{code}_crown_staging.preql` and
-`{code}_canopy_staging.preql` (`crowns-{code}` and `canopy-{code}`, for
+`data/canopy_staging/{code}_lidar_segment_staging.preql` and
+`{code}_canopy_staging.preql` (`lidar-segments-{code}` and `canopy-{code}`, for
 USBOS, USWAS and NLAMS), and the tests are
 `data/raw/tests/test_tree_height.py` and `test_point_clouds.py`.
 
@@ -198,8 +201,8 @@ raw tree rows (every partition) ─► canopy_cell ──────┘ LEFT JO
                                usbos_tree_info: height_m
 ```
 
-1. **Stage** (`crowns-usbos`, then `canopy-usbos`, by hand).
-   `fetch_layer_crowns` pages both layers into the crown table (centroids
+1. **Stage** (`lidar-segments-usbos`, then `canopy-usbos`, by hand).
+   `fetch_layer_segments` pages both layers into the segment table (centroids
    only; Cambridge's polygons come back as `returnCentroid`), converting feet
    to metres; from that table, `height_sql` draws each
    crown as a circle of its own radius (clamped to 1.5–15 m) on the fixed
@@ -398,9 +401,9 @@ trees up at their next weekly refit.
 
 ## Rolling it out
 
-1. For a point-cloud survey, fire its `lidar-{survey}-{nn}` jobs (any
+1. For a point-cloud survey, fire its `lidar-chm-{survey}-{nn}` jobs (any
    order, one at a time out of politeness to the tile server); then
-   `crowns-{code}`, then `canopy-{code}`, which publishes
+   `lidar-segments-{code}`, then `canopy-{code}`, which publishes
    `staging/{code}_canopy_height.parquet`. The tiles read it by URL on their
    next daily tick; a tile without it publishes no heights.
 2. Force-build the tiles over the survey, then their cities' `city-` jobs,

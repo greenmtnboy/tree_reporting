@@ -2,7 +2,7 @@
 
 A synthetic tile is written as a real LAS 1.4 file (our reader reads it the
 way it reads a DC tile), reduced to its canopy height cells, and grown into
-crowns, so what is checked is what a `lidar-*` and `crowns-*` job would stage.
+crowns, so what is checked is what a `lidar-*` and `lidar-segments-*` job would stage.
 """
 
 from __future__ import annotations
@@ -178,18 +178,18 @@ def test_gaps_fill_from_coarser_copies():
 def crowns_of(chm, survey=DC):
     cells = {"ix": chm.ix, "iy": chm.iy, "chm_dm": chm.chm_dm}
     windows = sorted({(int(a) // pcl.WINDOW_CELLS, int(b) // pcl.WINDOW_CELLS) for a, b in zip(chm.ix, chm.iy, strict=True)})
-    return pcl.survey_crowns(survey, lambda bounds: cells, windows)
+    return pcl.survey_segments(survey, lambda bounds: cells, windows)
 
 
 def test_one_crown_per_tree_and_no_pole(chm):
     found = crowns_of(chm)
-    assert len(found["crown_id"]) == 2
+    assert len(found["segment_id"]) == 2
     order = np.argsort(found["height_m"])[::-1]
     heights = np.array(found["height_m"])[order]
     radii = np.array(found["radius_m"])[order]
     assert 17 <= heights[0] <= 18.5 and 11 <= heights[1] <= 12.5
     assert 3.5 <= radii[0] <= 5.5 and 2.5 <= radii[1] <= 4.5
-    assert all(i.startswith("DC_LIDAR_2024-") for i in found["crown_id"])
+    assert all(i.startswith("DC_LIDAR_2024-") for i in found["segment_id"])
 
 
 def test_a_crown_is_grown_once_across_windows(chm):
@@ -204,7 +204,7 @@ def test_a_crown_is_grown_once_across_windows(chm):
     for keep in [(int(SHIFT[0] / pcl.CELL_M), lo_y, split, hi_y), (split, lo_y, int((SHIFT[0] + 80) / pcl.CELL_M), hi_y)]:
         bounds = (keep[0] - margin, keep[1] - margin, keep[2] + margin, keep[3] + margin)
         grid = pcl.chm_window(cells, bounds)
-        out += pcl.window_crowns(grid, (bounds[0], bounds[3] - 1), keep, DC)["crown_id"].tolist()
+        out += pcl.window_segments(grid, (bounds[0], bounds[3] - 1), keep, DC)["segment_id"].tolist()
     assert len(out) == len(set(out)) == 2
 
 

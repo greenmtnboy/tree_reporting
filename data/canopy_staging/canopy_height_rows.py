@@ -9,7 +9,7 @@ Each `{code}_canopy_staging.preql` declares this file with
 `where city = '{CODE}'`, which Trilogy pushes down as `--filter city={CODE}`;
 that is how the script knows which city to build, and it refuses to run
 without one.  The build lives in raw/shared/canopy.py: the owner's staged
-crown table (`crowns-{code}`), its lookup surveys rasterised onto the grid.
+segment table (`lidar-segments-{code}`), its lookup surveys rasterised onto the grid.
 
     cd data && trilogy refresh canopy_staging/usbos_canopy_staging.preql
 """

@@ -32,15 +32,16 @@ root datasource canopy_staged (
 )
 file `./canopy_staged_through.py`;
 
-# The crown import: one row per crown of every survey over an owner's ground
-# (staging/{code}_crowns.parquet; raw/shared/canopy.py, "The crown import").
+# The LIDAR segment import: one row per segment (a crown a survey found) of
+# every survey over an owner's ground
+# (staging/{code}_lidar_segments.parquet; raw/shared/canopy.py, "The LIDAR segment import").
 # What the height lookup above is rasterised from, and what the imagery
 # reviewer's height review reads.
-key crown_id string; # '{SURVEY}-{objectid}' for a published layer, '{SURVEY}-{x dm}-{y dm}' for a grown one
-property crown_id.crown_city string; # the owner whose table holds it
-property crown_id.crown_source string; # the survey, e.g. DC_LIDAR_2024
-property crown_id.crown_survey_year int; # the year the survey was flown
-property crown_id.crown_latitude float; # the crown's top (grown) or centroid (published)
-property crown_id.crown_longitude float;
-property crown_id.crown_height_m float; # metres over the ground
-property crown_id.crown_radius_m float; # metres: the radius of a circle of the crown's area
+key segment_id string; # '{SURVEY}-{objectid}' for a published layer, '{SURVEY}-{x dm}-{y dm}' for a grown one
+property segment_id.segment_city string; # the owner whose table holds it
+property segment_id.segment_source string; # the survey, e.g. DC_LIDAR_2024
+property segment_id.segment_survey_year int; # the year the survey was flown
+property segment_id.segment_latitude float; # the segment's top (grown) or centroid (published)
+property segment_id.segment_longitude float;
+property segment_id.segment_height_m float; # metres over the ground
+property segment_id.segment_radius_m float; # metres: the radius of a circle of the segment's area

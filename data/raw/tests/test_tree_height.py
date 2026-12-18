@@ -30,18 +30,18 @@ from shared.canopy import (  # noqa: E402
     CANOPY_LAYERS,
     CANOPY_STAGED_THROUGH,
     CANOPY_STAGED_WITH,
-    CROWN_SCHEMA,
-    CROWN_TABLE_SCHEMA,
+    SEGMENT_SCHEMA,
+    SEGMENT_TABLE_SCHEMA,
     LIDAR_STAGED_THROUGH,
     POINT_CLOUD_SURVEYS,
     RADIUS_MAX_M,
     RADIUS_MIN_M,
     CanopyLayer,
-    build_crown_table,
+    build_segment_table,
     build_height_table,
     canopy_owners,
     crown_radius_ft,
-    crown_staging_name,
+    segment_staging_name,
     height_staging_name,
     lookup_sources,
 )
@@ -77,18 +77,18 @@ def test_the_tiles_and_the_builder_agree_on_the_cell():
 
 
 def crowns(*rows) -> pa.Table:
-    """(id, east_m, north_m, height_m, radius_m) -> a CROWN_SCHEMA table."""
-    cols = {name: [] for name in CROWN_SCHEMA.names}
-    for crown_id, east, north, height, radius in rows:
+    """(id, east_m, north_m, height_m, radius_m) -> a SEGMENT_SCHEMA table."""
+    cols = {name: [] for name in SEGMENT_SCHEMA.names}
+    for segment_id, east, north, height, radius in rows:
         lat, lon = at(east, north)
-        cols["crown_id"].append(crown_id)
-        cols["crown_source"].append("TEST_LIDAR")
+        cols["segment_id"].append(segment_id)
+        cols["segment_source"].append("TEST_LIDAR")
         cols["survey_year"].append(2024)
         cols["latitude"].append(lat)
         cols["longitude"].append(lon)
         cols["height_m"].append(height)
         cols["radius_m"].append(radius)
-    return pa.table(cols, schema=CROWN_SCHEMA)
+    return pa.table(cols, schema=SEGMENT_SCHEMA)
 
 
 @pytest.fixture(scope="module")
@@ -195,14 +195,14 @@ def test_the_staging_models_are_current():
 @pytest.mark.parametrize("code", canopy_owners())
 def test_every_owner_stages_its_crowns_before_its_lookup(code: str):
     lower = code.lower()
-    model = statements(DATA_DIR / "canopy_staging" / f"{lower}_crown_staging.preql")
-    assert "file `./crown_rows.py`" in model and f"where crown_city = '{code}';" in model
-    assert crown_staging_name(code) in model
-    job = jobs_by_key().get(f"crowns-{lower}")
-    assert job and job["entrypoint"] == f"canopy_staging/{lower}_crown_staging.preql"
-    # The lookup names the crown table by the datasource name crowns-{code} writes.
+    model = statements(DATA_DIR / "canopy_staging" / f"{lower}_lidar_segment_staging.preql")
+    assert "file `./segment_rows.py`" in model and f"where segment_city = '{code}';" in model
+    assert segment_staging_name(code) in model
+    job = jobs_by_key().get(f"lidar-segments-{lower}")
+    assert job and job["entrypoint"] == f"canopy_staging/{lower}_lidar_segment_staging.preql"
+    # The lookup names the segment table by the datasource name lidar-segments-{code} writes.
     lookup = statements(DATA_DIR / "canopy_staging" / f"{lower}_canopy_staging.preql")
-    assert f"root datasource {lower}_crowns (" in lookup and f"datasource {lower}_crowns (" in model
+    assert f"root datasource {lower}_lidar_segments (" in lookup and f"datasource {lower}_lidar_segments (" in model
     assert lookup_sources(code), f"{code}'s lookup reads no survey"
 
 
@@ -211,13 +211,13 @@ def test_every_point_cloud_batch_has_a_job(label: str):
     survey = POINT_CLOUD_SURVEYS[label]
     by_key = jobs_by_key()
     for batch in range(survey.batches):
-        key = f"lidar-{label.lower().replace('_', '-')}-{batch:02d}"
+        key = f"lidar-chm-{label.lower().replace('_', '-')}-{batch:02d}"
         assert key in by_key, f"{label} batch {batch} has no {key} job"
         assert not by_key[key].get("schedule"), "a point-cloud batch is fired by hand"
 
 
 def test_dc_heights_come_from_the_2024_flight():
-    """DDOT's 2022 crowns stay in the crown table for review, out of the lookup."""
+    """DDOT's 2022 crowns stay in the segment table for review, out of the lookup."""
     assert lookup_sources("USWAS") == ("DC_UFD_LIDAR", "DC_LIDAR_2024")
     assert {layer.label for layer in CANOPY_LAYERS["USWAS"]} >= {"DC_LIDAR_2022"}
 
@@ -226,32 +226,32 @@ def test_the_crown_table_holds_every_survey(monkeypatch):
     import shared.canopy as canopy
 
     def layer(source):
-        return pa.table({"crown_id": [f"{source.label}-1"], "crown_source": [source.label],
+        return pa.table({"segment_id": [f"{source.label}-1"], "segment_source": [source.label],
                          "survey_year": [source.survey_year], "latitude": [38.9], "longitude": [-77.0],
-                         "height_m": [10.0], "radius_m": [3.0]}, schema=CROWN_SCHEMA)
+                         "height_m": [10.0], "radius_m": [3.0]}, schema=SEGMENT_SCHEMA)
 
     def grown(survey):
-        return pa.table({"crown_id": [f"{survey.label}-1-2", f"{survey.label}-3-4"],
-                         "crown_source": [survey.label] * 2, "survey_year": [survey.year] * 2,
+        return pa.table({"segment_id": [f"{survey.label}-1-2", f"{survey.label}-3-4"],
+                         "segment_source": [survey.label] * 2, "survey_year": [survey.year] * 2,
                          "latitude": [38.9, 38.91], "longitude": [-77.0, -77.01],
-                         "height_m": [12.0, 20.0], "radius_m": [3.0, 5.0]}, schema=CROWN_SCHEMA)
+                         "height_m": [12.0, 20.0], "radius_m": [3.0, 5.0]}, schema=SEGMENT_SCHEMA)
 
-    monkeypatch.setattr(canopy, "fetch_layer_crowns", layer)
-    table = build_crown_table("USWAS", point_cloud_crowns=grown)
-    assert table.schema == CROWN_TABLE_SCHEMA
+    monkeypatch.setattr(canopy, "fetch_layer_segments", layer)
+    table = build_segment_table("USWAS", point_cloud_segments=grown)
+    assert table.schema == SEGMENT_TABLE_SCHEMA
     assert set(table.column("city").to_pylist()) == {"USWAS"}
-    assert sorted(table.column("crown_source").to_pylist()) == [
+    assert sorted(table.column("segment_source").to_pylist()) == [
         "DC_LIDAR_2022", "DC_LIDAR_2024", "DC_LIDAR_2024", "DC_UFD_LIDAR"]
-    assert dict(zip(table.column("crown_source").to_pylist(), table.column("survey_year").to_pylist()))[
+    assert dict(zip(table.column("segment_source").to_pylist(), table.column("survey_year").to_pylist()))[
         "DC_LIDAR_2024"] == 2024
 
 
 def test_a_survey_with_no_crowns_fails_the_table(monkeypatch):
     import shared.canopy as canopy
 
-    monkeypatch.setattr(canopy, "fetch_layer_crowns", lambda source: CROWN_SCHEMA.empty_table())
-    with pytest.raises(RuntimeError, match="contributed no crowns"):
-        build_crown_table("USBOS")
+    monkeypatch.setattr(canopy, "fetch_layer_segments", lambda source: SEGMENT_SCHEMA.empty_table())
+    with pytest.raises(RuntimeError, match="contributed no segments"):
+        build_segment_table("USBOS")
 
 
 @pytest.mark.parametrize("code", sorted({*canopy_owners(), *CANOPY_STAGED_WITH}))

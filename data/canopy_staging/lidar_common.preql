@@ -4,7 +4,7 @@
 # A batch is a strip of one survey's tiles, each read, reduced to the 0.5 m
 # canopy height model and dropped (raw/shared/point_clouds.py).  A cell is
 # keyed on the survey's own CRS -- column floor(x / 0.5 m), row
-# floor(y / 0.5 m) -- so two batches' cells meet exactly and the crown job
+# floor(y / 0.5 m) -- so two batches' cells meet exactly and the segment job
 # joins them by key.  Standalone like staging_common.preql: nothing in raw/
 # imports it.
 

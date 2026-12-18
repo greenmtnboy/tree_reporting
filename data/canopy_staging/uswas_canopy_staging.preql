@@ -1,16 +1,16 @@
-# USWAS's LIDAR canopy-height lookup: its crown table's lookup surveys
+# USWAS's LIDAR canopy-height lookup: its segment table's lookup surveys
 # (DC_UFD_LIDAR, DC_LIDAR_2024) rasterised onto the position grid.
-# Run by the `canopy-uswas` [[cloud.job]] in ../trilogy.toml, after crowns-uswas.
+# Run by the `canopy-uswas` [[cloud.job]] in ../trilogy.toml, after lidar-segments-uswas.
 # Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
 
 import staging_common;
 
-key uswas_crowns_row string;
-root datasource uswas_crowns (
-    crown_id: uswas_crowns_row,
+key uswas_lidar_segments_row string;
+root datasource uswas_lidar_segments (
+    segment_id: uswas_lidar_segments_row,
 )
-grain (uswas_crowns_row)
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswas_crowns.parquet`;
+grain (uswas_lidar_segments_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswas_lidar_segments.parquet`;
 
 root datasource uswas_canopy_height_rows (
     canopy_cell: canopy_cell,

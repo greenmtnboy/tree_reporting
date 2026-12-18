@@ -5,16 +5,17 @@ From the registries in shared/canopy.py this writes, in data/canopy_staging/:
   lidar/{survey}_chm_{nn}.preql   one per batch of a point-cloud survey's
                                   tiles: its canopy height cells, published to
                                   staging/lidar/{survey}_chm_{nn}.parquet
-  {code}_crown_staging.preql      one per owner: its crown table, every
-                                  survey's crowns, published to
-                                  staging/{code}_crowns.parquet
+  {code}_lidar_segment_staging.preql
+                                  one per owner: its segment table, every
+                                  survey's segments, published to
+                                  staging/{code}_lidar_segments.parquet
   {code}_canopy_staging.preql     one per owner: its height lookup, the
-                                  crowns' lookup surveys on the snap grid,
-                                  published to staging/{code}_canopy_height.parquet
+                                  segments of its lookup surveys on the snap
+                                  grid, published to staging/{code}_canopy_height.parquet
 
 and the jobs between the `sync_canopy: jobs` markers in trilogy.toml:
-`lidar-{survey}-{nn}`, `crowns-{code}` and `canopy-{code}`, all fired by hand
-in that order (the surveys are one-off flights; a stage refuses an input staged
+`lidar-chm-{survey}-{nn}`, `lidar-segments-{code}` and `canopy-{code}`, all
+fired by hand in that order (the surveys are one-off flights; a stage refuses an input staged
 before its own watermark).  Each model names the datasources it reads by the
 names their jobs write, so the platform can order them.
 
@@ -37,7 +38,7 @@ from shared.canopy import (  # noqa: E402
     CANOPY_STAGED_WITH,
     canopy_owners,
     chm_staging_name,
-    crown_staging_name,
+    segment_staging_name,
     height_staging_name,
     lookup_sources,
     owner_layers,
@@ -56,11 +57,11 @@ NOTE = "# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.\
 # 0.7M a tile in Amsterdam, 2M in DC's forests) are held until the write.
 LIDAR_TIMEOUT = 7200
 LIDAR_MEMORY = 4096
-# The crowns: DC's 1.4M published crowns page at 2,000 a request, and a
-# survey's grown crowns take ~3 s a square kilometre.
-CROWNS_TIMEOUT = 7200
-CROWNS_MEMORY = 4096
-# The lookup rasterises every crown onto the ~2 m grid: Boston's 6.4M cells.
+# The segments: DC's 1.4M published segments page at 2,000 a request, and
+# growing a point cloud's takes ~3 s a square kilometre.
+SEGMENTS_TIMEOUT = 7200
+SEGMENTS_MEMORY = 4096
+# The lookup rasterises every segment onto the ~2 m grid: Boston's 6.4M cells.
 CANOPY_TIMEOUT = 3600
 CANOPY_MEMORY = {"USBOS": 3072}
 CANOPY_MEMORY_DEFAULT = 6144
@@ -74,8 +75,8 @@ def chm_datasource(label: str, batch: int) -> str:
     return f"{label.lower()}_chm_{batch:02d}"
 
 
-def crowns_datasource(code: str) -> str:
-    return f"{code.lower()}_crowns"
+def segments_datasource(code: str) -> str:
+    return f"{code.lower()}_lidar_segments"
 
 
 def batch_model(label: str, batch: int, batches: int) -> str:
@@ -112,7 +113,7 @@ storage (row_group_size = 131072);
 """
 
 
-def crown_model(code: str) -> str:
+def segment_model(code: str) -> str:
     lc = code.lower()
     surveys = [layer.label for layer in owner_layers(code)] + [s.label for s in owner_point_clouds(code)]
     edges = "".join(f"""
@@ -123,41 +124,41 @@ root datasource {chm_datasource(s.label, b)} (
 grain ({lc}_{chm_datasource(s.label, b)}_row)
 file `{STAGING_BASE_URL}/{chm_staging_name(s.label, b)}`;
 """ for s in owner_point_clouds(code) for b in range(s.batches))
-    return f"""# {code}'s crown table: every crown of {", ".join(surveys)},
-# one shape whatever the survey published (raw/shared/canopy.py, "The crown
-# import"), run by the `crowns-{lc}` [[cloud.job]] in ../trilogy.toml.
+    return f"""# {code}'s LIDAR segment table: every segment of {", ".join(surveys)},
+# one shape whatever the survey published (raw/shared/canopy.py, "The LIDAR
+# segment import"), run by the `lidar-segments-{lc}` [[cloud.job]] in ../trilogy.toml.
 {NOTE}
 import staging_common;
 {edges}
-root datasource {lc}_crown_rows (
-    city: crown_city,
-    crown_id: crown_id,
-    crown_source: crown_source,
-    survey_year: crown_survey_year,
-    latitude: crown_latitude,
-    longitude: crown_longitude,
-    height_m: crown_height_m,
-    radius_m: crown_radius_m,
+root datasource {lc}_segment_rows (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
 )
-grain (crown_id)
-file `./crown_rows.py`
-where crown_city = '{code}';
+grain (segment_id)
+file `./segment_rows.py`
+where segment_city = '{code}';
 
-datasource {crowns_datasource(code)} (
-    city: crown_city,
-    crown_id: crown_id,
-    crown_source: crown_source,
-    survey_year: crown_survey_year,
-    latitude: crown_latitude,
-    longitude: crown_longitude,
-    height_m: crown_height_m,
-    radius_m: crown_radius_m,
+datasource {segments_datasource(code)} (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
     canopy_staged_through: canopy_staged_through,
 )
-grain (crown_id)
-{published(crown_staging_name(code))}
+grain (segment_id)
+{published(segment_staging_name(code))}
 freshness by canopy_staged_through
-order by crown_latitude asc, crown_longitude asc
+order by segment_latitude asc, segment_longitude asc
 storage (row_group_size = 65536);
 """
 
@@ -166,18 +167,18 @@ def canopy_model(code: str) -> str:
     lc = code.lower()
     covers = sorted(c for c, owner in CANOPY_STAGED_WITH.items() if owner == code)
     covered = f"; it also serves {', '.join(covers)}" if covers else ""
-    return f"""# {code}'s LIDAR canopy-height lookup: its crown table's lookup surveys
+    return f"""# {code}'s LIDAR canopy-height lookup: its segment table's lookup surveys
 # ({", ".join(lookup_sources(code))}) rasterised onto the position grid{covered}.
-# Run by the `canopy-{lc}` [[cloud.job]] in ../trilogy.toml, after crowns-{lc}.
+# Run by the `canopy-{lc}` [[cloud.job]] in ../trilogy.toml, after lidar-segments-{lc}.
 {NOTE}
 import staging_common;
 
-key {lc}_crowns_row string;
-root datasource {crowns_datasource(code)} (
-    crown_id: {lc}_crowns_row,
+key {lc}_lidar_segments_row string;
+root datasource {segments_datasource(code)} (
+    segment_id: {lc}_lidar_segments_row,
 )
-grain ({lc}_crowns_row)
-file `{STAGING_BASE_URL}/{crown_staging_name(code)}`;
+grain ({lc}_lidar_segments_row)
+file `{STAGING_BASE_URL}/{segment_staging_name(code)}`;
 
 root datasource {lc}_canopy_height_rows (
     canopy_cell: canopy_cell,
@@ -219,8 +220,8 @@ memory_mb = {memory}
 
 
 def jobs_block() -> str:
-    out = [JOBS_MARKERS[0], """# By hand, in order: a survey's lidar batches, then each owner's crowns,
-# then its lookup.  No cron: the surveys are one-off flights, and their
+    out = [JOBS_MARKERS[0], """# By hand, in order: a survey's lidar-chm batches, then each owner's
+# lidar-segments, then its canopy lookup.  No cron: the surveys are one-off flights, and their
 # watermarks in raw/shared/canopy.py are moved by hand.
 
 """]
@@ -228,10 +229,10 @@ def jobs_block() -> str:
         lc = code.lower()
         for survey in owner_point_clouds(code):
             for b in range(survey.batches):
-                key = f"lidar-{survey.label.lower().replace('_', '-')}-{b:02d}"
+                key = f"lidar-chm-{survey.label.lower().replace('_', '-')}-{b:02d}"
                 out.append(job(key, f"canopy_staging/lidar/{chm_datasource(survey.label, b)}.preql",
                                LIDAR_TIMEOUT, LIDAR_MEMORY))
-        out.append(job(f"crowns-{lc}", f"canopy_staging/{lc}_crown_staging.preql", CROWNS_TIMEOUT, CROWNS_MEMORY))
+        out.append(job(f"lidar-segments-{lc}", f"canopy_staging/{lc}_lidar_segment_staging.preql", SEGMENTS_TIMEOUT, SEGMENTS_MEMORY))
         out.append(job(f"canopy-{lc}", f"canopy_staging/{lc}_canopy_staging.preql", CANOPY_TIMEOUT,
                        CANOPY_MEMORY.get(code, CANOPY_MEMORY_DEFAULT)))
     out.append(JOBS_MARKERS[1])
@@ -244,7 +245,7 @@ def planned() -> dict[Path, str]:
         for survey in owner_point_clouds(code):
             for b in range(survey.batches):
                 files[LIDAR / f"{chm_datasource(survey.label, b)}.preql"] = batch_model(survey.label, b, survey.batches)
-        files[STAGING / f"{code.lower()}_crown_staging.preql"] = crown_model(code)
+        files[STAGING / f"{code.lower()}_lidar_segment_staging.preql"] = segment_model(code)
         files[STAGING / f"{code.lower()}_canopy_staging.preql"] = canopy_model(code)
     toml = TOML.read_text(encoding="utf-8")
     start, end = toml.index(JOBS_MARKERS[0]), toml.index(JOBS_MARKERS[1]) + len(JOBS_MARKERS[1])
@@ -253,7 +254,7 @@ def planned() -> dict[Path, str]:
 
 
 def leftovers(files: dict[Path, str]) -> list[Path]:
-    found = [*LIDAR.glob("*.preql"), *STAGING.glob("*_crown_staging.preql"), *STAGING.glob("*_canopy_staging.preql")]
+    found = [*LIDAR.glob("*.preql"), *STAGING.glob("*_lidar_segment_staging.preql"), *STAGING.glob("*_canopy_staging.preql")]
     return sorted(p for p in found if p not in files)
 
 

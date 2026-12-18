@@ -1,6 +1,6 @@
-# NLAMS's crown table: every crown of NL_AHN5_2023,
-# one shape whatever the survey published (raw/shared/canopy.py, "The crown
-# import"), run by the `crowns-nlams` [[cloud.job]] in ../trilogy.toml.
+# NLAMS's LIDAR segment table: every segment of NL_AHN5_2023,
+# one shape whatever the survey published (raw/shared/canopy.py, "The LIDAR
+# segment import"), run by the `lidar-segments-nlams` [[cloud.job]] in ../trilogy.toml.
 # Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
 
 import staging_common;
@@ -124,33 +124,33 @@ root datasource nl_ahn5_2023_chm_16 (
 grain (nlams_nl_ahn5_2023_chm_16_row)
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_16.parquet`;
 
-root datasource nlams_crown_rows (
-    city: crown_city,
-    crown_id: crown_id,
-    crown_source: crown_source,
-    survey_year: crown_survey_year,
-    latitude: crown_latitude,
-    longitude: crown_longitude,
-    height_m: crown_height_m,
-    radius_m: crown_radius_m,
+root datasource nlams_segment_rows (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
 )
-grain (crown_id)
-file `./crown_rows.py`
-where crown_city = 'NLAMS';
+grain (segment_id)
+file `./segment_rows.py`
+where segment_city = 'NLAMS';
 
-datasource nlams_crowns (
-    city: crown_city,
-    crown_id: crown_id,
-    crown_source: crown_source,
-    survey_year: crown_survey_year,
-    latitude: crown_latitude,
-    longitude: crown_longitude,
-    height_m: crown_height_m,
-    radius_m: crown_radius_m,
+datasource nlams_lidar_segments (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
     canopy_staged_through: canopy_staged_through,
 )
-grain (crown_id)
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlams_crowns.parquet`:`gcs://trilogy_public_models/duckdb/staging/nlams_crowns.parquet`
+grain (segment_id)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlams_lidar_segments.parquet`:`gcs://trilogy_public_models/duckdb/staging/nlams_lidar_segments.parquet`
 freshness by canopy_staged_through
-order by crown_latitude asc, crown_longitude asc
+order by segment_latitude asc, segment_longitude asc
 storage (row_group_size = 65536);

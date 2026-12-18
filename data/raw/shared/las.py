@@ -1,5 +1,5 @@
 """A minimal LAS / LAZ point reader: the header, the CRS and the point fields
-the LIDAR crown import needs, as numpy arrays.
+the LIDAR segment import needs, as numpy arrays.
 
 NOT a uv inline script -- an importable module, like `shared.canopy`.
 
