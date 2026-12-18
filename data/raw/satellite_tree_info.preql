@@ -13,6 +13,25 @@ import tree_common;
 # below) and wiring its model:
 # `test_satellite_city_is_fully_wired` names whatever is missing.
 # >>> sync_cities: satellite freshness
+property <*>.nlaam_satellite_data_updated_through datetime; # when published satellite trees for NLAAM are through
+property <*>.nlaer_satellite_data_updated_through datetime; # when published satellite trees for NLAER are through
+property <*>.nlams_satellite_data_updated_through datetime; # when published satellite trees for NLAMS are through
+property <*>.nlamv_satellite_data_updated_through datetime; # when published satellite trees for NLAMV are through
+property <*>.nldim_satellite_data_updated_through datetime; # when published satellite trees for NLDIM are through
+property <*>.nlgoo_satellite_data_updated_through datetime; # when published satellite trees for NLGOO are through
+property <*>.nlhaa_satellite_data_updated_through datetime; # when published satellite trees for NLHAA are through
+property <*>.nlhrl_satellite_data_updated_through datetime; # when published satellite trees for NLHRL are through
+property <*>.nlhvs_satellite_data_updated_through datetime; # when published satellite trees for NLHVS are through
+property <*>.nllam_satellite_data_updated_through datetime; # when published satellite trees for NLLAM are through
+property <*>.nlosz_satellite_data_updated_through datetime; # when published satellite trees for NLOSZ are through
+property <*>.nloud_satellite_data_updated_through datetime; # when published satellite trees for NLOUD are through
+property <*>.nlrve_satellite_data_updated_through datetime; # when published satellite trees for NLRVE are through
+property <*>.nlsvt_satellite_data_updated_through datetime; # when published satellite trees for NLSVT are through
+property <*>.nlvel_satellite_data_updated_through datetime; # when published satellite trees for NLVEL are through
+property <*>.nlwim_satellite_data_updated_through datetime; # when published satellite trees for NLWIM are through
+property <*>.nlwom_satellite_data_updated_through datetime; # when published satellite trees for NLWOM are through
+property <*>.nlwtl_satellite_data_updated_through datetime; # when published satellite trees for NLWTL are through
+property <*>.nlzst_satellite_data_updated_through datetime; # when published satellite trees for NLZST are through
 property <*>.usaac_satellite_data_updated_through datetime; # when published satellite trees for USAAC are through
 property <*>.usalx_satellite_data_updated_through datetime; # when published satellite trees for USALX are through
 property <*>.usanp_satellite_data_updated_through datetime; # when published satellite trees for USANP are through

@@ -584,6 +584,11 @@ The run itself (`imagery_model`, `urban_tree_ml.bulk_predict`):
 5. **Pin the NAIP year** the model was tuned on (`--year`); without it a tile
    not yet cached takes the newest year, and a model can be much worse on an
    imagery cohort it never saw (v25 on Boston's 2025 flight).
+   Outside the US there is no NAIP: download the national orthophoto sheets
+   once and plan on them (`tree_predictions.pdok_sheets --area AREA --out DIR`
+   for the Netherlands' PDOK Luchtfoto, then `plan --imagery DIR/catalog.json`).
+   The plan's grid is then the sheets' CRS (RD New), its ids carry `p25`, and
+   the sheets are read in place rather than copied into the window cache.
 6. **Predict** in time-boxed batches on one machine (`--device dml` on the AMD
    GPU), retry the errors, then **assemble at that checkpoint's best-F2
    threshold for the city** from its evaluation, never the last run's cutoff.

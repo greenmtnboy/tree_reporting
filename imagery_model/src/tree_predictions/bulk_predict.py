@@ -968,7 +968,16 @@ def plan(args: argparse.Namespace) -> int:
         raise SystemExit(f"{city} has no published trees to plan around")
     envelopes, territory = city_boxes()
     lon_mid = sorted(p[1] for p in points)[len(points) // 2]
-    epsg = utm_epsg(lon_mid)
+    imagery = None
+    if getattr(args, "imagery", None):
+        # Not NAIP: a local catalog of national orthophoto sheets, whose own
+        # CRS is the grid (point_predict.LocalCatalog).
+        from tree_predictions.point_predict import LOCAL_CATALOG_PREFIX, local_catalog
+
+        imagery = LOCAL_CATALOG_PREFIX + str(Path(args.imagery).resolve())
+        epsg = local_catalog(imagery).epsg
+    else:
+        epsg = utm_epsg(lon_mid)
     forward = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True)
     back = Transformer.from_crs(f"EPSG:{epsg}", "EPSG:4326", always_xy=True)
     xs, ys = forward.transform([p[1] for p in points], [p[0] for p in points])
@@ -1005,6 +1014,8 @@ def plan(args: argparse.Namespace) -> int:
         "contextMarginPx": args.margin, "blockTiles": block,
         "skipPlans": [str(path) for path in args.skip_plan or []], "tiles": tiles,
     }
+    if imagery:
+        manifest["imagery"] = imagery
     if directory is not None:
         from urban_tree_ml.model_release import digest
 
@@ -1216,7 +1227,8 @@ def predict(args: argparse.Namespace) -> int:
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
-    stac_url = str(predictor.config["imagery"].get("stac_url") or "https://planetarycomputer.microsoft.com/api/stac/v1")
+    stac_url = str(manifest.get("imagery") or predictor.config.get("imagery", {}).get("stac_url")
+                   or "https://planetarycomputer.microsoft.com/api/stac/v1")
     envelopes, territory = city_boxes()
     shared = dict(
         artifacts=artifacts, run=run, year=args.year, stac_url=stac_url, city=city, envelopes=envelopes,
@@ -1715,6 +1727,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rings", type=int, default=1, help="tiles of margin around the published trees (default 1)")
     p.add_argument("--boundary", default=None, help="GeoJSON polygon(s); keep only tiles centred inside")
     p.add_argument("--fill", action="store_true", help="plan every tile inside --boundary, not only those near published trees")
+    p.add_argument("--imagery", default=None, metavar="CATALOG",
+                   help="a local imagery catalog (JSON) to read instead of NAIP; its CRS is the plan's grid")
     p.add_argument("--skip-plan", action="append", default=None, metavar="PLAN",
                    help="leave out the tiles of this earlier plan.json (repeatable): fill only the gaps")
     p.add_argument("--out", required=True)

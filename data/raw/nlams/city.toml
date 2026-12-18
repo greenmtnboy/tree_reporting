@@ -21,6 +21,8 @@ dedup_note = """
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 AMSTERDAM_OPENDATA = "City of Amsterdam"

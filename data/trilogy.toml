@@ -38895,7 +38895,7 @@ entrypoint = "raw/tiles/z11_1049_671.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1049-672"
@@ -38904,7 +38904,7 @@ entrypoint = "raw/tiles/z11_1049_672.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1049-673"
@@ -38913,7 +38913,7 @@ entrypoint = "raw/tiles/z11_1049_673.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1049-674"
@@ -38922,7 +38922,7 @@ entrypoint = "raw/tiles/z11_1049_674.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1049-675"
@@ -39075,7 +39075,7 @@ entrypoint = "raw/tiles/z11_1050_671.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1050-672"
@@ -39084,7 +39084,7 @@ entrypoint = "raw/tiles/z11_1050_672.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1050-673"
@@ -39093,7 +39093,7 @@ entrypoint = "raw/tiles/z11_1050_673.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1050-674"
@@ -39102,7 +39102,7 @@ entrypoint = "raw/tiles/z11_1050_674.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1050-675"
@@ -39273,7 +39273,7 @@ entrypoint = "raw/tiles/z11_1051_671.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1051-672"
@@ -39282,7 +39282,7 @@ entrypoint = "raw/tiles/z11_1051_672.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1051-673"
@@ -39291,7 +39291,7 @@ entrypoint = "raw/tiles/z11_1051_673.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1051-674"
@@ -39300,7 +39300,7 @@ entrypoint = "raw/tiles/z11_1051_674.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1051-675"
@@ -39309,7 +39309,7 @@ entrypoint = "raw/tiles/z11_1051_675.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1051-676"
@@ -39498,7 +39498,7 @@ entrypoint = "raw/tiles/z11_1052_671.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1052-672"
@@ -39507,7 +39507,7 @@ entrypoint = "raw/tiles/z11_1052_672.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1052-673"
@@ -39516,7 +39516,7 @@ entrypoint = "raw/tiles/z11_1052_673.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1052-674"
@@ -39525,7 +39525,7 @@ entrypoint = "raw/tiles/z11_1052_674.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1052-675"
@@ -39534,7 +39534,7 @@ entrypoint = "raw/tiles/z11_1052_675.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1052-676"
@@ -39723,7 +39723,7 @@ entrypoint = "raw/tiles/z11_1053_671.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1053-672"
@@ -39732,7 +39732,7 @@ entrypoint = "raw/tiles/z11_1053_672.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1053-673"
@@ -39741,7 +39741,7 @@ entrypoint = "raw/tiles/z11_1053_673.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1053-674"
@@ -39750,7 +39750,7 @@ entrypoint = "raw/tiles/z11_1053_674.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1053-675"
@@ -39759,7 +39759,7 @@ entrypoint = "raw/tiles/z11_1053_675.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1053-676"
@@ -39921,7 +39921,7 @@ entrypoint = "raw/tiles/z11_1054_671.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1054-672"
@@ -39930,7 +39930,7 @@ entrypoint = "raw/tiles/z11_1054_672.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1054-673"
@@ -39939,7 +39939,7 @@ entrypoint = "raw/tiles/z11_1054_673.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 3600
-memory_mb = 2048
+memory_mb = 8192
 
 [[cloud.job]]
 key = "tile-1054-674"

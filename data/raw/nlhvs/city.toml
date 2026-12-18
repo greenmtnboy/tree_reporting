@@ -25,6 +25,8 @@ for 4 hidden trees (1.50), 8->10 removes 2 for 9 (0.22), so 8 m.
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 HILVERSUM_OPENDATA = "Hilversum Open Data"
