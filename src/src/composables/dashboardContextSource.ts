@@ -3519,6 +3519,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'nearctic',
   },
+  USBVH: {
+    ecoregionId: 422, // California coastal sage and chaparral
+    usdaZone: 10,
+    biome: 'Mediterranean Forests, Woodlands & Scrub',
+    realm: 'nearctic',
+  },
   USBVN: {
     ecoregionId: 403, // Willamette Valley oak savanna
     usdaZone: 8,
@@ -3635,6 +3641,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
   },
   USCMD: {
     ecoregionId: 423, // California interior chaparral and woodlands
+    usdaZone: 10,
+    biome: 'Mediterranean Forests, Woodlands & Scrub',
+    realm: 'nearctic',
+  },
+  USCMO: {
+    ecoregionId: 422, // California coastal sage and chaparral
     usdaZone: 10,
     biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'nearctic',
@@ -4053,6 +4065,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'nearctic',
   },
+  USMCI: {
+    ecoregionId: 342, // Southern Great Lakes forests
+    usdaZone: 6,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USMDR: {
     ecoregionId: 399, // Southeast US conifer savannas
     usdaZone: 10,
@@ -4063,6 +4081,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
     biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  USMES: {
+    ecoregionId: 435, // Sonoran desert
+    usdaZone: 10,
+    biome: 'Deserts & Xeric Shrublands',
     realm: 'nearctic',
   },
   USMGC: {
@@ -4149,6 +4173,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'nearctic',
   },
+  USMYV: {
+    ecoregionId: 342, // Southern Great Lakes forests
+    usdaZone: 6,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USNAH: {
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
@@ -4231,6 +4261,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     ecoregionId: 423, // California interior chaparral and woodlands
     usdaZone: 10,
     biome: 'Mediterranean Forests, Woodlands & Scrub',
+    realm: 'nearctic',
+  },
+  USOKP: {
+    ecoregionId: 387, // Central US forest-grasslands transition
+    usdaZone: 6,
+    biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
   USOLD: {
@@ -4659,6 +4695,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'nearctic',
   },
+  USUAR: {
+    ecoregionId: 342, // Southern Great Lakes forests
+    usdaZone: 6,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
   USUMB: {
     ecoregionId: 399, // Southeast US conifer savannas
     usdaZone: 7,
@@ -4746,6 +4788,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
   USWNT: {
     ecoregionId: 339, // Northeast US Coastal forests
     usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'nearctic',
+  },
+  USWTV: {
+    ecoregionId: 342, // Southern Great Lakes forests
+    usdaZone: 6,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'nearctic',
   },

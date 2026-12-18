@@ -1,0 +1,117 @@
+# Mesa's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit mesa_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usmes_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usmes_tile_files (
+    data_updated_through: usmes_tiles_published_through
+)
+file `../tile_probe.py`('USMES:z11_387_821,z11_387_822,z11_387_823,z11_388_821,z11_388_822,z11_388_823,z11_389_821,z11_389_822,z11_389_823');
+
+root datasource usmes_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_821_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_822_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_823_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_388_821_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_388_822_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_388_823_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_389_821_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_389_822_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_389_823_v{data_version}.parquet`
+];
+
+key usmes_z11_387_821_row string;
+root datasource z11_387_821 (
+    tree_id: usmes_z11_387_821_row,
+)
+grain (usmes_z11_387_821_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_821_v{data_version}.parquet`;
+
+key usmes_z11_387_822_row string;
+root datasource z11_387_822 (
+    tree_id: usmes_z11_387_822_row,
+)
+grain (usmes_z11_387_822_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_822_v{data_version}.parquet`;
+
+key usmes_z11_387_823_row string;
+root datasource z11_387_823 (
+    tree_id: usmes_z11_387_823_row,
+)
+grain (usmes_z11_387_823_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_387_823_v{data_version}.parquet`;
+
+key usmes_z11_388_821_row string;
+root datasource z11_388_821 (
+    tree_id: usmes_z11_388_821_row,
+)
+grain (usmes_z11_388_821_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_388_821_v{data_version}.parquet`;
+
+key usmes_z11_388_822_row string;
+root datasource z11_388_822 (
+    tree_id: usmes_z11_388_822_row,
+)
+grain (usmes_z11_388_822_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_388_822_v{data_version}.parquet`;
+
+key usmes_z11_388_823_row string;
+root datasource z11_388_823 (
+    tree_id: usmes_z11_388_823_row,
+)
+grain (usmes_z11_388_823_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_388_823_v{data_version}.parquet`;
+
+key usmes_z11_389_821_row string;
+root datasource z11_389_821 (
+    tree_id: usmes_z11_389_821_row,
+)
+grain (usmes_z11_389_821_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_389_821_v{data_version}.parquet`;
+
+key usmes_z11_389_822_row string;
+root datasource z11_389_822 (
+    tree_id: usmes_z11_389_822_row,
+)
+grain (usmes_z11_389_822_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_389_822_v{data_version}.parquet`;
+
+key usmes_z11_389_823_row string;
+root datasource z11_389_823 (
+    tree_id: usmes_z11_389_823_row,
+)
+grain (usmes_z11_389_823_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_389_823_v{data_version}.parquet`;
+
+partial datasource mesa_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usmes_published_data_updated_through: usmes_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USMES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmes_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usmes_tree_info_v{data_version}.parquet`
+where city = 'USMES'
+freshness by usmes_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

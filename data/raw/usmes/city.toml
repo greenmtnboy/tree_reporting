@@ -1,0 +1,57 @@
+# Mesa's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USMES"
+name = "Mesa"
+slug = "mesa"
+center = [-111.8315, 33.4152]
+ecoregion = 435
+ecoregion_name = "Sonoran desert"
+usda_zone = 10
+biome = "Deserts & Xeric Shrublands"
+realm = "nearctic"
+bounds = [33.26, 33.51, -111.91, -111.57]
+territory = [[33.26, 33.51, -111.91, -111.57]]
+municipal_sources = ["MESA_OPENDATA"]
+dedup_note = """
+NOT YET CALIBRATED: default; measure after the first build.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+MESA_OPENDATA = "Mesa Open Data"
+
+[[tree_sources]]
+label = "TODO: Mesa tree inventory source"
+url = "TODO"
+
+[[landmark_sources]]
+label = "TODO: Mesa landmark source"
+
+[jobs.city]
+schedule = "0 30 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USMES`.
+"""
+
+[jobs.osm]
+schedule = "0 0 1 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 5 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

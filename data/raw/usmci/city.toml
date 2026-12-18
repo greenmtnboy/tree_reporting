@@ -1,0 +1,57 @@
+# Michigan City's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USMCI"
+name = "Michigan City"
+slug = "michigancity"
+center = [-86.895, 41.7075]
+ecoregion = 342
+ecoregion_name = "Southern Great Lakes forests"
+usda_zone = 6
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "nearctic"
+bounds = [41.65, 41.78, -86.96, -86.8]
+territory = [[41.65, 41.78, -86.96, -86.8]]
+municipal_sources = ["MICHIGAN_CITY_OPENDATA"]
+dedup_note = """
+NOT YET CALIBRATED: default; measure after the first build.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+MICHIGAN_CITY_OPENDATA = "Michigan City Open Data"
+
+[[tree_sources]]
+label = "TODO: Michigan City tree inventory source"
+url = "TODO"
+
+[[landmark_sources]]
+label = "TODO: Michigan City landmark source"
+
+[jobs.city]
+schedule = "0 30 12 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USMCI`.
+"""
+
+[jobs.osm]
+schedule = "0 0 1 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 11 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
