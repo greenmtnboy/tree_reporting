@@ -83,13 +83,15 @@ machine.
 The inputs move only when someone runs `bulk_predict upload` (tiles,
 inventories) or the reviewer publishes (the export). Before reading a row,
 the job lists all of them and hashes their pinned names and generations,
-plus the script's own source, into an **inputs key**. The parquet keeps the
+plus `OUTPUT_VERSION`, into an **inputs key**. The parquet keeps the
 key in its footer metadata (`inputs_key`, readable with DuckDB's
 `parquet_kv_metadata`), and the GeoJSON keeps it as a top-level
 `inputs_key`. When both live files carry the candidate's key, the run stops
 after the listings. A re-uploaded tile, a new or withdrawn run, a new reviewed
-detection or a code change gives a new key and a rebuild. `--rebuild`
-builds anyway.
+detection gives a new key and a rebuild. The publisher's code is not in the
+key, so a refactor that publishes the same rows republishes nothing. A change
+that alters the rows bumps `OUTPUT_VERSION` in the same commit, or is followed
+by one run with `--rebuild`.
 
 The parquet is uploaded before the GeoJSON. If a run fails between the two,
 the GeoJSON keeps the old key, so the next run rebuilds both.

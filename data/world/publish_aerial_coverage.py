@@ -37,12 +37,15 @@ What it reads, all public:
   imagery version and acquisition date.
 
 **A run that changes nothing publishes nothing.** Before reading a row, the
-job lists every input and hashes each one's name and generation, plus this
-script's own source, into an inputs key (`inputs_key`). The live parquet
+job lists every input and hashes each one's name and generation, plus
+`OUTPUT_VERSION`, into an inputs key (`inputs_key`). The live parquet
 carries its key in its footer metadata and the GeoJSON at its top level. When
 both match the candidate's key, the run stops there: its inputs only move
 when someone runs `bulk_predict upload` or the reviewer publishes, so most
-days are a listing and two small reads. `--rebuild` builds anyway.
+days are a listing and two small reads. The script's code is not in the key:
+a refactor that publishes the same rows should not republish them. A change
+that alters the rows bumps `OUTPUT_VERSION`, or is followed by one
+`--rebuild` run.
 
 Every input is read at the generation the listing returned, so a tile
 replaced mid-run fails the run rather than mixing two uploads. Publishing
@@ -83,6 +86,9 @@ REVIEWED_BUCKET = "sf-tree-reporting-published"
 REVIEWED_OBJECT = "satellite/published_trees.ndjson"
 #: The footer metadata key (parquet) and top-level member (GeoJSON) the inputs key is kept in.
 INPUTS_KEY = "inputs_key"
+#: Part of the inputs key. Bump it with a change that alters the published rows
+#: (a column, a fold, a fallback), so the next run rebuilds although no input moved.
+OUTPUT_VERSION = 1
 
 PARQUET_OBJECT = "duckdb/imagery/aerial_coverage_v1.parquet"
 GEOJSON_OBJECT = "arborary/website/v1/aerial_coverage.geojson"
@@ -136,14 +142,9 @@ def reviewed_input(listing: dict[str, int]) -> str | None:
     return pinned(f"{PUBLIC_HOST}/{REVIEWED_BUCKET}/{REVIEWED_OBJECT}", listing[REVIEWED_OBJECT])
 
 
-def code_digest() -> str:
-    """This script's source: a change to how the rows are built rebuilds them."""
-    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-
-
-def inputs_key(urls: list[str], code: str) -> str:
-    """One digest of every input's pinned URL (its name and generation) and the code."""
-    return hashlib.sha256("\n".join([code, *sorted(urls)]).encode("utf-8")).hexdigest()
+def inputs_key(urls: list[str], version: int = OUTPUT_VERSION) -> str:
+    """One digest of every input's pinned URL (its name and generation) and the output version."""
+    return hashlib.sha256("\n".join([f"v{version}", *sorted(urls)]).encode("utf-8")).hexdigest()
 
 
 def read_reviewed(url: str | None) -> list[dict]:
@@ -408,7 +409,7 @@ def main(argv: list[str] | None = None) -> int:
 
     tiles, inventories = staged_inputs(list_public(STAGING_BUCKET, STAGING_PREFIX))
     export = reviewed_input(list_public(REVIEWED_BUCKET, REVIEWED_OBJECT))
-    key = inputs_key([*tiles, *inventories, *([export] if export else [])], code_digest())
+    key = inputs_key([*tiles, *inventories, *([export] if export else [])])
     log(f"{len(tiles)} staged prediction tiles, {len(inventories)} run inventories, "
         f"reviewed export {'listed' if export else 'not published'}; inputs key {key[:12]}")
 

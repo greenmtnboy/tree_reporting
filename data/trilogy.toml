@@ -468,7 +468,7 @@ memory_mb = 4096
 # staged prediction tiles and the run inventories, which only a person's
 # `bulk_predict upload` changes, and the reviewer's export, so it is on its
 # own cron outside the core's tick, and skips the build when the inputs key
-# (every input's generation plus the script's source) matches the live
+# (every input's generation plus OUTPUT_VERSION) matches the live
 # files'. `run`, not `refresh`, for the homepage feed's reason.
 [[cloud.job]]
 key = "publish-aerial-coverage"
