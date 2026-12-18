@@ -7,7 +7,7 @@ property <*>.z11_506_841_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_506_841_inputs (
     data_updated_through: z11_506_841_inputs_through
 )
-file `../tile_probe.py`('z11_506_841|USBTR|');
+file `../tile_probe.py`('z11_506_841|USBTR,USCNL,USEBR|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
@@ -18,8 +18,22 @@ root datasource batonrouge_tree_source (
 grain (z11_506_841_usbtr_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbtr_tree_source_v{data_version}.parquet`;
 
+key z11_506_841_uscnl_row string;
+root datasource central_la_tree_source (
+    tree_id: z11_506_841_uscnl_row,
+)
+grain (z11_506_841_uscnl_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscnl_tree_source_v{data_version}.parquet`;
+
+key z11_506_841_usebr_row string;
+root datasource east_baton_rouge_tree_source (
+    tree_id: z11_506_841_usebr_row,
+)
+grain (z11_506_841_usebr_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usebr_tree_source_v{data_version}.parquet`;
+
 root datasource z11_506_841_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_506_841|USBTR|');
+file `../tile_trees.py`('z11_506_841|USBTR,USCNL,USEBR|');
 
 datasource z11_506_841 extends world_tile_trees (
     published_data_updated_through: z11_506_841_inputs_through,

@@ -1,0 +1,92 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# East Baton Rouge Parish's trees are its share of East Baton Rouge Parish's inventory (BATON_ROUGE_OPENDATA),
+# which the county keeps over its whole ground: the same ingest, run under
+# USEBR and clipped to East Baton Rouge Parish's line (boundaries/usebr.json), with the ids and
+# the source label unchanged.  Community submissions and OSM beside it.
+
+auto usebr_published_data_updated_through <- greatest(usebr_data_updated_through, usebr_community_data_updated_through, usebr_osm_data_updated_through);
+
+key usebr_source enum<string>['BATON_ROUGE_OPENDATA', 'COMMUNITY_USEBR', 'OSM_USEBR']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usebr_source_label <- concat(usebr_source, '');
+merge usebr_source_label into source_label;
+
+# The inventory's freshness: the county layer's edit date (one layer for the
+# whole county, so every town that reads it moves together).
+root datasource east_baton_rouge_update_time (
+    data_updated_through: usebr_data_updated_through
+)
+file `./east_baton_rouge_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USEBR's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usebr_community_update_time (
+    usebr_community_data_updated_through: usebr_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usebr_osm_update_time (
+    data_updated_through: usebr_osm_data_updated_through
+)
+file `../osm_probe.py`('USEBR');
+
+# East Baton Rouge Parish's share of East Baton Rouge Parish's inventory: ../usbtr/batonrouge_tree_info.py run
+# under USEBR, which reads the layer's rows inside this city's envelope and
+# keeps the ones inside its line.
+root partial datasource east_baton_rouge_raw_tree_info extends tree_partition (
+    data_source: usebr_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'USEBR' and usebr_source = 'BATON_ROUGE_OPENDATA'
+file `./east_baton_rouge_tree_info.py`;
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USEBR and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under East Baton Rouge Parish that stands in East Baton Rouge Parish arrives here as
+# USEBR (`territory_city` in shared/ingest.py).
+root partial datasource usebr_community_tree_info extends tree_partition (
+    data_source: usebr_source,
+)
+complete where city = 'USEBR' and usebr_source = 'COMMUNITY_USEBR'
+file `../community_tree_info.py`
+where city = 'USEBR';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usebr_osm_tree_info extends tree_partition (
+    data_source: usebr_source,
+)
+complete where city = 'USEBR' and usebr_source = 'OSM_USEBR'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usebr_osm_staging.parquet`
+where (raw_latitude >= 30.3179 and raw_latitude < 30.7195 and raw_longitude >= -91.3166 and raw_longitude < -90.8441);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource east_baton_rouge_tree_source extends published_tree_info (
+    data_source: usebr_source,
+    published_data_updated_through: usebr_published_data_updated_through,
+)
+complete where city = 'USEBR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usebr_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usebr_tree_source_v{data_version}.parquet`
+freshness by usebr_published_data_updated_through
+assert @source_kept(tree_id, usebr_source, 'BATON_ROUGE_OPENDATA', 0.75)
+assert @source_kept(tree_id, usebr_source, 'OSM_USEBR', 0.75);

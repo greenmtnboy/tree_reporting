@@ -1,0 +1,92 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Oldsmar's trees are its share of Pinellas County's inventory (PINELLAS_COUNTY_OPENDATA),
+# which the county keeps over its whole ground: the same ingest, run under
+# USOLD and clipped to Oldsmar's line (boundaries/usold.json), with the ids and
+# the source label unchanged.  Community submissions and OSM beside it.
+
+auto usold_published_data_updated_through <- greatest(usold_data_updated_through, usold_community_data_updated_through, usold_osm_data_updated_through);
+
+key usold_source enum<string>['PINELLAS_COUNTY_OPENDATA', 'COMMUNITY_USOLD', 'OSM_USOLD']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usold_source_label <- concat(usold_source, '');
+merge usold_source_label into source_label;
+
+# The inventory's freshness: the county layer's edit date (one layer for the
+# whole county, so every town that reads it moves together).
+root datasource oldsmar_update_time (
+    data_updated_through: usold_data_updated_through
+)
+file `./oldsmar_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USOLD's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usold_community_update_time (
+    usold_community_data_updated_through: usold_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usold_osm_update_time (
+    data_updated_through: usold_osm_data_updated_through
+)
+file `../osm_probe.py`('USOLD');
+
+# Oldsmar's share of Pinellas County's inventory: ../uspie/pinellas_tree_info.py run
+# under USOLD, which reads the layer's rows inside this city's envelope and
+# keeps the ones inside its line.
+root partial datasource oldsmar_raw_tree_info extends tree_partition (
+    data_source: usold_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'USOLD' and usold_source = 'PINELLAS_COUNTY_OPENDATA'
+file `./oldsmar_tree_info.py`;
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USOLD and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in Oldsmar arrives here as
+# USOLD (`territory_city` in shared/ingest.py).
+root partial datasource usold_community_tree_info extends tree_partition (
+    data_source: usold_source,
+)
+complete where city = 'USOLD' and usold_source = 'COMMUNITY_USOLD'
+file `../community_tree_info.py`
+where city = 'USOLD';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usold_osm_tree_info extends tree_partition (
+    data_source: usold_source,
+)
+complete where city = 'USOLD' and usold_source = 'OSM_USOLD'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usold_osm_staging.parquet`
+where (raw_latitude >= 28.0084 and raw_latitude < 28.0896 and raw_longitude >= -82.7104 and raw_longitude < -82.6485);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource oldsmar_tree_source extends published_tree_info (
+    data_source: usold_source,
+    published_data_updated_through: usold_published_data_updated_through,
+)
+complete where city = 'USOLD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usold_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usold_tree_source_v{data_version}.parquet`
+freshness by usold_published_data_updated_through
+assert @source_kept(tree_id, usold_source, 'PINELLAS_COUNTY_OPENDATA', 0.75)
+assert @source_kept(tree_id, usold_source, 'OSM_USOLD', 0.75);

@@ -64,7 +64,7 @@ root partial datasource usbtr_osm_tree_info extends tree_partition (
 )
 complete where city = 'USBTR' and usbtr_source = 'OSM_USBTR'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbtr_osm_staging.parquet`
-where (raw_latitude >= 30.3124 and raw_latitude < 30.7195 and raw_longitude >= -91.3166 and raw_longitude < -90.8441);
+where (raw_latitude >= 30.3384 and raw_latitude < 30.559 and raw_longitude >= -91.235 and raw_longitude < -91.0013);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

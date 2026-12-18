@@ -9,13 +9,15 @@ ecoregion_name = "Southeast US conifer savannas"
 usda_zone = 9
 biome = "Temperate Grasslands, Savannas & Shrublands"
 realm = "nearctic"
-bounds = [30.22, 30.72, -91.32, -90.84]
+bounds = [30.3384, 30.559, -91.235, -91.0013]
 territory_note = """
-East Baton Rouge Parish, the Census TIGER county (boundaries/usbtr.json): the
-City-Parish government that keeps the inventory covers all of it;
-this rectangle is its envelope.
+The City of Baton Rouge, the Census consolidated city (boundaries/usbtr.json).
+Until 2026-12 this was all of East Baton Rouge Parish, whose City-Parish
+government keeps the inventory over the whole parish; the parish outside the
+city is East Baton Rouge Parish (USEBR), and Baker, Central, St. George and
+Zachary are their own cities, each reading its share of the same inventory.
 """
-territory = [[30.3124, 30.7195, -91.3166, -90.8441]]
+territory = [[30.3384, 30.559, -91.235, -91.0013]]
 municipal_sources = ["BATON_ROUGE_OPENDATA"]
 dedup_note = """
 osm_dedup_validation (2026-11-23): 6 m flags 155, 7 false (4.5%), recall 64%;

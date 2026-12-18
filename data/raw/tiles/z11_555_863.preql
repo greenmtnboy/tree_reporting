@@ -7,10 +7,17 @@ property <*>.z11_555_863_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_555_863_inputs (
     data_updated_through: z11_555_863_inputs_through
 )
-file `../tile_probe.py`('z11_555_863|USSRQ|');
+file `../tile_probe.py`('z11_555_863|USNPT,USSRQ,USVNC|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_555_863_usnpt_row string;
+root datasource north_port_tree_source (
+    tree_id: z11_555_863_usnpt_row,
+)
+grain (z11_555_863_usnpt_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnpt_tree_source_v{data_version}.parquet`;
+
 key z11_555_863_ussrq_row string;
 root datasource sarasota_tree_source (
     tree_id: z11_555_863_ussrq_row,
@@ -18,8 +25,15 @@ root datasource sarasota_tree_source (
 grain (z11_555_863_ussrq_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussrq_tree_source_v{data_version}.parquet`;
 
+key z11_555_863_usvnc_row string;
+root datasource venice_tree_source (
+    tree_id: z11_555_863_usvnc_row,
+)
+grain (z11_555_863_usvnc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usvnc_tree_source_v{data_version}.parquet`;
+
 root datasource z11_555_863_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_555_863|USSRQ|');
+file `../tile_trees.py`('z11_555_863|USNPT,USSRQ,USVNC|');
 
 datasource z11_555_863 extends world_tile_trees (
     published_data_updated_through: z11_555_863_inputs_through,

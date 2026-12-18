@@ -7,10 +7,31 @@ property <*>.z11_553_859_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_553_859_inputs (
     data_updated_through: z11_553_859_inputs_through
 )
-file `../tile_probe.py`('z11_553_859|USPIE|');
+file `../tile_probe.py`('z11_553_859|USGUL,USKNC,USMDR,USPIE,USPIN,USSEM,USSOU,USSPB,USSPE,USTRE|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_553_859_usgul_row string;
+root datasource gulfport_tree_source (
+    tree_id: z11_553_859_usgul_row,
+)
+grain (z11_553_859_usgul_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgul_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_usknc_row string;
+root datasource kenneth_city_tree_source (
+    tree_id: z11_553_859_usknc_row,
+)
+grain (z11_553_859_usknc_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usknc_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_usmdr_row string;
+root datasource madeira_beach_tree_source (
+    tree_id: z11_553_859_usmdr_row,
+)
+grain (z11_553_859_usmdr_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usmdr_tree_source_v{data_version}.parquet`;
+
 key z11_553_859_uspie_row string;
 root datasource pinellas_tree_source (
     tree_id: z11_553_859_uspie_row,
@@ -18,8 +39,50 @@ root datasource pinellas_tree_source (
 grain (z11_553_859_uspie_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspie_tree_source_v{data_version}.parquet`;
 
+key z11_553_859_uspin_row string;
+root datasource pinellas_park_tree_source (
+    tree_id: z11_553_859_uspin_row,
+)
+grain (z11_553_859_uspin_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspin_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_ussem_row string;
+root datasource seminole_tree_source (
+    tree_id: z11_553_859_ussem_row,
+)
+grain (z11_553_859_ussem_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussem_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_ussou_row string;
+root datasource south_pasadena_tree_source (
+    tree_id: z11_553_859_ussou_row,
+)
+grain (z11_553_859_ussou_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussou_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_usspb_row string;
+root datasource saint_petersburg_tree_source (
+    tree_id: z11_553_859_usspb_row,
+)
+grain (z11_553_859_usspb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspb_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_usspe_row string;
+root datasource saint_pete_beach_tree_source (
+    tree_id: z11_553_859_usspe_row,
+)
+grain (z11_553_859_usspe_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspe_tree_source_v{data_version}.parquet`;
+
+key z11_553_859_ustre_row string;
+root datasource treasure_island_tree_source (
+    tree_id: z11_553_859_ustre_row,
+)
+grain (z11_553_859_ustre_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustre_tree_source_v{data_version}.parquet`;
+
 root datasource z11_553_859_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_553_859|USPIE|');
+file `../tile_trees.py`('z11_553_859|USGUL,USKNC,USMDR,USPIE,USPIN,USSEM,USSOU,USSPB,USSPE,USTRE|');
 
 datasource z11_553_859 extends world_tile_trees (
     published_data_updated_through: z11_553_859_inputs_through,

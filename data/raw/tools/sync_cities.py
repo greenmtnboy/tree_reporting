@@ -312,8 +312,16 @@ def ts_key(key: str) -> str:
 
 
 def data_sources(text: str, cities: list[City]) -> str:
+    """One row per label.  A county's inventory is also its towns' (each reads
+    its share under its own code), so a label can sit in several manifests; it
+    must say the same thing in each, and is written once."""
+    rows: dict[str, str] = {}
+    for c in cities:
+        for source, label in c.get("labels", {}).items():
+            if rows.setdefault(source, label) != label:
+                raise SystemExit(f"{c.code}: {source} is labelled {label!r} here and {rows[source]!r} elsewhere")
     return put(text, "data source labels", "  //", "".join(
-        f"  {ts_key(source)}: {ts_str(label)},\n" for c in cities for source, label in c.get("labels", {}).items()))
+        f"  {ts_key(source)}: {ts_str(label)},\n" for source, label in rows.items()))
 
 
 def source_catalog(text: str, cities: list[City]) -> str:

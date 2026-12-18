@@ -1,0 +1,78 @@
+# Central, LA's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit central_la_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uscnl_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uscnl_tile_files (
+    data_updated_through: uscnl_tiles_published_through
+)
+file `../tile_probe.py`('USCNL:z11_505_840,z11_505_841,z11_506_840,z11_506_841');
+
+root datasource uscnl_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_841_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_840_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_841_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uscnl_z11_505_840_row string;
+root datasource z11_505_840 (
+    tree_id: uscnl_z11_505_840_row,
+)
+grain (uscnl_z11_505_840_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`;
+
+key uscnl_z11_505_841_row string;
+root datasource z11_505_841 (
+    tree_id: uscnl_z11_505_841_row,
+)
+grain (uscnl_z11_505_841_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_841_v{data_version}.parquet`;
+
+key uscnl_z11_506_840_row string;
+root datasource z11_506_840 (
+    tree_id: uscnl_z11_506_840_row,
+)
+grain (uscnl_z11_506_840_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_840_v{data_version}.parquet`;
+
+key uscnl_z11_506_841_row string;
+root datasource z11_506_841 (
+    tree_id: uscnl_z11_506_841_row,
+)
+grain (uscnl_z11_506_841_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_841_v{data_version}.parquet`;
+
+partial datasource central_la_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uscnl_published_data_updated_through: uscnl_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USCNL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscnl_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscnl_tree_info_v{data_version}.parquet`
+where city = 'USCNL'
+freshness by uscnl_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -7,7 +7,7 @@ property <*>.z11_554_859_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_554_859_inputs (
     data_updated_through: z11_554_859_inputs_through
 )
-file `../tile_probe.py`('z11_554_859|USPIE|');
+file `../tile_probe.py`('z11_554_859|USPIE,USSPB|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
@@ -18,8 +18,15 @@ root datasource pinellas_tree_source (
 grain (z11_554_859_uspie_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspie_tree_source_v{data_version}.parquet`;
 
+key z11_554_859_usspb_row string;
+root datasource saint_petersburg_tree_source (
+    tree_id: z11_554_859_usspb_row,
+)
+grain (z11_554_859_usspb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspb_tree_source_v{data_version}.parquet`;
+
 root datasource z11_554_859_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_554_859|USPIE|');
+file `../tile_trees.py`('z11_554_859|USPIE,USSPB|');
 
 datasource z11_554_859 extends world_tile_trees (
     published_data_updated_through: z11_554_859_inputs_through,

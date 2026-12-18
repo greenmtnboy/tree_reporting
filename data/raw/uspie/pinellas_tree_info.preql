@@ -64,7 +64,7 @@ root partial datasource uspie_osm_tree_info extends tree_partition (
 )
 complete where city = 'USPIE' and uspie_source = 'OSM_USPIE'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uspie_osm_staging.parquet`
-where (raw_latitude >= 27.6105 and raw_latitude < 28.1734 and raw_longitude >= -83.0206 and raw_longitude < -82.5613);
+where (raw_latitude >= 27.6105 and raw_latitude < 28.1734 and raw_longitude >= -83.0206 and raw_longitude < -82.5695);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

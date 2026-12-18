@@ -1,0 +1,62 @@
+# Zachary's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit zachary_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uszac_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uszac_tile_files (
+    data_updated_through: uszac_tiles_published_through
+)
+file `../tile_probe.py`('USZAC:z11_504_840,z11_505_840');
+
+root datasource uszac_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_840_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key uszac_z11_504_840_row string;
+root datasource z11_504_840 (
+    tree_id: uszac_z11_504_840_row,
+)
+grain (uszac_z11_504_840_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_840_v{data_version}.parquet`;
+
+key uszac_z11_505_840_row string;
+root datasource z11_505_840 (
+    tree_id: uszac_z11_505_840_row,
+)
+grain (uszac_z11_505_840_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`;
+
+partial datasource zachary_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uszac_published_data_updated_through: uszac_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USZAC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uszac_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uszac_tree_info_v{data_version}.parquet`
+where city = 'USZAC'
+freshness by uszac_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

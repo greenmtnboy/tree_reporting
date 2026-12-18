@@ -1,0 +1,73 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Zachary has no rows in East Baton Rouge Parish's inventory: a community-only city
+# (EXTENDING.md), its territory its real boundary (boundaries/uszac.json),
+# carved out of East Baton Rouge Parish: community submissions and OSM.
+
+auto uszac_published_data_updated_through <- greatest(uszac_community_data_updated_through, uszac_osm_data_updated_through);
+
+key uszac_source enum<string>['COMMUNITY_USZAC', 'OSM_USZAC']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto uszac_source_label <- concat(uszac_source, '');
+merge uszac_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USZAC's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource uszac_community_update_time (
+    uszac_community_data_updated_through: uszac_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource uszac_osm_update_time (
+    data_updated_through: uszac_osm_data_updated_through
+)
+file `../osm_probe.py`('USZAC');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USZAC and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under East Baton Rouge Parish that stands in Zachary arrives here as
+# USZAC (`territory_city` in shared/ingest.py).
+root partial datasource uszac_community_tree_info extends tree_partition (
+    data_source: uszac_source,
+)
+complete where city = 'USZAC' and uszac_source = 'COMMUNITY_USZAC'
+file `../community_tree_info.py`
+where city = 'USZAC';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource uszac_osm_tree_info extends tree_partition (
+    data_source: uszac_source,
+)
+complete where city = 'USZAC' and uszac_source = 'OSM_USZAC'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uszac_osm_staging.parquet`
+where (raw_latitude >= 30.6116 and raw_latitude < 30.709 and raw_longitude >= -91.2478 and raw_longitude < -91.0895);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource zachary_tree_source extends published_tree_info (
+    data_source: uszac_source,
+    published_data_updated_through: uszac_published_data_updated_through,
+)
+complete where city = 'USZAC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uszac_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uszac_tree_source_v{data_version}.parquet`
+freshness by uszac_published_data_updated_through
+assert @source_kept(tree_id, uszac_source, 'OSM_USZAC', 0.75);

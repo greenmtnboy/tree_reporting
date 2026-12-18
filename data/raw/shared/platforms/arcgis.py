@@ -38,7 +38,7 @@ from typing import TYPE_CHECKING
 # run directly puts `shared/platforms` on the path rather than `data/raw`,
 # so the package import has to be bootstrapped.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared.ingest import UpstreamUnavailable, get_json_with_retry  # noqa: E402
+from shared.ingest import CITY_TERRITORY, UpstreamUnavailable, get_json_with_retry  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -255,6 +255,26 @@ def max_record_count(layer: FeatureLayer) -> int:
         return int(value) if value else FALLBACK_PAGE_SIZE
     except (TypeError, ValueError):
         return FALLBACK_PAGE_SIZE
+
+
+def territory_envelope(city_code: str) -> dict[str, str]:
+    """`iter_features` extra parameters that keep a layer's features inside a
+    city's territory envelope, server-side.
+
+    For an inventory several cities share (a county's, read by the county and
+    by each town carved out of it): each reads only the features near it, and
+    `validate_coordinates` then clips them to its own line."""
+    boxes = CITY_TERRITORY[city_code]
+    lat_min = min(b[0] for b in boxes)
+    lat_max = max(b[1] for b in boxes)
+    lon_min = min(b[2] for b in boxes)
+    lon_max = max(b[3] for b in boxes)
+    return {
+        "geometry": f"{lon_min},{lat_min},{lon_max},{lat_max}",
+        "geometryType": "esriGeometryEnvelope",
+        "inSR": "4326",
+        "spatialRel": "esriSpatialRelIntersects",
+    }
 
 
 def iter_features(

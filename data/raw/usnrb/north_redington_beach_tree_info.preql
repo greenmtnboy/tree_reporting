@@ -1,0 +1,73 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# North Redington Beach has no rows in Pinellas County's inventory: a community-only city
+# (EXTENDING.md), its territory its real boundary (boundaries/usnrb.json),
+# carved out of Pinellas County: community submissions and OSM.
+
+auto usnrb_published_data_updated_through <- greatest(usnrb_community_data_updated_through, usnrb_osm_data_updated_through);
+
+key usnrb_source enum<string>['COMMUNITY_USNRB', 'OSM_USNRB']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usnrb_source_label <- concat(usnrb_source, '');
+merge usnrb_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USNRB's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usnrb_community_update_time (
+    usnrb_community_data_updated_through: usnrb_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usnrb_osm_update_time (
+    data_updated_through: usnrb_osm_data_updated_through
+)
+file `../osm_probe.py`('USNRB');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USNRB and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in North Redington Beach arrives here as
+# USNRB (`territory_city` in shared/ingest.py).
+root partial datasource usnrb_community_tree_info extends tree_partition (
+    data_source: usnrb_source,
+)
+complete where city = 'USNRB' and usnrb_source = 'COMMUNITY_USNRB'
+file `../community_tree_info.py`
+where city = 'USNRB';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usnrb_osm_tree_info extends tree_partition (
+    data_source: usnrb_source,
+)
+complete where city = 'USNRB' and usnrb_source = 'OSM_USNRB'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usnrb_osm_staging.parquet`
+where (raw_latitude >= 27.8088 and raw_latitude < 27.8286 and raw_longitude >= -82.8361 and raw_longitude < -82.8101);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource north_redington_beach_tree_source extends published_tree_info (
+    data_source: usnrb_source,
+    published_data_updated_through: usnrb_published_data_updated_through,
+)
+complete where city = 'USNRB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnrb_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usnrb_tree_source_v{data_version}.parquet`
+freshness by usnrb_published_data_updated_through
+assert @source_kept(tree_id, usnrb_source, 'OSM_USNRB', 0.75);

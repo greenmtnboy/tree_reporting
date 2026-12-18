@@ -233,10 +233,16 @@ def test_san_francisco_is_its_own_line():
 
 
 def test_a_county_inventory_takes_the_countys_line():
-    assert in_city_territory("USBTR", 30.6485, -91.1565)  # Zachary, in the parish
+    """A county's inventory is split by its towns' lines: each town reads its
+    share under its own code, and the county keeps the rest."""
+    assert territory_city("USBTR", 30.6485, -91.1565) == "USZAC"  # Zachary, in the parish
+    assert territory_city("USBTR", 30.4515, -91.1403) == "USBTR"  # downtown Baton Rouge
+    assert territory_city("USBTR", 30.6537, -91.0041) == "USEBR"  # the parish outside its cities
     assert not in_city_territory("USBTR", 30.4522, -91.2101)  # Port Allen, across the river
-    assert in_city_territory("USPIE", 27.9659, -82.8001)  # Clearwater
-    assert in_city_territory("USSRQ", 27.0998, -82.4543)  # Venice
+    assert not in_city_territory("USEBR", 30.4522, -91.2101)
+    assert territory_city("USPIE", 27.9659, -82.8001) == "USCLW"  # Clearwater
+    assert territory_city("USPIE", 27.8370, -82.7360) == "USPIE"  # Lealman, unincorporated
+    assert territory_city("USSRQ", 27.0998, -82.4543) == "USVNC"  # Venice
     assert not in_city_territory("USATL", 33.7748, -84.2963)  # Decatur
 
 

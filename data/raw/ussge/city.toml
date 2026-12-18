@@ -1,0 +1,64 @@
+# St. George's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USSGE"
+name = "St. George, LA"
+slug = "saint_george_la"
+center = [-90.99147, 30.37077]
+ecoregion = 399
+ecoregion_name = "Southeast US conifer savannas"
+usda_zone = 9
+biome = "Temperate Grasslands, Savannas & Shrublands"
+realm = "nearctic"
+bounds = [30.3124, 30.4289, -91.1435, -90.8917]
+territory_note = """
+St. George's own line (boundaries/ussge.json), the Census incorporated place,
+carved out of East Baton Rouge Parish (USBTR), which published its ground until
+2026-12: 13,931 rows of East Baton Rouge Parish's inventory then.
+"""
+territory = [[30.3124, 30.4289, -91.1435, -90.8917]]
+municipal_sources = ["BATON_ROUGE_OPENDATA"]
+dedup_note = """
+East Baton Rouge Parish's calibration (USBTR): the same inventory, whose rows here were
+part of what it measured, and the same OSM mappers.
+"""
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+BATON_ROUGE_OPENDATA = "Baton Rouge Open Data"
+
+[[tree_sources]]
+label = "East Baton Rouge City-Parish GIS - Tree Inventory (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=51b996ab35bc44bfb8d9e8d032b458c7"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+[jobs.city]
+schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier. Measure before moving it:
+`portal_cadence.py --record --city USSGE`.
+"""
+
+[jobs.osm]
+schedule = "0 35 20 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "30 54 0 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday slot; every one must land before the 13:00
+union (tests/test_cloud_jobs.py).
+"""

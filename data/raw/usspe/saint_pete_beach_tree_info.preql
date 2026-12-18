@@ -1,0 +1,73 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# St. Pete Beach has no rows in Pinellas County's inventory: a community-only city
+# (EXTENDING.md), its territory its real boundary (boundaries/usspe.json),
+# carved out of Pinellas County: community submissions and OSM.
+
+auto usspe_published_data_updated_through <- greatest(usspe_community_data_updated_through, usspe_osm_data_updated_through);
+
+key usspe_source enum<string>['COMMUNITY_USSPE', 'OSM_USSPE']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usspe_source_label <- concat(usspe_source, '');
+merge usspe_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USSPE's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usspe_community_update_time (
+    usspe_community_data_updated_through: usspe_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usspe_osm_update_time (
+    data_updated_through: usspe_osm_data_updated_through
+)
+file `../osm_probe.py`('USSPE');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USSPE and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in St. Pete Beach arrives here as
+# USSPE (`territory_city` in shared/ingest.py).
+root partial datasource usspe_community_tree_info extends tree_partition (
+    data_source: usspe_source,
+)
+complete where city = 'USSPE' and usspe_source = 'COMMUNITY_USSPE'
+file `../community_tree_info.py`
+where city = 'USSPE';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usspe_osm_tree_info extends tree_partition (
+    data_source: usspe_source,
+)
+complete where city = 'USSPE' and usspe_source = 'OSM_USSPE'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usspe_osm_staging.parquet`
+where (raw_latitude >= 27.681 and raw_latitude < 27.7593 and raw_longitude >= -82.7629 and raw_longitude < -82.7237);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource saint_pete_beach_tree_source extends published_tree_info (
+    data_source: usspe_source,
+    published_data_updated_through: usspe_published_data_updated_through,
+)
+complete where city = 'USSPE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspe_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usspe_tree_source_v{data_version}.parquet`
+freshness by usspe_published_data_updated_through
+assert @source_kept(tree_id, usspe_source, 'OSM_USSPE', 0.75);

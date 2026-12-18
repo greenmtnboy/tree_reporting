@@ -1,0 +1,92 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# North Port's trees are its share of Sarasota County's inventory (SARASOTA_COUNTY_OPENDATA),
+# which the county keeps over its whole ground: the same ingest, run under
+# USNPT and clipped to North Port's line (boundaries/usnpt.json), with the ids and
+# the source label unchanged.  Community submissions and OSM beside it.
+
+auto usnpt_published_data_updated_through <- greatest(usnpt_data_updated_through, usnpt_community_data_updated_through, usnpt_osm_data_updated_through);
+
+key usnpt_source enum<string>['SARASOTA_COUNTY_OPENDATA', 'COMMUNITY_USNPT', 'OSM_USNPT']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usnpt_source_label <- concat(usnpt_source, '');
+merge usnpt_source_label into source_label;
+
+# The inventory's freshness: the county layer's edit date (one layer for the
+# whole county, so every town that reads it moves together).
+root datasource north_port_update_time (
+    data_updated_through: usnpt_data_updated_through
+)
+file `./north_port_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USNPT's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usnpt_community_update_time (
+    usnpt_community_data_updated_through: usnpt_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usnpt_osm_update_time (
+    data_updated_through: usnpt_osm_data_updated_through
+)
+file `../osm_probe.py`('USNPT');
+
+# North Port's share of Sarasota County's inventory: ../ussrq/sarasota_tree_info.py run
+# under USNPT, which reads the layer's rows inside this city's envelope and
+# keeps the ones inside its line.
+root partial datasource north_port_raw_tree_info extends tree_partition (
+    data_source: usnpt_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'USNPT' and usnpt_source = 'SARASOTA_COUNTY_OPENDATA'
+file `./north_port_tree_info.py`;
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USNPT and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Sarasota County that stands in North Port arrives here as
+# USNPT (`territory_city` in shared/ingest.py).
+root partial datasource usnpt_community_tree_info extends tree_partition (
+    data_source: usnpt_source,
+)
+complete where city = 'USNPT' and usnpt_source = 'COMMUNITY_USNPT'
+file `../community_tree_info.py`
+where city = 'USNPT';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usnpt_osm_tree_info extends tree_partition (
+    data_source: usnpt_source,
+)
+complete where city = 'USNPT' and usnpt_source = 'OSM_USNPT'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usnpt_osm_staging.parquet`
+where (raw_latitude >= 26.9452 and raw_latitude < 27.1219 and raw_longitude >= -82.3526 and raw_longitude < -82.0573);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource north_port_tree_source extends published_tree_info (
+    data_source: usnpt_source,
+    published_data_updated_through: usnpt_published_data_updated_through,
+)
+complete where city = 'USNPT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usnpt_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usnpt_tree_source_v{data_version}.parquet`
+freshness by usnpt_published_data_updated_through
+assert @source_kept(tree_id, usnpt_source, 'SARASOTA_COUNTY_OPENDATA', 0.75)
+assert @source_kept(tree_id, usnpt_source, 'OSM_USNPT', 0.75);
