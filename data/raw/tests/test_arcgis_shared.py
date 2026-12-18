@@ -248,6 +248,29 @@ class TestPaging:
         ]
         assert offsets == ["0", "2000", "4000"]
 
+    def test_keyset_pages_by_range_not_offset(self, portal):
+        """A server that sorts and skips for every offset makes the deep pages
+        of a big layer minutes each; keyset paging asks for the next range."""
+        fake = portal(FakePortal(pages=[
+            page(2000, more=True, start=0),
+            page(2000, more=True, start=2000),
+            page(5, more=False, start=4000),
+        ]))
+        rows = [r for p in iter_features(LAYER, where="Height > 0", keyset=True) for r in p]
+        assert len(rows) == 4005
+        query_calls = [c["params"] for c in fake.calls if c["url"].endswith("/query")]
+        assert all("resultOffset" not in params for params in query_calls)
+        assert [params["where"] for params in query_calls] == [
+            "Height > 0",
+            "(Height > 0) AND OBJECTID > 1999",
+            "(Height > 0) AND OBJECTID > 3999",
+        ]
+
+    def test_keyset_refuses_a_page_without_its_key(self, portal):
+        portal(FakePortal(pages=[{"features": [{"attributes": {}}], "exceededTransferLimit": True}]))
+        with pytest.raises(RuntimeError, match="keyset paging needs OBJECTID"):
+            list(iter_features(LAYER, keyset=True))
+
     def test_an_empty_first_page_ends_cleanly(self, portal):
         portal(FakePortal(pages=[{"features": []}]))
         assert list(iter_features(LAYER)) == []
