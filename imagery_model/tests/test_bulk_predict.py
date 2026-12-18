@@ -396,6 +396,9 @@ def test_upload_freezes_confirmed_predictions_before_staging_the_tiles(tmp_path,
     (tile,) = json.loads((tmp_path / "world-tiles.json").read_text())
     assert calls == [
         ("freeze", bulk_predict.DEFAULT_REVIEWER),
+        # The run's imagery inventory first: no staged row is published without it.
+        ("gcloud", "cp", str(tmp_path / "imagery_inventory.parquet"),
+         f"{bulk_predict.DEFAULT_STAGING}/imagery_inventory/{tmp_path.name.lower()}.parquet"),
         ("gcloud", "cp", str(tmp_path / "world-tiles" / f"{tile}_predicted_staging.parquet"),
          f"{bulk_predict.DEFAULT_STAGING}/"),
     ]
@@ -413,7 +416,8 @@ def test_upload_refuses_when_the_reviewer_cannot_freeze(tmp_path, monkeypatch):
     assert uploads == []
 
     assert bulk_predict.main(["upload", "--out", str(tmp_path), "--no-freeze", "--masks", "none"]) == 0
-    assert len(uploads) == 1
+    # The run's imagery inventory, then its tiles.
+    assert [u[-1].rsplit("/", 2)[-2] for u in uploads] == ["imagery_inventory", "staging"]
 
 
 def test_upload_needs_the_runs_coverage(tmp_path, monkeypatch):

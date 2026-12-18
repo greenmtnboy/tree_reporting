@@ -134,7 +134,8 @@ def build(args: argparse.Namespace) -> int:
         items.append({"id": vrt.stem, "href": vrt.name, "datetime": args.date,
                       "bbox": [west, north - SHEET_M, west + SHEET_M, north]})
         print(f"[{k}/{len(sheets)}] {vrt.stem}", file=sys.stderr)
-    catalog = {"collection": "pdok", "epsg": EPSG, "year": args.year, "attribution": ATTRIBUTION,
+    catalog = {"collection": "pdok", "epsg": EPSG, "year": args.year, "resolution_m": RESOLUTION_M,
+               "attribution": ATTRIBUTION,
                "source": base, "items": items}
     (out / "catalog.json").write_text(json.dumps(catalog, indent=1) + "\n", encoding="utf-8")
     print(f"{len(items)} sheets listed in {out / 'catalog.json'}", file=sys.stderr)

@@ -1298,7 +1298,12 @@ def tile_result(predictor: "Predictor", tile: TileImagery, detections: list[dict
     )
     if release_digest := getattr(predictor, "release_sha256", None):
         bundle["predictionLayer"]["modelReleaseSha256"] = release_digest
-    return {"bundle": bundle, "records": records, "tileId": tid, "city": city, "png": png, "inventory": inventory}
+    # The mosaic's scenes with their dates: what bulk_predict's tile record
+    # keeps for the run's imagery inventory (run_inventory.py).
+    sources = [{"item_id": s["item_id"], "acquisition_datetime": s.get("acquisition_datetime")}
+               for s in manifest["sources"]]
+    return {"bundle": bundle, "records": records, "tileId": tid, "city": city, "png": png, "inventory": inventory,
+            "sources": sources}
 
 
 def predict_tile(

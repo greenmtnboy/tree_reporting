@@ -1350,6 +1350,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaah_t
 root partial datasource aalsmeer_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLAAM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaam_tree_info_v{data_version}.parquet`;
@@ -1371,6 +1372,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlack_t
 root partial datasource almere_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLAER'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaer_tree_info_v{data_version}.parquet`;
@@ -1412,6 +1414,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlaml_t
 
 root partial datasource amsterdam_tree_info extends app_city_trees (
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLAMS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlams_tree_info_v{data_version}.parquet`;
@@ -1419,6 +1422,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlams_t
 root partial datasource amstelveen_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLAMV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlamv_tree_info_v{data_version}.parquet`;
@@ -1774,6 +1778,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldij_t
 root partial datasource diemen_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLDIM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nldim_tree_info_v{data_version}.parquet`;
@@ -2003,6 +2008,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgom_t
 root partial datasource gooise_meren_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLGOO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgoo_tree_info_v{data_version}.parquet`;
@@ -2043,6 +2049,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlgul_t
 
 root partial datasource haarlem_tree_info extends app_city_trees (
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLHAA'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhaa_tree_info_v{data_version}.parquet`;
@@ -2211,6 +2218,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrd_t
 root partial datasource haarlemmermeer_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLHRL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhrl_tree_info_v{data_version}.parquet`;
@@ -2288,6 +2296,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhvk_t
 root partial datasource hilversum_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLHVS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlhvs_tree_info_v{data_version}.parquet`;
@@ -2393,6 +2402,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllaf_t
 root partial datasource landsmeer_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLLAM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nllam_tree_info_v{data_version}.parquet`;
@@ -2833,6 +2843,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloss_t
 root partial datasource oostzaan_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLOSZ'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlosz_tree_info_v{data_version}.parquet`;
@@ -2840,6 +2851,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlosz_t
 root partial datasource ouder_amstel_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLOUD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nloud_tree_info_v{data_version}.parquet`;
@@ -3007,6 +3019,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrtm_t
 root partial datasource de_ronde_venen_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLRVE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlrve_tree_info_v{data_version}.parquet`;
@@ -3175,6 +3188,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsud_t
 root partial datasource stichtse_vecht_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLSVT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlsvt_tree_info_v{data_version}.parquet`;
@@ -3335,6 +3349,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvee_t
 root partial datasource velsen_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLVEL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlvel_tree_info_v{data_version}.parquet`;
@@ -3510,6 +3525,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwid_t
 root partial datasource wijdemeren_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLWIM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwim_tree_info_v{data_version}.parquet`;
@@ -3545,6 +3561,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwoe_t
 root partial datasource wormerland_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLWOM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwom_tree_info_v{data_version}.parquet`;
@@ -3594,6 +3611,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwsw_t
 root partial datasource waterland_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLWTL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwtl_tree_info_v{data_version}.parquet`;
@@ -3671,6 +3689,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzou_t
 root partial datasource zaanstad_tree_info extends app_city_trees (
     species: ?species,
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'NLZST'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlzst_tree_info_v{data_version}.parquet`;

@@ -1,0 +1,37 @@
+# USBOS's LIDAR segment table: every segment of BOSTON_LIDAR_2024, CAMBRIDGE_LIDAR_2024,
+# one shape whatever the survey published (raw/shared/canopy.py, "The LIDAR
+# segment import"), run by the `lidar-segments-usbos` [[cloud.job]] in ../trilogy.toml.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import staging_common;
+
+root datasource usbos_segment_rows (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
+)
+grain (segment_id)
+file `./segment_rows.py`
+where segment_city = 'USBOS';
+
+datasource usbos_lidar_segments (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
+    canopy_staged_through: canopy_staged_through,
+)
+grain (segment_id)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbos_lidar_segments.parquet`:`gcs://trilogy_public_models/duckdb/staging/usbos_lidar_segments.parquet`
+freshness by canopy_staged_through
+order by segment_latitude asc, segment_longitude asc
+storage (row_group_size = 65536);

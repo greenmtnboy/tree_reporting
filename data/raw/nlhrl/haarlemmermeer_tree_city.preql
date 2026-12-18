@@ -106,6 +106,7 @@ partial datasource haarlemmermeer_tree_info (
     ?merged_tree_ids,
     reported_missing,
     data_source,
+    ?height_crown_radius_m,
     nlhrl_published_data_updated_through: nlhrl_tiles_published_through,
 )
 grain (tree_id)

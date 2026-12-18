@@ -1,0 +1,156 @@
+# NLAMS's LIDAR segment table: every segment of NL_AHN5_2023,
+# one shape whatever the survey published (raw/shared/canopy.py, "The LIDAR
+# segment import"), run by the `lidar-segments-nlams` [[cloud.job]] in ../trilogy.toml.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import staging_common;
+
+key nlams_nl_ahn5_2023_chm_00_row bigint;
+root datasource nl_ahn5_2023_chm_00 (
+    cell: nlams_nl_ahn5_2023_chm_00_row,
+)
+grain (nlams_nl_ahn5_2023_chm_00_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_00.parquet`;
+
+key nlams_nl_ahn5_2023_chm_01_row bigint;
+root datasource nl_ahn5_2023_chm_01 (
+    cell: nlams_nl_ahn5_2023_chm_01_row,
+)
+grain (nlams_nl_ahn5_2023_chm_01_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_01.parquet`;
+
+key nlams_nl_ahn5_2023_chm_02_row bigint;
+root datasource nl_ahn5_2023_chm_02 (
+    cell: nlams_nl_ahn5_2023_chm_02_row,
+)
+grain (nlams_nl_ahn5_2023_chm_02_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_02.parquet`;
+
+key nlams_nl_ahn5_2023_chm_03_row bigint;
+root datasource nl_ahn5_2023_chm_03 (
+    cell: nlams_nl_ahn5_2023_chm_03_row,
+)
+grain (nlams_nl_ahn5_2023_chm_03_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_03.parquet`;
+
+key nlams_nl_ahn5_2023_chm_04_row bigint;
+root datasource nl_ahn5_2023_chm_04 (
+    cell: nlams_nl_ahn5_2023_chm_04_row,
+)
+grain (nlams_nl_ahn5_2023_chm_04_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_04.parquet`;
+
+key nlams_nl_ahn5_2023_chm_05_row bigint;
+root datasource nl_ahn5_2023_chm_05 (
+    cell: nlams_nl_ahn5_2023_chm_05_row,
+)
+grain (nlams_nl_ahn5_2023_chm_05_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_05.parquet`;
+
+key nlams_nl_ahn5_2023_chm_06_row bigint;
+root datasource nl_ahn5_2023_chm_06 (
+    cell: nlams_nl_ahn5_2023_chm_06_row,
+)
+grain (nlams_nl_ahn5_2023_chm_06_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_06.parquet`;
+
+key nlams_nl_ahn5_2023_chm_07_row bigint;
+root datasource nl_ahn5_2023_chm_07 (
+    cell: nlams_nl_ahn5_2023_chm_07_row,
+)
+grain (nlams_nl_ahn5_2023_chm_07_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_07.parquet`;
+
+key nlams_nl_ahn5_2023_chm_08_row bigint;
+root datasource nl_ahn5_2023_chm_08 (
+    cell: nlams_nl_ahn5_2023_chm_08_row,
+)
+grain (nlams_nl_ahn5_2023_chm_08_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_08.parquet`;
+
+key nlams_nl_ahn5_2023_chm_09_row bigint;
+root datasource nl_ahn5_2023_chm_09 (
+    cell: nlams_nl_ahn5_2023_chm_09_row,
+)
+grain (nlams_nl_ahn5_2023_chm_09_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_09.parquet`;
+
+key nlams_nl_ahn5_2023_chm_10_row bigint;
+root datasource nl_ahn5_2023_chm_10 (
+    cell: nlams_nl_ahn5_2023_chm_10_row,
+)
+grain (nlams_nl_ahn5_2023_chm_10_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_10.parquet`;
+
+key nlams_nl_ahn5_2023_chm_11_row bigint;
+root datasource nl_ahn5_2023_chm_11 (
+    cell: nlams_nl_ahn5_2023_chm_11_row,
+)
+grain (nlams_nl_ahn5_2023_chm_11_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_11.parquet`;
+
+key nlams_nl_ahn5_2023_chm_12_row bigint;
+root datasource nl_ahn5_2023_chm_12 (
+    cell: nlams_nl_ahn5_2023_chm_12_row,
+)
+grain (nlams_nl_ahn5_2023_chm_12_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_12.parquet`;
+
+key nlams_nl_ahn5_2023_chm_13_row bigint;
+root datasource nl_ahn5_2023_chm_13 (
+    cell: nlams_nl_ahn5_2023_chm_13_row,
+)
+grain (nlams_nl_ahn5_2023_chm_13_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_13.parquet`;
+
+key nlams_nl_ahn5_2023_chm_14_row bigint;
+root datasource nl_ahn5_2023_chm_14 (
+    cell: nlams_nl_ahn5_2023_chm_14_row,
+)
+grain (nlams_nl_ahn5_2023_chm_14_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_14.parquet`;
+
+key nlams_nl_ahn5_2023_chm_15_row bigint;
+root datasource nl_ahn5_2023_chm_15 (
+    cell: nlams_nl_ahn5_2023_chm_15_row,
+)
+grain (nlams_nl_ahn5_2023_chm_15_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_15.parquet`;
+
+key nlams_nl_ahn5_2023_chm_16_row bigint;
+root datasource nl_ahn5_2023_chm_16 (
+    cell: nlams_nl_ahn5_2023_chm_16_row,
+)
+grain (nlams_nl_ahn5_2023_chm_16_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_16.parquet`;
+
+root datasource nlams_segment_rows (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
+)
+grain (segment_id)
+file `./segment_rows.py`
+where segment_city = 'NLAMS';
+
+datasource nlams_lidar_segments (
+    city: segment_city,
+    segment_id: segment_id,
+    segment_source: segment_source,
+    survey_year: segment_survey_year,
+    latitude: segment_latitude,
+    longitude: segment_longitude,
+    height_m: segment_height_m,
+    radius_m: segment_radius_m,
+    canopy_staged_through: canopy_staged_through,
+)
+grain (segment_id)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlams_lidar_segments.parquet`:`gcs://trilogy_public_models/duckdb/staging/nlams_lidar_segments.parquet`
+freshness by canopy_staged_through
+order by segment_latitude asc, segment_longitude asc
+storage (row_group_size = 65536);
