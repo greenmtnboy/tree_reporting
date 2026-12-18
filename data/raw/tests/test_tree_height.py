@@ -14,6 +14,7 @@ refresh would publish.
 
 from __future__ import annotations
 
+import csv
 import math
 import re
 import sys
@@ -264,9 +265,10 @@ def test_a_height_city_is_fully_wired(code: str):
     owner = CANOPY_STAGED_WITH.get(code, code)
     tiles = re.findall(r"tiles/(z11_\d+_\d+)_v\{data_version\}\.parquet`,?\n", city_file)
     assert tiles
+    with (RAW_DIR / "tiles.csv").open(encoding="utf-8", newline="") as rows:
+        inputs = {row["inputs"].split("|")[0]: row["inputs"] for row in csv.DictReader(rows)}
     for tile in tiles:
-        text = (RAW_DIR / "tiles" / f"{tile}.preql").read_text(encoding="utf-8")
-        assert re.search(rf"tile_trees\.py`\('{tile}\|[A-Z,]*\|[A-Z,]*{owner}", text), f"{tile} does not read {owner}'s table"
+        assert re.fullmatch(rf"{tile}\|[A-Z,]*\|[A-Z,]*{owner}[A-Z,]*", inputs[tile]), f"{tile} does not read {owner}'s table"
     if code in CANOPY_STAGED_WITH:
         return
     staging = DATA_DIR / "canopy_staging" / f"{lower}_canopy_staging.preql"
