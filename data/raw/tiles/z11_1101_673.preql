@@ -1,4 +1,4 @@
-# World tile z11_1101_673: every tree in it, settled once (docs/WORLD_TILES.md).
+# World tile z11_1101_673 (docs/WORLD_TILES.md).
 # Written by tools/sync_tiles.py: edit the cities' manifests, not this.
 
 import ..tile_common;
@@ -9,8 +9,6 @@ root datasource z11_1101_673_inputs (
 )
 file `../tile_probe.py`('z11_1101_673|DEBER|');
 
-# The source files it reads, by the names their jobs write, so a city's
-# source-{code} runs before the tiles that read it.
 key z11_1101_673_deber_row string;
 root datasource berlin_tree_source (
     tree_id: z11_1101_673_deber_row,

@@ -175,6 +175,11 @@ def published(path: str) -> str:
     return f"file f`{url(path)}`:f`gcs://{BUCKET}/{path}`"
 
 
+# Keep the generated models' prose short: 2,203 tiles ship in the cloud bundle
+# (tests/test_cloud_jobs.py budgets it), so a sentence per tile is ~250 KB.
+# The `{x}_row` datasources name the files a model reads by the names their
+# jobs write, so a city's source-{code} runs before its tiles, and its tiles
+# before the city.
 def tile_model(world: World, inputs: TileInputs) -> str:
     name = inputs.name
     edges = "".join(f"""
@@ -185,7 +190,7 @@ root datasource {world.by_code[code].slug}_tree_source (
 grain ({name}_{code.lower()}_row)
 file f`{url(f"{code.lower()}_tree_source_v{{data_version}}.parquet")}`;
 """ for code in inputs.sources)
-    return f"""# World tile {name}: every tree in it, settled once (docs/WORLD_TILES.md).
+    return f"""# World tile {name} (docs/WORLD_TILES.md).
 {NOTE.format(what="the cities' manifests")}
 import ..tile_common;
 
@@ -194,9 +199,7 @@ root datasource {name}_inputs (
     data_updated_through: {name}_inputs_through
 )
 file `../tile_probe.py`('{inputs.argument()}');
-
-# The source files it reads, by the names their jobs write, so a city's
-# source-{{code}} runs before the tiles that read it.{edges}
+{edges}
 root datasource {name}_trees extends world_tile_trees ()
 file `../tile_trees.py`('{inputs.argument()}');
 
@@ -238,8 +241,7 @@ root datasource {lc}_tiles extends world_tile_trees ()
 file [
 {files}
 ];
-
-# The tiles, by the names their jobs write, so they run before this.{edges}
+{edges}
 partial datasource {city.slug}_tree_info (
 {writes}    {lc}_published_data_updated_through: {lc}_tiles_published_through,
 )
