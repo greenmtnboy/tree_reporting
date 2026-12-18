@@ -459,6 +459,25 @@ schedule = "0 0 6 * * *"
 timeout_seconds = 3600
 memory_mb = 4096
 
+# The aerial coverage inventory: one row per (label status, model run,
+# imagery version) with the photography's provider, year, flight dates and
+# resolution and the ground it covers, as a parquet and a GeoJSON for the
+# website's globe (gs://trilogy_public_models/duckdb/imagery/
+# aerial_coverage_v1.parquet, arborary/website/v1/aerial_coverage.geojson;
+# world/publish_aerial_coverage.py, docs/AERIAL_COVERAGE.md). It reads the
+# staged prediction tiles and the run inventories, which only a person's
+# `bulk_predict upload` changes, and the reviewer's export, so it is on its
+# own cron outside the core's tick. `run`, not `refresh`, for the homepage
+# feed's reason.
+[[cloud.job]]
+key = "publish-aerial-coverage"
+name = "urban-tree-aerial-coverage"
+entrypoint = "world_aerial_coverage.preql"
+operation = "run"
+schedule = "0 30 7 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
 # The dashboard summary: tree counts at (city, species), the grain most of
 # the Summary and Species pages' default charts re-sum from. Read from the
 # published rollup through a root named `full_tree_info`, so it runs after

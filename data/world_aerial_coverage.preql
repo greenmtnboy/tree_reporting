@@ -1,0 +1,12 @@
+# Publishes the aerial coverage inventory, run by the `publish-aerial-coverage`
+# [[cloud.job]] in trilogy.toml: where we have aerial-imagery trees, from
+# which provider's photography of which year and resolution, drawn by which
+# model, reviewed or not (docs/AERIAL_COVERAGE.md).
+#
+# Nothing to model: world/publish_aerial_coverage.py reads the staged
+# prediction tiles, the run inventories `bulk_predict upload` publishes and
+# the reviewer's satellite export, then builds, validates and uploads the
+# parquet and its GeoJSON itself. At the data root for the reason
+# website_homepage.preql gives.
+
+call `./world/publish_aerial_coverage.py`;
