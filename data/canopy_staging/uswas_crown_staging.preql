@@ -1,0 +1,149 @@
+# USWAS's crown table: every crown of DC_UFD_LIDAR, DC_LIDAR_2022, DC_LIDAR_2024,
+# one shape whatever the survey published (raw/shared/canopy.py, "The crown
+# import"), run by the `crowns-uswas` [[cloud.job]] in ../trilogy.toml.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import staging_common;
+
+key uswas_dc_lidar_2024_chm_00_row bigint;
+root datasource dc_lidar_2024_chm_00 (
+    cell: uswas_dc_lidar_2024_chm_00_row,
+)
+grain (uswas_dc_lidar_2024_chm_00_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_00.parquet`;
+
+key uswas_dc_lidar_2024_chm_01_row bigint;
+root datasource dc_lidar_2024_chm_01 (
+    cell: uswas_dc_lidar_2024_chm_01_row,
+)
+grain (uswas_dc_lidar_2024_chm_01_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_01.parquet`;
+
+key uswas_dc_lidar_2024_chm_02_row bigint;
+root datasource dc_lidar_2024_chm_02 (
+    cell: uswas_dc_lidar_2024_chm_02_row,
+)
+grain (uswas_dc_lidar_2024_chm_02_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_02.parquet`;
+
+key uswas_dc_lidar_2024_chm_03_row bigint;
+root datasource dc_lidar_2024_chm_03 (
+    cell: uswas_dc_lidar_2024_chm_03_row,
+)
+grain (uswas_dc_lidar_2024_chm_03_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_03.parquet`;
+
+key uswas_dc_lidar_2024_chm_04_row bigint;
+root datasource dc_lidar_2024_chm_04 (
+    cell: uswas_dc_lidar_2024_chm_04_row,
+)
+grain (uswas_dc_lidar_2024_chm_04_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_04.parquet`;
+
+key uswas_dc_lidar_2024_chm_05_row bigint;
+root datasource dc_lidar_2024_chm_05 (
+    cell: uswas_dc_lidar_2024_chm_05_row,
+)
+grain (uswas_dc_lidar_2024_chm_05_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_05.parquet`;
+
+key uswas_dc_lidar_2024_chm_06_row bigint;
+root datasource dc_lidar_2024_chm_06 (
+    cell: uswas_dc_lidar_2024_chm_06_row,
+)
+grain (uswas_dc_lidar_2024_chm_06_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_06.parquet`;
+
+key uswas_dc_lidar_2024_chm_07_row bigint;
+root datasource dc_lidar_2024_chm_07 (
+    cell: uswas_dc_lidar_2024_chm_07_row,
+)
+grain (uswas_dc_lidar_2024_chm_07_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_07.parquet`;
+
+key uswas_dc_lidar_2024_chm_08_row bigint;
+root datasource dc_lidar_2024_chm_08 (
+    cell: uswas_dc_lidar_2024_chm_08_row,
+)
+grain (uswas_dc_lidar_2024_chm_08_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_08.parquet`;
+
+key uswas_dc_lidar_2024_chm_09_row bigint;
+root datasource dc_lidar_2024_chm_09 (
+    cell: uswas_dc_lidar_2024_chm_09_row,
+)
+grain (uswas_dc_lidar_2024_chm_09_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_09.parquet`;
+
+key uswas_dc_lidar_2024_chm_10_row bigint;
+root datasource dc_lidar_2024_chm_10 (
+    cell: uswas_dc_lidar_2024_chm_10_row,
+)
+grain (uswas_dc_lidar_2024_chm_10_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_10.parquet`;
+
+key uswas_dc_lidar_2024_chm_11_row bigint;
+root datasource dc_lidar_2024_chm_11 (
+    cell: uswas_dc_lidar_2024_chm_11_row,
+)
+grain (uswas_dc_lidar_2024_chm_11_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_11.parquet`;
+
+key uswas_dc_lidar_2024_chm_12_row bigint;
+root datasource dc_lidar_2024_chm_12 (
+    cell: uswas_dc_lidar_2024_chm_12_row,
+)
+grain (uswas_dc_lidar_2024_chm_12_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_12.parquet`;
+
+key uswas_dc_lidar_2024_chm_13_row bigint;
+root datasource dc_lidar_2024_chm_13 (
+    cell: uswas_dc_lidar_2024_chm_13_row,
+)
+grain (uswas_dc_lidar_2024_chm_13_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_13.parquet`;
+
+key uswas_dc_lidar_2024_chm_14_row bigint;
+root datasource dc_lidar_2024_chm_14 (
+    cell: uswas_dc_lidar_2024_chm_14_row,
+)
+grain (uswas_dc_lidar_2024_chm_14_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_14.parquet`;
+
+key uswas_dc_lidar_2024_chm_15_row bigint;
+root datasource dc_lidar_2024_chm_15 (
+    cell: uswas_dc_lidar_2024_chm_15_row,
+)
+grain (uswas_dc_lidar_2024_chm_15_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_15.parquet`;
+
+root datasource uswas_crown_rows (
+    city: crown_city,
+    crown_id: crown_id,
+    crown_source: crown_source,
+    survey_year: crown_survey_year,
+    latitude: crown_latitude,
+    longitude: crown_longitude,
+    height_m: crown_height_m,
+    radius_m: crown_radius_m,
+)
+grain (crown_id)
+file `./crown_rows.py`
+where crown_city = 'USWAS';
+
+datasource uswas_crowns (
+    city: crown_city,
+    crown_id: crown_id,
+    crown_source: crown_source,
+    survey_year: crown_survey_year,
+    latitude: crown_latitude,
+    longitude: crown_longitude,
+    height_m: crown_height_m,
+    radius_m: crown_radius_m,
+    canopy_staged_through: canopy_staged_through,
+)
+grain (crown_id)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uswas_crowns.parquet`:`gcs://trilogy_public_models/duckdb/staging/uswas_crowns.parquet`
+freshness by canopy_staged_through
+order by crown_latitude asc, crown_longitude asc
+storage (row_group_size = 65536);

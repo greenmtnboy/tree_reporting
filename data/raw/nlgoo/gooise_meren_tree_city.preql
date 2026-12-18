@@ -82,6 +82,7 @@ partial datasource gooise_meren_tree_info (
     ?merged_tree_ids,
     reported_missing,
     data_source,
+    ?height_crown_radius_m,
     nlgoo_published_data_updated_through: nlgoo_tiles_published_through,
 )
 grain (tree_id)

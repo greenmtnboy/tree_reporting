@@ -17,6 +17,18 @@ Washington, DC is the second, from two layers off the District's LIDAR:
 |---|---|---|---|---|
 | `DC_UFD_LIDAR` | [Urban Forestry Street Trees](https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Urban_Tree_Canopy/MapServer/23) (`MAX_CROWN_HEIGHT`, `CROWN_AREA`) | 165k of 224k street trees | the inventory trunk + crown area | feet, square feet |
 | `DC_LIDAR_2022` | [DC Estimated Trees](https://opendata.dc.gov/datasets/b144ccc8c2824ee080e41d0ef5a3f396) (DDOT, CC BY 4.0) | 1.23M | treetop point + crown `Width` | feet |
+| `DC_LIDAR_2024` | [Classified_LAS_2024](https://imagery.dcgis.dc.gov/dcgis/rest/services/Lidar/Classified_LAS_2024/ImageServer) (DC OCTO, QL1, CC0) | grown from the points | treetop + equal-area radius | metres |
+
+Since December 2026 the map's DC heights come from the street trees' crowns
+and the 2024 flight; the 2022 estimated trees stay in DC's crown table, for
+review, out of the lookup (`lookup=False` in `CANOPY_LAYERS`).
+
+Amsterdam and the eighteen municipalities around it (the PDOK prediction
+run's ground, Amsterdam + 5 km) are the third, from the national flight:
+
+| Survey | Source | Crowns | Shape | Units |
+|---|---|---|---|---|
+| `NL_AHN5_2023` | [AHN5](https://www.ahn.nl/) (CC0) via TU Delft's [GeoTiles](https://geotiles.citg.tudelft.nl/) sub-tiles (CC BY 4.0), flown 2023-03-17 | grown from the points | treetop + equal-area radius | metres |
 
 The estimated trees are Esri's "Extract Trees using Cluster Analysis" run on
 the 2022 flight: every tree the Urban Forestry Division does not manage
@@ -39,12 +51,70 @@ staged. Two things were checked and left out (2026-11-29):
 The flight stops at the District line, so the county cities around DC
 publish no height.
 
+## Point-cloud surveys: crowns we grow
+
+Neither the 2024 DC flight nor AHN publishes crowns, only classified points,
+so `data/raw/shared/point_clouds.py` grows them, in two staged steps (our own
+reader for LAS, `shared/las.py`; `lazrs` for LAZ decompression, the one
+dependency):
+
+1. **Canopy height, per batch of tiles** (`lidar-{survey}-{nn}`): each tile
+   is downloaded, read and deleted in turn. Ground returns give the lowest
+   z per 0.5 m cell (gaps under buildings and water filled coarse-to-fine),
+   vegetation returns the highest, closed with a 3x3 maximum so a leaf-off
+   crown's sparse branches read as one surface; the difference, where it is
+   2 m and up, is staged as `staging/lidar/{survey}_chm_{nn}.parquet`. The
+   grid is fixed in the survey's CRS, so neighbouring tiles' and batches'
+   cells meet exactly. A tile whose vegetation was flown in another year is
+   refused (DC's tiles carry 2022 ground and building fill, so the check is on
+   vegetation only).
+2. **Crowns, per 1 km window** (inside `crowns-{code}`): treetops are local
+   maxima of the 3x3-smoothed canopy height, the search radius growing with
+   height (1 m + 0.06 m per metre, at most 4 m); each top grows a ring at a
+   time over cells at least 40% of its height and never higher than the cell
+   it grew from, at most 15 m out, a contested cell going to the taller top.
+   Crowns under 3 m² (a pole, a sign) are dropped. A window reads its
+   neighbours' cells 20 m past its edge and keeps the crowns whose top is
+   inside it, so a crown on a seam is grown once and whole. A crown is a
+   circle: its top, the 99th percentile of its cells, and the radius of a
+   circle of its area.
+
+AHN has no vegetation class: its class 1 is trees and roof edges, balconies,
+cars and street furniture alike. GeoTiles colours each point from the aerial
+photographs, and keeping class 1 only where its NDVI is above 0.1 drops the
+buildings: on a 4 ha De Pijp window, 59 of the register's 71 trees have a
+crown top within 3 m (683 "crowns" before the gate, 110 after). A 200 m DC trial
+window (tile 1822) grew 384 crowns, 213 within 3 m of a
+DDOT 2022 treetop and a median 0.6 m taller, two growing seasons on.
+
+Measured on one tile each (2026-12-18): an AHN sub-tile is 31M points read
+in 7 s and 0.7M cells (1.1 MB staged); a DC tile 12M points, 2 s, 2M cells
+(3.6 MB). Growing the crowns is ~3 s a square kilometre. Amsterdam + 5 km is
+662 sub-tiles (~170 GB to download, in 17 batches); DC 328 tiles (~115 GB,
+16 batches).
+
+## The crown import
+
+Every survey, published or grown, is staged into one crown table per owner
+before anything is rasterised: `staging/{code}_crowns.parquet`, one row per
+crown with its `crown_source`, `survey_year`, position, `height_m` and
+`radius_m` (`build_crown_table`, `crowns-{code}`). The lookup is built from
+that table's lookup surveys (`canopy-{code}`), and the imagery reviewer's
+height review reads it instead of the portals and point clouds, so nothing
+downstream queries a survey live. The stages are fired by hand in order --
+the batches, the crowns, the lookup -- and each refuses an input staged
+before its own watermark (`LIDAR_STAGED_THROUGH` per survey,
+`CANOPY_STAGED_THROUGH` per owner, both in `shared/canopy.py`).
+`tools/sync_canopy.py` writes every staging model and job from the
+registries.
+
 The lookup is the world tile's (`attach_heights` in
 `data/raw/shared/tile_build.py`, `docs/WORLD_TILES.md`), the builder is
-`data/raw/shared/canopy.py`, the staging job is
-`data/canopy_staging/{code}_canopy_staging.preql` (`canopy-usbos`,
-`canopy-uswas`), and the
-tests are `data/raw/tests/test_tree_height.py`.
+`data/raw/shared/canopy.py`, the staging models are
+`data/canopy_staging/{code}_crown_staging.preql` and
+`{code}_canopy_staging.preql` (`crowns-{code}` and `canopy-{code}`, for
+USBOS, USWAS and NLAMS), and the tests are
+`data/raw/tests/test_tree_height.py` and `test_point_clouds.py`.
 
 ## Recorded height: the inventory's own
 
@@ -128,9 +198,10 @@ raw tree rows (every partition) ─► canopy_cell ──────┘ LEFT JO
                                usbos_tree_info: height_m
 ```
 
-1. **Stage** (`canopy-usbos`, by hand). `fetch_city_crowns` pages both
-   layers (centroids only; Cambridge's polygons come back as
-   `returnCentroid`), converts feet to metres, and `height_sql` draws each
+1. **Stage** (`crowns-usbos`, then `canopy-usbos`, by hand).
+   `fetch_layer_crowns` pages both layers into the crown table (centroids
+   only; Cambridge's polygons come back as `returnCentroid`), converting feet
+   to metres; from that table, `height_sql` draws each
    crown as a circle of its own radius (clamped to 1.5–15 m) on the fixed
    position grid. A cell two circles cover goes to the crown it is
    *relatively* nearer (distance over radius), so a big crown is not carved
@@ -327,17 +398,19 @@ trees up at their next weekly refit.
 
 ## Rolling it out
 
-1. `canopy-usbos` publishes `staging/usbos_canopy_height.parquet` (or, from
-   a workstation, `uv run python -c "from shared.canopy import
-   extract_city_height; extract_city_height('USBOS')"` from `data/raw`).
-   The tiles read it by URL; a tile without it publishes no heights.
+1. For a point-cloud survey, fire its `lidar-{survey}-{nn}` jobs (any
+   order, one at a time out of politeness to the tile server); then
+   `crowns-{code}`, then `canopy-{code}`, which publishes
+   `staging/{code}_canopy_height.parquet`. The tiles read it by URL on their
+   next daily tick; a tile without it publishes no heights.
 2. Force-build the tiles over the survey, then their cities' `city-` jobs,
    and check:
    `select data_source, count(height_m) * 1.0 / count(*) from usbos_tree_info_v2.parquet group by 1`
    should be close to the table above.
-3. Adding another city means adding its layers to `CANOPY_LAYERS`, a
-   `CANOPY_STAGED_THROUGH` entry, a `canopy_staging/{code}_canopy_staging.preql`,
-   a `canopy-{code}` job, then `tools/sync_cities.py` (the tiles over it
+3. Adding another city means adding its layers to `CANOPY_LAYERS` (or its
+   point cloud to `POINT_CLOUD_SURVEYS`, with a `LIDAR_STAGED_THROUGH`
+   entry), a `CANOPY_STAGED_THROUGH` entry, then `tools/sync_canopy.py` (its
+   staging models and jobs) and `tools/sync_cities.py` (the tiles over it
    read the table, and the city publishes the height columns).
    `test_tree_height.py` names whichever is missing.
 

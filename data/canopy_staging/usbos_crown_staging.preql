@@ -1,0 +1,37 @@
+# USBOS's crown table: every crown of BOSTON_LIDAR_2024, CAMBRIDGE_LIDAR_2024,
+# one shape whatever the survey published (raw/shared/canopy.py, "The crown
+# import"), run by the `crowns-usbos` [[cloud.job]] in ../trilogy.toml.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import staging_common;
+
+root datasource usbos_crown_rows (
+    city: crown_city,
+    crown_id: crown_id,
+    crown_source: crown_source,
+    survey_year: crown_survey_year,
+    latitude: crown_latitude,
+    longitude: crown_longitude,
+    height_m: crown_height_m,
+    radius_m: crown_radius_m,
+)
+grain (crown_id)
+file `./crown_rows.py`
+where crown_city = 'USBOS';
+
+datasource usbos_crowns (
+    city: crown_city,
+    crown_id: crown_id,
+    crown_source: crown_source,
+    survey_year: crown_survey_year,
+    latitude: crown_latitude,
+    longitude: crown_longitude,
+    height_m: crown_height_m,
+    radius_m: crown_radius_m,
+    canopy_staged_through: canopy_staged_through,
+)
+grain (crown_id)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbos_crowns.parquet`:`gcs://trilogy_public_models/duckdb/staging/usbos_crowns.parquet`
+freshness by canopy_staged_through
+order by crown_latitude asc, crown_longitude asc
+storage (row_group_size = 65536);

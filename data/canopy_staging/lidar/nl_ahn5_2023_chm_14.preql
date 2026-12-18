@@ -1,0 +1,30 @@
+# NL_AHN5_2023's canopy height cells, batch 15 of 17: a strip of its
+# tiles, each downloaded, read and dropped (raw/shared/point_clouds.py).
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import ..lidar_common;
+
+root datasource nl_ahn5_2023_staged (
+    data_updated_through: lidar_staged_through
+)
+file `../lidar_staged_through.py`('NL_AHN5_2023');
+
+root datasource nl_ahn5_2023_chm_14_rows (
+    cell: lidar_cell,
+    window: lidar_window,
+    chm_dm: lidar_chm_dm,
+)
+grain (lidar_cell)
+file `../lidar_chm.py`('NL_AHN5_2023', 14);
+
+datasource nl_ahn5_2023_chm_14 (
+    cell: lidar_cell,
+    window: lidar_window,
+    chm_dm: lidar_chm_dm,
+    staged_through: lidar_staged_through,
+)
+grain (lidar_cell)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_14.parquet`:`gcs://trilogy_public_models/duckdb/staging/lidar/nl_ahn5_2023_chm_14.parquet`
+freshness by lidar_staged_through
+order by lidar_window asc, lidar_cell asc
+storage (row_group_size = 131072);

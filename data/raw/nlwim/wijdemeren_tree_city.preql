@@ -66,6 +66,7 @@ partial datasource wijdemeren_tree_info (
     ?merged_tree_ids,
     reported_missing,
     data_source,
+    ?height_crown_radius_m,
     nlwim_published_data_updated_through: nlwim_tiles_published_through,
 )
 grain (tree_id)

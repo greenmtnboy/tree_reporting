@@ -34,7 +34,32 @@ elongated crown is a tree on the edge going unmatched, not a wrong height.
 Heights are published in US feet by every city so far and converted here;
 the staged column is metres.  The surveys are one-off snapshots (Boston's and
 Cambridge's 2024, DC's 2022) that will not move until the next flight, so the
-job that stages this runs by hand, not on a cron (see docs/TREE_HEIGHT.md).
+jobs that stage this run by hand, not on a cron (see docs/TREE_HEIGHT.md).
+
+The crown import
+----------------
+
+The crowns themselves are staged first, one table per owner
+(`staging/{code}_crowns.parquet`, `build_crown_table`): every survey over the
+owner's ground in one shape -- a circle at the crown's top or centroid, its
+height and radius in metres, its survey and the survey's year -- whether the
+survey published crowns (a `CanopyLayer`, read from its portal) or only a
+classified point cloud (a `PointCloudSurvey`, grown into crowns by
+shared/point_clouds.py from canopy height models staged a batch of tiles at a
+time).  The height lookup is rasterised from that table, and anything else
+that needs crowns (the imagery reviewer's height review) reads it rather than
+the portals.  A survey can be in the table and out of the lookup
+(`lookup=False`): DC's 2022 crowns stay for review, but its 2024 flight is
+what the map's heights come from.
+
+    lidar-{survey}-{nn}   tiles -> canopy height cells (canopy_staging/lidar/)
+    crowns-{code}         layers + point clouds -> {code}_crowns.parquet
+    canopy-{code}         crowns -> {code}_canopy_height.parquet
+
+Each stage refuses an input staged before its own watermark, so firing them
+out of order fails rather than publishing yesterday's crowns as today's.
+tools/sync_canopy.py writes the staging models and their jobs from the
+registries below.
 """
 
 from __future__ import annotations
@@ -64,8 +89,9 @@ FEET_TO_METRES = 0.3048
 # surveys, so the table is rebuilt when this moves: bump it when a city adds a
 # survey, a portal republishes one, or the rasteriser below changes.
 CANOPY_STAGED_THROUGH: dict[str, datetime] = {
-    "USBOS": datetime(2026, 10, 29, tzinfo=timezone.utc),
-    "USWAS": datetime(2026, 11, 29, tzinfo=timezone.utc),
+    "NLAMS": datetime(2026, 12, 18, tzinfo=timezone.utc),
+    "USBOS": datetime(2026, 12, 18, tzinfo=timezone.utc),
+    "USWAS": datetime(2026, 12, 18, tzinfo=timezone.utc),
 }
 
 # A crown shorter than this is a shrub or a hedge the segmentation kept, and a
@@ -100,6 +126,33 @@ class CanopyLayer:
     # as the equal-area circle's radius.
     radius_kind: str = "radius"
     where: str = "1=1"
+    # Whether the height lookup reads it, or it is in the crown table only.
+    lookup: bool = True
+
+
+@dataclass(frozen=True)
+class PointCloudSurvey:
+    """One flight's classified point cloud: where its tiles are and how to
+    read vegetation out of them.  The crowns are grown by
+    shared/point_clouds.py; this is only the registry, so that what imports
+    it needs no numpy."""
+
+    label: str  # crown_source, and the crown id's prefix
+    owner: str  # the city whose crown table holds it
+    year: int
+    crs: str  # horizontal CRS of the tiles; each file's header must agree
+    ground: tuple[int, ...]
+    vegetation: tuple[int, ...]
+    # The tile index (shared/point_clouds.py `survey_tiles`), and the city
+    # whose boundary, buffered by `buffer_m`, picks the tiles from it.
+    tile_index: str
+    batches: int
+    licence: str
+    buffer_m: float = 0.0
+    # Vegetation returns at or below this NDVI (from each point's own red and
+    # NIR) are dropped; None keeps every vegetation-class return.
+    min_ndvi: float | None = None
+    lookup: bool = True
 
 
 CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
@@ -165,6 +218,10 @@ CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
         # species are imputed, so it is not read at all.  `Width` is itself
         # modelled from the height (about 0.66 x for tall trees), so for these
         # crowns the radius says no more than the height does.
+        #
+        # In the crown table for review, out of the lookup: the District's
+        # 2024 flight (DC_LIDAR_2024 below) covers the same ground two years
+        # later, from the points themselves.
         CanopyLayer(
             label="DC_LIDAR_2022",
             layer=FeatureLayer(
@@ -177,19 +234,96 @@ CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
             radius_kind="diameter",
             geometry="point",
             survey_year=2022,
+            lookup=False,
         ),
     ),
 }
 
+
+POINT_CLOUD_SURVEYS: dict[str, PointCloudSurvey] = {
+    # AHN5 (Actueel Hoogtebestand Nederland), the national flight, as TU
+    # Delft's GeoTiles cuts it: sub-tiles of 1 x 1.25 km, ~250 MB of LAZ
+    # each, coloured from the aerial photographs.  The Amsterdam sheets were
+    # flown on 2023-03-17, leaf-off.  The ground is the PDOK prediction run's
+    # (Amsterdam's boundary buffered 5 km, imagery_model/bulk_areas/
+    # nlams-5km.geojson): ~660 sub-tiles.  AHN has no vegetation class: class
+    # 1 ("overig") is trees and also roof edges, balconies, cars and street
+    # furniture, and NDVI above 0.1 keeps the crowns and drops the buildings'
+    # lattice (a 4 ha De Pijp window: 59 of the register's 71 trees within
+    # 3 m of a crown top, against 683 "crowns" before the gate).
+    "NL_AHN5_2023": PointCloudSurvey(
+        label="NL_AHN5_2023",
+        owner="NLAMS",
+        year=2023,
+        crs="EPSG:28992",
+        ground=(2,),
+        vegetation=(1,),
+        tile_index="ahn5",
+        buffer_m=5000.0,
+        batches=17,
+        licence="AHN: CC0 1.0 (Rijkswaterstaat, Het Waterschapshuis); GeoTiles sub-tiles: CC BY 4.0 (TU Delft)",
+        min_ndvi=0.1,
+    ),
+    # The District's 2024 flight (DC OCTO, QL1, CC0 1.0), classified to ASPRS
+    # (vegetation 3-5), flown on 2024-03-01, leaf-off: 328 tiles of 800 m,
+    # one ~350 MB LAS each.  A tile also carries 2022 ground and building
+    # points as fill, which is why the flight year is checked on vegetation
+    # alone (shared/point_clouds.py).
+    "DC_LIDAR_2024": PointCloudSurvey(
+        label="DC_LIDAR_2024",
+        owner="USWAS",
+        year=2024,
+        crs="EPSG:2804",
+        ground=(2,),
+        vegetation=(3, 4, 5),
+        tile_index="dc_las_2024",
+        batches=16,
+        licence="CC0 1.0 (District of Columbia, OCTO)",
+    ),
+}
+
+# The point-cloud staging watermark, per survey: a batch of tiles is
+# re-staged when this moves (a new flight, or a change to the canopy height
+# model in shared/point_clouds.py).  Its own, because re-staging means
+# downloading every tile again: bumping an owner's crowns must not.
+LIDAR_STAGED_THROUGH: dict[str, datetime] = {
+    "NL_AHN5_2023": datetime(2026, 12, 18, tzinfo=timezone.utc),
+    "DC_LIDAR_2024": datetime(2026, 12, 18, tzinfo=timezone.utc),
+}
+
+
+def canopy_owners() -> tuple[str, ...]:
+    """Every city that owns a crown table, sorted."""
+    return tuple(sorted({*CANOPY_LAYERS, *(s.owner for s in POINT_CLOUD_SURVEYS.values())}))
+
+
+def owner_layers(owner: str) -> tuple[CanopyLayer, ...]:
+    return CANOPY_LAYERS.get(owner, ())
+
+
+def owner_point_clouds(owner: str) -> tuple[PointCloudSurvey, ...]:
+    return tuple(s for s in POINT_CLOUD_SURVEYS.values() if s.owner == owner)
+
+
+def lookup_sources(owner: str) -> tuple[str, ...]:
+    """The surveys the owner's height lookup is rasterised from."""
+    return tuple(
+        [layer.label for layer in owner_layers(owner) if layer.lookup]
+        + [survey.label for survey in owner_point_clouds(owner) if survey.lookup]
+    )
+
 CROWN_COLUMNS: dict[str, pa.DataType] = {
     "crown_id": pa.string(),
     "crown_source": pa.string(),
+    "survey_year": pa.int32(),
     "latitude": pa.float64(),
     "longitude": pa.float64(),
     "height_m": pa.float64(),
     "radius_m": pa.float64(),
 }
 CROWN_SCHEMA = pa.schema(CROWN_COLUMNS)
+# The staged crown table: the crowns, and the owner they are staged under.
+CROWN_TABLE_SCHEMA = pa.schema({"city": pa.string(), **CROWN_COLUMNS})
 
 HEIGHT_COLUMNS: dict[str, pa.DataType] = {
     "city": pa.string(),
@@ -208,6 +342,27 @@ HEIGHT_SCHEMA = pa.schema(HEIGHT_COLUMNS)
 # names, and has no staging model or job of its own.
 CANOPY_STAGED_WITH: dict[str, str] = {
     "USCAM": "USBOS",
+    # The municipalities the AHN5 pass's ground (Amsterdam + 5 km) reaches:
+    # the PDOK prediction run's nineteen.  A city on its edge (Haarlemmermeer,
+    # Zaanstad) has heights on the part the pass covers and none past it.
+    "NLAAM": "NLAMS",
+    "NLAER": "NLAMS",
+    "NLAMV": "NLAMS",
+    "NLDIM": "NLAMS",
+    "NLGOO": "NLAMS",
+    "NLHAA": "NLAMS",
+    "NLHRL": "NLAMS",
+    "NLHVS": "NLAMS",
+    "NLLAM": "NLAMS",
+    "NLOSZ": "NLAMS",
+    "NLOUD": "NLAMS",
+    "NLRVE": "NLAMS",
+    "NLSVT": "NLAMS",
+    "NLVEL": "NLAMS",
+    "NLWIM": "NLAMS",
+    "NLWOM": "NLAMS",
+    "NLWTL": "NLAMS",
+    "NLZST": "NLAMS",
 }
 
 
@@ -215,6 +370,16 @@ def height_staging_name(city_code: str) -> str:
     """The staged object's name, `{code}_canopy_height.parquet`, for the city
     whose table holds *city_code*'s crowns."""
     return f"{CANOPY_STAGED_WITH.get(city_code, city_code).lower()}_canopy_height.parquet"
+
+
+def crown_staging_name(city_code: str) -> str:
+    """The staged crown table, `{code}_crowns.parquet`, holding *city_code*'s crowns."""
+    return f"{CANOPY_STAGED_WITH.get(city_code, city_code).lower()}_crowns.parquet"
+
+
+def chm_staging_name(survey: str, batch: int) -> str:
+    """One batch of a point-cloud survey's canopy height cells."""
+    return f"lidar/{survey.lower()}_chm_{batch:02d}.parquet"
 
 
 # ---------------------------------------------------------------------------
@@ -267,6 +432,7 @@ def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
                 continue
             columns["crown_id"].append(f"{source.label}-{attrs['OBJECTID']}")
             columns["crown_source"].append(source.label)
+            columns["survey_year"].append(source.survey_year)
             columns["latitude"].append(point.get("y"))
             columns["longitude"].append(point.get("x"))
             columns["height_m"].append(round(height_ft * FEET_TO_METRES, 2))
@@ -275,11 +441,47 @@ def fetch_layer_crowns(source: CanopyLayer) -> pa.Table:
     return pa.table(columns, schema=CROWN_SCHEMA)
 
 
-def fetch_city_crowns(city_code: str) -> pa.Table:
-    """Every configured layer's crowns for one city, concatenated."""
-    if city_code not in CANOPY_LAYERS:
-        raise ValueError(f"{city_code} has no canopy layers; add it to CANOPY_LAYERS")
-    return pa.concat_tables(fetch_layer_crowns(source) for source in CANOPY_LAYERS[city_code])
+def build_crown_table(owner: str, *, point_cloud_crowns=None) -> pa.Table:
+    """The owner's crown table: every layer's crowns read from its portal, and
+    every point-cloud survey's grown from its staged canopy height cells
+    (*point_cloud_crowns* overrides the latter, for tests)."""
+    if owner not in canopy_owners():
+        raise ValueError(f"{owner} owns no crown table; add a survey to CANOPY_LAYERS or POINT_CLOUD_SURVEYS")
+    if point_cloud_crowns is None:
+        from shared.point_clouds import staged_survey_crowns as point_cloud_crowns
+    parts = [fetch_layer_crowns(layer) for layer in owner_layers(owner)]
+    parts += [point_cloud_crowns(survey) for survey in owner_point_clouds(owner)]
+    crowns = pa.concat_tables([part.cast(CROWN_SCHEMA) for part in parts])
+    if pc.count_distinct(crowns.column("crown_id")).as_py() != crowns.num_rows:
+        raise RuntimeError(f"{owner} crown table repeats a crown_id")
+    for label in [layer.label for layer in owner_layers(owner)] + [s.label for s in owner_point_clouds(owner)]:
+        n = pc.sum(pc.equal(crowns.column("crown_source"), label)).as_py() or 0
+        if n == 0:
+            raise RuntimeError(f"{owner}: {label} contributed no crowns")
+        print(f"{owner}: {label} {n} crowns", file=sys.stderr)
+    city = pa.array([owner] * crowns.num_rows, pa.string())
+    return crowns.add_column(0, "city", city).cast(CROWN_TABLE_SCHEMA)
+
+
+def staged_crowns(owner: str) -> pa.Table:
+    """The owner's staged crown table, refused if it was staged before the
+    owner's watermark (crowns-{code} has not run since it moved)."""
+    import pyarrow.parquet as pq
+
+    from shared.ingest import staging_url
+    from shared.point_clouds import download
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = download(staging_url(crown_staging_name(owner)), Path(tmp) / "crowns.parquet")
+        table = pq.read_table(path)
+    _refuse_stale(table, "canopy_staged_through", CANOPY_STAGED_THROUGH[owner], f"{owner} crowns")
+    return table
+
+
+def _refuse_stale(table: pa.Table, column: str, watermark: datetime, what: str) -> None:
+    staged = pc.min(table.column(column)).as_py() if table.num_rows else None
+    if staged is None or staged.replace(tzinfo=staged.tzinfo or timezone.utc) < watermark:
+        raise RuntimeError(f"{what} were staged through {staged}, before {watermark:%Y-%m-%d}: run their job first")
 
 
 # ---------------------------------------------------------------------------
@@ -343,10 +545,14 @@ ORDER BY canopy_cell
 
 
 def build_height_table(city_code: str, crowns: pa.Table | None = None, *, connection=None) -> pa.Table:
-    """The whole lookup for one city.  *crowns* overrides the portal reads."""
+    """The whole lookup for one city, from its staged crown table's lookup
+    surveys.  *crowns* (CROWN_SCHEMA) overrides the staged table."""
     import duckdb
 
-    crowns = crowns if crowns is not None else fetch_city_crowns(city_code)
+    if crowns is None:
+        staged = staged_crowns(city_code)
+        keep = pc.is_in(staged.column("crown_source"), pa.array(lookup_sources(city_code)))
+        crowns = staged.filter(keep).select(list(CROWN_COLUMNS))
     con = connection or duckdb.connect()
     con.register("crowns_in", crowns)
     result = con.execute(height_sql("crowns_in", city_code))
@@ -377,7 +583,7 @@ def _check_cell_grain(table: pa.Table, city_code: str) -> None:
 
 
 def extract_city_height(city_code: str) -> pa.Table:
-    """Build and publish one city's table from a workstation."""
+    """Build and publish one city's lookup from a workstation."""
     import pyarrow.parquet as pq
 
     table = build_height_table(city_code)

@@ -56831,17 +56831,184 @@ timeout_seconds = 3600
 memory_mb = 3072
 
 # ---------------------------------------------------------------------------
-# LIDAR canopy-height lookups
+# LIDAR crowns and canopy-height lookups
 # ---------------------------------------------------------------------------
 #
-# `canopy-{code}` builds the table raw/tree_height.preql heights a city's trees
-# from: one row per ~2 m grid cell under a LIDAR crown, with that crown's
-# height (raw/shared/canopy.py).  The surveys are one-off snapshots whose
-# layers publish no edit date, so there is no cron: the watermark is
-# CANOPY_STAGED_THROUGH, set by hand, and the job is fired after bumping it.
-# Publishing marks the city's tree parquet stale through its canopy probe.
-# Boston pages 497k centroids at 2,000 a request (a few minutes) and the
-# raster is ~10M rows before the per-cell reduce.  See docs/TREE_HEIGHT.md.
+# Three stages per owner (raw/shared/canopy.py, "The crown import"):
+# `lidar-{survey}-{nn}` reduces a batch of a point-cloud survey's tiles to
+# canopy height cells, `crowns-{code}` stages every survey's crowns in one
+# table (the published layers from their portals, the point clouds grown from
+# their cells), and `canopy-{code}` rasterises the lookup surveys' crowns onto
+# the ~2 m grid every tree row asks.  The surveys are one-off snapshots, so
+# there is no cron: the watermarks are LIDAR_STAGED_THROUGH and
+# CANOPY_STAGED_THROUGH, set by hand, and the jobs are fired after bumping
+# them.  A new lookup reaches the trees on the world tiles' next daily tick.
+# Written by tools/sync_canopy.py; see docs/TREE_HEIGHT.md.
+# >>> sync_canopy: jobs
+# By hand, in order: a survey's lidar batches, then each owner's crowns,
+# then its lookup.  No cron: the surveys are one-off flights, and their
+# watermarks in raw/shared/canopy.py are moved by hand.
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-00"
+name = "urban-tree-lidar-nl-ahn5-2023-00"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_00.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-01"
+name = "urban-tree-lidar-nl-ahn5-2023-01"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_01.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-02"
+name = "urban-tree-lidar-nl-ahn5-2023-02"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_02.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-03"
+name = "urban-tree-lidar-nl-ahn5-2023-03"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_03.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-04"
+name = "urban-tree-lidar-nl-ahn5-2023-04"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_04.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-05"
+name = "urban-tree-lidar-nl-ahn5-2023-05"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_05.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-06"
+name = "urban-tree-lidar-nl-ahn5-2023-06"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_06.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-07"
+name = "urban-tree-lidar-nl-ahn5-2023-07"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_07.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-08"
+name = "urban-tree-lidar-nl-ahn5-2023-08"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_08.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-09"
+name = "urban-tree-lidar-nl-ahn5-2023-09"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_09.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-10"
+name = "urban-tree-lidar-nl-ahn5-2023-10"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_10.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-11"
+name = "urban-tree-lidar-nl-ahn5-2023-11"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_11.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-12"
+name = "urban-tree-lidar-nl-ahn5-2023-12"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_12.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-13"
+name = "urban-tree-lidar-nl-ahn5-2023-13"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_13.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-14"
+name = "urban-tree-lidar-nl-ahn5-2023-14"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_14.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-15"
+name = "urban-tree-lidar-nl-ahn5-2023-15"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_15.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-nl-ahn5-2023-16"
+name = "urban-tree-lidar-nl-ahn5-2023-16"
+entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_16.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "crowns-nlams"
+name = "urban-tree-crowns-nlams"
+entrypoint = "canopy_staging/nlams_crown_staging.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "canopy-nlams"
+name = "urban-tree-canopy-nlams"
+entrypoint = "canopy_staging/nlams_canopy_staging.preql"
+operation = "refresh"
+timeout_seconds = 3600
+memory_mb = 6144
+
+[[cloud.job]]
+key = "crowns-usbos"
+name = "urban-tree-crowns-usbos"
+entrypoint = "canopy_staging/usbos_crown_staging.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
 [[cloud.job]]
 key = "canopy-usbos"
 name = "urban-tree-canopy-usbos"
@@ -56850,10 +57017,142 @@ operation = "refresh"
 timeout_seconds = 3600
 memory_mb = 3072
 
-# Washington, DC: the street trees' own LIDAR crowns (165k) and DDOT's 1.23M
-# "DC Estimated Trees" from the 2022 LIDAR.  About 1.4M crowns at up to
-# 2,000 a request, two and a half times Boston's, and the estimated trees are
-# forest crowns around 6 m across, so the raster is the bigger part.
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-00"
+name = "urban-tree-lidar-dc-lidar-2024-00"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_00.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-01"
+name = "urban-tree-lidar-dc-lidar-2024-01"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_01.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-02"
+name = "urban-tree-lidar-dc-lidar-2024-02"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_02.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-03"
+name = "urban-tree-lidar-dc-lidar-2024-03"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_03.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-04"
+name = "urban-tree-lidar-dc-lidar-2024-04"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_04.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-05"
+name = "urban-tree-lidar-dc-lidar-2024-05"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_05.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-06"
+name = "urban-tree-lidar-dc-lidar-2024-06"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_06.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-07"
+name = "urban-tree-lidar-dc-lidar-2024-07"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_07.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-08"
+name = "urban-tree-lidar-dc-lidar-2024-08"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_08.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-09"
+name = "urban-tree-lidar-dc-lidar-2024-09"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_09.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-10"
+name = "urban-tree-lidar-dc-lidar-2024-10"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_10.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-11"
+name = "urban-tree-lidar-dc-lidar-2024-11"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_11.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-12"
+name = "urban-tree-lidar-dc-lidar-2024-12"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_12.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-13"
+name = "urban-tree-lidar-dc-lidar-2024-13"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_13.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-14"
+name = "urban-tree-lidar-dc-lidar-2024-14"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_14.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "lidar-dc-lidar-2024-15"
+name = "urban-tree-lidar-dc-lidar-2024-15"
+entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_15.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
+key = "crowns-uswas"
+name = "urban-tree-crowns-uswas"
+entrypoint = "canopy_staging/uswas_crown_staging.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
 [[cloud.job]]
 key = "canopy-uswas"
 name = "urban-tree-canopy-uswas"
@@ -56861,6 +57160,8 @@ entrypoint = "canopy_staging/uswas_canopy_staging.preql"
 operation = "refresh"
 timeout_seconds = 3600
 memory_mb = 6144
+
+# <<< sync_canopy: jobs
 
 # ===========================================================================
 # Per-city derived tables: predictions and the browser projection

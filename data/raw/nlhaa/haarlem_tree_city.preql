@@ -50,6 +50,7 @@ partial datasource haarlem_tree_info (
     ?merged_tree_ids,
     reported_missing,
     data_source,
+    ?height_crown_radius_m,
     nlhaa_published_data_updated_through: nlhaa_tiles_published_through,
 )
 grain (tree_id)
