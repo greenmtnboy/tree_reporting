@@ -18,7 +18,6 @@ file [
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1053_679_v{data_version}.parquet`
 ];
 
-# The tiles, by the names their jobs write, so they run before this.
 key nlhes_z11_1052_678_row string;
 root datasource z11_1052_678 (
     tree_id: nlhes_z11_1052_678_row,

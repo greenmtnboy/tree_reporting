@@ -7,6 +7,7 @@ import { formatDataSource } from '../data/dataSources'
 import { CITY_CONFIG } from '../composables/useMapData'
 import { SPECIES_SENTINELS } from '../data/species'
 import TREE_DEDUP_MODEL from '../../../data/raw/tree_dedup.preql?raw'
+import OSM_INGEST from '../../../data/raw/shared/osm.py?raw'
 
 // The city *build* models, for the not-yet-published carve-out below. They are
 // not in the resolver bundle (trilogyModels.ts), which carries only the
@@ -17,6 +18,19 @@ const CITY_TREE_MODELS = Object.entries(
   code: path.split('/').slice(-2)[0],
   contents: (mod as { default: string }).default,
 }))
+
+// A town with no inventory and no OSM tree in its line publishes an empty
+// parquet until someone submits a tree there: its manifest names no municipal
+// source, and shared/osm.py lists it as checked unmapped.
+const OSM_UNMAPPED = new Set(
+  OSM_INGEST.match(/^OSM_UNMAPPED_CITIES[^\n]*\n([\s\S]*?)^\)/m)?.[1].match(/"[A-Z]{5}"/g)?.map((c) => c.slice(1, -1)),
+)
+const NO_INVENTORY = new Set(
+  Object.entries(import.meta.glob('../../../data/raw/*/city.toml', { eager: true, query: '?raw' }))
+    .filter(([, mod]) => /^municipal_sources = \[\]$/m.test((mod as { default: string }).default))
+    .map(([path]) => path.split('/').slice(-2)[0].toUpperCase()),
+)
+const KNOWN_EMPTY = new Set([...OSM_UNMAPPED].filter((c) => NO_INVENTORY.has(c)))
 
 async function withDuckDB<T>(fn: (conn: Awaited<ReturnType<DuckDBInstance['connect']>>) => Promise<T>): Promise<T> {
   const instance = await DuckDBInstance.create(':memory:')
@@ -157,7 +171,8 @@ describe('parquet schema', () => {
       const rowsResult = await conn.runAndReadAll(
         `SELECT COALESCE(SUM(num_rows), 0) AS n FROM parquet_file_metadata('${url}')`,
       )
-      expect(Number(rowsResult.getRowObjects()[0].n), `${city}'s tree parquet has no rows`).toBeGreaterThan(0)
+      const rows = Number(rowsResult.getRowObjects()[0].n)
+      if (!KNOWN_EMPTY.has(city)) expect(rows, `${city}'s tree parquet has no rows`).toBeGreaterThan(0)
       expect(
         cols,
         `${city}'s parquet still carries is_duplicate, so it predates the prune ` +
