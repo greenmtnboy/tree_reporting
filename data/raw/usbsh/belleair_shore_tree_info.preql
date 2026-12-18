@@ -1,0 +1,92 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Belleair Shore's trees are its share of Pinellas County's inventory (PINELLAS_COUNTY_OPENDATA),
+# which the county keeps over its whole ground: the same ingest, run under
+# USBSH and clipped to Belleair Shore's line (boundaries/usbsh.json), with the ids and
+# the source label unchanged.  Community submissions and OSM beside it.
+
+auto usbsh_published_data_updated_through <- greatest(usbsh_data_updated_through, usbsh_community_data_updated_through, usbsh_osm_data_updated_through);
+
+key usbsh_source enum<string>['PINELLAS_COUNTY_OPENDATA', 'COMMUNITY_USBSH', 'OSM_USBSH']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usbsh_source_label <- concat(usbsh_source, '');
+merge usbsh_source_label into source_label;
+
+# The inventory's freshness: the county layer's edit date (one layer for the
+# whole county, so every town that reads it moves together).
+root datasource belleair_shore_update_time (
+    data_updated_through: usbsh_data_updated_through
+)
+file `./belleair_shore_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USBSH's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usbsh_community_update_time (
+    usbsh_community_data_updated_through: usbsh_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usbsh_osm_update_time (
+    data_updated_through: usbsh_osm_data_updated_through
+)
+file `../osm_probe.py`('USBSH');
+
+# Belleair Shore's share of Pinellas County's inventory: ../uspie/pinellas_tree_info.py run
+# under USBSH, which reads the layer's rows inside this city's envelope and
+# keeps the ones inside its line.
+root partial datasource belleair_shore_raw_tree_info extends tree_partition (
+    data_source: usbsh_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'USBSH' and usbsh_source = 'PINELLAS_COUNTY_OPENDATA'
+file `./belleair_shore_tree_info.py`;
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USBSH and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in Belleair Shore arrives here as
+# USBSH (`territory_city` in shared/ingest.py).
+root partial datasource usbsh_community_tree_info extends tree_partition (
+    data_source: usbsh_source,
+)
+complete where city = 'USBSH' and usbsh_source = 'COMMUNITY_USBSH'
+file `../community_tree_info.py`
+where city = 'USBSH';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usbsh_osm_tree_info extends tree_partition (
+    data_source: usbsh_source,
+)
+complete where city = 'USBSH' and usbsh_source = 'OSM_USBSH'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbsh_osm_staging.parquet`
+where (raw_latitude >= 27.9097 and raw_latitude < 27.9246 and raw_longitude >= -82.8502 and raw_longitude < -82.8431);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource belleair_shore_tree_source extends published_tree_info (
+    data_source: usbsh_source,
+    published_data_updated_through: usbsh_published_data_updated_through,
+)
+complete where city = 'USBSH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbsh_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbsh_tree_source_v{data_version}.parquet`
+freshness by usbsh_published_data_updated_through
+assert @source_kept(tree_id, usbsh_source, 'PINELLAS_COUNTY_OPENDATA', 0.75)
+assert @source_kept(tree_id, usbsh_source, 'OSM_USBSH', 0.75);

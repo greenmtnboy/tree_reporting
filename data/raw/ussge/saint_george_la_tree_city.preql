@@ -1,0 +1,62 @@
+# St. George, LA's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit saint_george_la_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.ussge_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource ussge_tile_files (
+    data_updated_through: ussge_tiles_published_through
+)
+file `../tile_probe.py`('USSGE:z11_505_842,z11_506_842');
+
+root datasource ussge_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_842_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_842_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key ussge_z11_505_842_row string;
+root datasource z11_505_842 (
+    tree_id: ussge_z11_505_842_row,
+)
+grain (ussge_z11_505_842_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_842_v{data_version}.parquet`;
+
+key ussge_z11_506_842_row string;
+root datasource z11_506_842 (
+    tree_id: ussge_z11_506_842_row,
+)
+grain (ussge_z11_506_842_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_842_v{data_version}.parquet`;
+
+partial datasource saint_george_la_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    ussge_published_data_updated_through: ussge_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USSGE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussge_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ussge_tree_info_v{data_version}.parquet`
+where city = 'USSGE'
+freshness by ussge_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

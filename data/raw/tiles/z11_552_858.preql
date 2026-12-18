@@ -7,10 +7,73 @@ property <*>.z11_552_858_inputs_through datetime; # the newest of the tile's inp
 root datasource z11_552_858_inputs (
     data_updated_through: z11_552_858_inputs_through
 )
-file `../tile_probe.py`('z11_552_858|USPIE|');
+file `../tile_probe.py`('z11_552_858|USBEB,USBFS,USBIR,USBSH,USCLW,USDUN,USIES,USIND,USLAR,USPIE,USRDS,USSEM|');
 
 # The source files it reads, by the names their jobs write, so a city's
 # source-{code} runs before the tiles that read it.
+key z11_552_858_usbeb_row string;
+root datasource belleair_beach_tree_source (
+    tree_id: z11_552_858_usbeb_row,
+)
+grain (z11_552_858_usbeb_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbeb_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usbfs_row string;
+root datasource belleair_bluffs_tree_source (
+    tree_id: z11_552_858_usbfs_row,
+)
+grain (z11_552_858_usbfs_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbfs_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usbir_row string;
+root datasource belleair_tree_source (
+    tree_id: z11_552_858_usbir_row,
+)
+grain (z11_552_858_usbir_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbir_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usbsh_row string;
+root datasource belleair_shore_tree_source (
+    tree_id: z11_552_858_usbsh_row,
+)
+grain (z11_552_858_usbsh_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbsh_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usclw_row string;
+root datasource clearwater_tree_source (
+    tree_id: z11_552_858_usclw_row,
+)
+grain (z11_552_858_usclw_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usclw_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usdun_row string;
+root datasource dunedin_tree_source (
+    tree_id: z11_552_858_usdun_row,
+)
+grain (z11_552_858_usdun_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usdun_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usies_row string;
+root datasource indian_shores_tree_source (
+    tree_id: z11_552_858_usies_row,
+)
+grain (z11_552_858_usies_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usies_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_usind_row string;
+root datasource indian_rocks_beach_tree_source (
+    tree_id: z11_552_858_usind_row,
+)
+grain (z11_552_858_usind_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usind_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_uslar_row string;
+root datasource largo_tree_source (
+    tree_id: z11_552_858_uslar_row,
+)
+grain (z11_552_858_uslar_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslar_tree_source_v{data_version}.parquet`;
+
 key z11_552_858_uspie_row string;
 root datasource pinellas_tree_source (
     tree_id: z11_552_858_uspie_row,
@@ -18,8 +81,22 @@ root datasource pinellas_tree_source (
 grain (z11_552_858_uspie_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspie_tree_source_v{data_version}.parquet`;
 
+key z11_552_858_usrds_row string;
+root datasource redington_shores_tree_source (
+    tree_id: z11_552_858_usrds_row,
+)
+grain (z11_552_858_usrds_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usrds_tree_source_v{data_version}.parquet`;
+
+key z11_552_858_ussem_row string;
+root datasource seminole_tree_source (
+    tree_id: z11_552_858_ussem_row,
+)
+grain (z11_552_858_ussem_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ussem_tree_source_v{data_version}.parquet`;
+
 root datasource z11_552_858_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_552_858|USPIE|');
+file `../tile_trees.py`('z11_552_858|USBEB,USBFS,USBIR,USBSH,USCLW,USDUN,USIES,USIND,USLAR,USPIE,USRDS,USSEM|');
 
 datasource z11_552_858 extends world_tile_trees (
     published_data_updated_through: z11_552_858_inputs_through,

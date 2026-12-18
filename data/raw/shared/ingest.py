@@ -2631,7 +2631,9 @@ NOTABLE_DATA_SOURCES: dict[str, str] = {
     "LULUX": notable_source_for("LULUX"),
 }
 
-DATA_SOURCES: tuple[str, ...] = tuple(
+# Each label once: a county's inventory label is also every town's carved out of
+# it (each reads its share under its own code; tests/test_data_sources.py).
+DATA_SOURCES: tuple[str, ...] = tuple(dict.fromkeys(
     label
     for code in MUNICIPAL_DATA_SOURCES
     for label in (
@@ -2642,7 +2644,7 @@ DATA_SOURCES: tuple[str, ...] = tuple(
         *((PREDICTED_DATA_SOURCES[code],) if code in PREDICTED_DATA_SOURCES else ()),
         *((NOTABLE_DATA_SOURCES[code],) if code in NOTABLE_DATA_SOURCES else ()),
     )
-)
+))
 
 
 # ---------------------------------------------------------------------------

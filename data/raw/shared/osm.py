@@ -124,6 +124,22 @@ OSM_UNMAPPED_CITIES: frozenset[str] = frozenset(
         "USUMB",
         "USUPK",
         "USWGV",
+        # 2026-12-17: 0 nodes inside the polygon, for 13 of the 33 cities carved
+        # from Pinellas, Sarasota and East Baton Rouge; the same answer held 7,090
+        # nodes, 1,221 of them in Clearwater.
+        "USBAK",
+        "USBEB",
+        "USBFS",
+        "USBIR",
+        "USBSH",
+        "USKNC",
+        "USNRB",
+        "USRDN",
+        "USRDS",
+        "USSAF",
+        "USSOU",
+        "USSPE",
+        "USZAC",
     }
 )
 

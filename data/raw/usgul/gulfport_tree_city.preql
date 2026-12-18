@@ -1,0 +1,54 @@
+# Gulfport's published parquet: its trees in the 1 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit gulfport_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usgul_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usgul_tile_files (
+    data_updated_through: usgul_tiles_published_through
+)
+file `../tile_probe.py`('USGUL:z11_553_859');
+
+root datasource usgul_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_859_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usgul_z11_553_859_row string;
+root datasource z11_553_859 (
+    tree_id: usgul_z11_553_859_row,
+)
+grain (usgul_z11_553_859_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_553_859_v{data_version}.parquet`;
+
+partial datasource gulfport_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usgul_published_data_updated_through: usgul_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USGUL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgul_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usgul_tree_info_v{data_version}.parquet`
+where city = 'USGUL'
+freshness by usgul_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

@@ -60,6 +60,12 @@ slips above it (189-463 ft, 1,718 and 2,569 ft), none of them a large tree.
 
 **Planting date** is `DatePlanted`: 1899-12-30 (Excel's day zero) is stamped
 on 70,656 rows and is nulled; the rest run 2013-2023.
+
+**One inventory, several cities.**  The layer covers all of East Baton Rouge Parish,
+towns included, and each town carved out of it reads its share: its own
+`{slug}_tree_info.py` calls `tree_info` here with its code, which reads only the
+features inside that city's envelope and keeps those inside its line.  Ids and
+the source label are the same in every city that reads it.
 """
 
 import re
@@ -72,7 +78,7 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features
+from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features, territory_envelope
 from shared.ingest import (
     PALM_SPECIES,
     UNKNOWN_CONIFER_SPECIES,
@@ -239,12 +245,20 @@ def height(raw) -> float | None:
     return round(raw * FEET_TO_METRES, 2)
 
 
+# The city being built.  The inventory covers ground other cities hold too (the
+# towns carved out of it), and each of them runs `tree_info` with its own code:
+# the rows near it are read, and clipped to its line.  Ids and the source label
+# do not change with the city, so a tree keeps both when its town is carved out.
+CITY = {"code": "USBTR", "name": "Baton Rouge"}
+
+
 def iter_chunks():
     yield from iter_features(
         LAYER,
         out_fields=OUT_FIELDS,
         return_geometry=True,
         out_sr=4326,
+        extra_params=territory_envelope(CITY["code"]),
         order_by="OBJECTID_1",
     )
 
@@ -282,7 +296,7 @@ def transform(features: list[dict]) -> pa.Table:
     n = len(tree_id)
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
-        "city": pa.array(["USBTR"] * n, type=pa.string()),
+        "city": pa.array([CITY["code"]] * n, type=pa.string()),
         "species": pa.array(species, type=pa.string()),
         "cultivar": pa.array(cultivar, type=pa.string()),
         "plant_date": pa.array(planted, type=pa.date32()),
@@ -293,7 +307,8 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-def tree_info() -> pa.Table:
+def tree_info(city_code: str = "USBTR", city: str = "Baton Rouge") -> pa.Table:
+    CITY.update(code=city_code, name=city)
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Baton Rouge OpenData")
     dropped = ", ".join(f"{n:,} {why}" for why, n in COUNTS.dropped.most_common())
     print(
@@ -315,9 +330,9 @@ def tree_info() -> pa.Table:
             f"Baton Rouge ingest: {unparsed} of {COUNTS.named} species values "
             "unreadable; the LatinName field's format has changed"
         )
-    table = validate_coordinates(table, city="Baton Rouge", city_code="USBTR")
+    table = validate_coordinates(table, city=city, city_code=city_code)
     table = enforce_tree_schema(
-        table, city="Baton Rouge", data_source="BATON_ROUGE_OPENDATA"
+        table, city=city, data_source="BATON_ROUGE_OPENDATA"
     )
     return table
 

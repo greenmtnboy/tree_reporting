@@ -1,0 +1,62 @@
+# Baker, LA's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit baker_la_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.usbak_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource usbak_tile_files (
+    data_updated_through: usbak_tiles_published_through
+)
+file `../tile_probe.py`('USBAK:z11_505_840,z11_505_841');
+
+root datasource usbak_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_841_v{data_version}.parquet`
+];
+
+# The tiles, by the names their jobs write, so they run before this.
+key usbak_z11_505_840_row string;
+root datasource z11_505_840 (
+    tree_id: usbak_z11_505_840_row,
+)
+grain (usbak_z11_505_840_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`;
+
+key usbak_z11_505_841_row string;
+root datasource z11_505_841 (
+    tree_id: usbak_z11_505_841_row,
+)
+grain (usbak_z11_505_841_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_841_v{data_version}.parquet`;
+
+partial datasource baker_la_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    usbak_published_data_updated_through: usbak_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USBAK'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usbak_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usbak_tree_info_v{data_version}.parquet`
+where city = 'USBAK'
+freshness by usbak_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

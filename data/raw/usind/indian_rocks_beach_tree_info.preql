@@ -1,0 +1,92 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Indian Rocks Beach's trees are its share of Pinellas County's inventory (PINELLAS_COUNTY_OPENDATA),
+# which the county keeps over its whole ground: the same ingest, run under
+# USIND and clipped to Indian Rocks Beach's line (boundaries/usind.json), with the ids and
+# the source label unchanged.  Community submissions and OSM beside it.
+
+auto usind_published_data_updated_through <- greatest(usind_data_updated_through, usind_community_data_updated_through, usind_osm_data_updated_through);
+
+key usind_source enum<string>['PINELLAS_COUNTY_OPENDATA', 'COMMUNITY_USIND', 'OSM_USIND']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usind_source_label <- concat(usind_source, '');
+merge usind_source_label into source_label;
+
+# The inventory's freshness: the county layer's edit date (one layer for the
+# whole county, so every town that reads it moves together).
+root datasource indian_rocks_beach_update_time (
+    data_updated_through: usind_data_updated_through
+)
+file `./indian_rocks_beach_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USIND's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usind_community_update_time (
+    usind_community_data_updated_through: usind_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usind_osm_update_time (
+    data_updated_through: usind_osm_data_updated_through
+)
+file `../osm_probe.py`('USIND');
+
+# Indian Rocks Beach's share of Pinellas County's inventory: ../uspie/pinellas_tree_info.py run
+# under USIND, which reads the layer's rows inside this city's envelope and
+# keeps the ones inside its line.
+root partial datasource indian_rocks_beach_raw_tree_info extends tree_partition (
+    data_source: usind_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'USIND' and usind_source = 'PINELLAS_COUNTY_OPENDATA'
+file `./indian_rocks_beach_tree_info.py`;
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USIND and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in Indian Rocks Beach arrives here as
+# USIND (`territory_city` in shared/ingest.py).
+root partial datasource usind_community_tree_info extends tree_partition (
+    data_source: usind_source,
+)
+complete where city = 'USIND' and usind_source = 'COMMUNITY_USIND'
+file `../community_tree_info.py`
+where city = 'USIND';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usind_osm_tree_info extends tree_partition (
+    data_source: usind_source,
+)
+complete where city = 'USIND' and usind_source = 'OSM_USIND'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usind_osm_staging.parquet`
+where (raw_latitude >= 27.8716 and raw_latitude < 27.9101 and raw_longitude >= -82.854 and raw_longitude < -82.8335);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource indian_rocks_beach_tree_source extends published_tree_info (
+    data_source: usind_source,
+    published_data_updated_through: usind_published_data_updated_through,
+)
+complete where city = 'USIND'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usind_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usind_tree_source_v{data_version}.parquet`
+freshness by usind_published_data_updated_through
+assert @source_kept(tree_id, usind_source, 'PINELLAS_COUNTY_OPENDATA', 0.75)
+assert @source_kept(tree_id, usind_source, 'OSM_USIND', 0.75);

@@ -1,0 +1,73 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Treasure Island has no rows in Pinellas County's inventory: a community-only city
+# (EXTENDING.md), its territory its real boundary (boundaries/ustre.json),
+# carved out of Pinellas County: community submissions and OSM.
+
+auto ustre_published_data_updated_through <- greatest(ustre_community_data_updated_through, ustre_osm_data_updated_through);
+
+key ustre_source enum<string>['COMMUNITY_USTRE', 'OSM_USTRE']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto ustre_source_label <- concat(ustre_source, '');
+merge ustre_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USTRE's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource ustre_community_update_time (
+    ustre_community_data_updated_through: ustre_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource ustre_osm_update_time (
+    data_updated_through: ustre_osm_data_updated_through
+)
+file `../osm_probe.py`('USTRE');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USTRE and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in Treasure Island arrives here as
+# USTRE (`territory_city` in shared/ingest.py).
+root partial datasource ustre_community_tree_info extends tree_partition (
+    data_source: ustre_source,
+)
+complete where city = 'USTRE' and ustre_source = 'COMMUNITY_USTRE'
+file `../community_tree_info.py`
+where city = 'USTRE';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource ustre_osm_tree_info extends tree_partition (
+    data_source: ustre_source,
+)
+complete where city = 'USTRE' and ustre_source = 'OSM_USTRE'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/ustre_osm_staging.parquet`
+where (raw_latitude >= 27.734 and raw_latitude < 27.7961 and raw_longitude >= -82.791 and raw_longitude < -82.7533);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource treasure_island_tree_source extends published_tree_info (
+    data_source: ustre_source,
+    published_data_updated_through: ustre_published_data_updated_through,
+)
+complete where city = 'USTRE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ustre_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ustre_tree_source_v{data_version}.parquet`
+freshness by ustre_published_data_updated_through
+assert @source_kept(tree_id, ustre_source, 'OSM_USTRE', 0.75);

@@ -1,0 +1,92 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# St. Petersburg's trees are its share of Pinellas County's inventory (PINELLAS_COUNTY_OPENDATA),
+# which the county keeps over its whole ground: the same ingest, run under
+# USSPB and clipped to St. Petersburg's line (boundaries/usspb.json), with the ids and
+# the source label unchanged.  Community submissions and OSM beside it.
+
+auto usspb_published_data_updated_through <- greatest(usspb_data_updated_through, usspb_community_data_updated_through, usspb_osm_data_updated_through);
+
+key usspb_source enum<string>['PINELLAS_COUNTY_OPENDATA', 'COMMUNITY_USSPB', 'OSM_USSPB']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usspb_source_label <- concat(usspb_source, '');
+merge usspb_source_label into source_label;
+
+# The inventory's freshness: the county layer's edit date (one layer for the
+# whole county, so every town that reads it moves together).
+root datasource saint_petersburg_update_time (
+    data_updated_through: usspb_data_updated_through
+)
+file `./saint_petersburg_update_time.py`;
+
+# Only this city's column, so an approval elsewhere does not mark USSPB's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usspb_community_update_time (
+    usspb_community_data_updated_through: usspb_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usspb_osm_update_time (
+    data_updated_through: usspb_osm_data_updated_through
+)
+file `../osm_probe.py`('USSPB');
+
+# St. Petersburg's share of Pinellas County's inventory: ../uspie/pinellas_tree_info.py run
+# under USSPB, which reads the layer's rows inside this city's envelope and
+# keeps the ones inside its line.
+root partial datasource saint_petersburg_raw_tree_info extends tree_partition (
+    data_source: usspb_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'USSPB' and usspb_source = 'PINELLAS_COUNTY_OPENDATA'
+file `./saint_petersburg_tree_info.py`;
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `complete where` clause narrows it to USSPB and makes
+# it a disjoint partition, and the `where` clause is what actually filters.
+# A submission recorded under Pinellas County that stands in St. Petersburg arrives here as
+# USSPB (`territory_city` in shared/ingest.py).
+root partial datasource usspb_community_tree_info extends tree_partition (
+    data_source: usspb_source,
+)
+complete where city = 'USSPB' and usspb_source = 'COMMUNITY_USSPB'
+file `../community_tree_info.py`
+where city = 'USSPB';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass
+# -- extraction is decoupled from refresh. The `where` is the city's territory
+# (tools/sync_osm_territory.py keeps it so).
+root partial datasource usspb_osm_tree_info extends tree_partition (
+    data_source: usspb_source,
+)
+complete where city = 'USSPB' and usspb_source = 'OSM_USSPB'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usspb_osm_staging.parquet`
+where (raw_latitude >= 27.6447 and raw_latitude < 27.9208 and raw_longitude >= -82.7716 and raw_longitude < -82.5613);
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql groups the partitions into one cluster per
+# tree and picks each canonical attribute across the cluster.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+# The published target extends ../tree_dedup.preql's `published_tree_info`:
+# the canonical columns, the prune, and the guard that refuses a build which
+# lost a quarter of the city.  The `@source_kept` lines are the same guard for
+# each source.
+partial datasource saint_petersburg_tree_source extends published_tree_info (
+    data_source: usspb_source,
+    published_data_updated_through: usspb_published_data_updated_through,
+)
+complete where city = 'USSPB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usspb_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usspb_tree_source_v{data_version}.parquet`
+freshness by usspb_published_data_updated_through
+assert @source_kept(tree_id, usspb_source, 'PINELLAS_COUNTY_OPENDATA', 0.75)
+assert @source_kept(tree_id, usspb_source, 'OSM_USSPB', 0.75);

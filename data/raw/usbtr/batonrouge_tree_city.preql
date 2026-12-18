@@ -1,4 +1,4 @@
-# Baton Rouge's published parquet: its trees in the 12 world tiles its
+# Baton Rouge's published parquet: its trees in the 6 world tiles its
 # ground touches (docs/WORLD_TILES.md). What every consumer reads.
 # Written by tools/sync_tiles.py: edit batonrouge_tree_info.preql or city.toml, not this.
 
@@ -8,32 +8,19 @@ property <*>.usbtr_tiles_published_through datetime; # when the newest of the ci
 root datasource usbtr_tile_files (
     data_updated_through: usbtr_tiles_published_through
 )
-file `../tile_probe.py`('USBTR:z11_504_840,z11_504_841,z11_504_842,z11_505_840,z11_505_841,z11_505_842,z11_506_840,z11_506_841,z11_506_842,z11_507_840,z11_507_841,z11_507_842');
+file `../tile_probe.py`('USBTR:z11_504_841,z11_504_842,z11_505_841,z11_505_842,z11_506_841,z11_506_842');
 
 root datasource usbtr_tiles extends world_tile_trees ()
 file [
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_840_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_841_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_842_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_841_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_842_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_840_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_841_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_842_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_507_840_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_507_841_v{data_version}.parquet`,
-    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_507_842_v{data_version}.parquet`
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_842_v{data_version}.parquet`
 ];
 
 # The tiles, by the names their jobs write, so they run before this.
-key usbtr_z11_504_840_row string;
-root datasource z11_504_840 (
-    tree_id: usbtr_z11_504_840_row,
-)
-grain (usbtr_z11_504_840_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_840_v{data_version}.parquet`;
-
 key usbtr_z11_504_841_row string;
 root datasource z11_504_841 (
     tree_id: usbtr_z11_504_841_row,
@@ -47,13 +34,6 @@ root datasource z11_504_842 (
 )
 grain (usbtr_z11_504_842_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_504_842_v{data_version}.parquet`;
-
-key usbtr_z11_505_840_row string;
-root datasource z11_505_840 (
-    tree_id: usbtr_z11_505_840_row,
-)
-grain (usbtr_z11_505_840_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_840_v{data_version}.parquet`;
 
 key usbtr_z11_505_841_row string;
 root datasource z11_505_841 (
@@ -69,13 +49,6 @@ root datasource z11_505_842 (
 grain (usbtr_z11_505_842_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_505_842_v{data_version}.parquet`;
 
-key usbtr_z11_506_840_row string;
-root datasource z11_506_840 (
-    tree_id: usbtr_z11_506_840_row,
-)
-grain (usbtr_z11_506_840_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_840_v{data_version}.parquet`;
-
 key usbtr_z11_506_841_row string;
 root datasource z11_506_841 (
     tree_id: usbtr_z11_506_841_row,
@@ -89,27 +62,6 @@ root datasource z11_506_842 (
 )
 grain (usbtr_z11_506_842_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_506_842_v{data_version}.parquet`;
-
-key usbtr_z11_507_840_row string;
-root datasource z11_507_840 (
-    tree_id: usbtr_z11_507_840_row,
-)
-grain (usbtr_z11_507_840_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_507_840_v{data_version}.parquet`;
-
-key usbtr_z11_507_841_row string;
-root datasource z11_507_841 (
-    tree_id: usbtr_z11_507_841_row,
-)
-grain (usbtr_z11_507_841_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_507_841_v{data_version}.parquet`;
-
-key usbtr_z11_507_842_row string;
-root datasource z11_507_842 (
-    tree_id: usbtr_z11_507_842_row,
-)
-grain (usbtr_z11_507_842_row)
-file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_507_842_v{data_version}.parquet`;
 
 partial datasource batonrouge_tree_info (
     tree_id,

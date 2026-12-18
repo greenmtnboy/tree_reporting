@@ -166,7 +166,23 @@ def test_every_city_declares_a_community_partition(code: str):
 
 
 def test_data_source_labels_are_globally_unique():
+    """A label names one dataset.  The one kind several cities share is a
+    county's inventory, which its towns read their shares of: those cities are
+    one carved family, and the label is their municipal source in each."""
+    from shared.ingest import territory_family
+
     assert len(DATA_SOURCES) == len(set(DATA_SOURCES))
+    holders: dict[str, list[str]] = {}
+    for code, labels in MUNICIPAL_DATA_SOURCES.items():
+        for label in labels:
+            holders.setdefault(label, []).append(code)
+    for code in MUNICIPAL_DATA_SOURCES:
+        for label in (COMMUNITY_DATA_SOURCES[code], OSM_DATA_SOURCES.get(code), SATELLITE_DATA_SOURCES.get(code)):
+            assert label is None or label not in holders, f"{code}: {label} is also a municipal source"
+    for label, codes in holders.items():
+        if len(codes) > 1:
+            family = set(territory_family(codes[0]))
+            assert set(codes) <= family, f"{label} is shared by {codes}, which are not one carved family"
 
 
 @pytest.mark.parametrize("code", sorted(MUNICIPAL_DATA_SOURCES))

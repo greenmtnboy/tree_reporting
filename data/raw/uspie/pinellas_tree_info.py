@@ -60,6 +60,12 @@ median 35 ft, spikes at multiples of 5), converted to metres and published as
 `height_m`; -1 (32,469 rows) and 0 are unmeasured and nulled, and
 the two past 60 m (220 and 351 ft) fall to the shared height guard.  No
 planting date and no crown spread are recorded.
+
+**One inventory, several cities.**  The layer covers all of Pinellas County,
+towns included, and each town carved out of it reads its share: its own
+`{slug}_tree_info.py` calls `tree_info` here with its code, which reads only the
+features inside that city's envelope and keeps those inside its line.  Ids and
+the source label are the same in every city that reads it.
 """
 
 import sys
@@ -76,6 +82,7 @@ from shared.platforms.arcgis import (  # noqa: E402
     coded_value_domain,
     esri_point,
     iter_features,
+    territory_envelope,
 )
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
@@ -340,12 +347,20 @@ def parse_species(raw) -> str | None:
     return None
 
 
+# The city being built.  The inventory covers ground other cities hold too (the
+# towns carved out of it), and each of them runs `tree_info` with its own code:
+# the rows near it are read, and clipped to its line.  Ids and the source label
+# do not change with the city, so a tree keeps both when its town is carved out.
+CITY = {"code": "USPIE", "name": "Pinellas County"}
+
+
 def iter_chunks():
     yield from iter_features(
         LAYER,
         out_fields=OUT_FIELDS,
         return_geometry=True,
         out_sr=4326,
+        extra_params=territory_envelope(CITY["code"]),
         order_by="OBJECTID",
     )
 
@@ -379,7 +394,7 @@ def transform(features: list[dict]) -> pa.Table:
     n = len(tree_id)
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
-        "city": pa.array(["USPIE"] * n, type=pa.string()),
+        "city": pa.array([CITY["code"]] * n, type=pa.string()),
         "species": pa.array(species, type=pa.string()),
         "plant_date": pa.array(planted, type=pa.date32()),
         "latitude": pa.array(latitude, type=pa.float64()),
@@ -389,7 +404,8 @@ def transform(features: list[dict]) -> pa.Table:
     })
 
 
-def tree_info() -> pa.Table:
+def tree_info(city_code: str = "USPIE", city: str = "Pinellas County") -> pa.Table:
+    CITY.update(code=city_code, name=city)
     DOMAIN.update({code.upper(): name for code, name in coded_value_domain(LAYER, "SPECIES").items()})
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Pinellas County OpenData")
     print(
@@ -415,9 +431,9 @@ def tree_info() -> pa.Table:
             f"Pinellas County ingest: {unparsed} of {COUNTS.named} species codes "
             "unreadable; the SPECIES domain has changed"
         )
-    table = validate_coordinates(table, city="Pinellas County", city_code="USPIE")
+    table = validate_coordinates(table, city=city, city_code=city_code)
     table = enforce_tree_schema(
-        table, city="Pinellas County", data_source="PINELLAS_COUNTY_OPENDATA"
+        table, city=city, data_source="PINELLAS_COUNTY_OPENDATA"
     )
     return table
 
