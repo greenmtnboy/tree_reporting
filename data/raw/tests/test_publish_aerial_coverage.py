@@ -230,15 +230,21 @@ def test_the_job():
     assert "./world/publish_aerial_coverage.py" in (DATA / job["entrypoint"]).read_text(encoding="utf-8")
 
 
-def test_the_inputs_key_moves_with_any_input_generation_or_the_code():
+def test_the_inputs_key_moves_with_any_input_generation_or_the_output_version():
     urls = ["https://x/a.parquet?generation=1", "https://x/b.parquet?generation=2"]
-    key = pac.inputs_key(urls, "code")
-    assert pac.inputs_key(list(reversed(urls)), "code") == key  # order does not matter
-    assert pac.inputs_key(["https://x/a.parquet?generation=3", urls[1]], "code") != key  # a re-upload
-    assert pac.inputs_key(urls[:1], "code") != key  # a tile withdrawn
-    assert pac.inputs_key([*urls, "https://x/c.parquet?generation=1"], "code") != key  # a new run
-    assert pac.inputs_key(urls, "other code") != key
-    assert len(pac.code_digest()) == 64
+    key = pac.inputs_key(urls)
+    assert pac.inputs_key(list(reversed(urls))) == key  # order does not matter
+    assert pac.inputs_key(["https://x/a.parquet?generation=3", urls[1]]) != key  # a re-upload
+    assert pac.inputs_key(urls[:1]) != key  # a tile withdrawn
+    assert pac.inputs_key([*urls, "https://x/c.parquet?generation=1"]) != key  # a new run
+    assert pac.inputs_key(urls, pac.OUTPUT_VERSION + 1) != key  # the published rows changed meaning
+
+
+def test_the_inputs_key_is_not_the_code():
+    """A refactor that publishes the same rows does not republish them, and a
+    checkout's line endings do not change the key."""
+    assert not hasattr(pac, "code_digest")
+    assert "__file__" not in __import__("inspect").getsource(pac.inputs_key)
 
 
 def test_the_published_files_carry_their_inputs_key(tmp_path, con):
@@ -270,7 +276,7 @@ def test_an_unchanged_run_reads_no_rows(monkeypatch):
     monkeypatch.setattr(pac, "list_public", lambda bucket, prefix: listings.get(bucket, {}))
     monkeypatch.setattr(pac, "connect", lambda workdir: pac.register(duckdb.connect()))
     tiles, _ = pac.staged_inputs(listings[pac.STAGING_BUCKET])
-    key = pac.inputs_key([*tiles, pac.reviewed_input(listings[pac.REVIEWED_BUCKET])], pac.code_digest())
+    key = pac.inputs_key([*tiles, pac.reviewed_input(listings[pac.REVIEWED_BUCKET])])
     monkeypatch.setattr(pac, "live_state", lambda con: {"parquet_key": key, "geojson_key": key, "trees": 1,
                                                        "parquet_generation": 1, "geojson_generation": 1})
 
