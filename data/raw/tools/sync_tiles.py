@@ -314,7 +314,7 @@ assert @predictions_kept(tree_id, 0.25);
 
 def jobs_block() -> str:
     """One entry for every tile job: `trilogy cloud sync` runs TILE_JOBS and
-    makes a job of each row it selects (pytrilogy >= 0.3.594). The column
+    makes a job of each row it selects (pytrilogy >= 0.3.595). The column
     it types as `job_memory_mb` overrides the entry's; its other columns are the
     job's parameters."""
     return f"""{JOBS_MARKERS[0]}[[cloud.job]]

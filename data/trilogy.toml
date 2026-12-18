@@ -27538,7 +27538,7 @@ memory_mb = 2048
 # raw/tile_jobs.preql (raw/tiles.csv as a model) and makes a job of every row
 # it selects. `x`, `y` and `inputs` are the job's parameters (raw/tile.preql
 # reads them); the column that script types as std.cloud's `job_memory_mb`, where
-# set, overrides the entry's. Needs pytrilogy >= 0.3.594 to sync.
+# set, overrides the entry's. Needs pytrilogy >= 0.3.595 to sync.
 # >>> sync_tiles: jobs
 [[cloud.job]]
 key = "tile-{x}-{y}"
