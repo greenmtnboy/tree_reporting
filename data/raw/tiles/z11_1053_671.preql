@@ -7,7 +7,7 @@ property <*>.z11_1053_671_inputs_through datetime; # the newest of the tile's in
 root datasource z11_1053_671_inputs (
     data_updated_through: z11_1053_671_inputs_through
 )
-file `../tile_probe.py`('z11_1053_671|NLAER,NLEVO,NLHRN,NLLEY,NLWTL|');
+file `../tile_probe.py`('z11_1053_671|NLAER,NLEVO,NLHRN,NLLEY,NLWTL|NLAMS');
 
 key z11_1053_671_nlaer_row string;
 root datasource almere_tree_source (
@@ -45,7 +45,7 @@ grain (z11_1053_671_nlwtl_row)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/nlwtl_tree_source_v{data_version}.parquet`;
 
 root datasource z11_1053_671_trees extends world_tile_trees ()
-file `../tile_trees.py`('z11_1053_671|NLAER,NLEVO,NLHRN,NLLEY,NLWTL|');
+file `../tile_trees.py`('z11_1053_671|NLAER,NLEVO,NLHRN,NLLEY,NLWTL|NLAMS');
 
 datasource z11_1053_671 extends world_tile_trees (
     published_data_updated_through: z11_1053_671_inputs_through,

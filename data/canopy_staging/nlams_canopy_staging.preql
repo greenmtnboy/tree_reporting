@@ -1,0 +1,38 @@
+# NLAMS's LIDAR canopy-height lookup: its segment table's lookup surveys
+# (NL_AHN5_2023) rasterised onto the position grid; it also serves NLAAM, NLAER, NLAMV, NLDIM, NLGOO, NLHAA, NLHRL, NLHVS, NLLAM, NLOSZ, NLOUD, NLRVE, NLSVT, NLVEL, NLWIM, NLWOM, NLWTL, NLZST.
+# Run by the `canopy-nlams` [[cloud.job]] in ../trilogy.toml, after lidar-segments-nlams.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import staging_common;
+
+key nlams_lidar_segments_row string;
+root datasource nlams_lidar_segments (
+    segment_id: nlams_lidar_segments_row,
+)
+grain (nlams_lidar_segments_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlams_lidar_segments.parquet`;
+
+root datasource nlams_canopy_height_rows (
+    canopy_cell: canopy_cell,
+    city: city,
+    canopy_crown_id: canopy_crown_id,
+    canopy_height_m: canopy_height_m,
+    canopy_crown_radius_m: canopy_crown_radius_m,
+    canopy_source: canopy_source,
+)
+grain (canopy_cell)
+file `./canopy_height_rows.py`
+where city = 'NLAMS';
+
+datasource nlams_canopy_height (
+    canopy_cell,
+    city,
+    canopy_crown_id,
+    canopy_height_m,
+    canopy_crown_radius_m,
+    canopy_source,
+    canopy_staged_through,
+)
+grain (canopy_cell)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlams_canopy_height.parquet`:`gcs://trilogy_public_models/duckdb/staging/nlams_canopy_height.parquet`
+freshness by canopy_staged_through;

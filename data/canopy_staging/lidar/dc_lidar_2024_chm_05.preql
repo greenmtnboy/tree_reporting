@@ -1,0 +1,30 @@
+# DC_LIDAR_2024's canopy height cells, batch 6 of 16: a strip of its
+# tiles, each downloaded, read and dropped (raw/shared/point_clouds.py).
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import ..lidar_common;
+
+root datasource dc_lidar_2024_staged (
+    data_updated_through: lidar_staged_through
+)
+file `../lidar_staged_through.py`('DC_LIDAR_2024');
+
+root datasource dc_lidar_2024_chm_05_rows (
+    cell: lidar_cell,
+    window: lidar_window,
+    chm_dm: lidar_chm_dm,
+)
+grain (lidar_cell)
+file `../lidar_chm.py`('DC_LIDAR_2024', 5);
+
+datasource dc_lidar_2024_chm_05 (
+    cell: lidar_cell,
+    window: lidar_window,
+    chm_dm: lidar_chm_dm,
+    staged_through: lidar_staged_through,
+)
+grain (lidar_cell)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_05.parquet`:`gcs://trilogy_public_models/duckdb/staging/lidar/dc_lidar_2024_chm_05.parquet`
+freshness by lidar_staged_through
+order by lidar_window asc, lidar_cell asc
+storage (row_group_size = 131072);

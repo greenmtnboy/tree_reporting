@@ -106,6 +106,7 @@ partial datasource stichtse_vecht_tree_info (
     ?merged_tree_ids,
     reported_missing,
     data_source,
+    ?height_crown_radius_m,
     nlsvt_published_data_updated_through: nlsvt_tiles_published_through,
 )
 grain (tree_id)

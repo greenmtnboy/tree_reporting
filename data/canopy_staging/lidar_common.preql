@@ -1,0 +1,15 @@
+# Shared declarations for the point-cloud canopy height batches
+# (canopy_staging/lidar/, written by raw/tools/sync_canopy.py).
+#
+# A batch is a strip of one survey's tiles, each read, reduced to the 0.5 m
+# canopy height model and dropped (raw/shared/point_clouds.py).  A cell is
+# keyed on the survey's own CRS -- column floor(x / 0.5 m), row
+# floor(y / 0.5 m) -- so two batches' cells meet exactly and the segment job
+# joins them by key.  Standalone like staging_common.preql: nothing in raw/
+# imports it.
+
+key lidar_cell bigint; # column * 10,000,000 + row, in the survey's CRS
+property lidar_cell.lidar_window bigint; # its 1 km window: (column // 2000) * 100,000 + row // 2000
+property lidar_cell.lidar_chm_dm int; # canopy height over the ground, decimetres (2 m and up)
+
+property <*>.lidar_staged_through datetime; # the survey's LIDAR_STAGED_THROUGH

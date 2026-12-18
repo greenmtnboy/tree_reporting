@@ -1,9 +1,16 @@
-# LIDAR canopy-height lookup for the Boston metro, run by the `canopy-usbos`
-# [[cloud.job]] in ../trilogy.toml.  Two surveys, Boston's 2024 tree centroids
-# and Cambridge's 2024 crown polygons, rasterised into one table; what is
-# shared with other cities lives in staging_common.preql.
+# USBOS's LIDAR canopy-height lookup: its segment table's lookup surveys
+# (BOSTON_LIDAR_2024, CAMBRIDGE_LIDAR_2024) rasterised onto the position grid; it also serves USCAM.
+# Run by the `canopy-usbos` [[cloud.job]] in ../trilogy.toml, after lidar-segments-usbos.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
 
 import staging_common;
+
+key usbos_lidar_segments_row string;
+root datasource usbos_lidar_segments (
+    segment_id: usbos_lidar_segments_row,
+)
+grain (usbos_lidar_segments_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usbos_lidar_segments.parquet`;
 
 root datasource usbos_canopy_height_rows (
     canopy_cell: canopy_cell,
