@@ -123,7 +123,7 @@ for_each = "raw/tile_jobs.preql"
 ```
 
 `trilogy cloud sync` runs the script and makes a job of each row of its last
-select. A column named for a job
+select. A column typed as a job
 setting (`memory_mb`, for the tiles holding predictions) sets it for that
 row's job; the other columns are its parameters. The jobs keep the keys they
 had when each had a model of its own, so their history carries over.
