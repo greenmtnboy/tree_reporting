@@ -153,15 +153,13 @@ file [
 """
 
 
-def city_job(code: str, toml_text: str) -> dict:
-    parsed = tomllib.loads(toml_text)
-    return next(j for j in parsed["cloud"]["job"] if j["key"] == f"city-{code.lower()}")
-
-
 def jobs_block(toml_text: str) -> str:
+    # Parsed once: the table is tens of thousands of lines, and a parse per city
+    # was minutes of every sync and of the test suite.
+    jobs = {job["key"]: job for job in tomllib.loads(toml_text)["cloud"]["job"]}
     out = [JOBS_MARKERS[0]]
     for code in sorted(MUNICIPAL_DATA_SOURCES):
-        lc, city = code.lower(), city_job(code, toml_text)
+        lc, city = code.lower(), jobs[f"city-{code.lower()}"]
         out.append(f"""[[cloud.job]]
 key = "derived-{lc}"
 name = "urban-tree-derived-{lc}"
