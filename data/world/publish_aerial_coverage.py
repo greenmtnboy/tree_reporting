@@ -36,6 +36,14 @@ What it reads, all public:
   `SATELLITE_{code}` partitions), which names each detection's run and
   imagery version and acquisition date.
 
+**A run that changes nothing publishes nothing.** Before reading a row, the
+job lists every input and hashes each one's name and generation, plus this
+script's own source, into an inputs key (`inputs_key`). The live parquet
+carries its key in its footer metadata and the GeoJSON at its top level. When
+both match the candidate's key, the run stops there: its inputs only move
+when someone runs `bulk_predict upload` or the reviewer publishes, so most
+days are a listing and two small reads. `--rebuild` builds anyway.
+
 Every input is read at the generation the listing returned, so a tile
 replaced mid-run fails the run rather than mixing two uploads. Publishing
 refuses an empty candidate, a row without a provider or year, and a
@@ -57,7 +65,6 @@ import re
 import sys
 import tempfile
 from pathlib import Path
-from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import urlopen
 
@@ -65,14 +72,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "website"))
 
 from publish_homepage import (  # noqa: E402
-    BUCKET, PUBLIC_HOST, HmacClient, PublishError, head_generation, now_iso, pinned,
+    BUCKET, PUBLIC_HOST, HmacClient, PublishError, now_iso, pinned,
 )
 
 STAGING_BUCKET = "trilogy_job_data_us_east1"
 STAGING_PREFIX = "duckdb/staging/"
 TILE_PATTERN = re.compile(r"^duckdb/staging/z11_\d+_\d+_predicted_staging\.parquet$")
 INVENTORY_PREFIX = "duckdb/staging/imagery_inventory/"
-REVIEWED_EXPORT = "https://storage.googleapis.com/sf-tree-reporting-published/satellite/published_trees.ndjson"
+REVIEWED_BUCKET = "sf-tree-reporting-published"
+REVIEWED_OBJECT = "satellite/published_trees.ndjson"
+#: The footer metadata key (parquet) and top-level member (GeoJSON) the inputs key is kept in.
+INPUTS_KEY = "inputs_key"
 
 PARQUET_OBJECT = "duckdb/imagery/aerial_coverage_v1.parquet"
 GEOJSON_OBJECT = "arborary/website/v1/aerial_coverage.geojson"
@@ -119,15 +129,29 @@ def staged_inputs(listing: dict[str, int]) -> tuple[list[str], list[str]]:
     return tiles, inventories
 
 
-def read_reviewed(url: str = REVIEWED_EXPORT) -> list[dict]:
-    """The reviewer's published satellite detections; none on a confirmed 404."""
-    try:
-        with urlopen(url, timeout=60) as resp:
-            text = resp.read().decode("utf-8")
-    except HTTPError as exc:
-        if exc.code == 404:
-            return []
-        raise
+def reviewed_input(listing: dict[str, int]) -> str | None:
+    """The pinned URL of the reviewer's export, or None when it is not published."""
+    if REVIEWED_OBJECT not in listing:
+        return None
+    return pinned(f"{PUBLIC_HOST}/{REVIEWED_BUCKET}/{REVIEWED_OBJECT}", listing[REVIEWED_OBJECT])
+
+
+def code_digest() -> str:
+    """This script's source: a change to how the rows are built rebuilds them."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def inputs_key(urls: list[str], code: str) -> str:
+    """One digest of every input's pinned URL (its name and generation) and the code."""
+    return hashlib.sha256("\n".join([code, *sorted(urls)]).encode("utf-8")).hexdigest()
+
+
+def read_reviewed(url: str | None) -> list[dict]:
+    """The reviewer's published satellite detections at the listed generation."""
+    if url is None:
+        return []
+    with urlopen(url, timeout=60) as resp:
+        text = resp.read().decode("utf-8")
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
@@ -298,7 +322,7 @@ def validate(stats: dict, live_trees: int | None, *, force: bool = False) -> Non
         )
 
 
-def geojson(con) -> dict:
+def geojson(con, key: str | None = None) -> dict:
     """The rows as boxes: what the globe draws."""
     features = []
     for row in con.execute("""
@@ -325,16 +349,47 @@ def geojson(con) -> dict:
                 "trees": trees, "boundsSource": bounds_source,
             },
         })
-    return {"type": "FeatureCollection", "features": features}
+    return {"type": "FeatureCollection", INPUTS_KEY: key, "features": features}
 
 
-def live_trees(con, url: str) -> tuple[int, int | None]:
-    """The live parquet's generation (0 = never published) and its trees."""
-    generation = head_generation(url)
-    if generation is None:
-        return 0, None
-    trees = con.execute(f"select coalesce(sum(trees), 0) from read_parquet('{pinned(url, generation)}')").fetchone()[0]
-    return generation, int(trees)
+def live_state(con) -> dict:
+    """The live files' generations (0 = never published), the parquet's trees,
+    and the inputs key each was built from (None for a file built before keys)."""
+    state = {"parquet_generation": 0, "geojson_generation": 0, "trees": None,
+             "parquet_key": None, "geojson_key": None}
+    listed = list_live()
+    parquet_generation = listed.get(PARQUET_OBJECT)
+    if parquet_generation:
+        url = pinned(f"{PUBLIC_HOST}/{BUCKET}/{PARQUET_OBJECT}", parquet_generation)
+        state["parquet_generation"] = parquet_generation
+        state["trees"] = int(con.execute(f"select coalesce(sum(trees), 0) from read_parquet('{url}')").fetchone()[0])
+        state["parquet_key"] = parquet_key(con, url)
+    geojson_generation = listed.get(GEOJSON_OBJECT)
+    if geojson_generation:
+        state["geojson_generation"] = geojson_generation
+        with urlopen(pinned(f"{PUBLIC_HOST}/{BUCKET}/{GEOJSON_OBJECT}", geojson_generation), timeout=60) as resp:
+            state["geojson_key"] = json.loads(resp.read()).get(INPUTS_KEY)
+    return state
+
+
+def parquet_key(con, path: str) -> str | None:
+    """The inputs key in a parquet's footer metadata, or None."""
+    found = con.execute(f"select decode(value) from parquet_kv_metadata('{path}') "
+                        f"where decode(key) = '{INPUTS_KEY}'").fetchone()
+    return found[0] if found else None
+
+
+def list_live() -> dict[str, int]:
+    """The two outputs' live generations, from listings (never the edge cache's HEAD)."""
+    listed = {}
+    for name in (PARQUET_OBJECT, GEOJSON_OBJECT):
+        listed.update({n: g for n, g in list_public(BUCKET, name).items() if n == name})
+    return listed
+
+
+def unchanged(state: dict, key: str) -> bool:
+    """Both live files were built from exactly these inputs by this code."""
+    return state["parquet_key"] == key and state["geojson_key"] == key
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -342,48 +397,61 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="build and validate, never upload")
     parser.add_argument("--output-dir", type=Path, help="keep the parquet and GeoJSON here")
     parser.add_argument("--force", action="store_true", help="publish a candidate the kept-ratio guard refuses")
+    parser.add_argument("--rebuild", action="store_true", help="build and publish even when no input changed")
     args = parser.parse_args(argv)
 
     client = HmacClient.from_env()
     if client is None and not args.dry_run:
         raise PublishError("GOOGLE_HMAC_KEY / GOOGLE_HMAC_SECRET are not set")
     published_at = now_iso()
+    parquet_url = f"{PUBLIC_HOST}/{BUCKET}/{PARQUET_OBJECT}"
 
     tiles, inventories = staged_inputs(list_public(STAGING_BUCKET, STAGING_PREFIX))
-    reviewed = read_reviewed()
-    log(f"{len(tiles)} staged prediction tiles, {len(inventories)} run inventories, {len(reviewed)} reviewed detections")
+    export = reviewed_input(list_public(REVIEWED_BUCKET, REVIEWED_OBJECT))
+    key = inputs_key([*tiles, *inventories, *([export] if export else [])], code_digest())
+    log(f"{len(tiles)} staged prediction tiles, {len(inventories)} run inventories, "
+        f"reviewed export {'listed' if export else 'not published'}; inputs key {key[:12]}")
 
     with tempfile.TemporaryDirectory(prefix="aerial-coverage-") as tmp:
         workdir = Path(tmp)
+        con = connect(workdir)
+        live = live_state(con)
+        if unchanged(live, key) and not args.rebuild:
+            log(f"no input changed since the live files were built (key {key[:12]}); not rebuilding")
+            con.close()
+            print(f"::trilogy-output name=aerial_coverage kind=link value={parquet_url}", flush=True)
+            return 0
+
         out = args.output_dir or workdir / "out"
         out.mkdir(parents=True, exist_ok=True)
-        con = connect(workdir)
+        reviewed = read_reviewed(export)
         load_detections(con, tiles, reviewed)
         load_inventories(con, inventories)
         build_coverage(con, published_at)
         stats = summary(con)
-        parquet_url = f"{PUBLIC_HOST}/{BUCKET}/{PARQUET_OBJECT}"
-        parquet_generation, trees_live = live_trees(con, parquet_url)
-        validate(stats, trees_live, force=args.force)
+        validate(stats, live["trees"], force=args.force)
         parquet_path = out / "aerial_coverage_v1.parquet"
-        con.execute(f"copy coverage to '{parquet_path.as_posix()}' (format parquet, compression zstd)")
-        body = json.dumps(geojson(con), separators=(",", ":")).encode("utf-8")
+        con.execute(f"copy coverage to '{parquet_path.as_posix()}' "
+                    f"(format parquet, compression zstd, kv_metadata {{{INPUTS_KEY}: '{key}'}})")
+        body = json.dumps(geojson(con, key), separators=(",", ":")).encode("utf-8")
         (out / "aerial_coverage.geojson").write_bytes(body)
         con.close()
-        log(f"candidate: {stats['rows']:,} rows, {stats['trees']:,} trees"
-            + (f" (live {trees_live:,})" if trees_live else "")
+        log(f"candidate: {stats['rows']:,} rows, {stats['trees']:,} trees from {len(reviewed)} reviewed detections "
+            "and the staged tiles"
+            + (f" (live {live['trees']:,})" if live["trees"] else "")
             + (f"; {stats['uninventoried']:,} rows ({stats['uninventoried_trees']:,} trees) have no run inventory "
                "and are boxed by their detections" if stats["uninventoried"] else ""))
 
         if args.dry_run or client is None:
             log("dry run: not uploading")
             return 0
-        geojson_generation = head_generation(f"{PUBLIC_HOST}/{BUCKET}/{GEOJSON_OBJECT}") or 0
+        # The parquet first: a run that fails between the two leaves the GeoJSON's
+        # old key, so the next run sees a mismatch and publishes both again.
         generation = client.put(BUCKET, PARQUET_OBJECT, parquet_path.read_bytes(),
-                                if_generation_match=parquet_generation,
+                                if_generation_match=live["parquet_generation"],
                                 content_type="application/vnd.apache.parquet", cache_control=CACHE_CONTROL)
         log(f"published gs://{BUCKET}/{PARQUET_OBJECT} generation {generation}")
-        generation = client.put(BUCKET, GEOJSON_OBJECT, body, if_generation_match=geojson_generation,
+        generation = client.put(BUCKET, GEOJSON_OBJECT, body, if_generation_match=live["geojson_generation"],
                                 content_type="application/geo+json", cache_control=CACHE_CONTROL)
         log(f"published gs://{BUCKET}/{GEOJSON_OBJECT} generation {generation}")
     print(f"::trilogy-output name=aerial_coverage kind=link value={parquet_url}", flush=True)

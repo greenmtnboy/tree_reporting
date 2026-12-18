@@ -7,8 +7,8 @@ on.
     gs://trilogy_public_models/duckdb/imagery/aerial_coverage_v1.parquet
     gs://trilogy_public_models/arborary/website/v1/aerial_coverage.geojson
 
-The `publish-aerial-coverage` job (`world/publish_aerial_coverage.py`) writes
-both daily at 07:30 UTC. The GeoJSON holds the same rows as the parquet, each
+The `publish-aerial-coverage` job (`world/publish_aerial_coverage.py`) checks
+daily at 07:30 UTC and writes both only when an input moved (see Freshness). The GeoJSON holds the same rows as the parquet, each
 drawn as a box.
 
 ## A row
@@ -77,6 +77,22 @@ A version neither source finds is refused, or left out with
 May 2023 splice, `artifacts-splice-uswas-may2023`) finds its scenes in that
 root's cache: pass it as `--artifacts`. A PDOK run needs its `catalog.json` (`pdok_sheets`) on the
 machine.
+
+## Freshness
+
+The inputs move only when someone runs `bulk_predict upload` (tiles,
+inventories) or the reviewer publishes (the export). Before reading a row,
+the job lists all of them and hashes their pinned names and generations,
+plus the script's own source, into an **inputs key**. The parquet keeps the
+key in its footer metadata (`inputs_key`, readable with DuckDB's
+`parquet_kv_metadata`), and the GeoJSON keeps it as a top-level
+`inputs_key`. When both live files carry the candidate's key, the run stops
+after the listings. A re-uploaded tile, a new or withdrawn run, a new reviewed
+detection or a code change gives a new key and a rebuild. `--rebuild`
+builds anyway.
+
+The parquet is uploaded before the GeoJSON. If a run fails between the two,
+the GeoJSON keeps the old key, so the next run rebuilds both.
 
 ## Guards
 

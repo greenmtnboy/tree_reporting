@@ -210,6 +210,8 @@ def test_staged_inputs_pick_tiles_and_inventories():
         "duckdb/staging/imagery_inventory/notes.txt": 4,
     }
     tiles, inventories = pac.staged_inputs(listing)
+    assert pac.reviewed_input(listing) is None
+    assert pac.reviewed_input({pac.REVIEWED_OBJECT: 7}).endswith(f"/{pac.REVIEWED_OBJECT}?generation=7")
     assert tiles == [f"{pac.PUBLIC_HOST}/{pac.STAGING_BUCKET}/duckdb/staging/z11_1050_672_predicted_staging.parquet?generation=1"]
     assert inventories == [f"{pac.PUBLIC_HOST}/{pac.STAGING_BUCKET}/duckdb/staging/imagery_inventory/uswas-v3.parquet?generation=3"]
 
@@ -226,3 +228,57 @@ def test_the_job():
     assert job["operation"] == "run" and job.get("schedule")
     assert job["entrypoint"] == "world_aerial_coverage.preql"
     assert "./world/publish_aerial_coverage.py" in (DATA / job["entrypoint"]).read_text(encoding="utf-8")
+
+
+def test_the_inputs_key_moves_with_any_input_generation_or_the_code():
+    urls = ["https://x/a.parquet?generation=1", "https://x/b.parquet?generation=2"]
+    key = pac.inputs_key(urls, "code")
+    assert pac.inputs_key(list(reversed(urls)), "code") == key  # order does not matter
+    assert pac.inputs_key(["https://x/a.parquet?generation=3", urls[1]], "code") != key  # a re-upload
+    assert pac.inputs_key(urls[:1], "code") != key  # a tile withdrawn
+    assert pac.inputs_key([*urls, "https://x/c.parquet?generation=1"], "code") != key  # a new run
+    assert pac.inputs_key(urls, "other code") != key
+    assert len(pac.code_digest()) == 64
+
+
+def test_the_published_files_carry_their_inputs_key(tmp_path, con):
+    tiles = [staged(tmp_path / "t.parquet", [("USWAS", RUN_A, "naip2023-aaaaaaaaaaaa", 38.9, -77.03)])]
+    build(con, tiles, [])
+    path = (tmp_path / "out.parquet").as_posix()
+    con.execute(f"copy coverage to '{path}' (format parquet, kv_metadata {{{pac.INPUTS_KEY}: 'k1'}})")
+    assert pac.parquet_key(con, path) == "k1"
+    assert pac.geojson(con, "k1")[pac.INPUTS_KEY] == "k1"
+    unkeyed = (tmp_path / "old.parquet").as_posix()
+    con.execute(f"copy coverage to '{unkeyed}' (format parquet)")
+    assert pac.parquet_key(con, unkeyed) is None
+
+
+def test_a_run_rebuilds_unless_both_live_files_carry_its_key():
+    live = {"parquet_key": "k1", "geojson_key": "k1"}
+    assert pac.unchanged(live, "k1")
+    assert not pac.unchanged(live, "k2")
+    # The GeoJSON upload failed after the parquet's: publish both again.
+    assert not pac.unchanged({"parquet_key": "k1", "geojson_key": "k0"}, "k1")
+    assert not pac.unchanged({"parquet_key": None, "geojson_key": None}, "k1")
+
+
+def test_an_unchanged_run_reads_no_rows(monkeypatch):
+    listings = {
+        pac.STAGING_BUCKET: {"duckdb/staging/z11_1_2_predicted_staging.parquet": 5},
+        pac.REVIEWED_BUCKET: {pac.REVIEWED_OBJECT: 9},
+    }
+    monkeypatch.setattr(pac, "list_public", lambda bucket, prefix: listings.get(bucket, {}))
+    monkeypatch.setattr(pac, "connect", lambda workdir: pac.register(duckdb.connect()))
+    tiles, _ = pac.staged_inputs(listings[pac.STAGING_BUCKET])
+    key = pac.inputs_key([*tiles, pac.reviewed_input(listings[pac.REVIEWED_BUCKET])], pac.code_digest())
+    monkeypatch.setattr(pac, "live_state", lambda con: {"parquet_key": key, "geojson_key": key, "trees": 1,
+                                                       "parquet_generation": 1, "geojson_generation": 1})
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("an unchanged run must not read inputs")
+
+    monkeypatch.setattr(pac, "load_detections", refuse)
+    monkeypatch.setattr(pac, "read_reviewed", refuse)
+    assert pac.main(["--dry-run"]) == 0
+    with pytest.raises(AssertionError, match="must not read"):
+        pac.main(["--dry-run", "--rebuild"])

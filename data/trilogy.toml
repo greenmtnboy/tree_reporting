@@ -467,8 +467,9 @@ memory_mb = 4096
 # world/publish_aerial_coverage.py, docs/AERIAL_COVERAGE.md). It reads the
 # staged prediction tiles and the run inventories, which only a person's
 # `bulk_predict upload` changes, and the reviewer's export, so it is on its
-# own cron outside the core's tick. `run`, not `refresh`, for the homepage
-# feed's reason.
+# own cron outside the core's tick, and skips the build when the inputs key
+# (every input's generation plus the script's source) matches the live
+# files'. `run`, not `refresh`, for the homepage feed's reason.
 [[cloud.job]]
 key = "publish-aerial-coverage"
 name = "urban-tree-aerial-coverage"
