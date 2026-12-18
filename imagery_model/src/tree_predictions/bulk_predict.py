@@ -183,6 +183,8 @@ from tree_predictions.point_predict import (
     predicted_cities,
 )
 
+from tree_predictions.run_inventory import INVENTORY_NAME, inventory_object_name, write_inventory
+
 ID_PREFIX = "pred-"
 MODEL_CROWN_METHOD = "model_crown_head"
 STAGED_COLUMNS = (
@@ -1008,7 +1010,8 @@ def plan(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
-        "city": city, "run": args.run, "epsg": epsg, "tileM": tile_m, "rings": args.rings,
+        "city": city, "run": args.run, "epsg": epsg, "tileM": tile_m, "resolutionM": tile_m / pixels,
+        "chipPixels": pixels, "rings": args.rings,
         "runThreshold": run_threshold, "publishedTrees": len(points),
         "markedTiles": len(marked), "fill": bool(args.fill), "boundary": boundary,
         "contextMarginPx": args.margin, "blockTiles": block,
@@ -1163,6 +1166,10 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
         "imageryCacheVersion": IMAGERY_CACHE_VERSION,
         "tileId": bundle["tileId"], "chipId": bundle["chipId"], "city": bundle["city"],
         "imageryVersion": bundle["imageryVersion"],
+        # The scenes the version digests, which the version cannot be read
+        # back into: the run's imagery inventory (run_inventory.py).
+        **({"imagery": {"provider": bundle.get("provider"), "sources": result["sources"]}}
+           if result.get("sources") else {}),
         "predictionLayer": {
             "runId": bundle["predictionLayer"]["runId"],
             **{k: bundle["predictionLayer"][k] for k in ("modelReleaseSha256", "checkpointSha256", "taxonomyVersion")
@@ -1685,6 +1692,12 @@ def upload(args: argparse.Namespace) -> int:
     if not staged.exists():
         print(f"no {staged}; run assemble first", file=sys.stderr)
         return 1
+    inventory = out / INVENTORY_NAME
+    coverage_path = out / "coverage.json"
+    # Written again whenever assemble ran since: it inventories the ground assemble covered.
+    if not inventory.exists() or (coverage_path.exists()
+                                  and coverage_path.stat().st_mtime > inventory.stat().st_mtime):
+        write_inventory(out)
     coverage = run_coverage(out)
     work = out / "world-tiles"
     counts = stage_world_tiles(pq.read_table(staged), coverage, load_masks(args.masks), work)
@@ -1709,8 +1722,21 @@ def upload(args: argparse.Namespace) -> int:
               f"{result.get('alreadyFrozen', 0)} frozen before", file=sys.stderr)
         for skipped in result.get("skipped", []):
             print(f"WARNING: not frozen: {skipped.get('predictedTreeId')}: {skipped.get('reason')}", file=sys.stderr)
+    # The inventory first: a staged row is never published without the scenes it was read from.
+    _gcloud("cp", str(inventory), f"{args.staging.rstrip('/')}/{inventory_object_name(out)}")
     files = [str(work / f"{name}_predicted_staging.parquet") for name in sorted(counts)]
     _gcloud("cp", *files, f"{args.staging.rstrip('/')}/")
+    return 0
+
+
+def inventory(args: argparse.Namespace) -> int:
+    """Write the run's imagery inventory, and with --upload publish it alone
+    (a run uploaded before inventories existed)."""
+    out = Path(args.out)
+    target = write_inventory(out, recover=args.recover, allow_missing=args.allow_missing,
+                             cache_root=Path(args.artifacts) / "point-tiles")
+    if args.upload:
+        _gcloud("cp", str(target), f"{args.staging.rstrip('/')}/{inventory_object_name(out)}")
     return 0
 
 
@@ -1795,6 +1821,14 @@ def main(argv: list[str] | None = None) -> int:
                    help="the staged parquet to rewrite: a path or a URL")
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
+    p = sub.add_parser("inventory", help="write the run's imagery inventory (upload writes it when missing)")
+    p.add_argument("--out", required=True)
+    p.add_argument("--recover", action="store_true",
+                   help="find the scenes of tiles recorded before inventories, from the window cache or the catalog")
+    p.add_argument("--allow-missing", action="store_true", help="write the versions found, leave out the rest")
+    p.add_argument("--upload", action="store_true", help="publish the inventory to --staging")
+    p.add_argument("--staging", default=DEFAULT_STAGING)
+
     p = sub.add_parser("overview", help="write overview.json for the reviewer's map")
     p.add_argument("--out", required=True)
 
@@ -1820,7 +1854,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     return {
         "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "remint": remint, "retile": retile,
-        "overview": overview,
+        "overview": overview, "inventory": inventory,
         "sync": sync, "run-bundle": run_bundle, "upload": upload,
     }[args.step](args)
 

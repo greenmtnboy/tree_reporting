@@ -85,6 +85,7 @@ The reference for each is `docs/DATA_PIPELINE.md`.
 - `docs/SEAMLESS_WORLD.md`: the geo blocks and their manifest, how the worker holds cells of them, scoped reads, the bookmark that follows the camera, what is still a city, what is not done.
 - `docs/MOBILE_LOAD_BUDGET.md`: why big cities crash phone tabs, the measured peaks, the row shape the worker keeps, the cell plan (now the world's blocks); `docs/TRILOGY_BUCKETED_OUTPUT_SPEC.md` is the upstream ask that would make the blocks a declaration.
 - `docs/MAP_CROWNS.md`: the desktop tree sprites and close-range crowns.
+- `docs/AERIAL_COVERAGE.md`: the aerial coverage inventory (where we have imagery trees, which provider, year, resolution and model, reviewed or not) and the run inventories it joins on.
 - `docs/CONTEXT_DATA.md`: the per-city heat and water sources `data/context/` publishes.
 - `docs/STREET_VIEW.md`: the tree card's Street View embed and what it cannot do.
 - `data/raw/tools/README.md`: the workstation-only scripts.

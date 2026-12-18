@@ -81,7 +81,9 @@ by territory. A missing file is a tile with no predictions.
 plan tiles the run predicted (`coverage.json`), and `upload` patches each world
 tile the run touches, replacing the published rows on that ground with the
 run's and keeping the rest, so two runs (or two cities' runs) share a tile.
-The masks (`imagery_model/prediction_masks/`) are ground too and apply to every
+Before the tiles it uploads the run's imagery inventory, the scenes behind each
+`imagery_version` (docs/AERIAL_COVERAGE.md). The masks
+(`imagery_model/prediction_masks/`) are ground too and apply to every
 tile they cover. Then the tile jobs rebuild on their next tick; a forced run
 of `tile-{x}-{y}` publishes at once.
 
