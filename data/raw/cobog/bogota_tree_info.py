@@ -84,6 +84,13 @@ LAYER = FeatureLayer(
 # `Codigo_Scat` are read and dropped on purpose: none has a canonical column.
 OUT_FIELDS = "Codigo_Arbol,Nombre_Esp,Con_Especie_ID,Codigo_Localidad,Latitud,Longitud"
 
+# Rows per request, pinned rather than read from the layer.  The layer now
+# advertises `maxRecordCount` = 1,500,000 -- more than the whole census -- and
+# asking for that many rows in one request makes the server answer HTTP 200
+# with `500: Error performing query operation` after ~35 s; 2,000 a page
+# returns in a fraction of a second.
+PAGE_SIZE = 2000
+
 # Localidad codes that are not a localidad.
 NO_BOROUGH = {"0", "99"}
 
@@ -155,7 +162,9 @@ def make_transform(localidad_names: dict[str, str]):
 def main() -> pa.Table:
     localidad_names = coded_value_domain(LAYER, "Codigo_Localidad")
     table = stream_to_table(
-        iter_attributes(LAYER, out_fields=OUT_FIELDS, order_by="OBJECTID"),
+        iter_attributes(
+            LAYER, out_fields=OUT_FIELDS, order_by="OBJECTID", page_size=PAGE_SIZE
+        ),
         make_transform(localidad_names),
         label="Bogotá OpenData",
     )
