@@ -148,7 +148,8 @@ def rows(tmp_path_factory) -> dict[tuple[int, str], tuple]:
     enrichment = tmp / "enrichment.parquet"
     conn.execute(f"COPY e TO '{enrichment.as_posix()}' (FORMAT PARQUET)")
 
-    from trilogy.core.models.datasource import Address, AddressType
+    from trilogy.authoring import Address
+    from trilogy.core.enums import AddressType
 
     env = Environment(working_path=RAW_DIR)
     env.parse(MODEL.read_text(encoding="utf-8"))
