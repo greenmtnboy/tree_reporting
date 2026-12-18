@@ -1,0 +1,29 @@
+# A world tile (docs/WORLD_TILES.md): one model, a job per tile.
+# Written by tools/sync_tiles.py: edit the cities' manifests, not this.
+#
+# Locally, with a row of tiles.csv:
+#   trilogy refresh raw/tile.preql --param x=321 --param y=707 --param 'inputs=z11_321_707|CAVIC|'
+
+import tile_common;
+
+param x string; # the tile's z11 column
+param y string; # and row
+param inputs string; # name|source cities|canopy tables (shared/tile_build.py TileInputs)
+
+property <*>.tile_inputs_through datetime; # the newest of the tile's inputs
+root datasource tile_inputs (
+    data_updated_through: tile_inputs_through
+)
+file `./tile_probe.py`(inputs);
+
+root datasource tile_trees extends world_tile_trees ()
+file `./tile_trees.py`(inputs);
+
+datasource world_tile extends world_tile_trees (
+    published_data_updated_through: tile_inputs_through,
+)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_{x}_{y}_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tiles/z11_{x}_{y}_v{data_version}.parquet`
+where tree_id is not null
+freshness by tile_inputs_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

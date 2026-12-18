@@ -1,6 +1,7 @@
 # What the world tiles and the city files built from them share
-# (docs/WORLD_TILES.md). A tile model (raw/tiles/z11_{x}_{y}.preql) reads its
-# rows from ../tile_trees.py and publishes tiles/z11_{x}_{y}_v2.parquet; a
+# (docs/WORLD_TILES.md). The tile model (raw/tile.preql, one job a tile, the
+# tile its parameters) reads its rows from tile_trees.py and publishes
+# tiles/z11_{x}_{y}_v2.parquet; a
 # city model ({slug}_tree_city.preql) reads its tiles back and publishes the
 # city's {code}_tree_info_v2.parquet. Both are written by tools/sync_tiles.py.
 #

@@ -39,7 +39,10 @@ model and the imagery tools read the per-city files as before.
 - **The grid.** z11 is the map's z12 blocks two by two, so the blocks job only
   ever cuts a tile, never joins across one. The tiles are every z11 tile a
   city's territory touches (2,180 on 2026-12-15, 1,603 of them holding trees);
-  `tools/sync_tiles.py` writes one model and one job for each.
+  there is one model for all of them, `raw/tile.preql`, and a job for each:
+  `tools/sync_tiles.py` writes `raw/tiles.csv`, a row a tile, and the one
+  `[[cloud.job]]` entry whose `for_each` names it (see "One model, a job a
+  tile" below).
 - **Sources.** A tile reads the source file of every city whose territory
   touches the tile or its margin, limited to the tile plus `MARGIN` (0.005
   degrees, some 550 m, far past any dedup cell), and publishes the source rows
@@ -94,6 +97,44 @@ of `tile-{x}-{y}` publishes at once.
 | `city-{code}` | daily | its tiles | `{code}_tree_info_v2` |
 | `derived-{code}` | daily | `{code}_tree_info_v2` | the four derived files |
 
-Tiles, cities and derived share one cron, so the platform orders them by the
-datasources they name. A tile is stale when a source, its staged predictions
+Tiles, cities and derived share one cron, so the platform orders them by what
+they read and write. A tile is stale when a source, its staged predictions
 or a canopy table it reads moved; a city when one of its tiles did.
+
+### One model, a job a tile
+
+Every tile job runs `raw/tile.preql`. What makes it a tile is its parameters:
+
+| parameter | example | used for |
+|---|---|---|
+| `x`, `y` | `321`, `707` | the file the job publishes, `tiles/z11_{x}_{y}_v2.parquet` |
+| `inputs` | `z11_321_707\|CAVIC\|` | the argument of `tile_probe.py` and `tile_trees.py`: name, source cities, canopy tables |
+
+`raw/tiles.csv` holds a row a tile, and one entry in `trilogy.toml` declares
+the jobs:
+
+```toml
+[[cloud.job]]
+key = "tile-{x}-{y}"
+name = "urban-tree-tile-{x}-{y}"
+entrypoint = "raw/tile.preql"
+for_each = "raw/tiles.csv"
+```
+
+`trilogy cloud sync` makes a job of each row. A column named for a job
+setting (`memory_mb`, for the tiles holding predictions) sets it for that
+row's job; the other columns are its parameters. The jobs keep the keys they
+had when each had a model of its own, so their history carries over.
+
+The platform identifies a tile job's output by the file its parameters name,
+and a city's model names its tiles' files, so `city-{code}` waits on exactly
+its own tiles.
+
+To build one tile by hand:
+
+```
+trilogy refresh raw/tile.preql --param x=321 --param y=707 --param 'inputs=z11_321_707|CAVIC|'
+```
+
+On the platform, a forced run of `tile-{x}-{y}` names the datasource
+`world_tile`, which is the same in every tile job.
