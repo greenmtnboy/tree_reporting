@@ -292,3 +292,16 @@ def test_the_height_consumers_list_every_height_city():
     source = statements(RAW_DIR / "tree_height_source.preql")
     listed = sorted(code.upper() for code in re.findall(r"/trees/(\w+)_tree_info_v\{data_version\}\.parquet", source))
     assert listed == height_cities()
+
+
+def test_layer_segments_read_field_names_in_any_case(monkeypatch):
+    """Boston's portal answers OBJECTID, Height and Radius as `objectid`,
+    `height` and `radius`; a case-sensitive read keeps no segment."""
+    from shared import canopy
+
+    boston = CANOPY_LAYERS["USBOS"][0]
+    page = [{"attributes": {"objectid": 7, "height": "32.99", "radius": 1.85}, "geometry": {"x": -71.06, "y": 42.36}}]
+    monkeypatch.setattr(canopy, "iter_features", lambda *a, **k: iter([page]))
+    table = canopy.fetch_layer_segments(boston)
+    assert table.column("segment_id").to_pylist() == ["BOSTON_LIDAR_2024-7"]
+    assert table.column("height_m").to_pylist() == [pytest.approx(10.06, abs=0.01)]

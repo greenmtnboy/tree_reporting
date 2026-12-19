@@ -426,15 +426,17 @@ def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
         keyset=True,
     ):
         for feature in page:
-            attrs = feature.get("attributes") or {}
+            # Read field names in any case: Boston's portal answers OBJECTID,
+            # Height and Radius as `objectid`, `height` and `radius`.
+            attrs = {k.lower(): v for k, v in (feature.get("attributes") or {}).items()}
             point = feature.get("centroid") if source.geometry == "polygon" else feature.get("geometry")
             if not point:
                 continue
-            height_ft = _as_float(attrs.get(source.height_field))
-            radius_ft = _as_float(attrs.get(source.radius_field))
+            height_ft = _as_float(attrs.get(source.height_field.lower()))
+            radius_ft = _as_float(attrs.get(source.radius_field.lower()))
             if height_ft is None or radius_ft is None:
                 continue
-            columns["segment_id"].append(f"{source.label}-{attrs['OBJECTID']}")
+            columns["segment_id"].append(f"{source.label}-{attrs['objectid']}")
             columns["segment_source"].append(source.label)
             columns["survey_year"].append(source.survey_year)
             columns["latitude"].append(point.get("y"))

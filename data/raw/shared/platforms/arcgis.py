@@ -363,7 +363,10 @@ def iter_features(
             return
         offset += len(features)
         if keyset:
-            last = (features[-1].get("attributes") or {}).get(order_by)
+            # Field names come back in the server's case, not the request's:
+            # Boston's portal answers OBJECTID with `objectid`.
+            attrs = {k.lower(): v for k, v in (features[-1].get("attributes") or {}).items()}
+            last = attrs.get(order_by.lower())
             if not isinstance(last, (int, float)):
                 raise RuntimeError(
                     f"keyset paging needs {order_by} in every feature's attributes; "
