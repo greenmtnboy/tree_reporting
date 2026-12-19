@@ -35,6 +35,10 @@ url = "https://www.arcgis.com/home/item.html?id=51b996ab35bc44bfb8d9e8d032b458c7
 label = "National Park Service - National Register of Historic Places"
 url = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
 
+[[landmark_sources]]
+label = "OpenStreetMap contributors (historic=* sites, ODbL), where the National Register lists none"
+url = "https://www.openstreetmap.org/copyright"
+
 [jobs.city]
 schedule = "0 0 12 * * SUN,WED"
 timeout_seconds = 1800

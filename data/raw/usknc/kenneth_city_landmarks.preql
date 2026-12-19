@@ -6,7 +6,7 @@ import ..landmark_common;
 root datasource kenneth_city_landmarks_update_time (
     data_updated_through: usknc_landmark_data_updated_through
 )
-file `../landmarks_probe.py#nrhp`('USKNC');
+file `../landmarks_probe.py#nrhp_osm`('USKNC');
 
 # Kenneth City's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the town's line), read live.  `lm_type`

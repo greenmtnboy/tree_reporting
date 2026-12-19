@@ -21,6 +21,7 @@ Every source answers through `freshness_table`, so a dead portal degrades to the
 epoch and the city sits the tick out, while a payload that changed shape fails.
 
     nrhp                CODE                      the National Register inside the city's box
+    nrhp_osm            CODE                      the same, else the staged OpenStreetMap sites' publication time
     arcgis_edit         CODE URL [URL...]         the newest editingInfo over the layers
     arcgis_field_max    CODE URL FIELD            the newest value of an edit-date column
     arcgis_hub          CODE HUB_HOST URL         the Hub catalogue's stamp for the layer
@@ -97,6 +98,7 @@ def reviewed(day: str) -> datetime:
 
 SOURCES = {
     "nrhp": probe(lambda code, _, __: national_register_modified_at(code, code)),
+    "nrhp_osm": probe(lambda code, _, __: national_register_modified_at(code, code, osm_fallback=True)),
     "arcgis_edit": probe(lambda _, urls, t: max(layer_last_edit(FeatureLayer(u, timeout=t)) for u in urls)),
     "arcgis_field_max": probe(lambda _, a, t: field_max(FeatureLayer(a[0], timeout=t), a[1])),
     "arcgis_hub": probe(lambda _, a, t: hub_last_modified(a[0], a[1], timeout=t)),
