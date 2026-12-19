@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlnij_published_data_updated_through <- greatest(nlnij_data_updated_through, nlnij_community_data_updated_through, nlnij_osm_data_updated_through);
+auto nlnij_published_data_updated_through <- greatest(nlnij_data_updated_through, nlnij_community_data_updated_through, nlnij_osm_data_updated_through, nlnij_satellite_data_updated_through);
 
-key nlnij_source enum<string>['NIJMEGEN_OPENDATA', 'COMMUNITY_NLNIJ', 'OSM_NLNIJ']; # originating dataset for the row
+key nlnij_source enum<string>['NIJMEGEN_OPENDATA', 'COMMUNITY_NLNIJ', 'OSM_NLNIJ', 'SATELLITE_NLNIJ']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlnij_community_update_time (
     nlnij_community_data_updated_through: nlnij_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlnij_satellite_update_time (
+    nlnij_satellite_data_updated_through: nlnij_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -51,6 +58,16 @@ root partial datasource nlnij_community_tree_info extends tree_partition (
 )
 complete where city = 'NLNIJ' and nlnij_source = 'COMMUNITY_NLNIJ'
 file `../community_tree_info.py`
+where city = 'NLNIJ';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlnij_satellite_tree_info extends tree_partition (
+    data_source: nlnij_source,
+    species: ?raw_species,
+)
+complete where city = 'NLNIJ' and nlnij_source = 'SATELLITE_NLNIJ'
+file `../satellite_tree_info.py`
 where city = 'NLNIJ';
 
 

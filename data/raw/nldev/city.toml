@@ -26,6 +26,8 @@ m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 DEVENTER_OPENDATA = "Deventer Open Data"

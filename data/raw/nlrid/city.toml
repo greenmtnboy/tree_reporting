@@ -25,6 +25,8 @@ hidden trees (1.14), 8->10 removes 5 for 6 (0.83), so 8 m.
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 RIDDERKERK_OPENDATA = "Ridderkerk Open Data"

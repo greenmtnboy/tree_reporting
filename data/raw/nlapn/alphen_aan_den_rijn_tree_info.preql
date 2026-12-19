@@ -1,12 +1,13 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Three partitions: the municipal register (./alphen_aan_den_rijn_tree_info.py documents the
 # source), approved community submissions and the staged OSM extract.
-auto nlapn_published_data_updated_through <- greatest(nlapn_data_updated_through, nlapn_community_data_updated_through, nlapn_osm_data_updated_through);
+auto nlapn_published_data_updated_through <- greatest(nlapn_data_updated_through, nlapn_community_data_updated_through, nlapn_osm_data_updated_through, nlapn_satellite_data_updated_through);
 
-key nlapn_source enum<string>['ALPHEN_AAN_DEN_RIJN_OPENDATA', 'COMMUNITY_NLAPN', 'OSM_NLAPN']; # originating dataset for the row
+key nlapn_source enum<string>['ALPHEN_AAN_DEN_RIJN_OPENDATA', 'COMMUNITY_NLAPN', 'OSM_NLAPN', 'SATELLITE_NLAPN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -24,6 +25,12 @@ root datasource nlapn_community_update_time (
     nlapn_community_data_updated_through: nlapn_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlapn_satellite_update_time (
+    nlapn_satellite_data_updated_through: nlapn_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -50,6 +57,16 @@ root partial datasource nlapn_community_tree_info extends tree_partition (
 )
 complete where city = 'NLAPN' and nlapn_source = 'COMMUNITY_NLAPN'
 file `../community_tree_info.py`
+where city = 'NLAPN';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlapn_satellite_tree_info extends tree_partition (
+    data_source: nlapn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLAPN' and nlapn_source = 'SATELLITE_NLAPN'
+file `../satellite_tree_info.py`
 where city = 'NLAPN';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

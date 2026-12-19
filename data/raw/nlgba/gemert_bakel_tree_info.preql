@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Gemert-Bakel (GM1652) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nlgba_published_data_updated_through <- greatest(nlgba_community_data_updated_through, nlgba_osm_data_updated_through);
+auto nlgba_published_data_updated_through <- greatest(nlgba_community_data_updated_through, nlgba_osm_data_updated_through, nlgba_satellite_data_updated_through);
 
-key nlgba_source enum<string>['COMMUNITY_NLGBA', 'OSM_NLGBA']; # originating dataset for the row
+key nlgba_source enum<string>['COMMUNITY_NLGBA', 'OSM_NLGBA', 'SATELLITE_NLGBA']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nlgba_community_update_time (
     nlgba_community_data_updated_through: nlgba_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlgba_satellite_update_time (
+    nlgba_satellite_data_updated_through: nlgba_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nlgba_community_tree_info extends tree_partition (
 )
 complete where city = 'NLGBA' and nlgba_source = 'COMMUNITY_NLGBA'
 file `../community_tree_info.py`
+where city = 'NLGBA';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlgba_satellite_tree_info extends tree_partition (
+    data_source: nlgba_source,
+    species: ?raw_species,
+)
+complete where city = 'NLGBA' and nlgba_source = 'SATELLITE_NLGBA'
+file `../satellite_tree_info.py`
 where city = 'NLGBA';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

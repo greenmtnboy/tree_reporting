@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlbrd_published_data_updated_through <- greatest(nlbrd_data_updated_through, nlbrd_community_data_updated_through, nlbrd_osm_data_updated_through);
+auto nlbrd_published_data_updated_through <- greatest(nlbrd_data_updated_through, nlbrd_community_data_updated_through, nlbrd_osm_data_updated_through, nlbrd_satellite_data_updated_through);
 
-key nlbrd_source enum<string>['BREDA_OPENDATA', 'COMMUNITY_NLBRD', 'OSM_NLBRD']; # originating dataset for the row
+key nlbrd_source enum<string>['BREDA_OPENDATA', 'COMMUNITY_NLBRD', 'OSM_NLBRD', 'SATELLITE_NLBRD']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlbrd_community_update_time (
     nlbrd_community_data_updated_through: nlbrd_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlbrd_satellite_update_time (
+    nlbrd_satellite_data_updated_through: nlbrd_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -50,6 +57,16 @@ root partial datasource nlbrd_community_tree_info extends tree_partition (
 )
 complete where city = 'NLBRD' and nlbrd_source = 'COMMUNITY_NLBRD'
 file `../community_tree_info.py`
+where city = 'NLBRD';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlbrd_satellite_tree_info extends tree_partition (
+    data_source: nlbrd_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBRD' and nlbrd_source = 'SATELLITE_NLBRD'
+file `../satellite_tree_info.py`
 where city = 'NLBRD';
 
 

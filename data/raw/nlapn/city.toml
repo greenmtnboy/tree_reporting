@@ -25,6 +25,8 @@ duplicates for 48 hidden trees, 6->8 removes 57 for 68, so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 ALPHEN_AAN_DEN_RIJN_OPENDATA = "Gemeente Alphen aan den Rijn"

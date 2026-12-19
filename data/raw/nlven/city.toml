@@ -25,6 +25,8 @@ for 12 hidden trees, 8->10 removes 8 for 17, so 8 m.
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 VENLO_OPENDATA = "Gemeente Venlo"

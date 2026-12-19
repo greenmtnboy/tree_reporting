@@ -25,6 +25,8 @@ duplicates for 27 hidden trees, 4->6 removes 30 for 40, so 4 m.
 """
 dedup_cell_metres = 4
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 HOLLANDS_KROON_OPENDATA = "Gemeente Hollands Kroon"

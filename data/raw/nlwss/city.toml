@@ -25,6 +25,8 @@ for 2 hidden trees, 8->10 removes 4 for 11, so 8 m.
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 WASSENAAR_OPENDATA = "Gemeente Wassenaar"
