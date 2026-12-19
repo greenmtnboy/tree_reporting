@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlarn_published_data_updated_through <- greatest(nlarn_data_updated_through, nlarn_community_data_updated_through, nlarn_osm_data_updated_through);
+auto nlarn_published_data_updated_through <- greatest(nlarn_data_updated_through, nlarn_community_data_updated_through, nlarn_osm_data_updated_through, nlarn_satellite_data_updated_through);
 
-key nlarn_source enum<string>['ARNHEM_OPENDATA', 'COMMUNITY_NLARN', 'OSM_NLARN']; # originating dataset for the row
+key nlarn_source enum<string>['ARNHEM_OPENDATA', 'COMMUNITY_NLARN', 'OSM_NLARN', 'SATELLITE_NLARN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlarn_community_update_time (
     nlarn_community_data_updated_through: nlarn_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlarn_satellite_update_time (
+    nlarn_satellite_data_updated_through: nlarn_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -50,6 +57,16 @@ root partial datasource nlarn_community_tree_info extends tree_partition (
 )
 complete where city = 'NLARN' and nlarn_source = 'COMMUNITY_NLARN'
 file `../community_tree_info.py`
+where city = 'NLARN';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlarn_satellite_tree_info extends tree_partition (
+    data_source: nlarn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLARN' and nlarn_source = 'SATELLITE_NLARN'
+file `../satellite_tree_info.py`
 where city = 'NLARN';
 
 

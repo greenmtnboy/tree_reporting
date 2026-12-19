@@ -26,6 +26,8 @@ removes 129 duplicates for 48 hidden trees (2.69), 6->8 removes 32 for 47
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 BREDA_OPENDATA = "Breda Open Data"

@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlztm_published_data_updated_through <- greatest(nlztm_data_updated_through, nlztm_community_data_updated_through, nlztm_osm_data_updated_through);
+auto nlztm_published_data_updated_through <- greatest(nlztm_data_updated_through, nlztm_community_data_updated_through, nlztm_osm_data_updated_through, nlztm_satellite_data_updated_through);
 
-key nlztm_source enum<string>['ZOETERMEER_OPENDATA', 'COMMUNITY_NLZTM', 'OSM_NLZTM']; # originating dataset for the row
+key nlztm_source enum<string>['ZOETERMEER_OPENDATA', 'COMMUNITY_NLZTM', 'OSM_NLZTM', 'SATELLITE_NLZTM']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlztm_community_update_time (
     nlztm_community_data_updated_through: nlztm_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlztm_satellite_update_time (
+    nlztm_satellite_data_updated_through: nlztm_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -50,6 +57,16 @@ root partial datasource nlztm_community_tree_info extends tree_partition (
 )
 complete where city = 'NLZTM' and nlztm_source = 'COMMUNITY_NLZTM'
 file `../community_tree_info.py`
+where city = 'NLZTM';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlztm_satellite_tree_info extends tree_partition (
+    data_source: nlztm_source,
+    species: ?raw_species,
+)
+complete where city = 'NLZTM' and nlztm_source = 'SATELLITE_NLZTM'
+file `../satellite_tree_info.py`
 where city = 'NLZTM';
 
 

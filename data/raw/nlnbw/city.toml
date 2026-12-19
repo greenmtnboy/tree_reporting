@@ -25,6 +25,8 @@ in 2-5 m, 70.7% in 5-10 m.  Marginal table: 8->10 removes 32 duplicates for
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 NEDER_BETUWE_OPENDATA = "Gemeente Neder-Betuwe"

@@ -25,6 +25,8 @@ hidden trees, 6->8 removes 0 for 2, so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 VEENDAM_OPENDATA = "Gemeente Veendam"

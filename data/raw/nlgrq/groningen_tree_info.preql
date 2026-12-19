@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlgrq_published_data_updated_through <- greatest(nlgrq_data_updated_through, nlgrq_community_data_updated_through, nlgrq_osm_data_updated_through);
+auto nlgrq_published_data_updated_through <- greatest(nlgrq_data_updated_through, nlgrq_community_data_updated_through, nlgrq_osm_data_updated_through, nlgrq_satellite_data_updated_through);
 
-key nlgrq_source enum<string>['GRONINGEN_OPENDATA', 'COMMUNITY_NLGRQ', 'OSM_NLGRQ']; # originating dataset for the row
+key nlgrq_source enum<string>['GRONINGEN_OPENDATA', 'COMMUNITY_NLGRQ', 'OSM_NLGRQ', 'SATELLITE_NLGRQ']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlgrq_community_update_time (
     nlgrq_community_data_updated_through: nlgrq_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlgrq_satellite_update_time (
+    nlgrq_satellite_data_updated_through: nlgrq_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -50,6 +57,16 @@ root partial datasource nlgrq_community_tree_info extends tree_partition (
 )
 complete where city = 'NLGRQ' and nlgrq_source = 'COMMUNITY_NLGRQ'
 file `../community_tree_info.py`
+where city = 'NLGRQ';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlgrq_satellite_tree_info extends tree_partition (
+    data_source: nlgrq_source,
+    species: ?raw_species,
+)
+complete where city = 'NLGRQ' and nlgrq_source = 'SATELLITE_NLGRQ'
+file `../satellite_tree_info.py`
 where city = 'NLGRQ';
 
 

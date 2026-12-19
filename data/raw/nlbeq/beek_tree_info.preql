@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Beek (GM0888) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nlbeq_published_data_updated_through <- greatest(nlbeq_community_data_updated_through, nlbeq_osm_data_updated_through);
+auto nlbeq_published_data_updated_through <- greatest(nlbeq_community_data_updated_through, nlbeq_osm_data_updated_through, nlbeq_satellite_data_updated_through);
 
-key nlbeq_source enum<string>['COMMUNITY_NLBEQ', 'OSM_NLBEQ']; # originating dataset for the row
+key nlbeq_source enum<string>['COMMUNITY_NLBEQ', 'OSM_NLBEQ', 'SATELLITE_NLBEQ']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nlbeq_community_update_time (
     nlbeq_community_data_updated_through: nlbeq_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlbeq_satellite_update_time (
+    nlbeq_satellite_data_updated_through: nlbeq_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nlbeq_community_tree_info extends tree_partition (
 )
 complete where city = 'NLBEQ' and nlbeq_source = 'COMMUNITY_NLBEQ'
 file `../community_tree_info.py`
+where city = 'NLBEQ';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlbeq_satellite_tree_info extends tree_partition (
+    data_source: nlbeq_source,
+    species: ?raw_species,
+)
+complete where city = 'NLBEQ' and nlbeq_source = 'SATELLITE_NLBEQ'
+file `../satellite_tree_info.py`
 where city = 'NLBEQ';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

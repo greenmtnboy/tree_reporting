@@ -1,10 +1,11 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
-auto nlein_published_data_updated_through <- greatest(nlein_data_updated_through, nlein_community_data_updated_through, nlein_osm_data_updated_through);
+auto nlein_published_data_updated_through <- greatest(nlein_data_updated_through, nlein_community_data_updated_through, nlein_osm_data_updated_through, nlein_satellite_data_updated_through);
 
-key nlein_source enum<string>['EINDHOVEN_OPENDATA', 'COMMUNITY_NLEIN', 'OSM_NLEIN']; # originating dataset for the row
+key nlein_source enum<string>['EINDHOVEN_OPENDATA', 'COMMUNITY_NLEIN', 'OSM_NLEIN', 'SATELLITE_NLEIN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -22,6 +23,12 @@ root datasource nlein_community_update_time (
     nlein_community_data_updated_through: nlein_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlein_satellite_update_time (
+    nlein_satellite_data_updated_through: nlein_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded. Not a local mtime -- git does not preserve
@@ -50,6 +57,16 @@ root partial datasource nlein_community_tree_info extends tree_partition (
 )
 complete where city = 'NLEIN' and nlein_source = 'COMMUNITY_NLEIN'
 file `../community_tree_info.py`
+where city = 'NLEIN';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlein_satellite_tree_info extends tree_partition (
+    data_source: nlein_source,
+    species: ?raw_species,
+)
+complete where city = 'NLEIN' and nlein_source = 'SATELLITE_NLEIN'
+file `../satellite_tree_info.py`
 where city = 'NLEIN';
 
 

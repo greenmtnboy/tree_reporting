@@ -25,6 +25,8 @@ hidden trees, 6->8 removes 6 for 6, so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 KATWIJK_OPENDATA = "Gemeente Katwijk"

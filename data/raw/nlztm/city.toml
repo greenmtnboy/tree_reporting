@@ -26,6 +26,8 @@ removes 48 duplicates for 32 hidden trees (1.50), 6->8 removes 27 for 41
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 ZOETERMEER_OPENDATA = "Zoetermeer Open Data"

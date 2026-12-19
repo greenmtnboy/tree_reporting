@@ -25,6 +25,8 @@ so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 UTRECHT_OPENDATA = "Utrecht Open Data"

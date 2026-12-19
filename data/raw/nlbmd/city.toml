@@ -26,6 +26,8 @@ small sample, not enough for a cell that coarse.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 BLOEMENDAAL_OPENDATA = "Gemeente Bloemendaal"

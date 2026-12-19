@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Midden-Delfland (GM1842) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nlmdf_published_data_updated_through <- greatest(nlmdf_community_data_updated_through, nlmdf_osm_data_updated_through);
+auto nlmdf_published_data_updated_through <- greatest(nlmdf_community_data_updated_through, nlmdf_osm_data_updated_through, nlmdf_satellite_data_updated_through);
 
-key nlmdf_source enum<string>['COMMUNITY_NLMDF', 'OSM_NLMDF']; # originating dataset for the row
+key nlmdf_source enum<string>['COMMUNITY_NLMDF', 'OSM_NLMDF', 'SATELLITE_NLMDF']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nlmdf_community_update_time (
     nlmdf_community_data_updated_through: nlmdf_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlmdf_satellite_update_time (
+    nlmdf_satellite_data_updated_through: nlmdf_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nlmdf_community_tree_info extends tree_partition (
 )
 complete where city = 'NLMDF' and nlmdf_source = 'COMMUNITY_NLMDF'
 file `../community_tree_info.py`
+where city = 'NLMDF';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlmdf_satellite_tree_info extends tree_partition (
+    data_source: nlmdf_source,
+    species: ?raw_species,
+)
+complete where city = 'NLMDF' and nlmdf_source = 'SATELLITE_NLMDF'
+file `../satellite_tree_info.py`
 where city = 'NLMDF';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

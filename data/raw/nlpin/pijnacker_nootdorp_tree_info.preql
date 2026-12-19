@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Pijnacker-Nootdorp (GM1926) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nlpin_published_data_updated_through <- greatest(nlpin_community_data_updated_through, nlpin_osm_data_updated_through);
+auto nlpin_published_data_updated_through <- greatest(nlpin_community_data_updated_through, nlpin_osm_data_updated_through, nlpin_satellite_data_updated_through);
 
-key nlpin_source enum<string>['COMMUNITY_NLPIN', 'OSM_NLPIN']; # originating dataset for the row
+key nlpin_source enum<string>['COMMUNITY_NLPIN', 'OSM_NLPIN', 'SATELLITE_NLPIN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nlpin_community_update_time (
     nlpin_community_data_updated_through: nlpin_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlpin_satellite_update_time (
+    nlpin_satellite_data_updated_through: nlpin_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nlpin_community_tree_info extends tree_partition (
 )
 complete where city = 'NLPIN' and nlpin_source = 'COMMUNITY_NLPIN'
 file `../community_tree_info.py`
+where city = 'NLPIN';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlpin_satellite_tree_info extends tree_partition (
+    data_source: nlpin_source,
+    species: ?raw_species,
+)
+complete where city = 'NLPIN' and nlpin_source = 'SATELLITE_NLPIN'
+file `../satellite_tree_info.py`
 where city = 'NLPIN';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

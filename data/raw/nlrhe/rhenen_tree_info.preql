@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Rhenen (GM0340) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nlrhe_published_data_updated_through <- greatest(nlrhe_community_data_updated_through, nlrhe_osm_data_updated_through);
+auto nlrhe_published_data_updated_through <- greatest(nlrhe_community_data_updated_through, nlrhe_osm_data_updated_through, nlrhe_satellite_data_updated_through);
 
-key nlrhe_source enum<string>['COMMUNITY_NLRHE', 'OSM_NLRHE']; # originating dataset for the row
+key nlrhe_source enum<string>['COMMUNITY_NLRHE', 'OSM_NLRHE', 'SATELLITE_NLRHE']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nlrhe_community_update_time (
     nlrhe_community_data_updated_through: nlrhe_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlrhe_satellite_update_time (
+    nlrhe_satellite_data_updated_through: nlrhe_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nlrhe_community_tree_info extends tree_partition (
 )
 complete where city = 'NLRHE' and nlrhe_source = 'COMMUNITY_NLRHE'
 file `../community_tree_info.py`
+where city = 'NLRHE';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlrhe_satellite_tree_info extends tree_partition (
+    data_source: nlrhe_source,
+    species: ?raw_species,
+)
+complete where city = 'NLRHE' and nlrhe_source = 'SATELLITE_NLRHE'
+file `../satellite_tree_info.py`
 where city = 'NLRHE';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

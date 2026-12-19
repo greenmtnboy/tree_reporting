@@ -26,6 +26,8 @@ outside the sizes the model supports below 20 m, so 10 m.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 OSS_OPENDATA = "Oss Open Data"

@@ -26,6 +26,8 @@ on, and nothing is hidden up to 10 m, so the default stands.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 OIRSCHOT_OPENDATA = "Gemeente Oirschot"

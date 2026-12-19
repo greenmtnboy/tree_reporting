@@ -25,6 +25,8 @@ duplicates for 12 hidden trees, 10->20 removes 26 for 57, so 10 m.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 MEIERIJSTAD_OPENDATA = "Gemeente Meierijstad"

@@ -26,6 +26,8 @@ removes 49 duplicates for 22 hidden trees (2.23), 8->10 removes 13 for 18
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 ARNHEM_OPENDATA = "Arnhem Open Data"
