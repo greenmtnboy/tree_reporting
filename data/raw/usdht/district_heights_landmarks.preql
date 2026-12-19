@@ -6,7 +6,7 @@ import ..landmark_common;
 root datasource district_heights_landmarks_update_time (
     data_updated_through: usdht_landmark_data_updated_through
 )
-file `../landmarks_probe.py#nrhp`('USDHT');
+file `../landmarks_probe.py#nrhp_osm`('USDHT');
 
 # District Heights's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the town's line), read live.  `lm_type`

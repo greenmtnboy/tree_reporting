@@ -11,7 +11,9 @@ live within `CITY_BOUNDS["USCCT"]` and kept where the listing stands inside
 Chevy Chase Section Three's boundary polygon.  Listed buildings, sites and structures, keyed
 `cct-nr-{NRIS_Refnum}` with `CertDate` as `year_designated`; districts are
 areas and are not published.  A town the register lists nothing in publishes
-an empty table.  NPS data is a US federal work.
+a table of its OpenStreetMap historic sites instead, staged by
+`tools/osm_landmarks_extract.py` (`shared.osm_landmarks`), empty when OSM maps
+none either.  NPS data is a US federal work; OpenStreetMap is ODbL.
 """
 import sys
 from pathlib import Path
@@ -22,7 +24,7 @@ from shared.nrhp import national_register_table  # noqa: E402
 
 
 def landmarks():
-    return national_register_table("USCCT", None, "cct", required=False)
+    return national_register_table("USCCT", None, "cct", osm_fallback=True)
 
 
 if __name__ == "__main__":

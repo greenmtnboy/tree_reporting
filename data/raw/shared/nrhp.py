@@ -140,14 +140,25 @@ def national_register(
 
 
 def national_register_table(
-    city_code: str, city_name: str | None, prefix: str, *, required: bool = True
+    city_code: str,
+    city_name: str | None,
+    prefix: str,
+    *,
+    required: bool = True,
+    osm_fallback: bool = False,
 ) -> pa.Table:
     """The landmark table of a city whose only source is the register.
 
     *required* False is for a city the register has no listing in (Everett,
-    MA): it publishes an empty table instead of failing its landmark job."""
-    data = national_register(city_code, city_name, prefix, required=required)
+    MA): it publishes an empty table instead of failing its landmark job.
+    *osm_fallback* True publishes the town's staged OpenStreetMap historic
+    sites instead when the register lists nothing (`shared.osm_landmarks`)."""
+    data = national_register(city_code, city_name, prefix, required=required and not osm_fallback)
     n = len(data["landmark_id"])
+    if n == 0 and osm_fallback:
+        from shared.osm_landmarks import staged_landmarks
+
+        return staged_landmarks(city_code)
     return pa.table(
         {
             "landmark_id": pa.array(data["landmark_id"], type=pa.string()),
@@ -162,10 +173,16 @@ def national_register_table(
     )
 
 
-def national_register_modified_at(city_code: str, city_name: str) -> datetime:
+def national_register_modified_at(
+    city_code: str, city_name: str, *, osm_fallback: bool = False
+) -> datetime:
     """The newest `EDIT_DATE` over the register rows inside the city's box --
     the whole box, not only the city's rows, so a listing whose `City` is
-    corrected into the city moves it too."""
+    corrected into the city moves it too.
+
+    A box with no register rows at all raises, unless *osm_fallback*: then the
+    town's landmarks are its staged OpenStreetMap sites, and their watermark is
+    the staged object's publication time (the epoch when none was staged)."""
     stamps = [
         esri_ms_to_datetime((feature.get("attributes") or {}).get("EDIT_DATE"))
         for layer in NRHP_LAYERS
@@ -173,6 +190,11 @@ def national_register_modified_at(city_code: str, city_name: str) -> datetime:
         for feature in page
     ]
     stamps = [s for s in stamps if s is not None]
+    if not stamps and osm_fallback:
+        from shared.ingest import staging_modified_at
+        from shared.osm_landmarks import staging_name
+
+        return staging_modified_at(staging_name(city_code))
     if not stamps:
         raise RuntimeError(f"no National Register EDIT_DATE inside {city_name}'s bounds")
     return max(stamps)

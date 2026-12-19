@@ -28,6 +28,13 @@ existing per-city blocks. Each city also adds its freshness property to
    publishes `staging/{code}_landmarks_staging.parquet` and the model reads
    only that object, with the probe emitting the object's publication time.
    Overpass is never called at refresh time.
+   A US town the National Register lists nothing in (no row anywhere in its
+   box) uses this as its fallback: its ingest calls
+   `national_register_table(..., osm_fallback=True)` and its probe is
+   `landmarks_probe.py#nrhp_osm`, which stamps the staged object's time when
+   the register has none. `tools/osm_landmarks_extract.py CODE ...` stages
+   named `historic=*`/`heritage=*` sites inside the town's polygon
+   (`shared/osm_landmarks.py`); a town with neither publishes an empty table.
 4. A web directory geocoded with Nominatim (1 request/s, no key) into a
    committed `{slug}_landmarks.csv`, published as a staging parquet by an
    uncronned `landmarks-{code}` job (`landmark_staging/{code}_landmarks_staging.preql`,

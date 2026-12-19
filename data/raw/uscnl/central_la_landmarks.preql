@@ -6,7 +6,7 @@ import ..landmark_common;
 root datasource central_la_landmarks_update_time (
     data_updated_through: uscnl_landmark_data_updated_through
 )
-file `../landmarks_probe.py#nrhp`('USCNL');
+file `../landmarks_probe.py#nrhp_osm`('USCNL');
 
 # Central's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the town's line), read live.  `lm_type`

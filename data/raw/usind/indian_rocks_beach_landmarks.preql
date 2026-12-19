@@ -6,7 +6,7 @@ import ..landmark_common;
 root datasource indian_rocks_beach_landmarks_update_time (
     data_updated_through: usind_landmark_data_updated_through
 )
-file `../landmarks_probe.py#nrhp`('USIND');
+file `../landmarks_probe.py#nrhp_osm`('USIND');
 
 # Indian Rocks Beach's National Register listings (the National Park Service's
 # nrhp_locations MapServer cut to the town's line), read live.  `lm_type`
