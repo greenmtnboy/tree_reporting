@@ -208,9 +208,12 @@ def batch_tiles(survey: PointCloudSurvey, batch: int, tiles: list[Tile] | None =
     return ordered[batch * size:(batch + 1) * size]
 
 
-def download(url: str, path: Path, attempts: int = 4) -> Path:
+def download(url: str, path: Path, attempts: int = 4,
+             check: Callable[[Path], None] | None = None) -> Path:
     """Stream *url* to *path*, retrying a dropped connection; one at a time,
-    as the project's client."""
+    as the project's client.  *check* refuses a file that arrived whole by
+    the server's account but is not (a server that sends no Content-Length);
+    what it raises is retried like a dropped connection."""
     import requests
 
     for attempt in range(attempts):
@@ -223,6 +226,11 @@ def download(url: str, path: Path, attempts: int = 4) -> Path:
                         f.write(block)
             if expected and path.stat().st_size != expected:
                 raise OSError(f"{url}: {path.stat().st_size} of {expected} bytes")
+            if check is not None:
+                try:
+                    check(path)
+                except ValueError as error:
+                    raise OSError(f"{url}: {error}") from error
             return path
         except (OSError, requests.RequestException) as error:
             if attempt == attempts - 1:
@@ -592,6 +600,8 @@ def batch_chm(survey: PointCloudSurvey, batch: int, workdir: Path) -> pa.Table:
     import pyarrow as pa
     import requests
 
+    from shared.las import check_complete
+
     tiles = batch_tiles(survey, batch)
     if not tiles:
         raise ValueError(f"{survey.label} batch {batch} has no tiles")
@@ -599,7 +609,7 @@ def batch_chm(survey: PointCloudSurvey, batch: int, workdir: Path) -> pa.Table:
     for n, tile in enumerate(tiles, 1):
         started = time.time()
         try:
-            path = download(tile.url, workdir / f"{tile.name}.las")
+            path = download(tile.url, workdir / f"{tile.name}.las", check=check_complete)
         except requests.HTTPError as error:
             if error.response is None or error.response.status_code != 404:
                 raise
@@ -651,7 +661,7 @@ def staged_survey_segments(survey: PointCloudSurvey) -> pa.Table:
     from shared.ingest import staging_url
 
     with tempfile.TemporaryDirectory() as tmp:
-        files = []
+        files, windows = [], set()
         for batch in range(survey.batches):
             path = download(staging_url(chm_staging_name(survey.label, batch)), Path(tmp) / f"{batch:02d}.parquet")
             stamps = ds.dataset(path).to_table(columns=["staged_through"]).column(0)
@@ -666,8 +676,10 @@ def staged_survey_segments(survey: PointCloudSurvey) -> pa.Table:
                 raise RuntimeError(f"{survey.label} batch {batch} was staged through {staged}, before "
                                    f"{watermark:%Y-%m-%d}: run lidar-chm-{survey.label.lower().replace('_', '-')}-{batch:02d}")
             files.append(path)
+            # One batch's window column at a time: every batch's at once is
+            # 400M cells for Amsterdam, which OOM-killed a 7 GB worker.
+            windows.update(np.unique(ds.dataset(path).to_table(columns=["window"]).column(0).to_numpy()).tolist())
         cells = ds.dataset(files)
-        windows = np.unique(cells.to_table(columns=["window"]).column(0).to_numpy())
 
         def read(bounds: tuple[int, int, int, int]) -> dict[str, np.ndarray]:
             ix0, iy0, ix1, iy1 = bounds
@@ -679,7 +691,7 @@ def staged_survey_segments(survey: PointCloudSurvey) -> pa.Table:
             cell = table.column("cell").to_numpy()
             return {"ix": cell // CELL_STRIDE, "iy": cell % CELL_STRIDE, "chm_dm": table.column("chm_dm").to_numpy()}
 
-        found = survey_segments(survey, read, [(int(w) // WINDOW_STRIDE, int(w) % WINDOW_STRIDE) for w in windows])
+        found = survey_segments(survey, read, [(int(w) // WINDOW_STRIDE, int(w) % WINDOW_STRIDE) for w in sorted(windows)])
     n = len(found["segment_id"])
     return pa.table({
         "segment_id": found["segment_id"],

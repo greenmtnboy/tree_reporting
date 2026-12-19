@@ -20,7 +20,7 @@ sys.path.insert(0, str(RAW_DIR))
 
 from shared import point_clouds as pcl  # noqa: E402
 from shared.canopy import POINT_CLOUD_SURVEYS  # noqa: E402
-from shared.las import read_header, read_points  # noqa: E402
+from shared.las import check_complete, read_header, read_points  # noqa: E402
 
 DC = POINT_CLOUD_SURVEYS["DC_LIDAR_2024"]
 AHN = POINT_CLOUD_SURVEYS["NL_AHN5_2023"]
@@ -119,6 +119,45 @@ def test_a_file_that_is_not_las_is_refused(tmp_path):
         read_header(bad)
 
 
+def test_a_truncated_tile_is_refused(tile, tmp_path):
+    """DC's tile endpoint sends no Content-Length, so a dropped stream saves
+    a short file; the memmap would fail on it much later."""
+    check_complete(tile)
+    short = tmp_path / "short.las"
+    short.write_bytes(tile.read_bytes()[:-1000])
+    with pytest.raises(ValueError, match="truncated"):
+        check_complete(short)
+
+
+def test_a_download_the_check_refuses_is_fetched_again(tile, tmp_path, monkeypatch):
+    import requests
+
+    whole = tile.read_bytes()
+    bodies = [whole[:-1000], whole]
+
+    class Response:
+        def __init__(self, body):
+            self.body = body
+            self.headers = {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def raise_for_status(self):
+            pass
+
+        def iter_content(self, size):
+            yield self.body
+
+    monkeypatch.setattr(requests, "get", lambda *a, **k: Response(bodies.pop(0)))
+    monkeypatch.setattr(pcl.time, "sleep", lambda s: None)
+    path = pcl.download("https://example.invalid/t.las", tmp_path / "t.las", check=check_complete)
+    assert path.read_bytes() == whole and not bodies
+
+
 # --- the canopy height model -----------------------------------------------------
 
 
@@ -212,6 +251,41 @@ def test_two_batches_holding_a_seam_cell_keep_the_taller():
     cells = {"ix": np.array([10, 10]), "iy": np.array([5, 5]), "chm_dm": np.array([30, 80], np.int16)}
     grid = pcl.chm_window(cells, (0, 0, 20, 20))
     assert grid[19 - 5, 10] == pytest.approx(8.0)
+
+
+def test_staged_batches_grow_the_same_segments(chm, tmp_path, monkeypatch):
+    """What lidar-segments-{code} does: every staged batch downloaded, its
+    windows collected one batch at a time, and each window grown from the
+    cells all batches hold."""
+    import dataclasses
+
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from shared.canopy import LIDAR_STAGED_THROUGH
+
+    survey = dataclasses.replace(DC, batches=3)
+    split = chm.ix < int((SHIFT[0] + 36) / pcl.CELL_M)
+    staged = LIDAR_STAGED_THROUGH[survey.label]
+    files = {}
+    for batch, keep in enumerate([split, ~split, np.zeros(len(chm.ix), bool)]):
+        ix, iy = chm.ix[keep], chm.iy[keep]
+        files[batch] = tmp_path / f"staged_{batch}.parquet"
+        pq.write_table(pa.table({
+            "cell": pa.array(ix.astype(np.int64) * pcl.CELL_STRIDE + iy, pa.int64()),
+            "window": pa.array(pcl.window_of(ix, iy), pa.int64()),
+            "chm_dm": pa.array(chm.chm_dm[keep], pa.int16()),
+            "staged_through": pa.array([staged] * int(keep.sum()), pa.timestamp("us", tz="UTC")),
+        }), files[batch])
+
+    def fake_download(url, path, *args, **kwargs):
+        batch = int(url.rsplit("_", 1)[1].split(".")[0])
+        path.write_bytes(files[batch].read_bytes())
+        return path
+
+    monkeypatch.setattr(pcl, "download", fake_download)
+    table = pcl.staged_survey_segments(survey)
+    assert table.num_rows == 2
+    assert sorted(table.column("segment_id").to_pylist()) == sorted(crowns_of(chm)["segment_id"])
 
 
 # --- tiles and batches ----------------------------------------------------------------
