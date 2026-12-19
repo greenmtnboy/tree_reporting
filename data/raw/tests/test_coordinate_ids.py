@@ -32,6 +32,7 @@ COORDINATE_ID_CITIES = {
     "usral/riverside_tree_info.py": "PARK_ID_PREFIX",
     "gbyrk/york_tree_info.py": "ID_PREFIX",
     "nzhas/hastings_tree_info.py": "ID_PREFIX",
+    "usbvh/beverlyhills_tree_info.py": "ID_PREFIX",
 }
 
 

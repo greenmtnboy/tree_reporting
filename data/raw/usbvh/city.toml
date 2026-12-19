@@ -1,0 +1,65 @@
+# Beverly Hills's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USBVH"
+name = "Beverly Hills"
+slug = "beverlyhills"
+center = [-118.4004, 34.0736]
+ecoregion = 422
+ecoregion_name = "California coastal sage and chaparral"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "nearctic"
+bounds = [34.04, 34.12, -118.44, -118.36]
+territory_note = """
+The envelope of boundaries/usbvh.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[34.0527, 34.1125, -118.4271, -118.372]]
+municipal_sources = ["BEVERLY_HILLS_OPENDATA"]
+dedup_note = """
+Calibrated 2026-12-18 (osm_dedup_validation): a flat ~17% false floor from 2m (palms in rows); 6m adds 10 true for 1 false, 8m 6 for 2, 10m 2 for 2.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+BEVERLY_HILLS_OPENDATA = "City of Beverly Hills Trees"
+
+[[tree_sources]]
+label = "City of Beverly Hills - Trees of Beverly Hills (OpenData_BeverlyHillsGeoHub) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=fdf9005441a947a482175f7e5e0f3762"
+
+[[landmark_sources]]
+label = "City of Beverly Hills - Golden Shield cultural sites (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://gis.beverlyhills.org/VBH/HistoricTour/"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
+
+[jobs.city]
+schedule = "0 20 12 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USBVH`.
+"""
+
+[jobs.osm]
+schedule = "0 30 0 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 9 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

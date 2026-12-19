@@ -1,0 +1,61 @@
+# Camarillo's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USCMO"
+name = "Camarillo"
+slug = "camarillo"
+center = [-119.0376, 34.2164]
+ecoregion = 422
+ecoregion_name = "California coastal sage and chaparral"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "nearctic"
+bounds = [34.18, 34.27, -119.12, -118.94]
+territory_note = """
+The envelope of boundaries/uscmo.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[34.1913, 34.2527, -119.1095, -118.9578]]
+municipal_sources = ["CAMARILLO_OPENDATA"]
+dedup_note = """
+Calibrated 2026-12-18 (osm_dedup_validation): only 43 OSM trees near the inventory; no false pair through 14m. Too few to calibrate: the default 10m kept.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+CAMARILLO_OPENDATA = "City of Camarillo"
+
+[[tree_sources]]
+label = "City of Camarillo - Trees (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=788757ea49dc48b4bbde3f55d968c908"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
+
+[jobs.city]
+schedule = "0 10 12 * * MON,THU"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USCMO`.
+"""
+
+[jobs.osm]
+schedule = "0 0 0 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 7 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

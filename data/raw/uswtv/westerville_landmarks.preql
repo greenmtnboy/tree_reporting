@@ -1,0 +1,31 @@
+import ..landmark_common;
+
+root datasource westerville_landmarks_update_time (
+    data_updated_through: uswtv_landmark_data_updated_through
+)
+file `./westerville_landmarks_probe.py`;
+
+# Westerville's National Register listings (the National Park Service's
+# nrhp_locations MapServer, `City` = Westerville), read live -- no Nominatim
+# geocoding, no committed CSV and no staging object.  The City publishes no
+# register of its own.  `lm_type` names the register and `register_number`
+# the NRIS reference number.
+root partial datasource raw_westerville_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'USWTV'
+file `./westerville_landmarks.py`;
+
+partial datasource westerville_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    uswtv_landmark_data_updated_through,
+)
+complete where city = 'USWTV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/uswtv_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/uswtv_landmark_info_v{data_version}.parquet`
+freshness by uswtv_landmark_data_updated_through;

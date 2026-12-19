@@ -1,0 +1,65 @@
+# Oak Park's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USOKP"
+name = "Oak Park"
+slug = "oakpark"
+center = [-87.7845, 41.885]
+ecoregion = 387
+ecoregion_name = "Central US forest-grasslands transition"
+usda_zone = 6
+biome = "Temperate Grasslands, Savannas & Shrublands"
+realm = "nearctic"
+bounds = [41.85, 41.92, -87.82, -87.76]
+territory_note = """
+The envelope of boundaries/usokp.json (US Census TIGER place); the polygon is the territory.
+"""
+territory = [[41.8649, 41.9093, -87.8058, -87.7741]]
+municipal_sources = ["OAK_PARK_OPENDATA"]
+dedup_note = """
+Calibrated 2026-12-18 (osm_dedup_validation): no false pair through 6m (95 of 115 OSM trees matched); 8m adds only 5 false.
+"""
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+OAK_PARK_OPENDATA = "Village of Oak Park Tree Inventory"
+
+[[tree_sources]]
+label = "Village of Oak Park Forestry Division and Graf Tree Care - Tree Inventory (Graf Tree Data Sharing) (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=402e05e1ced64931b8908178c095bd0f"
+
+[[landmark_sources]]
+label = "Village of Oak Park - Historic Building Dataset, local historic landmarks (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=5a02234ddbed497a809810430a61853a"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
+
+[jobs.city]
+schedule = "0 10 12 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USOKP`.
+"""
+
+[jobs.osm]
+schedule = "0 0 0 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 13 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

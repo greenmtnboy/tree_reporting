@@ -140,6 +140,9 @@ OSM_UNMAPPED_CITIES: frozenset[str] = frozenset(
         "USSOU",
         "USSPE",
         "USZAC",
+        # 2026-12-18: 0 nodes in the envelope; Upper Arlington's 2,783 in the
+        # same request.
+        "USMYV",
     }
 )
 
