@@ -141,6 +141,20 @@ def read_header(path: Path) -> Header:
     )
 
 
+def check_complete(path: Path) -> None:
+    """Refuse a file shorter than its header says, as a dropped download is:
+    DC's tile endpoint sends no Content-Length, so a stream cut short saves a
+    file that only fails later, at the memmap.  A compressed file's length is
+    not in its header; the decompressor refuses a short one."""
+    header = read_header(path)
+    if header.compressed:
+        return
+    needed = header.offset_to_points + header.point_count * header.record_length
+    size = path.stat().st_size
+    if size < needed:
+        raise LasError(f"{path.name}: {size} bytes, but the header needs {needed}: truncated")
+
+
 def _raw_chunks(path: Path, header: Header, chunk: int) -> Iterator[np.ndarray]:
     """The point records, *chunk* at a time, as the format's structured dtype."""
     dtype = header.dtype

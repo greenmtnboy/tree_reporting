@@ -266,6 +266,14 @@ class TestPaging:
             "(Height > 0) AND OBJECTID > 3999",
         ]
 
+    def test_keyset_reads_the_key_in_the_servers_case(self, portal):
+        """Boston's portal answers OBJECTID as `objectid`."""
+        lower = {"features": [{"attributes": {"objectid": i}} for i in range(3)], "exceededTransferLimit": True}
+        fake = portal(FakePortal(pages=[lower, {"features": []}]))
+        list(iter_features(LAYER, keyset=True))
+        query_calls = [c["params"] for c in fake.calls if c["url"].endswith("/query")]
+        assert query_calls[-1]["where"] == "(1=1) AND OBJECTID > 2"
+
     def test_keyset_refuses_a_page_without_its_key(self, portal):
         portal(FakePortal(pages=[{"features": [{"attributes": {}}], "exceededTransferLimit": True}]))
         with pytest.raises(RuntimeError, match="keyset paging needs OBJECTID"):
