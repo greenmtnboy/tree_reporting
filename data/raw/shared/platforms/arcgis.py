@@ -287,6 +287,7 @@ def iter_features(
     order_by: str = "OBJECTID",
     page_size: int | None = None,
     extra_params: dict[str, str] | None = None,
+    keyset: bool = False,
 ) -> Iterator[list[dict]]:
     """Pages of raw `f=json` features, one HTTP request at a time.
 
@@ -313,6 +314,13 @@ def iter_features(
     still yields WGS84 geometry.  It only affects `geometry`; a layer that
     carries its own lat/lon *attributes* (Denver's `X_LONG`/`Y_LAT`) should be
     read with `return_geometry=False` and those fields in *out_fields*.
+
+    `keyset=True` pages by *order_by* range (`... AND OBJECTID > last`)
+    instead of `resultOffset`.  Some servers sort and skip for every offset:
+    Boston's 497k-row canopy layer takes 33 s for a page at offset 200,000 and
+    75 s at 450,000, against 0.7 s for the same page by range, so offset paging
+    the whole layer outran a two-hour job.  It needs *order_by* to be a
+    unique numeric field returned in *out_fields*.
     """
     if not order_by:
         raise ValueError(
@@ -321,16 +329,18 @@ def iter_features(
         )
     size = page_size or max_record_count(layer)
     offset = 0
+    last = None
     while True:
         params = {
-            "where": where,
+            "where": where if last is None else f"({where}) AND {order_by} > {last}",
             "outFields": out_fields,
             "returnGeometry": "true" if return_geometry else "false",
             "orderByFields": order_by,
-            "resultOffset": str(offset),
             "resultRecordCount": str(size),
             "f": "json",
         }
+        if not keyset:
+            params["resultOffset"] = str(offset)
         if return_geometry:
             params["outSR"] = str(out_sr)
         if extra_params:
@@ -352,6 +362,13 @@ def iter_features(
         elif not more:
             return
         offset += len(features)
+        if keyset:
+            last = (features[-1].get("attributes") or {}).get(order_by)
+            if not isinstance(last, (int, float)):
+                raise RuntimeError(
+                    f"keyset paging needs {order_by} in every feature's attributes; "
+                    f"{layer.base} returned {last!r}"
+                )
 
 
 def iter_attributes(layer: FeatureLayer, **kwargs) -> Iterator[list[dict]]:

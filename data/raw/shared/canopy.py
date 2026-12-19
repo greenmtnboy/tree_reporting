@@ -423,6 +423,7 @@ def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
         where=source.where,
         return_geometry=source.geometry == "point",
         extra_params=extra,
+        keyset=True,
     ):
         for feature in page:
             attrs = feature.get("attributes") or {}
