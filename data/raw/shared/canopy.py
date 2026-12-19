@@ -503,11 +503,16 @@ def height_sql(crowns: str, city_code: str) -> str:
     (clamped) circle, and each cell keeps the crown with the smallest
     distance-over-radius; ties go to the taller crown, then the lower id, so
     the build is deterministic.
+
+    The cells carry a crown's row number, not its strings, and one `arg_min`
+    picks it; the crown's fields join back after.  Four `arg_min`s over the
+    strings held Amsterdam's 44M candidate cells past a 7 GB worker.
     """
     lat_deg, lon_deg, mult = SNAP_CELL_LAT_DEG, SNAP_CELL_LON_DEG, SNAP_CELL_LON_MULTIPLIER
     return f"""
 WITH crowns AS (
     SELECT
+        row_number() OVER (ORDER BY segment_id) AS idx,
         segment_id, segment_source, latitude, longitude, height_m,
         least(greatest(radius_m, {RADIUS_MIN_M}), {RADIUS_MAX_M}) AS r,
         111320.0 AS m_lat,
@@ -526,7 +531,7 @@ spans AS (
 ),
 cells AS (
     SELECT
-        s.segment_id, s.segment_source, s.height_m, s.r,
+        s.idx, s.height_m, s.r,
         x.x AS xi, y.y AS yi,
         sqrt(
             power(((x.x + 0.5) * {lon_deg} - s.longitude) * s.m_lon, 2)
@@ -535,17 +540,22 @@ cells AS (
     FROM spans s,
         LATERAL (SELECT unnest(range(s.x0, s.x1 + 1)) AS x) x,
         LATERAL (SELECT unnest(range(s.y0, s.y1 + 1)) AS y) y
+),
+best AS (
+    SELECT xi, yi, arg_min(idx, [d / r, -height_m, idx]) AS idx
+    FROM cells
+    WHERE d <= r
+    GROUP BY xi, yi
 )
 SELECT
     '{city_code}' AS city,
-    xi * {mult} + yi AS canopy_cell,
-    arg_min(segment_id, [d / r, -height_m]) AS canopy_crown_id,
-    arg_min(height_m, [d / r, -height_m]) AS canopy_height_m,
-    arg_min(r, [d / r, -height_m]) AS canopy_crown_radius_m,
-    arg_min(segment_source, [d / r, -height_m]) AS canopy_source
-FROM cells
-WHERE d <= r
-GROUP BY xi, yi
+    b.xi * {mult} + b.yi AS canopy_cell,
+    c.segment_id AS canopy_crown_id,
+    c.height_m AS canopy_height_m,
+    c.r AS canopy_crown_radius_m,
+    c.segment_source AS canopy_source
+FROM best b
+JOIN crowns c ON c.idx = b.idx
 ORDER BY canopy_cell
 """
 
@@ -559,13 +569,22 @@ def build_height_table(city_code: str, crowns: pa.Table | None = None, *, connec
         staged = staged_segments(city_code)
         keep = pc.is_in(staged.column("segment_source"), pa.array(lookup_sources(city_code)))
         crowns = staged.filter(keep).select(list(SEGMENT_COLUMNS))
-    con = connection or duckdb.connect()
+    spill = None
+    if connection is None:
+        # Spill the cell aggregation rather than hold it: Amsterdam's lookup
+        # is 44M candidate cells, and the worker's cap is 7 GB.
+        spill = tempfile.TemporaryDirectory()
+        con = duckdb.connect(config={"memory_limit": "3GB", "temp_directory": spill.name,
+                                     "preserve_insertion_order": False})
+    else:
+        con = connection
     con.register("crowns_in", crowns)
-    result = con.execute(height_sql("crowns_in", city_code))
-    table = (result.to_arrow_table() if hasattr(result, "to_arrow_table") else result.arrow()).cast(HEIGHT_SCHEMA)
+    relation = con.sql(height_sql("crowns_in", city_code))
+    table = (relation.to_arrow_table() if hasattr(relation, "to_arrow_table") else relation.arrow()).cast(HEIGHT_SCHEMA)
     con.unregister("crowns_in")
     if connection is None:
         con.close()
+        spill.cleanup()
     _check_cell_grain(table, city_code)
     crowns_kept = pc.count_distinct(table.column("canopy_crown_id")).as_py() if table.num_rows else 0
     print(
