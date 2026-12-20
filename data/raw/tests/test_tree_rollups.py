@@ -315,7 +315,9 @@ def lookup_rows(name: str, columns: list[str], inputs: dict[str, Path]) -> list[
 
     env = Environment(working_path=RAW_DIR)
     env.parse(MODEL.read_text(encoding="utf-8"))
-    for key in [k for k, d in env.datasources.items() if d.name == name]:
+    # Hide the summaries too: the run that writes this lookup also rewrites
+    # them, so a refresh never reads them for it (pytrilogy#1367/#1368).
+    for key in [k for k, d in env.datasources.items() if d.name == name or d.name in SUMMARIES]:
         del env.datasources[key]
     executor = Dialects.DUCK_DB.default_executor(environment=env)
     (sql,) = executor.generate_sql(f"select {', '.join(columns)};")
