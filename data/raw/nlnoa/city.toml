@@ -25,6 +25,8 @@ duplicates for 61 hidden trees, 6->8 removes 95 for 100, so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 NOARDEAST_FRYSLAN_OPENDATA = "Gemeente Noardeast-Fryslân"

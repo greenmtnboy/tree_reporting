@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Hof van Twente (GM1735) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nlhtw_published_data_updated_through <- greatest(nlhtw_community_data_updated_through, nlhtw_osm_data_updated_through);
+auto nlhtw_published_data_updated_through <- greatest(nlhtw_community_data_updated_through, nlhtw_osm_data_updated_through, nlhtw_satellite_data_updated_through);
 
-key nlhtw_source enum<string>['COMMUNITY_NLHTW', 'OSM_NLHTW']; # originating dataset for the row
+key nlhtw_source enum<string>['COMMUNITY_NLHTW', 'OSM_NLHTW', 'SATELLITE_NLHTW']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nlhtw_community_update_time (
     nlhtw_community_data_updated_through: nlhtw_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlhtw_satellite_update_time (
+    nlhtw_satellite_data_updated_through: nlhtw_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nlhtw_community_tree_info extends tree_partition (
 )
 complete where city = 'NLHTW' and nlhtw_source = 'COMMUNITY_NLHTW'
 file `../community_tree_info.py`
+where city = 'NLHTW';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlhtw_satellite_tree_info extends tree_partition (
+    data_source: nlhtw_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHTW' and nlhtw_source = 'SATELLITE_NLHTW'
+file `../satellite_tree_info.py`
 where city = 'NLHTW';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

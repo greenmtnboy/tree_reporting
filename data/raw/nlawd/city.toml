@@ -25,6 +25,8 @@ for 4 hidden trees (1.75), 6->8 removes 0 for 4 (0.00), so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 ALBRANDSWAARD_OPENDATA = "Albrandswaard Open Data"

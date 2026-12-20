@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Leidschendam-Voorburg (GM1916) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nllsv_published_data_updated_through <- greatest(nllsv_community_data_updated_through, nllsv_osm_data_updated_through);
+auto nllsv_published_data_updated_through <- greatest(nllsv_community_data_updated_through, nllsv_osm_data_updated_through, nllsv_satellite_data_updated_through);
 
-key nllsv_source enum<string>['COMMUNITY_NLLSV', 'OSM_NLLSV']; # originating dataset for the row
+key nllsv_source enum<string>['COMMUNITY_NLLSV', 'OSM_NLLSV', 'SATELLITE_NLLSV']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nllsv_community_update_time (
     nllsv_community_data_updated_through: nllsv_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nllsv_satellite_update_time (
+    nllsv_satellite_data_updated_through: nllsv_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nllsv_community_tree_info extends tree_partition (
 )
 complete where city = 'NLLSV' and nllsv_source = 'COMMUNITY_NLLSV'
 file `../community_tree_info.py`
+where city = 'NLLSV';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nllsv_satellite_tree_info extends tree_partition (
+    data_source: nllsv_source,
+    species: ?raw_species,
+)
+complete where city = 'NLLSV' and nllsv_source = 'SATELLITE_NLLSV'
+file `../satellite_tree_info.py`
 where city = 'NLLSV';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

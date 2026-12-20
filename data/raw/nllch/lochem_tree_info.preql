@@ -1,12 +1,13 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Three partitions: the municipal register (./lochem_tree_info.py documents the
 # source), approved community submissions and the staged OSM extract.
-auto nllch_published_data_updated_through <- greatest(nllch_data_updated_through, nllch_community_data_updated_through, nllch_osm_data_updated_through);
+auto nllch_published_data_updated_through <- greatest(nllch_data_updated_through, nllch_community_data_updated_through, nllch_osm_data_updated_through, nllch_satellite_data_updated_through);
 
-key nllch_source enum<string>['LOCHEM_OPENDATA', 'COMMUNITY_NLLCH', 'OSM_NLLCH']; # originating dataset for the row
+key nllch_source enum<string>['LOCHEM_OPENDATA', 'COMMUNITY_NLLCH', 'OSM_NLLCH', 'SATELLITE_NLLCH']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -24,6 +25,12 @@ root datasource nllch_community_update_time (
     nllch_community_data_updated_through: nllch_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nllch_satellite_update_time (
+    nllch_satellite_data_updated_through: nllch_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -50,6 +57,16 @@ root partial datasource nllch_community_tree_info extends tree_partition (
 )
 complete where city = 'NLLCH' and nllch_source = 'COMMUNITY_NLLCH'
 file `../community_tree_info.py`
+where city = 'NLLCH';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nllch_satellite_tree_info extends tree_partition (
+    data_source: nllch_source,
+    species: ?raw_species,
+)
+complete where city = 'NLLCH' and nllch_source = 'SATELLITE_NLLCH'
+file `../satellite_tree_info.py`
 where city = 'NLLCH';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

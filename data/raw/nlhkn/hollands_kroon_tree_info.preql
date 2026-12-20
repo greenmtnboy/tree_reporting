@@ -1,12 +1,13 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Three partitions: the municipal register (./hollands_kroon_tree_info.py documents the
 # source), approved community submissions and the staged OSM extract.
-auto nlhkn_published_data_updated_through <- greatest(nlhkn_data_updated_through, nlhkn_community_data_updated_through, nlhkn_osm_data_updated_through);
+auto nlhkn_published_data_updated_through <- greatest(nlhkn_data_updated_through, nlhkn_community_data_updated_through, nlhkn_osm_data_updated_through, nlhkn_satellite_data_updated_through);
 
-key nlhkn_source enum<string>['HOLLANDS_KROON_OPENDATA', 'COMMUNITY_NLHKN', 'OSM_NLHKN']; # originating dataset for the row
+key nlhkn_source enum<string>['HOLLANDS_KROON_OPENDATA', 'COMMUNITY_NLHKN', 'OSM_NLHKN', 'SATELLITE_NLHKN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -24,6 +25,12 @@ root datasource nlhkn_community_update_time (
     nlhkn_community_data_updated_through: nlhkn_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nlhkn_satellite_update_time (
+    nlhkn_satellite_data_updated_through: nlhkn_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -50,6 +57,16 @@ root partial datasource nlhkn_community_tree_info extends tree_partition (
 )
 complete where city = 'NLHKN' and nlhkn_source = 'COMMUNITY_NLHKN'
 file `../community_tree_info.py`
+where city = 'NLHKN';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nlhkn_satellite_tree_info extends tree_partition (
+    data_source: nlhkn_source,
+    species: ?raw_species,
+)
+complete where city = 'NLHKN' and nlhkn_source = 'SATELLITE_NLHKN'
+file `../satellite_tree_info.py`
 where city = 'NLHKN';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.

@@ -25,6 +25,8 @@ duplicates for 14 hidden trees, 10->20 removes 42 for 82, so 10 m.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 KRIMPENERWAARD_OPENDATA = "Gemeente Krimpenerwaard"

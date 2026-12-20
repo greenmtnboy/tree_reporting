@@ -21,6 +21,8 @@ Calibrated 2026-11-18: 8m cell: recall 97.0%, 2.4% false; 10m adds +44 true / +1
 """
 dedup_cell_metres = 8
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 EINDHOVEN_OPENDATA = "Eindhoven Open Data"

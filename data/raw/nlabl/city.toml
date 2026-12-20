@@ -25,6 +25,8 @@ hidden trees, 10->20 removes 2 for 2, so 10 m.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 ALBLASSERDAM_OPENDATA = "Gemeente Alblasserdam"

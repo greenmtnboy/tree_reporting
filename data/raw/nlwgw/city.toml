@@ -25,6 +25,8 @@ duplicates for 62 hidden trees, 6->8 removes 59 for 77, so 6 m.
 """
 dedup_cell_metres = 6
 data_freshness = "probe"
+satellite = true
+predicted = true
 
 [labels]
 WAGENINGEN_OPENDATA = "Gemeente Wageningen"

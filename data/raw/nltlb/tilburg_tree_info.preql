@@ -1,5 +1,6 @@
 import ..tree_common;
 import ..community_tree_info;
+import ..satellite_tree_info;
 import ..tree_dedup;
 
 # Tilburg (GM0855) publishes no tree inventory on an open portal that this
@@ -8,9 +9,9 @@ import ..tree_dedup;
 # Its partitions are approved community submissions and the staged OSM
 # extract, and the watermark combines those two columns with no municipal
 # term.  Wire the council's register here when one is published.
-auto nltlb_published_data_updated_through <- greatest(nltlb_community_data_updated_through, nltlb_osm_data_updated_through);
+auto nltlb_published_data_updated_through <- greatest(nltlb_community_data_updated_through, nltlb_osm_data_updated_through, nltlb_satellite_data_updated_through);
 
-key nltlb_source enum<string>['COMMUNITY_NLTLB', 'OSM_NLTLB']; # originating dataset for the row
+key nltlb_source enum<string>['COMMUNITY_NLTLB', 'OSM_NLTLB', 'SATELLITE_NLTLB']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -23,6 +24,12 @@ root datasource nltlb_community_update_time (
     nltlb_community_data_updated_through: nltlb_community_data_updated_through
 )
 file `../community_update_time.py`;
+
+# Likewise for reviewed aerial-imagery detections: one column, this city's.
+root datasource nltlb_satellite_update_time (
+    nltlb_satellite_data_updated_through: nltlb_satellite_data_updated_through
+)
+file `../satellite_update_time.py`;
 
 # GCS publication time of the staged OSM parquet; it only moves when an
 # extraction is re-run and uploaded.
@@ -40,6 +47,16 @@ root partial datasource nltlb_community_tree_info extends tree_partition (
 )
 complete where city = 'NLTLB' and nltlb_source = 'COMMUNITY_NLTLB'
 file `../community_tree_info.py`
+where city = 'NLTLB';
+
+# Reviewed aerial-imagery detections (reviewer/satellite.ts), read from the
+# public export the reviewer publishes -- see ../satellite_tree_info.py.
+root partial datasource nltlb_satellite_tree_info extends tree_partition (
+    data_source: nltlb_source,
+    species: ?raw_species,
+)
+complete where city = 'NLTLB' and nltlb_source = 'SATELLITE_NLTLB'
+file `../satellite_tree_info.py`
 where city = 'NLTLB';
 
 # OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
