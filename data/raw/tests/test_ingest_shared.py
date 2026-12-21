@@ -1620,7 +1620,7 @@ class TestImplausibleDbh:
             {
                 "tree_id": pa.array([f"t-{i}" for i in range(n)], type=pa.string()),
                 "city": pa.array(["USSFO"] * n, type=pa.string()),
-                "species": pa.array(["Acer rubrum"] * n, type=pa.string()),
+                "species": pa.array(["Quercus robur"] * n, type=pa.string()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             }
         )
@@ -1655,6 +1655,92 @@ class TestImplausibleDbh:
         assert capsys.readouterr().err == ""
         report_species_cleanup(summary, city="Test")
         assert "2 diameter(s) were zero, negative or over 200 in" in capsys.readouterr().err
+
+
+class TestSpeciesTrunkCeiling:
+    """A diameter wider than its species grows is nulled under the 5 m ceiling."""
+
+    def _table(self, species, dbh):
+        n = len(dbh)
+        return pa.table(
+            {
+                "tree_id": pa.array([f"t-{i}" for i in range(n)], type=pa.string()),
+                "city": pa.array(["CAMIS"] * n, type=pa.string()),
+                "species": pa.array(species, type=pa.string()),
+                "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            }
+        )
+
+    def test_the_norway_maples_that_led_the_species_page(self, capsys):
+        # Mississauga's 505 cm and Waterloo's 495 cm, beside a real big one.
+        table = enforce_tree_schema(
+            self._table(
+                ["Acer platanoides", "Acer platanoides", "Acer platanoides"],
+                [198.8, 194.9, 60.0],
+            ),
+            city="Test",
+            data_source="MISSISSAUGA_OPENDATA",
+        )
+        assert table.column("diameter_at_breast_height").to_pylist() == [None, None, 60.0]
+        assert "2 diameter(s) were wider than their species'" in capsys.readouterr().err
+
+    def test_a_species_entry_wins_over_its_genus(self):
+        from shared.diameters import species_dbh_max_inches
+
+        assert species_dbh_max_inches("Acer platanoides") < species_dbh_max_inches("Acer")
+        assert species_dbh_max_inches("Acer macrophyllum") > species_dbh_max_inches("Acer")
+        # A bigleaf maple past the genus's figure is a real tree.
+        table = enforce_tree_schema(
+            self._table(["Acer macrophyllum", "Acer"], [150.0, 150.0]),
+            city="Test",
+            data_source="MISSISSAUGA_OPENDATA",
+        )
+        assert table.column("diameter_at_breast_height").to_pylist() == [150.0, None]
+
+    def test_a_taxon_with_no_entry_keeps_only_the_global_ceiling(self):
+        from shared.diameters import species_dbh_max_inches
+
+        assert species_dbh_max_inches("Quercus virginiana") is None
+        assert species_dbh_max_inches(None) is None
+        table = enforce_tree_schema(
+            self._table(["Quercus virginiana", "Unknown", None], [180.0, 180.0, 180.0]),
+            city="Test",
+            data_source="MISSISSAUGA_OPENDATA",
+        )
+        assert table.column("diameter_at_breast_height").to_pylist() == [180.0, 180.0, 180.0]
+
+    def test_a_cultivar_is_judged_by_its_taxon(self):
+        # The quoted selection moves to `cultivar` before the ceiling runs.
+        table = enforce_tree_schema(
+            self._table(["Malus 'Prairifire'", "Malus 'Prairifire'"], [90.0, 20.0]),
+            city="Test",
+            data_source="MISSISSAUGA_OPENDATA",
+        )
+        assert table.column("species").to_pylist() == ["Malus", "Malus"]
+        assert table.column("diameter_at_breast_height").to_pylist() == [None, 20.0]
+
+    def test_a_streaming_ingest_accumulates_the_count(self, capsys):
+        summary: dict[str, int] = {}
+        for page in ([150.0, 10.0], [10.0, 120.0]):
+            enforce_tree_schema(
+                self._table(["Acer platanoides"] * 2, page),
+                city="Test",
+                data_source="MISSISSAUGA_OPENDATA",
+                summary=summary,
+            )
+        assert summary["over_species_dbh"] == 2
+        assert capsys.readouterr().err == ""
+        report_species_cleanup(summary, city="Test")
+        assert "2 diameter(s) were wider than their species'" in capsys.readouterr().err
+
+    def test_every_ceiling_is_under_the_global_one(self):
+        from shared.diameters import GENUS_DBH_MAX_INCHES, SPECIES_DBH_MAX_INCHES
+        from shared.ingest import DBH_MAX_INCHES
+
+        for taxon, ceiling in {**GENUS_DBH_MAX_INCHES, **SPECIES_DBH_MAX_INCHES}.items():
+            assert 0 < ceiling < DBH_MAX_INCHES, taxon
+        for species in SPECIES_DBH_MAX_INCHES:
+            assert " " in species, f"{species} is a genus; it belongs in GENUS_DBH_MAX_INCHES"
 
 
 class TestImplausibleRecordedHeights:

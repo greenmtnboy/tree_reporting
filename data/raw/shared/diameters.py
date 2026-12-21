@@ -63,3 +63,141 @@ def clear_aged_dbh_floor(
         table.schema.get_field_index(dbh_column), dbh_column,
         pc.if_else(stale, pa.scalar(None, type=pa.float64()), dbh),
     ), count
+
+
+# The widest trunk each taxon is published with, in inches.  Above it a
+# diameter is a keying error -- a dropped decimal point (Strasbourg's 23 m
+# Norway maple at 453 cm, its crown 11 m), a digit too many (Hamburg's 1,488 cm
+# circumference on a maple planted in 1973), a source's "not measured" code
+# (Charlotte's 99, Calgary's 200 cm) -- and it is nulled, as the global 5 m
+# ceiling nulls the ones past any tree.  The global ceiling cannot catch them:
+# they sit just under it, and a single sorted list (the species pages' "largest
+# recorded trees") puts every one of them at the top.
+#
+# Each figure is meant to be the largest single trunk the champion registers
+# record for the taxon (American Forests, the Tree Register of Britain and
+# Ireland, monumentaltrees.com), with about a quarter again for margin, rounded
+# generously.  The first figures are an estimate of those records, not a
+# citation of them; before lowering one, find the register entry.  It is a
+# ceiling on a trunk, not on a tree: a multi-stem tree an inventory records as
+# the sum of its stems is past it, and that sum is not a diameter either.
+# Calibrated on December 21, 2026 against every published inventory: of 18.8M
+# measured rows, 761 are over a ceiling, among them the five Norway maples
+# above 170 in, and most of the rest are three sources' placeholder values.
+#
+# A taxon is absent on purpose when its record trunks pass 150 in or the genus
+# spans trees too different to share one figure: oaks, planes, poplars,
+# willows, figs, eucalypts, the big conifers, cedars, yews, ginkgo, zelkova,
+# camphor, olive.  Those keep only the global ceiling.  A species entry wins
+# over its genus's; a genus entry covers every species in it and the bare genus
+# ("Acer").  Keys are the published scientific names (`enforce_tree_schema`
+# normalises them before this runs).
+GENUS_DBH_MAX_INCHES: dict[str, float] = {
+    # Small trees and large shrubs.
+    "Amelanchier": 40,
+    "Syringa": 40,
+    "Cercis": 50,
+    "Cornus": 50,
+    "Lagerstroemia": 50,
+    "Ostrya": 50,
+    "Crataegus": 60,
+    "Ilex": 60,
+    "Koelreuteria": 60,
+    "Ligustrum": 60,
+    "Gymnocladus": 70,
+    "Sorbus": 70,
+    "Corylus": 80,
+    "Malus": 80,
+    "Pyrus": 80,
+    # Palms: a trunk that does not thicken after it forms.
+    "Syagrus": 40,
+    "Sabal": 50,
+    "Washingtonia": 60,
+    "Phoenix": 70,
+    # Broadleaf trees.
+    "Betula": 90,
+    "Gleditsia": 100,
+    "Jacaranda": 100,
+    "Magnolia": 100,
+    "Melia": 100,
+    "Nyssa": 100,
+    "Alnus": 110,
+    "Carpinus": 110,
+    "Catalpa": 110,
+    "Liquidambar": 110,
+    "Robinia": 110,
+    "Aesculus": 120,
+    "Carya": 120,
+    "Larix": 120,
+    "Morus": 130,
+    "Acer": 140,
+    "Celtis": 140,
+    "Fraxinus": 140,
+    "Lophostemon": 140,
+    "Melaleuca": 140,
+    "Prunus": 140,
+    "Fagus": 150,
+    "Juglans": 150,
+    "Liriodendron": 150,
+    "Styphnolobium": 150,
+    "Ulmus": 150,
+    "Tilia": 170,
+}
+
+# Species far from their genus's figure.  The maples are the reason this table
+# is per species: a bigleaf maple (Acer macrophyllum, the Pacific Northwest)
+# grows a trunk twice a Norway maple's.
+SPECIES_DBH_MAX_INCHES: dict[str, float] = {
+    "Acer ginnala": 40,
+    "Acer griseum": 40,
+    "Acer tataricum": 40,
+    "Acer palmatum": 60,
+    "Acer buergerianum": 70,
+    "Acer campestre": 80,
+    "Acer negundo": 90,
+    "Acer platanoides": 100,
+    "Acer rubrum": 110,
+    "Acer saccharum": 110,
+    "Acer pseudoplatanus": 130,
+    "Acer saccharinum": 130,
+    "Acer macrophyllum": 180,
+    "Pyrus calleryana": 50,
+}
+
+
+def species_dbh_max_inches(species: str | None) -> float | None:
+    """The trunk ceiling for a published species name, or None for none."""
+    if not species:
+        return None
+    if species in SPECIES_DBH_MAX_INCHES:
+        return SPECIES_DBH_MAX_INCHES[species]
+    return GENUS_DBH_MAX_INCHES.get(species.split(" ", 1)[0])
+
+
+def clear_over_species_ceiling(
+    table: pa.Table, *, dbh_column: str, species_column: str
+) -> tuple[pa.Table, int]:
+    """Null diameters wider than their species' ceiling; keep the rows.
+
+    Each distinct species is looked up once (an inventory repeats a few hundred
+    names across a million rows), then the ceiling is one column compared
+    against the diameters.
+    """
+    if dbh_column not in table.column_names or species_column not in table.column_names:
+        return table, 0
+    species = table.column(species_column)
+    names = pc.unique(species).to_pylist()
+    ceilings = [species_dbh_max_inches(name) for name in names]
+    if all(c is None for c in ceilings):
+        return table, 0
+    index = pc.index_in(species, value_set=pa.array(names, type=species.type))
+    ceiling = pc.take(pa.array(ceilings, type=pa.float64()), index)
+    dbh = table.column(dbh_column)
+    over = pc.fill_null(pc.greater(dbh, ceiling), False)
+    count = pc.sum(pc.cast(over, pa.int64())).as_py() or 0
+    if not count:
+        return table, 0
+    return table.set_column(
+        table.schema.get_field_index(dbh_column), dbh_column,
+        pc.if_else(over, pa.scalar(None, type=pa.float64()), dbh),
+    ), count

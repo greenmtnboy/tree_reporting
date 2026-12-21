@@ -305,8 +305,11 @@ of remarkable trees is never mapped into its inventory ingest; see
   enrichment parquet.
 - **Null a portal's stamped default planting date** in the ingest
   (`PLACEHOLDER_PLANT_DATE`). `enforce_tree_schema` already nulls dates
-  before 1500 or in the future, and diameters that are zero, negative or
-  over 200 inches.
+  before 1500 or in the future, and diameters that are zero, negative,
+  over 200 inches, or wider than the species' trunk ceiling
+  (`GENUS_DBH_MAX_INCHES` in `shared/diameters.py`). That ceiling is not a
+  substitute for nulling a portal's "not measured" code in the ingest: a
+  placeholder under it (99 on an oak) is published as a measurement.
 - **A coded numeric field needs a parse-failure guard**: count the strings
   you could not read and refuse to publish above 1% of rows.
 - Rows describing an empty site (`Vacant`, `Stump`, a planting site) are
