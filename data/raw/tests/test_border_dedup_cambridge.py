@@ -63,13 +63,13 @@ def write_rows(conn, path: Path, rows) -> None:
             tree_name VARCHAR, plant_date DATE, diameter_at_breast_height DOUBLE,
             latitude DOUBLE, longitude DOUBLE, submission_photo_url VARCHAR, cultivar VARCHAR,
             crown_width_m DOUBLE, significance VARCHAR, significance_source VARCHAR,
-            linked_tree_id VARCHAR
+            linked_tree_id VARCHAR, stem_count INTEGER
         )
         """
     )
     if rows:
         conn.executemany(
-            "INSERT INTO src VALUES (?, 'USCAM', ?, ?, NULL, NULL, 10.0, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
+            "INSERT INTO src VALUES (?, 'USCAM', ?, ?, NULL, NULL, 10.0, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
             [(tid, source, species, *point) for tid, source, species, point in rows],
         )
     conn.execute(f"COPY src TO '{path.as_posix()}' (FORMAT PARQUET)")

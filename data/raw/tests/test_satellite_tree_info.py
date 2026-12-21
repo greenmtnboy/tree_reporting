@@ -66,6 +66,7 @@ def test_records_to_table_emits_canonical_city_rows():
             "cultivar": None,
             "crown_width_m": None,
             "height_m": None,
+            "stem_count": None,
         }
     ]
     assert table.schema.field("plant_date").type == pa.date32()

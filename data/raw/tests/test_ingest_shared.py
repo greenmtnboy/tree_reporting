@@ -838,6 +838,7 @@ def _tree_table(**overrides) -> pa.Table:
         "crown_width_m": pa.array([None], type=pa.float64()),
         "height_m": pa.array([None], type=pa.float64()),
         "submission_photo_url": pa.array([None], type=pa.string()),
+        "stem_count": pa.array([None], type=pa.int32()),
     }
     cols.update(overrides)
     return pa.table(cols)
