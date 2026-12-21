@@ -32,7 +32,7 @@ from shared import city_registry
 from trilogy.io import ContractError, Filter, run
 
 from shared.boundary import boundary_codes, city_boundary, has_boundary
-from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor
+from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor, clear_over_species_ceiling
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -2992,6 +2992,20 @@ def enforce_tree_schema(
             else:
                 report_implausible_dbh(n_implausible, city=city)
 
+        # A stem wider than its species grows: a dropped decimal point or a
+        # source's placeholder, under the 5 m ceiling.  See
+        # GENUS_DBH_MAX_INCHES.  Runs after species hygiene, on the published
+        # scientific name.
+        if species_col in names:
+            table, n_over = clear_over_species_ceiling(
+                table, dbh_column=dbh_column, species_column=species_col,
+            )
+            if n_over:
+                if summary is not None:
+                    summary["over_species_dbh"] = summary.get("over_species_dbh", 0) + n_over
+                else:
+                    report_over_species_dbh(n_over, city=city)
+
     # A crown no street tree has.  Tokyo's Tama survey records 130 m, OSM
     # carries centimetres in a metres tag, and zero is an unmeasured tree.
     # 40 m is wider than any inventoried street or park tree (Tokyo's own
@@ -3191,6 +3205,18 @@ def report_implausible_dbh(count: int, *, city: str = "") -> None:
     )
 
 
+def report_over_species_dbh(count: int, *, city: str = "") -> None:
+    """One line for the diameters wider than their species' trunk ceiling."""
+    if not count:
+        return
+    prefix = f"{city} ingest" if city else "Ingest"
+    print(
+        f"{prefix}: {count} diameter(s) were wider than their species' widest "
+        f"recorded trunk and were published as null",
+        file=sys.stderr,
+    )
+
+
 def report_aged_dbh_floor(count: int, *, city: str = "") -> None:
     """One summary for measurements rejected by a source's DBH floor policy."""
     if count:
@@ -3230,6 +3256,7 @@ def report_species_cleanup(counts: dict[str, int], *, city: str = "") -> None:
             file=sys.stderr,
         )
     report_implausible_dbh(counts.get("implausible_dbh", 0), city=city)
+    report_over_species_dbh(counts.get("over_species_dbh", 0), city=city)
     report_aged_dbh_floor(counts.get("aged_dbh_floor", 0), city=city)
     report_implausible_crown_width(counts.get("implausible_crown_width", 0), city=city)
     report_implausible_recorded_height(counts.get("implausible_recorded_height", 0), city=city)
