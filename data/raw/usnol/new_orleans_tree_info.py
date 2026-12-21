@@ -47,6 +47,13 @@ those.  A blank scientific name falls back to `CommonName` through the shared
 English table (2 rows).
 
 `Diameter` (aliased "Exact DBH") is inches: mean 13, max 100, null on 8.
+**`TrunkNum` says single or multiple** (`Single Trunk` on 77k trees,
+`Multiple Trunks` on 32k, most of them crape myrtles), published as
+`stem_count` 1 or 2 (at least two).  **A multi-stem tree's `Diameter` is
+near the combined diameter**: within a species, multi-stem trees run 0.99x
+a single tree's, where a largest stem would run about 0.6-0.75x and a sum
+1.5x or more (docs/MULTI_STEM.md, 2026-12-21); it is published as
+recorded.
 `Washingtonia filifera X robusta` (3 rows) is the formula hybrid the shared
 hygiene truncates to `Washingtonia filifera`, and `Mimosa species` (11 rows,
 common name "Mimosa Species") is published as the genus the column names,
@@ -67,6 +74,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features
+from shared.diameters import stem_count
 from shared.ingest import (
     enforce_tree_schema,
     normalize_species,
@@ -79,7 +87,7 @@ LAYER = FeatureLayer(
     "https://maps.nola.gov/server/rest/services/OpenGov/OpenGov311_Assets/MapServer/7"
 )
 
-OUT_FIELDS = "GlobalID,ScientificName,CommonName,Diameter,Condition,Installed,Retired"
+OUT_FIELDS = "GlobalID,ScientificName,CommonName,Diameter,Condition,Installed,Retired,TrunkNum"
 
 TREE_CONDITIONS = frozenset({"Good", "Fair", "Poor", "Critical", "Dead", ""})
 NOT_A_TREE_CONDITIONS = frozenset({"Stump", "Vacant"})
@@ -134,6 +142,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -148,6 +157,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         raw_dbh = rec.get("Diameter")
         dbh.append(float(raw_dbh) if raw_dbh else None)
+        stems.append(stem_count(rec.get('TrunkNum')))
 
     return pa.table(
         {
@@ -158,6 +168,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

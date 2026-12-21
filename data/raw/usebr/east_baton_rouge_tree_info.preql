@@ -43,6 +43,7 @@ file `../osm_probe.py`('USEBR');
 root partial datasource east_baton_rouge_raw_tree_info extends tree_partition (
     data_source: usebr_source,
     height_m: ?raw_height_m,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USEBR' and usebr_source = 'BATON_ROUGE_OPENDATA'
 file `./east_baton_rouge_tree_info.py`;

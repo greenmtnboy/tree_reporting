@@ -32,7 +32,15 @@ a scientific name in `SPECIES_NAME`, and a diameter recorded *in 6-inch
 classes* -- every one of them is a multiple of 6 (6: 54k, 12: 61k, 18: 37k,
 ...; no other value occurs).  The other ~101k are the older inventory: no
 inspection, no `SPECIES_NAME`, only a `COMMON_NAME`, and a diameter to the
-inch (5: 2,133, 6: 2,370, 7: 1,627 -- no banding).  So:
+inch (5: 2,133, 6: 2,370, 7: 1,627 -- no banding).
+
+**`STEM_TYPE` says single or multiple** (`Single` on 142k trees, `Multi` on
+32k, blank on 33k), published as `stem_count` 1 or 2 (at least two); blank
+is no count.  **A multi-stem tree's diameter is probably its stems' sum**:
+within a species, multi-stem trees run 1.39x a single tree's (over 183
+species), where the combined diameter would run near 0.9x and a largest
+stem 0.6-0.75x (docs/MULTI_STEM.md, 2026-12-21).  With no count it cannot
+be converted, and is published as recorded.  So:
 
 * `species` is `SPECIES_NAME` where there is one (always a binomial, the
   sanitiser handles `spp.`/`species`, quoted cultivars and the hybrid mark);
@@ -83,6 +91,7 @@ from shared.platforms.arcgis import (
     esri_point,
     iter_features,
 )
+from shared.diameters import stem_count
 from shared.ingest import (
     DEAD_SPECIES,
     enforce_tree_schema,
@@ -101,7 +110,7 @@ SOURCE_URL = LAYER.base
 STANDING = "MAPNG_STAT_CD = 'AB'"
 OUT_FIELDS = (
     "OBJECTID,GlobalID,MAPNG_STAT_CD,SPECIES_NAME,COMMON_NAME,CONDITION,"
-    "DBH_IN,INSPCTDATE,INST_YR"
+    "DBH_IN,INSPCTDATE,INST_YR,STEM_TYPE"
 )
 
 # `INST_YR` before this is the 2000-2002 load of the asset register, not a
@@ -186,6 +195,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -197,6 +207,7 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         dbh.append(diameter_of(rec))
+        stems.append(stem_count(rec.get('STEM_TYPE')))
 
     return pa.table({
         "tree_id": pa.array(tree_id, type=pa.string()),
@@ -206,6 +217,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 

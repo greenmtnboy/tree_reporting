@@ -52,8 +52,13 @@ never published.  A botanical value that does not read as a taxon counts
 as unreadable; above 1% the build is refused.
 
 **DBH is `DBH`, whole inches** (median 11, 99th percentile 44, max 91);
-0 and the `-1` placeholder are nulled by the schema.  `TrunkNum` is a
-stem-count class and is not read.
+0 and the `-1` placeholder are nulled by the schema.  **`TrunkNum` ("# Trunks")
+says single or multiple** (`Single` on 16.5k trees, `Multiple` on 1.6k,
+blank on 2k), published as `stem_count` 1 or 2 (at least two).  **A
+multi-stem tree's `DBH` is probably its stems' sum**: within a species,
+multi-stem trees run 1.61x a single tree's, where the combined diameter
+would run near 0.9x (docs/MULTI_STEM.md, 2026-12-21).  With no count it
+cannot be converted, and is published as recorded.
 
 **`PlantingDate`** is set on ~1,100 rows (mostly 2013-2022, a few labelled
 1976 and 1994 plantings); stored as UTC midnight or Eastern midnight
@@ -79,6 +84,7 @@ from shared.platforms.arcgis import (  # noqa: E402
     esri_point,
     iter_features,
 )
+from shared.diameters import stem_count  # noqa: E402
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
     enforce_tree_schema,
@@ -92,7 +98,7 @@ SOURCE_URL = "https://gis.portlandmaine.gov/maps/rest/services/ParksRec/Trees/Ma
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
 OUT_FIELDS = (
     "OBJECTID,GlobalID,BotanicalName,CommonName,DBH,TreeStatus,Comments,"
-    "TreeNotes,PlantingDate"
+    "TreeNotes,PlantingDate,TrunkNum"
 )
 ID_PREFIX = "portlandme"
 
@@ -407,6 +413,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -418,6 +425,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         diameter = attrs.get("DBH")
         dbh.append(float(diameter) if diameter is not None else None)
+        stems.append(stem_count(attrs.get('TrunkNum')))
 
     n = len(tree_id)
     return pa.table({
@@ -428,6 +436,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 

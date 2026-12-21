@@ -37,6 +37,7 @@ file `../osm_probe.py`('USBTR');
 root partial datasource batonrouge_raw_tree_info extends tree_partition (
     data_source: usbtr_source,
     height_m: ?raw_height_m,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USBTR' and usbtr_source = 'BATON_ROUGE_OPENDATA'
 file `./batonrouge_tree_info.py`;

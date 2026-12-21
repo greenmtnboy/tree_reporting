@@ -1880,3 +1880,114 @@ class TestProperTreeNames:
         names = ["Street tree"] * (TREE_NAME_MAX_REPEATS + 2)
         enforce_tree_schema(_named(names), data_source="SF_OPENDATA", proper_names=True, summary=summary)
         assert summary["repeated_tree_name"] == TREE_NAME_MAX_REPEATS + 2
+
+
+class TestStemCount:
+    """A multi-stem tree publishes its combined diameter and a stem count."""
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (None, None), ("", None), (1, 1), (3, 3), (3.0, 3), ("4", 4),
+            ("Single Trunk", 1), ("single", 1), ("No", 1), ("N", 1),
+            ("Multiple Trunks", 2), ("Multi", 2), ("Yes", 2), ("O", 2),
+            (True, 2), (False, 1), (">5", 6), ("0", None), (0, None),
+            (-1, None), (90, None), (float("nan"), None), ("lots", None),
+        ],
+    )
+    def test_a_source_field_reads_as_a_count(self, value, expected):
+        from shared.diameters import stem_count
+
+        assert stem_count(value) == expected
+
+    def test_a_flag_whose_no_is_zero(self):
+        from shared.diameters import stem_count
+
+        assert stem_count(0, zero_is_single=True) == 1
+        assert stem_count("0", zero_is_single=True) == 1
+
+    def test_the_combined_diameter_keeps_the_cross_section(self):
+        from shared.diameters import combined_diameter
+
+        assert combined_diameter([3, 4]) == pytest.approx(5.0)
+        assert combined_diameter([10]) == pytest.approx(10.0)
+        assert combined_diameter([None, 0]) is None
+
+    def test_each_convention_converts_to_the_combined_diameter(self):
+        from shared.diameters import (
+            combined_from_largest,
+            combined_from_mean,
+            combined_from_sum,
+        )
+
+        # Two equal 10-inch stems: combined is 10 * sqrt(2).
+        assert combined_from_sum(20.0, 2) == pytest.approx(14.142, abs=1e-3)
+        assert combined_from_mean(10.0, 2) == pytest.approx(14.142, abs=1e-3)
+        assert combined_from_largest(10.0, 2) == pytest.approx(12.8)
+        assert combined_from_largest(10.0, 9) == pytest.approx(19.4)
+
+    def test_one_stem_or_no_count_is_left_as_recorded(self):
+        from shared.diameters import combined_from_mean, combined_from_sum
+
+        assert combined_from_sum(20.0, 1) == 20.0
+        assert combined_from_sum(20.0, None) == 20.0
+        assert combined_from_mean(None, 3) is None
+
+    def _table(self, stems):
+        n = len(stems)
+        return pa.table(
+            {
+                "tree_id": pa.array([f"t-{i}" for i in range(n)], type=pa.string()),
+                "city": pa.array(["USFSD"] * n, type=pa.string()),
+                "species": pa.array(["Acer saccharinum"] * n, type=pa.string()),
+                "diameter_at_breast_height": pa.array([10.0] * n, type=pa.float64()),
+                "stem_count": pa.array(stems, type=pa.int32()),
+            }
+        )
+
+    def test_the_schema_nulls_a_count_off_the_range(self):
+        table = enforce_tree_schema(self._table([1, 3, 0, 90, None]), city="Test", data_source="MISSISSAUGA_OPENDATA")
+        assert table.column("stem_count").to_pylist() == [1, 3, None, None, None]
+        assert table.schema.field("stem_count").type == pa.int32()
+
+    def test_a_source_with_no_count_publishes_a_null_column(self):
+        table = enforce_tree_schema(
+            self._table([1]).drop_columns(["stem_count"]), city="Test", data_source="MISSISSAUGA_OPENDATA"
+        )
+        assert table.column("stem_count").to_pylist() == [None]
+        assert table.schema.field("stem_count").type == pa.int32()
+
+
+class TestStemListParsers:
+    """The ingests that read typed stem lists hand back the count with the diameter."""
+
+    def test_naperville_reads_a_plain_list_and_nothing_else(self):
+        from usnpv.naperville_tree_info import listed_stems
+
+        assert listed_stems("6+6") == [6.0, 6.0]
+        assert listed_stems("9+9.5+9.5+12=23.5") == [9.0, 9.5, 9.5, 12.0]
+        assert listed_stems(".5+.5+.25") == [0.5, 0.5, 0.25]
+        for ambiguous in ("6*1", "2X2X2X2", "10", "12+10+9.5+9..5", None):
+            assert listed_stems(ambiguous) is None
+
+    def test_barrie_counts_a_typed_list_of_stems(self):
+        from cabar.barrie_tree_info import diameter_and_stems
+
+        diameter, count = diameter_and_stems("30, 40")
+        assert count == 2
+        assert diameter == pytest.approx(50 / 2.54)
+        assert diameter_and_stems("28")[1] is None
+
+    def test_mit_counts_the_stems_it_combines(self):
+        from uscam.mit_tree_info import dbh_and_stems
+
+        assert dbh_and_stems({"DBH1": "3", "DBH2": "4"}) == (5.0, 2)
+        assert dbh_and_stems({"DBH1": "12"}) == (12.0, None)
+
+    def test_arlington_combines_listed_stems(self):
+        from usarc.arlington_county_tree_info import diameter_and_stems
+
+        diameter, count = diameter_and_stems({"DBHIn": 4, "DBHStem1": 3, "DBHStem2": 4})
+        assert (round(diameter, 6), count) == (5.0, 2)
+        assert diameter_and_stems({"DBHIn": 9, "MultiStem": "Yes"}) == (9, 2)
+        assert diameter_and_stems({"DBHIn": 9, "MultiStem": None}) == (9, None)

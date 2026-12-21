@@ -26,6 +26,15 @@ whole column rather than a first page is what separates the two.
 **`Species` and `BotanicalName` are the same column twice** -- zero rows
 differ, measured with a server-side `Species <> BotanicalName` count.
 `BotanicalName` is read because it is the one that says what it holds.
+
+**`Trunks` is the stem count** (1 on 32k trees, 2-20 on about 2.5k),
+published as `stem_count`; `0` and `-1` are no count.  **A multi-stem tree's
+`DiameterAtBreastHeight` is its stems' sum**: within a species, multi-stem
+trees run 1.17x a single tree's diameter at two stems, 1.43x at three, 1.41x
+at four and 1.80x at five or more -- the sum's curve, where the combined
+diameter's is flat near 0.9x (docs/MULTI_STEM.md, 2026-12-21).  It is
+published as the combined diameter, the sum over the square root of the
+count, before the centimetre range below is applied.
 """
 
 import sys
@@ -37,6 +46,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, iter_features
+from shared.diameters import combined_from_sum, stem_count
 from shared.ingest import (
     cm_to_inches,
     enforce_tree_schema,
@@ -53,7 +63,7 @@ LAYER = FeatureLayer(
 
 # No lat/lon columns, so the geometry carries the position; `out_sr=4326`
 # reprojects it server-side out of the layer's BC Albers storage.
-OUT_FIELDS = "SiteID,BotanicalName,DiameterAtBreastHeight,TreeCategory"
+OUT_FIELDS = "SiteID,BotanicalName,DiameterAtBreastHeight,TreeCategory,Trunks"
 
 # Centimetres, as every Canadian portal publishes.  21 rows record 0, which is
 # an unmeasured tree rather than one of no width; the top of the column is
@@ -87,6 +97,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -102,7 +113,12 @@ def transform(features: list[dict]) -> pa.Table:
         plant_date.append(None)
         latitude.append(geom.get("y"))
         longitude.append(geom.get("x"))
-        dbh.append(parse_dbh(rec.get("DiameterAtBreastHeight")))
+        trunks = stem_count(rec.get("Trunks"))
+        stems.append(trunks)
+        raw_cm = rec.get("DiameterAtBreastHeight")
+        if isinstance(raw_cm, (int, float)) and not isinstance(raw_cm, bool):
+            raw_cm = combined_from_sum(float(raw_cm), trunks)
+        dbh.append(parse_dbh(raw_cm))
 
     return pa.table(
         {
@@ -113,6 +129,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

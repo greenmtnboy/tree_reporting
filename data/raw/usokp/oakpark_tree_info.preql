@@ -37,6 +37,7 @@ file `../osm_probe.py`('USOKP');
 root partial datasource oakpark_raw_tree_info extends tree_partition (
     data_source: usokp_source,
     height_m: ?raw_height_m,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USOKP' and usokp_source = 'OAK_PARK_OPENDATA'
 file `./oakpark_tree_info.py`;

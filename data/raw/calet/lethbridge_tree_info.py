@@ -26,6 +26,14 @@ not.
 **Retired trees are dropped** -- 231 rows whose `status` is `Retired`, a tree
 the city has removed.  Two more carry no status at all and are kept: a missing
 status is not a statement that the tree is gone.
+
+**`trunks` is the stem count** (`1` on 41k trees, 2-9 on about 450),
+published as `stem_count`; `0` and null are no count.  **A multi-stem
+tree's `diameter` is already the combined diameter**, or near it: within a
+species, multi-stem trees run 0.98x a single tree's diameter at two stems,
+1.30x at three and 1.06x at five or more -- closest to the combined
+diameter's flat curve (docs/MULTI_STEM.md, 2026-12-21) -- and is published
+as recorded.
 """
 
 import sys
@@ -37,6 +45,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, iter_features
+from shared.diameters import stem_count
 from shared.ingest import (
     cm_to_inches,
     enforce_tree_schema,
@@ -55,7 +64,7 @@ LAYER = FeatureLayer(
 # `X_Coord`/`Y_Coord` are the layer's own 3TM projection rather than lat/lon,
 # so the geometry is what carries a usable position; `out_sr=4326` reprojects
 # it server-side.
-OUT_FIELDS = "AssetID,botn_name,cultivar,diameter,planted,status"
+OUT_FIELDS = "AssetID,botn_name,cultivar,diameter,planted,status,trunks"
 
 # `diameter` is centimetres, as every Canadian portal publishes.  19 rows
 # record 0, which is an unmeasured tree rather than one of no width; the top
@@ -107,6 +116,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -122,6 +132,7 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(geom.get("y"))
         longitude.append(geom.get("x"))
         dbh.append(parse_dbh(rec.get("diameter")))
+        stems.append(stem_count(rec.get('trunks')))
 
     return pa.table(
         {
@@ -133,6 +144,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

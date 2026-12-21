@@ -36,6 +36,7 @@ file `../osm_probe.py`('PTLIS');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource lisbon_raw_tree_info extends tree_partition (
     data_source: ptlis_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'PTLIS' and ptlis_source = 'LISBON_OPENDATA'
 file `./lisbon_tree_info.py`;

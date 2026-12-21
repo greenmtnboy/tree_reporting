@@ -100,6 +100,13 @@ def cultivar_for(raw: str | None) -> str | None:
 def dbh_for(rec: dict) -> float | None:
     """Inches at breast height; a multi-stem tree's stems combine as the
     square root of the sum of their squares, the basal-area equivalent."""
+    return dbh_and_stems(rec)[0]
+
+
+def dbh_and_stems(rec: dict) -> tuple[float | None, int | None]:
+    """`dbh_for`'s diameter, and the number of stems it combines where it
+    combines two or more (one listed stem is no count: the tree may have
+    others no one measured)."""
     stems: list[float] = []
     for field in DBH_FIELDS:
         try:
@@ -109,8 +116,8 @@ def dbh_for(rec: dict) -> float | None:
         if value > 0:
             stems.append(value)
     if not stems:
-        return None
-    return round(math.sqrt(sum(s * s for s in stems)), 2)
+        return None, None
+    return round(math.sqrt(sum(s * s for s in stems)), 2), (len(stems) if len(stems) >= 2 else None)
 
 
 def plant_date_for(raw: str | None) -> date | None:
@@ -132,6 +139,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitudes: list[float | None] = []
     longitudes: list[float | None] = []
     dbhs: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -142,7 +150,9 @@ def transform(features: list[dict]) -> pa.Table:
         lat, lon = esri_point(feature.get("geometry"))
         latitudes.append(lat)
         longitudes.append(lon)
-        dbhs.append(dbh_for(rec))
+        diameter, count = dbh_and_stems(rec)
+        dbhs.append(diameter)
+        stems.append(count)
 
     n = len(tree_ids)
     return pa.table(
@@ -155,6 +165,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitudes, type=pa.float64()),
             "longitude": pa.array(longitudes, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbhs, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

@@ -36,6 +36,7 @@ file `../osm_probe.py`('USSAN');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource sandiego_raw_tree_info extends tree_partition (
     data_source: ussan_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USSAN' and ussan_source = 'SANDIEGO_OPENDATA'
 file `./sandiego_tree_info.py`;

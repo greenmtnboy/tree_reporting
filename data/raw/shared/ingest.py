@@ -32,7 +32,12 @@ from shared import city_registry
 from trilogy.io import ContractError, Filter, run
 
 from shared.boundary import boundary_codes, city_boundary, has_boundary
-from shared.diameters import DbhFloorPolicy, clear_aged_dbh_floor, clear_over_species_ceiling
+from shared.diameters import (
+    STEM_COUNT_MAX,
+    DbhFloorPolicy,
+    clear_aged_dbh_floor,
+    clear_over_species_ceiling,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -2682,6 +2687,9 @@ TREE_COLUMN_TYPES: dict[str, pa.DataType] = {
     "crown_width_m": pa.float64(),
     "height_m": pa.float64(),
     "submission_photo_url": pa.string(),
+    # How many stems the diameter stands for; see shared/diameters.py.  Null
+    # where the source does not say, which is nearly everywhere.
+    "stem_count": pa.int32(),
 }
 
 # Columns without a `?` prefix in the preql datasources — absence is a bug.
@@ -3105,6 +3113,22 @@ def enforce_tree_schema(
                 summary["aged_dbh_floor"] = summary.get("aged_dbh_floor", 0) + n_floor
             else:
                 report_aged_dbh_floor(n_floor, city=city)
+
+    # A count no tree's stems have: zero, a negative ("not recorded"), or a
+    # hedge's or coppice's past STEM_COUNT_MAX.  shared.diameters.stem_count
+    # already reads a source's field this way; this holds every ingest to it.
+    stems_column = resolved["stem_count"]
+    if stems_column in table.schema.names:
+        stems_idx = table.schema.get_field_index(stems_column)
+        stems = table.column(stems_idx)
+        implausible = pc.fill_null(
+            pc.or_(pc.less(stems, 1), pc.greater(stems, STEM_COUNT_MAX)), False
+        )
+        if pc.any(implausible).as_py():
+            table = table.set_column(
+                stems_idx, stems_column,
+                pc.if_else(implausible, pa.scalar(None, type=pa.int32()), stems),
+            )
 
     # Backfill the optional columns this source has no value for, as typed
     # nulls.  Every ingest then emits the identical column set, so a preql

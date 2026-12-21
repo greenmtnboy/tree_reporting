@@ -33,6 +33,7 @@ file `../osm_probe.py`('CAVIC');
 
 root partial datasource victoria_raw_tree_info extends tree_partition (
     data_source: cavic_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'CAVIC' and cavic_source = 'VICTORIA_OPENDATA'
 file `./victoria_tree_info.py`;

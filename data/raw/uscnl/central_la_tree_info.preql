@@ -43,6 +43,7 @@ file `../osm_probe.py`('USCNL');
 root partial datasource central_la_raw_tree_info extends tree_partition (
     data_source: uscnl_source,
     height_m: ?raw_height_m,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USCNL' and uscnl_source = 'BATON_ROUGE_OPENDATA'
 file `./central_la_tree_info.py`;

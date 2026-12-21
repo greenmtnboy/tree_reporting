@@ -36,6 +36,7 @@ file `../osm_probe.py`('USNPV');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource naperville_raw_tree_info extends tree_partition (
     data_source: usnpv_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USNPV' and usnpv_source = 'NAPERVILLE_OPENDATA'
 file `./naperville_tree_info.py`;

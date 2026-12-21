@@ -328,19 +328,25 @@ def _number(text: str) -> float | None:
 
 
 def diameter_inches(value) -> float | None:
+    return diameter_and_stems(value)[0]
+
+
+def diameter_and_stems(value) -> tuple[float | None, int | None]:
+    """`diameter_inches`, and the number of stems a typed list combines
+    (two or more; a band or one number is no count)."""
     raw = _clean(value)
     text = raw.lower().replace("–", "-").replace("—", "-")
     text = re.sub(r"\s*-\s*", "-", text)
     text = re.sub(r"\s+", " ", text).strip()
     if text in DBH_NOT_RECORDED:
-        return None
+        return None, None
     squashed = text.replace(" ", "").replace("cm", " cm")
     if squashed in DBH_BAND_CM:
         DBH_COUNTS["band"] += 1
-        return cm_to_inches(DBH_BAND_CM[squashed])
+        return cm_to_inches(DBH_BAND_CM[squashed]), None
     if re.search(r"\d\s*m\b|\bm\s*tall|mtall", text):
         DBH_COUNTS["height in metres"] += 1
-        return None
+        return None, None
     body = text.lstrip("~").replace("cm", "").strip().rstrip(",").strip()
     # `25, 17. 20`: a full stop typed for a comma between stems.
     body = re.sub(r"\.\s", ", ", body).replace("~", "")
@@ -363,9 +369,9 @@ def diameter_inches(value) -> float | None:
     if not values:
         DBH_COUNTS["unreadable"] += 1
         UNREADABLE_DBH[raw] = UNREADABLE_DBH.get(raw, 0) + 1
-        return None
+        return None, None
     DBH_COUNTS["measured"] += 1
-    return cm_to_inches(math.sqrt(sum(v * v for v in values)))
+    return cm_to_inches(math.sqrt(sum(v * v for v in values))), (len(values) if len(values) >= 2 else None)
 
 
 def plant_date(comment) -> date | None:
@@ -396,6 +402,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -405,7 +412,9 @@ def transform(features: list[dict]) -> pa.Table:
         planted.append(plant_date(rec.get("TREE_COMMENT")))
         latitude.append(lat)
         longitude.append(lon)
-        dbh.append(diameter_inches(rec.get("DBH")))
+        diameter, count = diameter_and_stems(rec.get("DBH"))
+        dbh.append(diameter)
+        stems.append(count)
 
     n = len(tree_id)
     return pa.table(
@@ -417,6 +426,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

@@ -67,6 +67,7 @@ file `./cambridge_tree_info.py`;
 root partial datasource mit_raw_tree_info extends tree_partition (
     data_source: uscam_source,
     species: ?raw_species,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USCAM' and uscam_source = 'MIT'
 file `./mit_tree_info.py`;

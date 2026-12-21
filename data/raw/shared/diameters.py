@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date
 import math
+import re
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -201,3 +202,106 @@ def clear_over_species_ceiling(
         table.schema.get_field_index(dbh_column), dbh_column,
         pc.if_else(over, pa.scalar(None, type=pa.float64()), dbh),
     ), count
+
+
+# --- Multi-stem trees ---------------------------------------------------------
+#
+# A tree with several stems at breast height publishes one diameter: that of
+# the single trunk with the same cross-section, the square root of the sum of
+# the stems' squares (ISA's rule, and the one Barrie, Lisbon and MIT already
+# applied).  It is the right input for a crown, which tracks the wood feeding
+# it, and `stem_count` says how many stems it stands for, so a height -- set
+# by each stem, not by their total -- can be read from one stem
+# (tree_predictions.preql).
+#
+# Inventories write a multi-stem tree four ways, and which one is never in a
+# portal's metadata; docs/MULTI_STEM.md has the within-species test that tells
+# them apart and each source's reading.  From a stem count:
+#
+#   the stems' sum            / sqrt(n)    within 2% (Baton Rouge's 51k trees with
+#   the stems' mean           * sqrt(n)    every stem, Arlington, Marysville)
+#   the largest stem          * LARGEST_STEM_FACTOR[n]   within 10-15%
+#
+# A clump's stems are near one size, which is why the first two are close and
+# the third is not: the largest stem says little about the others.
+
+# A count past this is a hedge, a coppice or a keying slip (Sioux Falls
+# records 90 trunks), not a tree's stems, and is published as no count.
+STEM_COUNT_MAX = 20
+
+# The combined diameter over the largest stem's, by stem count (5 for five or
+# more): the median over Baton Rouge's multi-stem trees, 2026-12-21.
+LARGEST_STEM_FACTOR = {2: 1.28, 3: 1.51, 4: 1.68, 5: 1.94}
+
+
+def combined_diameter(stems) -> float | None:
+    """One trunk's diameter with the stems' cross-section; None for no stem."""
+    values = [float(s) for s in stems if s is not None and float(s) > 0]
+    if not values:
+        return None
+    return math.sqrt(sum(v * v for v in values))
+
+
+def _countable(n) -> bool:
+    return n is not None and 2 <= n <= STEM_COUNT_MAX
+
+
+def combined_from_sum(total: float | None, n: int | None) -> float | None:
+    """The combined diameter from the stems' summed diameters and their count."""
+    if total is None or not _countable(n):
+        return total
+    return total / math.sqrt(n)
+
+
+def combined_from_mean(mean: float | None, n: int | None) -> float | None:
+    """The combined diameter from the stems' mean diameter and their count."""
+    if mean is None or not _countable(n):
+        return mean
+    return mean * math.sqrt(n)
+
+
+def combined_from_largest(largest: float | None, n: int | None) -> float | None:
+    """The combined diameter from the largest stem's and the stem count."""
+    if largest is None or not _countable(n):
+        return largest
+    return largest * LARGEST_STEM_FACTOR[min(n, 5)]
+
+
+_SINGLE = {"1", "single", "single trunk", "single stem", "no", "n", "non", "false", "0"}
+_MULTI = {"multi", "multiple", "multiple trunks", "multiple stems", "multi-stem", "yes", "y", "o",
+          "oui", "true"}
+_AT_LEAST = re.compile(r"^\s*>\s*(\d+)\s*$")
+
+
+def stem_count(value, *, zero_is_single: bool = False) -> int | None:
+    """A source's stem field as a count: its number, 1 for "single", and 2 --
+    a lower bound -- for a bare "multiple".  `>5` is 6.  Zero, a negative, a
+    count past STEM_COUNT_MAX and anything unreadable are no count; a flag
+    whose "no" is 0 passes `zero_is_single`.
+    """
+    if value is None or isinstance(value, bool):
+        return None if value is None else (2 if value else 1)
+    if isinstance(value, (int, float)):
+        if math.isnan(value):
+            return None
+        n = int(value)
+        if n == 0 and zero_is_single:
+            return 1
+        return n if 1 <= n <= STEM_COUNT_MAX else None
+    text = str(value).strip().lower()
+    if not text:
+        return None
+    match = _AT_LEAST.match(text)
+    if match:
+        n = int(match.group(1)) + 1
+        return n if n <= STEM_COUNT_MAX else None
+    if text == "0" and not zero_is_single:
+        return None
+    if text in _SINGLE:
+        return 1
+    if text in _MULTI:
+        return 2
+    try:
+        return stem_count(float(text), zero_is_single=zero_is_single)
+    except ValueError:
+        return None

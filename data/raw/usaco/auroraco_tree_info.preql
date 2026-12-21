@@ -36,6 +36,7 @@ file `../osm_probe.py`('USACO');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource auroraco_raw_tree_info extends tree_partition (
     data_source: usaco_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USACO' and usaco_source = 'AURORA_CO_OPENDATA'
 file `./auroraco_tree_info.py`;

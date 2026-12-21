@@ -198,22 +198,27 @@ class Lisbon:
 
     def girth_cm(self, raw) -> float | None:
         """`PAP` as one circumference in centimetres, or None."""
+        return self.girth_and_stems(raw)[0]
+
+    def girth_and_stems(self, raw) -> tuple[float | None, int | None]:
+        """`girth_cm`, and the number of stems a `+` list combines."""
         text = clean(raw)
         if text is None:
-            return None
+            return None, None
         self.girths += 1
         if _SINGLE.match(text):
-            return float(text.replace(",", ".")) or None
+            return float(text.replace(",", ".")) or None, None
         if _NEGATIVE.match(text):
-            return None
+            return None, None
         if _LISTED_STEMS.match(text):
             text = re.sub(r",\s+", "+", text)
         if _STEMS.match(text):
             stems = [float(v.replace(",", ".")) for v in re.findall(_NUMBER, text)]
             self.multi_stem += 1
-            return math.sqrt(sum(s * s for s in stems)) or None
+            combined = math.sqrt(sum(s * s for s in stems)) or None
+            return combined, (len(stems) if combined and len(stems) >= 2 else None)
         self.unreadable_girth[text] += 1
-        return None
+        return None, None
 
     def __call__(self, features: list[dict]) -> pa.Table:
         tree_id: list[str] = []
@@ -222,6 +227,7 @@ class Lisbon:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        stems: list[int | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -236,7 +242,9 @@ class Lisbon:
             lat, lon = esri_point(feature.get("geometry"))
             latitude.append(lat)
             longitude.append(lon)
-            dbh.append(circumference_cm_to_dbh_inches(self.girth_cm(rec.get("PAP"))))
+            girth, count = self.girth_and_stems(rec.get("PAP"))
+            dbh.append(circumference_cm_to_dbh_inches(girth))
+            stems.append(count)
         self.rows += len(tree_id)
 
         return pa.table(
@@ -249,6 +257,7 @@ class Lisbon:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+                "stem_count": pa.array(stems, type=pa.int32()),
             }
         )
 

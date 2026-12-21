@@ -57,6 +57,12 @@ refused.
 
 **DBH is `diameter`, inches** (median 15, 99th percentile 39; 0 and the few
 four-figure keying errors are nulled by the schema).  `height` is empty.
+**`multistem` says single or multiple** (`No` on 38k trees, `Yes` on 5k,
+blank on 21k), published as `stem_count` 1 or 2 (at least two); blank is no
+count.  **A multi-stem tree's `diameter` is near the combined diameter**:
+within a genus, multi-stem trees run 1.05x a single tree's, where a largest
+stem would run about 0.6-0.75x and a sum 1.5x or more
+(docs/MULTI_STEM.md, 2026-12-21); it is published as recorded.
 
 **`installdate`** is set on ~6,000 rows: year-only plantings stored as
 Mountain-time midnight on 1 January (07:00 UTC) or on the 21st of March or
@@ -82,6 +88,7 @@ from shared.platforms.arcgis import (  # noqa: E402
     esri_point,
     iter_features,
 )
+from shared.diameters import stem_count  # noqa: E402
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
     enforce_tree_schema,
@@ -95,7 +102,7 @@ SOURCE_URL = (
     "Trees_public_d2e03763c35b47d1875d2b413c76fbda/FeatureServer/0"
 )
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID,globalid,genus,species,cultivar,commonname,diameter,installdate,spacestatus"
+OUT_FIELDS = "OBJECTID,globalid,genus,species,cultivar,commonname,diameter,installdate,spacestatus,multistem"
 ID_PREFIX = "auroraco"
 MOUNTAIN = ZoneInfo("America/Denver")
 
@@ -259,6 +266,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -270,6 +278,7 @@ def transform(features: list[dict]) -> pa.Table:
         longitude.append(lon)
         diameter = attrs.get("diameter")
         dbh.append(float(diameter) if diameter is not None else None)
+        stems.append(stem_count(attrs.get('multistem')))
 
     n = len(tree_id)
     return pa.table({
@@ -280,6 +289,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 

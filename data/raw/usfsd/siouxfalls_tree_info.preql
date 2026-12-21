@@ -37,6 +37,7 @@ file `../osm_probe.py`('USFSD');
 root partial datasource siouxfalls_raw_tree_info extends tree_partition (
     data_source: usfsd_source,
     height_m: ?raw_height_m,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USFSD' and usfsd_source = 'SIOUXFALLS_OPENDATA'
 file `./siouxfalls_tree_info.py`;

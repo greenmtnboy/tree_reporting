@@ -33,6 +33,7 @@ file `../osm_probe.py`('CALET');
 
 root partial datasource lethbridge_raw_tree_info extends tree_partition (
     data_source: calet_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'CALET' and calet_source = 'LETHBRIDGE_OPENDATA'
 file `./lethbridge_tree_info.py`;

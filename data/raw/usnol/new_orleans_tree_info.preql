@@ -36,6 +36,7 @@ file `../osm_probe.py`('USNOL');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource new_orleans_raw_tree_info extends tree_partition (
     data_source: usnol_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USNOL' and usnol_source = 'NEW_ORLEANS_OPENDATA'
 file `./new_orleans_tree_info.py`;

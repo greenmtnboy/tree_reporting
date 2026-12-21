@@ -50,6 +50,7 @@ file `../osm_probe.py`('USARC');
 root partial datasource arlington_county_raw_tree_info extends tree_partition (
     data_source: usarc_source,
     species: ?raw_species,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USARC' and usarc_source = 'ARLINGTON'
 file `./arlington_county_tree_info.py`;

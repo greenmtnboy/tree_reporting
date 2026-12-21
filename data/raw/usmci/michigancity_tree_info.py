@@ -68,6 +68,14 @@ nulled.  **`SPREAD` is the estimated crown spread in feet** on the same
 classes (median 20 ft), published as `crown_width_m`; 0 is nulled.  `LCR`
 (live crown ratio) and `CANOPY_VOL` are not read.  The layer has no planting
 date.
+
+**`STEMS` is the stem count** (1 on 12k trees, 2-20 on about 2k), published
+as `stem_count`; null is no count.  **A multi-stem tree's `DBH` is its
+stems' sum**: within a species, multi-stem trees run 1.13x a single tree's
+diameter at two stems, 1.16x at three, 2.03x at four and 2.06x at five or
+more -- the sum's curve, where the combined diameter's is flat near 0.9x
+(docs/MULTI_STEM.md, 2026-12-21).  It is published as the combined
+diameter, the sum over the square root of the count.
 """
 
 import sys
@@ -79,6 +87,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
+from shared.diameters import combined_from_sum, stem_count
 from shared.ingest import (
     enforce_tree_schema,
     stream_to_table,
@@ -90,7 +99,7 @@ LAYER = FeatureLayer(
     "GLUF_Michigan_City_Trees_for_Public_View_8_19_25/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,GlobalID,TREE_STATUS,LATIN_NAME,COMMON_NAME,DBH,CONDITION,HEIGHT,SPREAD"
+OUT_FIELDS = "OBJECTID,GlobalID,TREE_STATUS,LATIN_NAME,COMMON_NAME,DBH,CONDITION,HEIGHT,SPREAD,STEMS"
 FEET_TO_METRES = 0.3048
 ID_PREFIX = "michigancity"
 
@@ -187,6 +196,7 @@ def transform(features: list[dict]) -> pa.Table:
     dbh: list[float | None] = []
     height: list[float | None] = []
     crown: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -198,7 +208,10 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         inches = attrs.get("DBH")
-        dbh.append(float(inches) if isinstance(inches, (int, float)) and inches > 0 else None)
+        count = stem_count(attrs.get("STEMS"))
+        stems.append(count)
+        measured = float(inches) if isinstance(inches, (int, float)) and inches > 0 else None
+        dbh.append(combined_from_sum(measured, count))
         height.append(feet_to_metres(attrs.get("HEIGHT")))
         crown.append(feet_to_metres(attrs.get("SPREAD")))
 
@@ -213,6 +226,7 @@ def transform(features: list[dict]) -> pa.Table:
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "height_m": pa.array(height, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 
