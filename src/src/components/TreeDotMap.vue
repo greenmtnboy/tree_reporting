@@ -139,6 +139,8 @@ const loading = computed(() => main.loading.value)
 
 // --- Cells -------------------------------------------------------------------
 
+const MAX_GRID_LINES = 64
+
 type Cells = { lat: Float64Array; lon: Float64Array; count: Float64Array; n: number }
 
 function toCells(rows: Array<Record<string, unknown>>): Cells {
@@ -149,7 +151,9 @@ function toCells(rows: Array<Record<string, unknown>>): Cells {
   for (const row of rows) {
     const y = rowNumber(row.map_cell_latitude ?? row.map_coarse_cell_latitude)
     const x = rowNumber(row.map_cell_longitude ?? row.map_coarse_cell_longitude)
-    if (y == null || x == null) continue
+    // A position off the globe is a decoding fault, not a place: one such cell
+    // once stretched the frame so far that the graticule loop below never ended.
+    if (y == null || x == null || Math.abs(y) > 90 || Math.abs(x) > 180) continue
     lat[n] = y
     lon[n] = x
     count[n] = rowNumber(row.tree_count) ?? 1
@@ -330,7 +334,9 @@ function render() {
   const firstLon = Math.ceil(toLon(0) / step) * step
   ctx.textAlign = 'center'
   ctx.textBaseline = 'bottom'
-  for (let lon = firstLon; toX(lon) < W; lon += step) {
+  // Bounded as well as stopped by the edge: a frame no finite step can cross
+  // must not hang the page.
+  for (let lon = firstLon, i = 0; toX(lon) < W && i < MAX_GRID_LINES; lon += step, i += 1) {
     const x = Math.round(toX(lon)) + 0.5
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke()
     if (x > 40 && x < W - 40) ctx.fillText(degreeLabel(lon, 'E', 'W', step), x, H - 4)
@@ -338,7 +344,7 @@ function render() {
   const firstLat = Math.ceil(toLat(H) / step) * step
   ctx.textAlign = 'left'
   ctx.textBaseline = 'bottom'
-  for (let lat = firstLat; toY(lat) > 0; lat += step) {
+  for (let lat = firstLat, i = 0; toY(lat) > 0 && i < MAX_GRID_LINES; lat += step, i += 1) {
     const y = Math.round(toY(lat)) + 0.5
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke()
     if (y > 24 && y < H - 30) ctx.fillText(degreeLabel(lat, 'N', 'S', step), 6, y - 2)
