@@ -90,7 +90,9 @@ def flagged(tmp_path_factory) -> dict[str, dict]:
 
 
 def test_only_an_outlier_for_its_species_is_flagged(flagged):
-    assert set(flagged) == {"sf-big"}, sorted(flagged)
+    assert {i for i, r in flagged.items() if r["review_flag"] is not None} == {"sf-big"}, sorted(flagged)
+    # The one other row is the anchor, the first tree id: here a detection, and unflagged.
+    assert set(flagged) == {"sf-big", "pred-1"}, sorted(flagged)
     row = flagged["sf-big"]
     assert row["review_flag"] == "dbh_outlier"
     assert row["diameter_at_breast_height"] == 50.0

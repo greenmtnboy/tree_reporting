@@ -16,8 +16,8 @@
 # city's trees, and a job holds one city.
 #
 # The watermark is the city's own (`city_inputs_published_through`): the
-# newest Last-Modified of its parquet, the enrichment table and the fit
-# tables. A city rebuilds when it, the enrichment or the fits move. The fits
+# newest of its parquet, the fit tables and the enrichment of its own species
+# (any other change to the enrichment table counts from the next Monday). The fits
 # refit at most weekly (prediction_inputs_probe.py), so a city that has not
 # changed rebuilds about once a week.
 #
@@ -232,15 +232,23 @@ auto review_flag <- case
     else null
 end;
 
+# One row is no flag: the city's first tree id, kept with a null `review_flag`
+# unless it is flagged itself. Most cities flag nothing, and a file with no rows has no
+# watermark, which reads as behind: those cities rebuilt this file on every
+# tick. Readers select on `review_flag`.
+auto review_first_tree <- min(tree_id) by *;
+auto review_is_anchor <- tree_id = review_first_tree;
+
 template datasource city_tree_review (
     tree_id,
     city,
     species,
-    diameter_at_breast_height,
-    species_mean_dbh: review_species_mean_dbh,
-    review_flag,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+    species_mean_dbh: ?review_species_mean_dbh,
+    review_flag: ?review_flag,
+    is_anchor: review_is_anchor,
     inputs_published_through: city_inputs_published_through,
 )
 grain (tree_id)
-where review_flag is not null
+where review_flag is not null or review_is_anchor
 freshness by city_inputs_published_through;

@@ -53,7 +53,7 @@ def refresh_sql(code: str, target: str) -> str:
     env = Environment(working_path=path.parent)
     env.parse(path.read_text(encoding="utf-8"))
     lc = code.lower()
-    order = [f"{lc}_tree_predictions", f"{lc}_tree_browser", f"{lc}_tree_vocab"]
+    order = [f"{lc}_tree_predictions", f"{lc}_tree_browser", f"{lc}_tree_vocab", f"{lc}_tree_review"]
     pending = set(order[order.index(f"{lc}_{target}"):])
     executor = Dialects.DUCK_DB.default_executor(environment=env, conf=DuckDBConfig(enable_python_datasources=True))
     datasource = env.datasources[f"{lc}_{target}"]
@@ -186,3 +186,80 @@ def test_the_fits_watermark_is_floored_to_its_monday(moment: str, monday: str):
     import prediction_inputs_probe
 
     assert prediction_inputs_probe.week_of(datetime.fromisoformat(moment)) == datetime.fromisoformat(monday)
+
+
+@pytest.mark.parametrize("published, counted", [
+    ("2026-12-22T06:19:00+00:00", "2026-12-21T00:00:00+00:00"),   # this week: held at its Monday
+    ("2026-12-21T00:00:00+00:00", "2026-12-21T00:00:00+00:00"),
+    ("2026-12-16T09:30:00+00:00", "2026-12-16T09:30:00+00:00"),   # last week, untouched since: its own time
+])
+def test_the_enrichment_object_counts_once_a_week(published: str, counted: str):
+    from datetime import datetime
+
+    from shared.city_derived import settled_by_week
+
+    now = datetime.fromisoformat("2026-12-23T01:00:00+00:00")
+    assert settled_by_week(datetime.fromisoformat(published), now) == datetime.fromisoformat(counted)
+
+
+def test_a_midweek_enrichment_change_is_picked_up_the_next_monday():
+    """A city built on Tuesday, a photo backfill on Wednesday, nothing after."""
+    from datetime import datetime
+
+    from shared.city_derived import settled_by_week
+
+    built = datetime.fromisoformat("2026-12-22T01:30:00+00:00")
+    backfill = datetime.fromisoformat("2026-12-23T12:00:00+00:00")
+    assert settled_by_week(backfill, datetime.fromisoformat("2026-12-27T01:00:00+00:00")) < built
+    assert settled_by_week(backfill, datetime.fromisoformat("2026-12-28T01:00:00+00:00")) > built
+
+
+def test_a_city_counts_only_its_own_species_enrichment(tmp_path: Path):
+    from datetime import datetime
+
+    import duckdb
+
+    from shared.city_derived import newest_species_enrichment
+
+    enrichment, trees, bare = (str(tmp_path / f"{n}.parquet") for n in ("enrichment", "trees", "bare"))
+    with duckdb.connect() as conn:
+        conn.execute(f"""COPY (SELECT * FROM (VALUES
+            ('Acer rubrum', TIMESTAMPTZ '2026-12-01 06:00:00+00'),
+            ('Quercus alba', TIMESTAMPTZ '2026-12-05 06:00:00+00'),
+            ('Zelkova sicula', TIMESTAMPTZ '2026-12-21 06:00:00+00')) t(species, enriched_at)) TO '{enrichment}'""")
+        conn.execute(f"COPY (SELECT unnest(['Acer rubrum', 'Quercus alba', 'Quercus alba', NULL]) AS species) TO '{trees}'")
+        conn.execute(f"COPY (SELECT 'Ginkgo biloba' AS species) TO '{bare}'")
+    assert newest_species_enrichment(enrichment, trees) == datetime.fromisoformat("2026-12-05T06:00:00+00:00")
+    assert newest_species_enrichment(enrichment, bare) is None
+
+
+def test_the_tile_scripts_do_not_need_duckdb_for_the_shared_constants():
+    """shared/tile_build.py imports city_derived; its scripts need not declare duckdb."""
+    text = (RAW_DIR / "shared" / "city_derived.py").read_text(encoding="utf-8")
+    assert not re.search(r"^(import|from) duckdb", text, re.M)
+    assert '"duckdb' in (RAW_DIR / "derived_probe.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("diameters, flagged", [([10.0] * 40, set()), ([10.0] * 40 + [90.0], {"t040"})])
+def test_the_review_file_always_has_a_watermark(tmp_path: Path, diameters: list[float], flagged: set[str]):
+    """No flagged tree still writes one row, unflagged: an empty file has no
+    watermark, and the job would rebuild it on every tick."""
+    import duckdb
+
+    sql = refresh_sql("USSFO", "tree_review")
+    trees = tmp_path / "trees.parquet"
+    with duckdb.connect() as conn:
+        conn.execute("CREATE TABLE d AS SELECT unnest(?::DOUBLE[]) AS dbh, generate_subscripts(?::DOUBLE[], 1) - 1 AS i",
+                     [diameters, diameters])
+        conn.execute(f"""COPY (SELECT printf('t%03d', i) AS tree_id, 'USSFO' AS city, 'SF' AS data_source,
+            'Acer rubrum' AS species, dbh AS diameter_at_breast_height FROM d) TO '{trees}'""")
+        conn.execute("CREATE MACRO uv_run(a, b := '') AS TABLE SELECT 'USSFO' AS city, "
+                     "TIMESTAMPTZ '2026-12-21 00:00:00+00' AS data_updated_through")
+        select = re.sub(r"'https://[^']*ussfo_tree_info_v\d+\.parquet'", f"'{trees.as_posix()}'", sql)
+        select = select.replace(":review_dbh_min_inches", "30.0").replace(":review_dbh_species_multiple", "3.0")
+        rows = conn.execute(select).fetchall()
+        names = [c[0] for c in conn.description]
+    got = [dict(zip(names, row)) for row in rows]
+    assert {r["tree_id"] for r in got} == flagged | {"t000"}
+    assert {r["tree_id"] for r in got if r["review_flag"] is not None} == flagged
+    assert all(r["city_inputs_published_through"] is not None for r in got)

@@ -22,11 +22,11 @@ jobs sit the tick out, as does a transport failure.
 """
 
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from shared.city_derived import published_at  # noqa: E402
+from shared.city_derived import published_at, week_of  # noqa: E402
 from shared.ingest import emit_freshness  # noqa: E402
 from enrichment._tree_shared import DATA_VERSION  # noqa: E402
 
@@ -36,12 +36,6 @@ INPUTS = {
     "rollup": f"{TREES_BASE_URL}/full_tree_info_v{DATA_VERSION}.parquet",
     "enrichment": f"{TREES_BASE_URL}/tree_enrichment_v{DATA_VERSION}.parquet",
 }
-
-
-def week_of(moment: datetime) -> datetime:
-    """Midnight UTC on the Monday of the moment's week."""
-    day = moment.astimezone(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    return day - timedelta(days=day.weekday())
 
 
 def newest_input_publication() -> datetime:

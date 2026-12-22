@@ -17,7 +17,7 @@ export interface TreeReview {
 
 const quote = (s: string) => `'${s.replace(/'/g, "''")}'`
 
-/** The city's review file: only its flagged trees, a few thousand rows at most. */
+/** The city's review file: its flagged trees, a few thousand rows at most, and one row with a null flag. */
 export function cityReviewParquetUrl(city: string): string | null {
   const lower = city.toLowerCase()
   if (!/^[a-z]{2}[a-z]{3}$/.test(lower)) return null

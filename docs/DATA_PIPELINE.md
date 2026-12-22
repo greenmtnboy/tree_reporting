@@ -105,8 +105,10 @@ Rules:
 - **A city's predictions and map projection are its own job.**
   `derived-{code}` reads the city's published parquet, the enrichment table
   and the fit tables, never the rollup, so it holds one city and rebuilds
-  only when one of those moves (its watermark, `shared/city_derived.py`, is
-  their newest Last-Modified). It reads the city's parquet through a root
+  only when one of those moves (its watermark, `shared/city_derived.py`). The
+  enrichment table is rewritten most days for a few species, so it counts at
+  once only for a species the city grows, and otherwise from the next Monday.
+  It reads the city's parquet through a root
   named like the city job's output, so it runs after its city job in the
   same tick. `tools/sync_city_derived.py` writes every city's model and
   job, and every model calls the one probe, `raw/derived_probe.py('{CODE}')`; `test_city_derived.py` fails while it would write anything.
@@ -682,7 +684,9 @@ projection. Its watermark is the city's `max()` of the projection's, since
 the per-tree column is null for a tree with no prediction row.
 
 The job's last file, `{code}_tree_review_v{n}.parquet` (`city_tree_review`),
-holds only the trees whose recorded values want a second look. Today that is
+holds only the trees whose recorded values want a second look, and one
+unflagged row (null `review_flag`) so that a city with none still publishes a
+watermark. Today that is
 `dbh_outlier`: a diameter of 30"+ that is over three times its species' mean
 in the city (binomials with 30+ measured inventory trees; never an imagery
 detection). The tree card reads it by tree id (`src/src/lib/treeReview.ts`)
