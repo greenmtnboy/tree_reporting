@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
+# dependencies = ["duckdb<2", "pyarrow", "requests", "pytrilogy>=0.3.580"]
 #
 # [tool.trilogy]
 # contract = 2

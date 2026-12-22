@@ -2,9 +2,20 @@
 
 A city's `derived-{code}` job (city_derived.preql) builds its predictions and
 browser projection from three kinds of published object: the city's own tree
-parquet, the species enrichment table and the four fit tables. Its watermark is
-the newest of their `Last-Modified` times, so the job rebuilds when the city,
-the enrichment or the fits move, and not when another city does.
+parquet, the species enrichment table and the four fit tables. The city's
+parquet and the fits count from their `Last-Modified`, so the job rebuilds when
+either moves, and not when another city does.
+
+The enrichment table is one file for every city, and the core chain rewrites it
+on most days for a handful of species some city added. Its `Last-Modified` would
+rebuild all of the cities every day, so it counts in two parts:
+
+  * at once, the newest `enriched_at` among the species this city grows: a
+    species enriched, or edited by hand, reaches the cities that have it on
+    their next tick;
+  * by week, the object's `Last-Modified` (`settled_by_week`): what changes
+    without moving `enriched_at` (a photo backfill, a load-time normalisation)
+    reaches every city from the following Monday.
 
 Object publication time rather than a column inside the objects, for the reason
 `city_parquet_probe.py` gives: a rebuild that changes the shape and not the
@@ -20,7 +31,7 @@ city sits the tick out.
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 import pyarrow as pa
@@ -58,8 +69,47 @@ def city_inputs(city_code: str) -> dict[str, str]:
     }
 
 
+def week_of(moment: datetime) -> datetime:
+    """Midnight UTC on the Monday of the moment's week."""
+    day = moment.astimezone(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    return day - timedelta(days=day.weekday())
+
+
+def settled_by_week(published: datetime, now: datetime) -> datetime:
+    """*published*, held at this week's Monday while it is newer than that.
+
+    A file rewritten daily moves this once a week. One rewritten midweek and
+    then left alone still counts, at its own time, from the next Monday; a
+    plain floor to the week would lose it.
+    """
+    return min(published, week_of(now))
+
+
+def newest_species_enrichment(enrichment: str, trees: str) -> datetime | None:
+    """The newest `enriched_at` among the species *trees* holds; None if it has none."""
+    # Here, not at the top: the tile scripts import this module for its constants.
+    import duckdb
+
+    try:
+        with duckdb.connect() as conn:
+            # Epoch microseconds: a timestamptz fetch needs pytz.
+            (newest,) = conn.execute(
+                "SELECT epoch_us(max(enriched_at)) FROM read_parquet(?)"
+                " WHERE species IN (SELECT species FROM read_parquet(?))",
+                [enrichment, trees],
+            ).fetchone()
+    except (duckdb.IOException, duckdb.HTTPException) as err:
+        raise UpstreamUnavailable(f"Failed to read the enrichment of {trees}: {err}") from err
+    return None if newest is None else datetime.fromtimestamp(0, timezone.utc) + timedelta(microseconds=newest)
+
+
 def newest_input_publication(city_code: str) -> datetime:
-    return max(published_at(label, url) for label, url in city_inputs(city_code).items())
+    urls = city_inputs(city_code)
+    moments = {label: published_at(label, url) for label, url in urls.items()}
+    moments["enrichment"] = settled_by_week(moments["enrichment"], datetime.now(timezone.utc))
+    buster = f"?cb={int(time.time())}"
+    species = newest_species_enrichment(urls["enrichment"] + buster, urls["city"] + buster)
+    return max([*moments.values(), *([species] if species else [])])
 
 
 def derived_freshness(city_code: str) -> pa.Table:
