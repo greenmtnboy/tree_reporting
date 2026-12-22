@@ -36,6 +36,7 @@ file `../osm_probe.py`('USOAK');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource oakland_raw_tree_info extends tree_partition (
     data_source: usoak_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USOAK' and usoak_source = 'OAKLAND_OPENDATA'
 file `./oakland_tree_info.py`;

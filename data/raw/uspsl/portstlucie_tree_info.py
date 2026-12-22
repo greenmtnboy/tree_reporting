@@ -59,8 +59,17 @@ of 12, Sabal palms at 12-14); 0 and the few garbage values (1,418, 4,075) are
 nulled by the schema.  **`Height` is total height in whole feet** (35,092
 trees on 2026-12-16; median 17 ft), converted to metres and published as
 `height_m`; the four zeros are nulled, and the five slips past 60 m
-(230 to 1,622 ft) fall to the shared height guard.  `Trunks`, `Value`, `Condition` and `Inspected` (an inspection date, not a
-planting date) are not mapped.  There is no planting date and no crown
+(230 to 1,622 ft) fall to the shared height guard.  `Value`, `Condition` and `Inspected` (an inspection date, not a
+planting date) are not mapped.
+
+**`Trunks` is the stem count** (1 on 31k trees, 2-20 on about 3.5k),
+published as `stem_count`; `0`, null and the few past 20 (`24` to `50`) are
+no count.  **A multi-stem tree's `DBH` is its stems' sum**: within a
+species, multi-stem trees run 1.19x a single tree's diameter at two stems,
+1.26x at three, 1.46x at four and 2.14x at five or more -- the sum's curve,
+where the combined diameter's is flat near 0.9x (docs/MULTI_STEM.md,
+2026-12-21).  It is published as the combined diameter, the sum over the
+square root of the count.  There is no planting date and no crown
 spread.  `Dead` trees (132, `Condition`) stay: a dead tree is a tree.  The
 layer carries no status column for removed trees or empty sites.
 """
@@ -73,6 +82,7 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from shared.diameters import combined_from_sum, stem_count
 from shared.ingest import (
     coordinate_key,
     coordinate_tree_id,
@@ -91,7 +101,7 @@ LAYER = FeatureLayer(
 )
 SOURCE_URL = LAYER.base
 
-OUT_FIELDS = "OBJECTID,DBH,CommonName,BotanicalName,Height"
+OUT_FIELDS = "OBJECTID,DBH,CommonName,BotanicalName,Height,Trunks"
 FEET_TO_METRES = 0.3048
 
 # `BotanicalName` values that are not a name at all.
@@ -166,6 +176,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float | None] = []
     dbh: list[float | None] = []
     height: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -177,7 +188,9 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         raw_dbh = rec.get("DBH")
-        dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+        trunks = stem_count(rec.get("Trunks"))
+        stems.append(trunks)
+        dbh.append(combined_from_sum(float(raw_dbh), trunks) if raw_dbh is not None else None)
         feet = rec.get("Height")
         height.append(round(float(feet) * FEET_TO_METRES, 2) if feet is not None and feet > 0 else None)
 
@@ -192,6 +205,7 @@ def transform(features: list[dict]) -> pa.Table:
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "height_m": pa.array(height, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

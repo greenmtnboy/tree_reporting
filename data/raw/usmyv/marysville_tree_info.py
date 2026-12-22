@@ -66,6 +66,14 @@ active rows have neither and publish null.  `height_class` is a 10-ft band
 and no height is measured, so there is no `height_m`; no crown spread is
 recorded.
 
+**A multi-stem tree lists its stems** in `dbh_stem_1`..`dbh_stem_4` (inches;
+118 trees with two or more on 2026-12-21), and `dbh_calculated` then
+follows no one rule (half sit near the combined diameter, half nowhere
+near).  Such a tree is published as the combined diameter of the listed
+stems (shared/diameters.py), with their number as `stem_count`.
+`MultiStemmed` (`yes`/`no`) gives the count where no stems are listed: one,
+or at least two with the diameter as recorded.
+
 **Planting date is `date_planted` where `planting_date_status` vouches for
 it**: `observed` (at planting, 4,459 trees) or `estimated` (by ring count,
 32).  Three `unknown_date` rows that carry a date are nulled.  Dates are
@@ -84,6 +92,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features
+from shared.diameters import combined_diameter, stem_count
 from shared.ingest import (
     enforce_tree_schema,
     normalize_species_parts,
@@ -98,7 +107,8 @@ LAYER = FeatureLayer(
 )
 OUT_FIELDS = (
     "OBJECTID,GlobalID,status,maintenance_status,latin_genus,latin_specific_epithet,"
-    "variety,dbh_calculated,dbh_class,date_planted,planting_date_status"
+    "variety,dbh_calculated,dbh_class,date_planted,planting_date_status,MultiStemmed,"
+    + ",".join(f"dbh_stem_{i}" for i in range(1, 5))
 )
 ID_PREFIX = "marysville"
 
@@ -199,6 +209,15 @@ def dbh_inches(attrs: dict) -> float | None:
     return None
 
 
+def diameter_and_stems(attrs: dict) -> tuple[float | None, int | None]:
+    """The combined diameter of the listed stems, else `dbh_inches`; the count."""
+    listed = [v for v in (attrs.get(f"dbh_stem_{i}") for i in range(1, 5))
+              if isinstance(v, (int, float)) and v > 0]
+    if len(listed) >= 2:
+        return combined_diameter(listed), len(listed)
+    return dbh_inches(attrs), stem_count(attrs.get("MultiStemmed"))
+
+
 def plant_date_of(attrs: dict):
     if clean(attrs.get("planting_date_status")) not in DATED:
         if attrs.get("date_planted") is not None:
@@ -224,6 +243,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float] = []
     longitude: list[float] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -235,7 +255,9 @@ def transform(features: list[dict]) -> pa.Table:
         plant_date.append(plant_date_of(attrs))
         latitude.append(lat)
         longitude.append(lon)
-        dbh.append(dbh_inches(attrs))
+        diameter, count = diameter_and_stems(attrs)
+        dbh.append(diameter)
+        stems.append(count)
 
     n = len(tree_id)
     return pa.table({
@@ -246,6 +268,7 @@ def transform(features: list[dict]) -> pa.Table:
         "latitude": pa.array(latitude, type=pa.float64()),
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 

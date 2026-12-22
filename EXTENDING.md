@@ -310,6 +310,12 @@ of remarkable trees is never mapped into its inventory ingest; see
   (`GENUS_DBH_MAX_INCHES` in `shared/diameters.py`). That ceiling is not a
   substitute for nulling a portal's "not measured" code in the ingest: a
   placeholder under it (99 on an oak) is published as a measurement.
+- **A multi-stem tree publishes its combined diameter**, sqrt of the sum of
+  the stems' squares. A portal with a stem count, a single/multiple flag or
+  listed stems reads it into `stem_count` (`shared.diameters.stem_count`)
+  and binds `stem_count: ?raw_stem_count,` in its partition; check its
+  within-species curve first, since some portals record the sum of the stems
+  or the largest one. Method and per-source readings: `docs/MULTI_STEM.md`.
 - **A coded numeric field needs a parse-failure guard**: count the strings
   you could not read and refuse to publish above 1% of rows.
 - Rows describing an empty site (`Vacant`, `Stump`, a planting site) are

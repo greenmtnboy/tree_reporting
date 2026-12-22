@@ -59,6 +59,13 @@ cultivar what lies between it and the last.  Otherwise:
 
 `nom_francais` is the French common name and is not used.
 
+**`cepee` marks a cépée**, a tree grown as several stems from one base
+(true on 5.9k trees, false on 59k), published as `stem_count` 2 (at least
+two) or 1.  A cépée's `diametre_tronc` averages 20 cm where other trees'
+average 27, so it is not a sum of stems; it is published as recorded
+(docs/MULTI_STEM.md, 2026-12-21; the within-species test was not run
+here).
+
 **Diameter**: `diametre_tronc`, the trunk diameter at 1.30 m in centimetres
 (median 20, 99th percentile 102), else `circonference_tronc` (cm, at 1.30 m)
 / pi; on the 63.9k rows that carry both their ratio is pi throughout.  Zero
@@ -107,6 +114,7 @@ FIELDS = [
     "diametre_couronne",
     "hauteur",
     "geo_point_2d",
+    "cepee",
 ]
 SOURCE_URL = (
     f"https://opendata.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/{DATASET}"
@@ -189,10 +197,11 @@ def transform(table: pa.Table) -> pa.Table:
     dbh: list[float | None] = []
     crown: list[float | None] = []
     height: list[float | None] = []
+    stems: list[int | None] = []
     no_id = 0
     dropped: Counter[str] = Counter()
 
-    for key, status, espece, planted, diameter, circumference, crown_m, metres, point in zip(
+    for key, status, espece, planted, diameter, circumference, crown_m, metres, point, cepee in zip(
         *(table[f].to_pylist() for f in FIELDS)
     ):
         if key is None:
@@ -218,6 +227,7 @@ def transform(table: pa.Table) -> pa.Table:
         dbh.append(parse_dbh(diameter, circumference))
         crown.append(float(crown_m) if crown_m else None)
         height.append(float(metres) if metres is not None and metres > 0 else None)
+        stems.append(None if cepee is None else (2 if cepee else 1))
 
     print(
         f"Bordeaux OpenData: {table.num_rows} rows; dropped {no_id} with no gid, "
@@ -237,6 +247,7 @@ def transform(table: pa.Table) -> pa.Table:
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
             "crown_width_m": pa.array(crown, type=pa.float64()),
             "height_m": pa.array(height, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

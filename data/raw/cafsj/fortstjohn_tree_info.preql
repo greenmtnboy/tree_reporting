@@ -36,6 +36,7 @@ file `../osm_probe.py`('CAFSJ');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource fortstjohn_raw_tree_info extends tree_partition (
     data_source: cafsj_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'CAFSJ' and cafsj_source = 'FORT_ST_JOHN_OPENDATA'
 file `./fortstjohn_tree_info.py`;

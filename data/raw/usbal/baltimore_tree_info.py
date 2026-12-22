@@ -54,6 +54,15 @@ measured, unidentified tree (Unknown); with no DBH it is dropped.
 **DBH is `DBH`, inches** (median 8.2 on tree rows, 95th percentile 30, maximum 90.3); zeros are
 nulled by the schema.  `TREE_HT` (feet) has no canonical column.  The layer
 records no planting date.
+
+**`MULTI_STEM` is the stem count** (`1` on 110k trees, `2`..`5` and `>5` on
+about 7k), published as `stem_count` (`>5` as six, a lower bound); `0` and
+blank are no count.  **A multi-stem tree's `DBH` is already the combined
+diameter**, or near it: within a species, multi-stem trees run 0.95x a
+single tree's diameter at two stems, 0.97x at three, 1.12x at four and
+1.02x at five or more -- the combined diameter's flat curve, not the sum's
+rise or the largest stem's fall (docs/MULTI_STEM.md, 2026-12-21) -- and is
+published as recorded.
 """
 
 import json
@@ -67,6 +76,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
+from shared.diameters import stem_count
 from shared.ingest import (
     SHRUB_SPECIES,
     enforce_tree_schema,
@@ -81,7 +91,7 @@ LAYER = FeatureLayer(
     "https://baltegis.baltimorecity.gov/mapping/rest/services/Forestry/TreeInventory_Public/MapServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,UniqueID,SPP,DBH"
+OUT_FIELDS = "OBJECTID,UniqueID,SPP,DBH,MULTI_STEM"
 
 # `SPP` codes that are a site, not a tree (see the module docstring).
 NOT_A_TREE_SPP = frozenset(
@@ -158,6 +168,7 @@ class Baltimore:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        stems: list[int | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -178,6 +189,7 @@ class Baltimore:
             longitude.append(lon)
             raw_dbh = rec.get("DBH")
             dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+            stems.append(stem_count(rec.get('MULTI_STEM')))
 
         n = len(tree_id)
         return pa.table(
@@ -190,6 +202,7 @@ class Baltimore:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+                "stem_count": pa.array(stems, type=pa.int32()),
             }
         )
 

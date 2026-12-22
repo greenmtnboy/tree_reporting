@@ -53,6 +53,15 @@ has only the genus, and is dropped where it disagrees with it.
 nine rows in ten), not a planting date, so `plant_date` is null.  No height
 or crown spread is recorded.  The layer is stored in Illinois State Plane
 East feet (wkid 3435); the server reprojects it to WGS84.
+
+**`STEMS` is the stem count** (1 on 34k trees, 2-20 on about 2k), published
+as `stem_count`; `0`, null and the few past 20 (`22`, `30`, `40`) are no
+count.  **A multi-stem tree's `DBH` is its stems' sum**: within a species,
+multi-stem trees run 1.33x a single tree's diameter at two stems, 1.47x at
+three, 1.44x at four and 1.75x at five or more -- the sum's curve, where the
+combined diameter's is flat near 0.9x (docs/MULTI_STEM.md, 2026-12-21).  It
+is published as the combined diameter, the sum over the square root of the
+count.
 """
 
 import json
@@ -65,6 +74,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
+from shared.diameters import combined_from_sum, stem_count  # noqa: E402
 from shared.ingest import (  # noqa: E402
     enforce_tree_schema,
     get_json_with_retry,
@@ -77,7 +87,7 @@ LAYER = FeatureLayer(
     "Public_Trees_6-28-26/FeatureServer/1",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,GlobalID,TREE_STATUS,LATIN_NAME,VARIETY,DBH"
+OUT_FIELDS = "OBJECTID,GlobalID,TREE_STATUS,LATIN_NAME,VARIETY,DBH,STEMS"
 
 KEEP_STATUS = frozenset({"ACTIVE TREE", "UNKNOWN SPP", "REVIEW"})
 DROP_STATUS = frozenset({"STUMP", "PLANTING SPACE", "OTHER", "REMOVED TREE"})
@@ -267,6 +277,7 @@ class OrlandPark:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        stems: list[int | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -281,7 +292,9 @@ class OrlandPark:
             if raw_dbh is not None and raw_dbh <= 0:
                 self.bad_dbh += 1
                 raw_dbh = None
-            dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+            count = stem_count(rec.get("STEMS"))
+            stems.append(count)
+            dbh.append(combined_from_sum(float(raw_dbh), count) if raw_dbh is not None else None)
 
         n = len(tree_id)
         return pa.table(
@@ -294,6 +307,7 @@ class OrlandPark:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+                "stem_count": pa.array(stems, type=pa.int32()),
             }
         )
 

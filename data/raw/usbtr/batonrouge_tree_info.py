@@ -49,7 +49,15 @@ counts as unreadable; above 1% the build is refused.  `CommonName` is not
 mapped.
 
 **DBH is `DBH`, inches** (median 8, 99th percentile 45, a 0-480 range domain);
-`0` is unmeasured and nulled.  `AlternateDBH` holds a handful of values
+`0` is unmeasured and nulled.  **A multi-stem tree lists its stems** in
+`STEM1`..`STEM6` (inches; 51k trees with two or more on 2026-12-21), and
+`DBH` is mostly their combined diameter already (the nearest rule on 64% of
+2,000 checked, rounded to the inch).  Such a tree is published as the
+combined diameter of the listed stems, computed rather than rounded
+(shared/diameters.py), with their number as `stem_count`; six full fields
+are a count of at least six.  `NumbStems` (`1`, `Multiple Stems`) gives the
+count where no stems are listed: one, or at least two with `DBH` as
+recorded.  These are the trees docs/MULTI_STEM.md calibrates on.  `AlternateDBH` holds a handful of values
 (24, 36, 60) that are not diameters and is not read.  **`Height` is total height
 in feet**, filled on about a fifth of the layer (0 is unmeasured and nulled;
 `HeightClass` is the band it falls in), converted to metres and published as
@@ -79,6 +87,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features, territory_envelope
+from shared.diameters import combined_diameter, stem_count
 from shared.ingest import (
     PALM_SPECIES,
     UNKNOWN_CONIFER_SPECIES,
@@ -94,7 +103,10 @@ SOURCE_URL = (
     "Tree_Inventory_Map1/FeatureServer/7"
 )
 LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID_1,GlobalID,LatinName,Status,OldStatus,DBH,Height,DatePlanted,RemovalDate"
+OUT_FIELDS = (
+    "OBJECTID_1,GlobalID,LatinName,Status,OldStatus,DBH,Height,DatePlanted,RemovalDate,NumbStems,"
+    + ",".join(f"STEM{i}" for i in range(1, 7))
+)
 ID_PREFIX = "batonrouge"
 
 KEPT_STATUSES = frozenset({"alive", "dead", "critical root/trunk failure"})
@@ -272,6 +284,7 @@ def transform(features: list[dict]) -> pa.Table:
     longitude: list[float] = []
     dbh: list[float | None] = []
     heights: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -290,7 +303,14 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         diameter = attrs.get("DBH")
-        dbh.append(float(diameter) if diameter is not None and diameter > 0 else None)
+        listed = [v for v in (attrs.get(f"STEM{i}") for i in range(1, 7))
+                  if isinstance(v, (int, float)) and v > 0]
+        if len(listed) >= 2:
+            dbh.append(combined_diameter(listed))
+            stems.append(len(listed))
+        else:
+            dbh.append(float(diameter) if diameter is not None and diameter > 0 else None)
+            stems.append(stem_count(attrs.get("NumbStems")))
         heights.append(height(attrs.get("Height")))
 
     n = len(tree_id)
@@ -304,6 +324,7 @@ def transform(features: list[dict]) -> pa.Table:
         "longitude": pa.array(longitude, type=pa.float64()),
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "height_m": pa.array(heights, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 

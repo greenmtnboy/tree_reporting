@@ -37,6 +37,12 @@ what they are: the row still carries a species and a location.
 `ID` is a clean per-tree key -- 158,127 distinct across 158,127 rows, none
 null, checked over the whole table.
 
+**`MULTI_TRONC` says single or multiple** (`N` on 154k trees, `O` on 6.5k),
+published as `stem_count` 1 or 2 (at least two).  **A multi-stem tree's
+`DIAMETRE` is near the combined diameter**: within a species, multi-stem
+trees run 1.16x a single tree's, where a largest stem would run about
+0.6-0.75x and a sum 1.5x or more (docs/MULTI_STEM.md, 2026-12-21); it is
+published as recorded.
 """
 
 import sys
@@ -48,6 +54,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.ckan import CkanResource, iter_datastore_rows
+from shared.diameters import stem_count
 from shared.ingest import (
     cm_to_inches,
     enforce_tree_schema,
@@ -62,7 +69,7 @@ RESOURCE = CkanResource(
     timeout=180,
 )
 
-FIELDS = "ID,NOM_LATIN,DIAMETRE,POSITION_MESURE,DATE_PLANTE,LATITUDE,LONGITUDE"
+FIELDS = "ID,NOM_LATIN,DIAMETRE,POSITION_MESURE,DATE_PLANTE,LATITUDE,LONGITUDE,MULTI_TRONC"
 
 # The measurement convention that *is* a diameter at breast height.  See the
 # docstring for the three that are not.
@@ -116,6 +123,7 @@ def transform(rows: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for rec in rows:
         raw_id = str(rec.get("ID") or "").strip()
@@ -129,6 +137,7 @@ def transform(rows: list[dict]) -> pa.Table:
         latitude.append(parse_coord(rec.get("LATITUDE")))
         longitude.append(parse_coord(rec.get("LONGITUDE")))
         dbh.append(parse_dbh(rec))
+        stems.append(stem_count(rec.get('MULTI_TRONC')))
 
     return pa.table(
         {
@@ -139,6 +148,7 @@ def transform(rows: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

@@ -36,6 +36,7 @@ file `../osm_probe.py`('USOPK');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource orlandpark_raw_tree_info extends tree_partition (
     data_source: usopk_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USOPK' and usopk_source = 'ORLAND_PARK_OPENDATA'
 file `./orlandpark_tree_info.py`;

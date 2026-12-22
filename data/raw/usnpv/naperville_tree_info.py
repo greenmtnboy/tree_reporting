@@ -56,6 +56,15 @@ mode 2 (new plantings), maximum 62, 307 null and 99 zero (nulled by the
 schema).  `EST_DBH` is not a measurement -- it is `DIAMETER` grown forward
 by a per-species model (median +4.8 in) -- and is not used.
 
+**`MULTIPLE_DIAMETER` lists a multi-stem tree's stems**, typed by hand
+(`6+6`, `18.5+11`, `9+9.5+9.5+12=23.5`): 1,227 trees on 2026-12-21, 1,082 of
+them a plain list.  `DIAMETER` then follows no one rule (a third the largest
+stem, a third the sum, a third the combined diameter).  A list of two or
+more stems, with or without a typed `=` total (which is ignored), is
+published as their combined diameter (shared/diameters.py), with their
+number as `stem_count`; any other form (`6*1`, `2X2X2X2`, a single number)
+is ambiguous and leaves `DIAMETER` and no count.
+
 **`DatePlanted` is `plant_date`**, filled on 18,890 active rows from 2004 on.
 Six carry three-digit years (`0202`, `0204`, `0205`) and one is 2029-04-29;
 the schema nulls all seven.  After the coordinate check (one row has no
@@ -63,6 +72,7 @@ geometry) 72,349 trees are published.  No single date is a stamped default (the 
 2021-05-01, is a spring planting batch), so none is nulled here.
 """
 
+import re
 import sys
 from datetime import date
 from functools import cache
@@ -80,6 +90,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.species.english import species_from_common_name
+from shared.diameters import combined_diameter
 from shared.ingest import (
     enforce_tree_schema,
     stream_to_table,
@@ -91,7 +102,7 @@ LAYER = FeatureLayer(
     "ROW_Tree_Inventory/FeatureServer/0"
 )
 
-OUT_FIELDS = "OBJECTID,GlobalID,STATUS,ROWTREE_TYPE,CULTIVAR,DIAMETER,DatePlanted"
+OUT_FIELDS = "OBJECTID,GlobalID,STATUS,ROWTREE_TYPE,CULTIVAR,DIAMETER,DatePlanted,MULTIPLE_DIAMETER"
 
 # `STATUS` domain names that are a standing tree.
 STANDING_STATUSES = frozenset({"Active", "Private-Active"})
@@ -144,6 +155,19 @@ def iter_row_chunks():
     return iter_features(LAYER, out_fields=OUT_FIELDS, return_geometry=True, out_sr=4326)
 
 
+_NUMBER = r"(?:\d+(?:\.\d+)?|\.\d+)"
+_STEM_LIST = re.compile(rf"^\s*({_NUMBER}(?:\s*\+\s*{_NUMBER})+)\s*(?:=\s*{_NUMBER}\s*)?$")
+
+
+def listed_stems(value) -> list[float] | None:
+    """`MULTIPLE_DIAMETER`'s stems, where it is a plain `a+b+...` list."""
+    match = _STEM_LIST.match(str(value or ""))
+    if not match:
+        return None
+    stems = [float(v) for v in re.findall(_NUMBER, match.group(1))]
+    return stems if all(s > 0 for s in stems) else None
+
+
 def transform(features: list[dict]) -> pa.Table:
     tree_id: list[str | None] = []
     species: list[str | None] = []
@@ -152,6 +176,7 @@ def transform(features: list[dict]) -> pa.Table:
     latitude: list[float | None] = []
     longitude: list[float | None] = []
     dbh: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         rec = feature.get("attributes") or {}
@@ -171,7 +196,13 @@ def transform(features: list[dict]) -> pa.Table:
         latitude.append(lat)
         longitude.append(lon)
         raw_dbh = rec.get("DIAMETER")
-        dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+        listed = listed_stems(rec.get("MULTIPLE_DIAMETER"))
+        if listed:
+            dbh.append(combined_diameter(listed))
+            stems.append(len(listed))
+        else:
+            dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+            stems.append(None)
 
     return pa.table(
         {
@@ -183,6 +214,7 @@ def transform(features: list[dict]) -> pa.Table:
             "latitude": pa.array(latitude, type=pa.float64()),
             "longitude": pa.array(longitude, type=pa.float64()),
             "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+            "stem_count": pa.array(stems, type=pa.int32()),
         }
     )
 

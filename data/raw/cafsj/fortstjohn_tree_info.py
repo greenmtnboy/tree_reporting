@@ -41,7 +41,14 @@ named rows whose value does not start with a Latin genus.
 (median about 10), Amur maple and serviceberry averaging 3-4 and white spruce
 24 -- inches would make the average street spruce 60 cm and the largest
 balsam poplar 3.3 m.  Converted to inches; zero is no measurement.
-`MULTISTEM` (a yes/no domain) has no canonical column.  No planting date,
+
+**`MULTISTEM` is a yes/no domain** (`1` on 2.2k trees, `0` on 6.5k),
+published as `stem_count` 2 (at least two) or 1.  **A multi-stem tree's
+`DBH` is near the combined diameter**: within a species, multi-stem trees
+run 0.98x a single tree's, where a largest stem would run about 0.6-0.75x
+and a sum 1.5x or more (docs/MULTI_STEM.md, 2026-12-21); it is published as
+recorded.
+No planting date,
 height or crown spread is published.
 
 Geometry is stored in NAD83 / UTM 10N and requested as WGS84 (`outSR=4326`).
@@ -68,7 +75,9 @@ LAYER = FeatureLayer(
     "tree_inventory/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "OBJECTID,FACILITYID,SPECIES,DBH"
+OUT_FIELDS = "OBJECTID,FACILITYID,SPECIES,DBH,MULTISTEM"
+# The yes/no domain as a count: "yes" is at least two stems.
+MULTISTEM_COUNT = {0: 1, 1: 2}
 ID_PREFIX = "fsj"
 
 CM_PER_INCH = 2.54
@@ -123,6 +132,7 @@ class FortStJohn:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        stems: list[int | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -139,6 +149,7 @@ class FortStJohn:
             longitude.append(lon)
             cm = rec.get("DBH")
             dbh.append(float(cm) / CM_PER_INCH if cm is not None and cm > 0 else None)
+            stems.append(MULTISTEM_COUNT.get(rec.get("MULTISTEM")))
 
         n = len(tree_id)
         return pa.table(
@@ -150,6 +161,7 @@ class FortStJohn:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+                "stem_count": pa.array(stems, type=pa.int32()),
             }
         )
 

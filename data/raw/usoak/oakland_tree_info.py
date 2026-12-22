@@ -43,6 +43,16 @@ cuts `species` and cultivars.  `Magnolia grandiflora-little gem` is read as
 the species and the cultivar 'Little Gem'.  `Species___common` and the two
 `combined` columns are not mapped.
 
+**`Stems` is the stem count** (1 on 61k trees, 2-12 on about 9k), published
+as `stem_count`; `0` is no count.  **A multi-stem tree's `DBH` is its
+largest stem**: within a species, multi-stem trees run 0.74x a single
+tree's diameter at two stems and 0.64x at three -- the largest stem's
+curve, where the combined diameter's is near 0.9x and the stems' mean
+0.63x and 0.55x (docs/MULTI_STEM.md, 2026-12-21).  It is published as the
+combined diameter, the largest stem times the factor Baton Rouge's measured
+stems give for the count (shared/diameters.py `LARGEST_STEM_FACTOR`), which
+is within 10-15% where a sum or a mean would be within 2%.
+
 **DBH is `DBH`, whole inches** (median ~10, max 111 on a river red gum).  The
 layer records no planting date and no crown spread.  `Latitude`/`Longitude`
 duplicate the point geometry; the geometry (requested in WGS84) is read.
@@ -57,6 +67,7 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
+from shared.diameters import combined_from_largest, stem_count
 from shared.ingest import (
     DEAD_SPECIES,
     UNKNOWN_SPECIES,
@@ -73,7 +84,7 @@ LAYER = FeatureLayer(
     "Oakland_Public_Tree_Inventory_/FeatureServer/0",
     timeout=180,
 )
-OUT_FIELDS = "ObjectId,Site_ID,Species___botanical,DBH,Condition"
+OUT_FIELDS = "ObjectId,Site_ID,Species___botanical,DBH,Condition,Stems"
 
 ID_PREFIX = "oakland-"
 
@@ -118,6 +129,7 @@ class Oakland:
         latitude: list[float | None] = []
         longitude: list[float | None] = []
         dbh: list[float | None] = []
+        stems: list[int | None] = []
 
         for feature in features:
             rec = feature.get("attributes") or {}
@@ -143,7 +155,9 @@ class Oakland:
             latitude.append(lat)
             longitude.append(lon)
             raw_dbh = rec.get("DBH")
-            dbh.append(float(raw_dbh) if raw_dbh is not None else None)
+            count = stem_count(rec.get("Stems"))
+            stems.append(count)
+            dbh.append(combined_from_largest(float(raw_dbh), count) if raw_dbh is not None else None)
 
         n = len(tree_id)
         return pa.table(
@@ -156,6 +170,7 @@ class Oakland:
                 "latitude": pa.array(latitude, type=pa.float64()),
                 "longitude": pa.array(longitude, type=pa.float64()),
                 "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
+                "stem_count": pa.array(stems, type=pa.int32()),
             }
         )
 

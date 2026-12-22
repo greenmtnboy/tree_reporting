@@ -43,6 +43,7 @@ file `../osm_probe.py`('USSGE');
 root partial datasource saint_george_la_raw_tree_info extends tree_partition (
     data_source: ussge_source,
     height_m: ?raw_height_m,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'USSGE' and ussge_source = 'BATON_ROUGE_OPENDATA'
 file `./saint_george_la_tree_info.py`;

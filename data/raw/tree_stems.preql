@@ -1,0 +1,10 @@
+# How many stems a tree's diameter stands for, for the models that write and
+# read it: each city's build (tree_dedup.preql) and, once every city's parquet
+# carries the column, its derived predictions. Not in tree_common or
+# tree_published_columns, which tools/sync_app_models.py reads as the browser
+# bundle's vocabulary: the dashboards and the chat have no use for it, and
+# every concept there is one more the resolver parses on every request.
+
+import tree_common;
+
+property tree_id.stem_count int; # how many stems at breast height diameter_at_breast_height stands for: the source's count, 1 for a tree it records as single, 2 (at least) where it says only "multiple"; null where it does not say. The diameter is the combined one, the single trunk with the stems' cross-section (shared/diameters.py)

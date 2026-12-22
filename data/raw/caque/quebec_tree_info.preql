@@ -33,6 +33,7 @@ file `../osm_probe.py`('CAQUE');
 
 root partial datasource quebec_raw_tree_info extends tree_partition (
     data_source: caque_source,
+    stem_count: ?raw_stem_count,
 )
 complete where city = 'CAQUE' and caque_source = 'QUEBEC_OPENDATA'
 file `./quebec_tree_info.py`;

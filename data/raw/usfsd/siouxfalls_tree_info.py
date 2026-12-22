@@ -65,6 +65,15 @@ height in feet**, converted to metres and published as `height_m`; `0` is unmeas
 nulled.  51,063 of the 53,544 published trees carry one (median 30 ft,
 9.1 m; max 115 ft; 2026-12-16).
 
+**`Trunks` is the stem count** (1 on 72k measured trees, 2-20 on about 2.7k),
+published as `stem_count`; `0`, null and the few counts past 20 (`50`, `80`,
+`90`: a clump, not a tree's stems) are no count.  **A multi-stem tree's
+`Diameter` is its stems' sum**: within a species, multi-stem trees run 1.61x
+a single tree's diameter at two stems, 1.88x at three, 2.09x at four and
+2.32x at five or more -- the sum's curve, where the combined diameter's is
+flat near 0.9x (docs/MULTI_STEM.md, 2026-12-21).  It is published as the
+combined diameter, the sum over the square root of the count.
+
 **Planting date** is `InstallYear` (a year domain), as 1 January of that
 year.  2019 is the year of the citywide inventory, stamped on 29,220 rows
 whatever their age (a 44-inch ash, a 39-inch silver maple), and is nulled;
@@ -84,6 +93,7 @@ from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features
 from shared.species.english import species_from_common_name
+from shared.diameters import combined_from_sum, stem_count
 from shared.ingest import (
     enforce_tree_schema,
     stream_to_table,
@@ -96,7 +106,7 @@ LAYER = FeatureLayer(
 )
 OUT_FIELDS = (
     "OBJECTID,GlobalID,SiteType,Genus,Species,FullName,CommonName,"
-    "Diameter,Spread,Height,InstallYear"
+    "Diameter,Spread,Height,InstallYear,Trunks"
 )
 ID_PREFIX = "siouxfalls"
 
@@ -415,6 +425,7 @@ def transform(features: list[dict]) -> pa.Table:
     dbh: list[float | None] = []
     crown: list[float | None] = []
     heights: list[float | None] = []
+    stems: list[int | None] = []
 
     for feature in features:
         attrs = feature.get("attributes") or {}
@@ -433,7 +444,9 @@ def transform(features: list[dict]) -> pa.Table:
         planted.append(plant_date(attrs.get("InstallYear")))
         latitude.append(lat)
         longitude.append(lon)
-        dbh.append(positive(attrs.get("Diameter")))
+        trunks = stem_count(attrs.get("Trunks"))
+        stems.append(trunks)
+        dbh.append(combined_from_sum(positive(attrs.get("Diameter")), trunks))
         spread = positive(attrs.get("Spread"))
         crown.append(spread * FEET_TO_M if spread is not None else None)
         feet = positive(attrs.get("Height"))
@@ -451,6 +464,7 @@ def transform(features: list[dict]) -> pa.Table:
         "diameter_at_breast_height": pa.array(dbh, type=pa.float64()),
         "crown_width_m": pa.array(crown, type=pa.float64()),
         "height_m": pa.array(heights, type=pa.float64()),
+        "stem_count": pa.array(stems, type=pa.int32()),
     })
 
 
