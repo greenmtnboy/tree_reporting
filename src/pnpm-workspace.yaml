@@ -1,2 +1,0 @@
-patchedDependencies:
-  '@trilogy-data/trilogy-studio-components@0.1.32': patches/@trilogy-data__trilogy-studio-components@0.1.32.patch
