@@ -7,7 +7,7 @@
 # Why this reads sources and never models
 # ---------------------------------------------------------------------------
 #
-# The inputs are reached through `full_tree_info_source.preql`,
+# The inputs are reached through the rollup's root below,
 # `tree_enrichment_source.preql` and `tree_height_source.preql`: root
 # datasources over the published parquets, named the same as the managed
 # datasources that write them, which is what lets trilogy-cloud order the
@@ -21,7 +21,24 @@
 # and none may be: `genus` is a key here where the enrichment model the
 # browser plans against has it as a property.
 
-import full_tree_info_source;
 import tree_height_source;
 import prediction_inputs;
 import allometry_model;
+
+# The rollup's trees with a recorded diameter: every fit is made on a measured
+# stem, and no other tree can enter one. `full_tree_info_source.preql` is the
+# same file unfiltered. The filter is what keeps the fits inside their worker:
+# the age fits join the trees to themselves by `tree_id`, and over the whole
+# rollup (107M rows in December 2026, 78M of them imagery detections with no
+# diameter) that join spilled 12.6 GiB and filled the disk. This reads 19M.
+root datasource full_tree_info (
+    tree_id: tree_id,
+    city: city,
+    data_source: data_source,
+    species: species,
+    plant_date: ?plant_date,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+)
+grain (tree_id)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/full_tree_info_v{data_version}.parquet`
+where diameter_at_breast_height > 0;
