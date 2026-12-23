@@ -35,7 +35,7 @@ root datasource age_genus_fits (
 grain (genus)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/age_genus_fits_v{data_version}.parquet`;
 
-key age_fit_class string; # Angiosperm | Gymnosperm | all
+key age_fit_class string; # Angiosperm | Gymnosperm | Palm | all
 property age_fit_class.age_division_n int;
 property age_fit_class.age_division_a float;
 property age_fit_class.age_division_b float;

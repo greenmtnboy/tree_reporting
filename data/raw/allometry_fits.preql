@@ -22,9 +22,14 @@
 
 import tree_allometry_inputs;
 
+# Palms are fitted like any other tree, by genus and as a class, and the gate
+# decides which fits are used: a Phoenix thickens with age, a Sabal does not.
+# Nothing here may test `crown_fallback_class`: the class fits group by it, and
+# a grouping key inside the grouped values is planned as a join of the trees to
+# themselves.
 auto dbh_fit_tree <- case
     when age_years >= dbh_fit_min_age_years and age_years <= dbh_fit_max_age_years
-        and dbh_cm <= fit_max_dbh_cm and crown_fallback_class != 'none' then true
+        and dbh_cm <= fit_max_dbh_cm then true
     else false
 end;
 auto dbh_fit_x <- case when dbh_fit_tree then log(age_years, 10) else null end;
@@ -63,7 +68,7 @@ auto dbh_global_fit_xmax <- @fit_xmax_all(dbh_fit_x);
 auto height_fit_tree <- case
     when height_m > 0 and height_crown_radius_m is not null and height_stem_measured and not height_shaded
         and dbh_cm >= height_fit_min_dbh_cm and dbh_cm <= fit_max_dbh_cm
-        and crown_fallback_class != 'none' then true
+        and crown_fallback_class != 'Palm' then true
     else false
 end;
 auto height_fit_log_dbh <- case when height_fit_tree then log(dbh_cm, 10) else null end;
@@ -117,7 +122,7 @@ datasource age_class_fits (
 )
 grain (crown_fallback_class)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/age_class_fits_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/age_class_fits_v{data_version}.parquet`
-where crown_fallback_class is not null and crown_fallback_class != 'none'
+where crown_fallback_class is not null
 freshness by prediction_inputs_published_through
 assert @kept(crown_fallback_class, 0.75);
 

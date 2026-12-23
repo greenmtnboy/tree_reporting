@@ -271,7 +271,7 @@ def test_the_model_parses(stage):
 TODAY = date.today()
 POINT_A = (37.7700, -122.4200)  # five trees share this 50 m cell
 POINT_B = (37.7800, -122.4300)  # three
-POINT_C = (37.7900, -122.4400)  # the age fixtures, seven
+POINT_C = (37.7900, -122.4400)  # the age fixtures, nine
 LN_10 = math.log(10)
 
 
@@ -303,12 +303,15 @@ FIXTURE_TREES = [
     ("t-unknown-aged",  "Unknown",              None,        years_ago(20),   POINT_C, None, None),  # the global fits
     ("t-lilac",         "Syringa vulgaris",     None,        years_ago(20),   POINT_C, None, None),  # no genus fit, no Tallo row
     ("t-abarema",       "Abarema jupunba",      None,        years_ago(20),   POINT_C, None, None),  # a Tallo row, no genus fit
+    ("t-palm-aged",     "Phoenix canariensis",  None,        years_ago(20),   POINT_C, None, None),  # a palm genus with its own fit
+    ("t-palm-thin",     "Washingtonia robusta", None,        years_ago(20),   POINT_C, None, None),  # one without: the palm class's
     ("t-oak",           "Quercus rubra",        12.0,        years_ago(20),   POINT_B, None, None),  # a genus too thin to fit
 ]
 
 ENRICHMENT = {
     "Acer platanoides": ("Acer", "broadleaf"),
     "Washingtonia robusta": ("Washingtonia", "palm"),
+    "Phoenix canariensis": ("Phoenix", "palm"),
     "Unknown": (None, "default"),
     "Newconifer alba": ("Newconifer", "conifer"),
     "Syringa vulgaris": ("Syringa", "multi_trunk"),
@@ -331,9 +334,10 @@ def cap_m(species: str, which: int) -> float | None:
 
 
 def generated_trees() -> list[tuple]:
-    """The population the fits are made on: three genera along a power law each.
+    """The population the fits are made on: four genera along a power law each.
 
-    Acer and Pinus pass both gates; Quercus has too few trees for a genus fit
+    Acer and Pinus pass both gates; Phoenix, a palm, is fitted on age and kept
+    out of the height sample; Quercus has too few trees for a genus fit
     and is predicted on the angiosperm fit. Every tree has its own 50 m cell,
     a crown its stem can carry, a height and a planting date, and the three
     `acer-tall` trees are a neighbour's crown on a sapling's point: the band
@@ -351,6 +355,7 @@ def generated_trees() -> list[tuple]:
 
     add("acer", "Acer platanoides", 150, (2.6, 0.44), (2.5, 0.70))
     add("pinus", "Pinus strobus", 120, (4.5, 0.33), (3.0, 0.62))
+    add("phoenix", "Phoenix canariensis", 110, (1.5, 0.50), (9.0, 0.45))
     add("quercus", "Quercus rubra", 40, (2.2, 0.50), (2.2, 0.72))
     for i in range(3):
         out.append((f"acer-tall-{i}", "Acer platanoides", 10.0 / 2.54, years_ago(6), (35.9 - 0.001 * i, -121.0), 60.0, 1.0))
@@ -384,7 +389,7 @@ def fallback_class(species: str) -> str:
     if species in ("Unknown", "Dead", "Shrub"):
         return "all"
     if form == "palm" or species in ("Palm", "Cactus"):
-        return "none"
+        return "Palm"
     return "Gymnosperm" if form == "conifer" else "Angiosperm"
 
 
@@ -446,10 +451,10 @@ def fit_all(trees: list[dict], points: dict[str, tuple[float, float]], gate) -> 
         own = genus.get(tree["genus"])
         if own and gate(own):
             applied[tree["tree_id"]] = ("genus", tree["genus"], own)
-        elif tree["class"] == "none":
-            applied[tree["tree_id"]] = None
         elif tree["class"] != "all" and tree["class"] in division and gate(division[tree["class"]]):
             applied[tree["tree_id"]] = ("division", tree["class"], division[tree["class"]])
+        elif tree["class"] == "Palm":
+            applied[tree["tree_id"]] = None
         else:
             applied[tree["tree_id"]] = ("global", "all", everything)
     return {"genus": genus, "division": division, "global": everything, "applied": applied}
@@ -478,7 +483,7 @@ def reference(rows) -> dict:
         t["tree_id"]: (math.log10(t["age"]), math.log10(t["dbh_cm"]))
         for t in trees
         if t["age"] is not None and c["dbh_fit_min_age_years"] <= t["age"] <= c["dbh_fit_max_age_years"]
-        and t["dbh_cm"] is not None and t["dbh_cm"] <= c["fit_max_dbh_cm"] and t["class"] != "none"
+        and t["dbh_cm"] is not None and t["dbh_cm"] <= c["fit_max_dbh_cm"]
     }
     age = fit_all(trees, age_points, age_gate)
 
@@ -490,7 +495,7 @@ def reference(rows) -> dict:
         t["tree_id"]: (math.log10(t["dbh_cm"]), math.log10(t["height"]))
         for t in trees
         if t["height"] and t["radius"] is not None and t["dbh_cm"] is not None and not shaded(t)
-        and c["height_fit_min_dbh_cm"] <= t["dbh_cm"] <= c["fit_max_dbh_cm"] and t["class"] != "none"
+        and c["height_fit_min_dbh_cm"] <= t["dbh_cm"] <= c["fit_max_dbh_cm"] and t["class"] != "Palm"
     }
     height_points = dict(points)
     dropped: set[str] = set()
@@ -753,6 +758,7 @@ def test_the_fixture_exercises_every_fallback(reference):
     """The population is built to reach each branch; if it stops, the tests below prove less."""
     levels = {tree_id: r["dbh_model"][0] for tree_id, r in reference["trees"].items() if r["dbh_model"]}
     assert levels["t-aged"] == "genus" and levels["t-oak"] == "division"
+    assert levels["t-palm-aged"] == "genus" and levels["t-palm-thin"] == "division"
     assert levels["t-conifer"] == "division" and levels["t-unknown-aged"] == "global"
     assert reference["band_dropped"] >= {"acer-tall-0", "acer-tall-1", "acer-tall-2"}
     assert not reference["age"]["genus"]["Quercus"]["n"] >= model_consts()["dbh_fit_min_n"]
@@ -817,13 +823,16 @@ def test_no_diameter_and_no_date_means_no_prediction(predictions):
         assert row["crown_model_taxon"] is None and row["crown_model_n"] is None, row
 
 
-def test_palms_get_no_model(predictions):
-    row = by_id(predictions)["t-palm"]
-    assert row["predicted_crown_width_m"] is None and row["crown_model_level"] == "none"
-    assert row["predicted_height_m"] is None
-    # Dated, and still no diameter model: a palm's stem does not thicken.
-    assert row["age_years"] is not None
-    assert row["predicted_dbh_cm"] is None and row["dbh_model_level"] == "none"
+def test_palms_get_a_diameter_and_no_crown_or_height(predictions):
+    """A palm takes its genus's age fit, else its class's, never the broadleaf's."""
+    got = by_id(predictions)
+    for tree, level, taxon in (("t-palm", "division", "Palm"), ("t-palm-thin", "division", "Palm"),
+                               ("t-palm-aged", "genus", "Phoenix")):
+        row = got[tree]
+        assert (row["dbh_model_level"], row["dbh_model_taxon"]) == (level, taxon), row
+        assert row["predicted_dbh_cm"] > 0, row
+        assert row["predicted_crown_width_m"] is None and row["crown_model_level"] == "none", row
+        assert row["crown_model_taxon"] is None and row["predicted_height_m"] is None, row
 
 
 def test_crown_fallbacks_are_the_csvs_rows(predictions, rows):
@@ -883,7 +892,8 @@ def test_the_age_placeholder_is_null(predictions):
 
 
 @pytest.mark.parametrize("tree", ["t-acer-30", "t-aged", "t-sapling", "t-old", "t-oak", "t-conifer", "t-new",
-                                  "t-unknown-aged", "t-lilac", "t-abarema", "acer-010", "pinus-050"])
+                                  "t-unknown-aged", "t-lilac", "t-abarema", "t-palm", "t-palm-aged", "t-palm-thin",
+                                  "acer-010", "pinus-050", "phoenix-020"])
 def test_the_age_fit_is_the_least_squares_fit(predictions, reference, tree):
     row, expected = by_id(predictions)[tree], reference["trees"][tree]
     level, taxon, f = expected["dbh_model"]
@@ -1013,8 +1023,8 @@ def test_the_genus_fits_are_published(fit_files, reference, model):
     got = {row["genus"]: row for row in published(fit_files, f"{model}_genus_fits")}
     # Newconifer has one dated tree, a row with no fit; its one height is out
     # of band, so no height row is left for it at all.
-    assert set(got) == ({"Acer", "Pinus", "Quercus", "Newconifer"} if model == "age" else {"Acer", "Pinus", "Quercus"}), got
-    for genus in ("Acer", "Pinus"):
+    assert set(got) == ({"Acer", "Pinus", "Quercus", "Newconifer", "Phoenix", "Washingtonia"} if model == "age" else {"Acer", "Pinus", "Quercus"}), got
+    for genus in ("Acer", "Pinus", "Phoenix") if model == "age" else ("Acer", "Pinus"):
         expected = reference[model]["genus"][genus]
         assert got[genus]["passes"] and got[genus]["n"] == expected["n"], got[genus]
         for column in ("a", "b", "xmax"):
@@ -1025,11 +1035,12 @@ def test_the_genus_fits_are_published(fit_files, reference, model):
 @pytest.mark.parametrize("model", ["age", "height"])
 def test_the_class_fits_are_published(fit_files, reference, model):
     got = {row["fit_class"]: row for row in published(fit_files, f"{model}_class_fits")}
-    assert set(got) == {"Angiosperm", "Gymnosperm", "all"}, got
+    palms = {"Palm"} if model == "age" else set()
+    assert set(got) == {"Angiosperm", "Gymnosperm", "all"} | palms, got
     for row in got.values():
         assert row["global_n"] == reference[model]["global"]["n"]
         assert math.isclose(row["global_b"], reference[model]["global"]["b"], rel_tol=1e-6)
-    for division in ("Angiosperm", "Gymnosperm"):
+    for division in {"Angiosperm", "Gymnosperm"} | palms:
         assert got[division]["division_n"] == reference[model]["division"][division]["n"]
         assert got[division]["division_passes"], division
 
@@ -1038,3 +1049,19 @@ def test_the_height_sample_is_the_unshaded_measured_trees(fit_files, reference):
     """Every tree the reference would fit, and none it would not."""
     sample = {row["tree_id"] for row in published(fit_files, "height_fit_sample")}
     assert sample == set(reference["height_points"]), sample ^ set(reference["height_points"])
+
+
+def test_the_class_fits_do_not_join_the_trees_to_themselves():
+    """Over 107M rows that join filled the worker's disk (December 2026). It
+    comes back if what the class fits average tests the class they group by."""
+    from trilogy import Dialects, Environment
+    from trilogy.dialect.config import DuckDBConfig
+    from trilogy.execution.state.isolation import hidden_datasources
+
+    env = Environment(working_path=RAW_DIR)
+    env.parse((RAW_DIR / "allometry_fits.preql").read_text(encoding="utf-8"))
+    executor = Dialects.DUCK_DB.default_executor(environment=env, conf=DuckDBConfig(enable_python_datasources=True))
+    with hidden_datasources(env, {"height_fit_sample"}):
+        sql = executor.update_datasource(env.datasources["age_class_fits"], dry_run=True)
+    assert "GROUP BY" in sql
+    assert not re.search(r'JOIN[^\n]*"tree_id" = [^\n]*"tree_id"', sql)

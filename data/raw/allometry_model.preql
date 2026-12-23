@@ -33,8 +33,9 @@
 # `species`, because the enrichment table has already corrected the
 # misspellings a city publishes (`Petula pendula` -> Betula) and it is also
 # what supplies `tree_form`, which decides the fallback for a genus the table
-# does not carry: a conifer takes the gymnosperm fit, a palm takes none (a
-# palm's crown does not scale with its stem, and Tallo has no palm crowns),
+# does not carry: a conifer takes the gymnosperm fit, a palm takes none (the
+# table has no palm row; its genus rows for Areca, Caryota and Cocos do carry
+# the angiosperm fit),
 # anything else the angiosperm fit. The sentinels -- `Unknown`, `Dead`,
 # `Shrub` -- take the all-Tallo fit, since their division is unknown too.
 #
@@ -80,11 +81,14 @@ where crown_coefficient_level = 'genus';
 
 # The class a tree falls back to when its genus has no fit, decided by the
 # enrichment table's growth form, and named as the fallback rows name it.
-# Shared by every model: a palm's crown does not scale with its stem, its
-# stem does not thicken with age, and its height does neither.
+# Shared by every model. Palms are a class of their own (cacti with them), so
+# they never fall back to the broadleaf fit: a model with a `Palm` row predicts
+# them on it, and one without predicts nothing. Crown and height have none for
+# want of data, not because a palm cannot be fitted: Tallo gives no palm fit,
+# and one surveyed palm had both a height and a diameter in December 2026.
 key crown_fallback_class <- case
     when species = 'Unknown' or species = 'Dead' or species = 'Shrub' then 'all'
-    when tree_form = 'palm' or species = 'Palm' or species = 'Cactus' then 'none'
+    when tree_form = 'palm' or species = 'Palm' or species = 'Cactus' then 'Palm'
     when tree_form = 'conifer' then 'Gymnosperm'
     else 'Angiosperm'
 end;
@@ -97,6 +101,7 @@ def class_row(value, taxon, cls) -> max(value ? taxon = cls) by *;
 def for_class(value, taxon) -> case
     when crown_fallback_class = 'Angiosperm' then @class_row(value, taxon, 'Angiosperm')
     when crown_fallback_class = 'Gymnosperm' then @class_row(value, taxon, 'Gymnosperm')
+    when crown_fallback_class = 'Palm' then @class_row(value, taxon, 'Palm')
     when crown_fallback_class = 'all' then @class_row(value, taxon, 'all')
     else null
 end;
