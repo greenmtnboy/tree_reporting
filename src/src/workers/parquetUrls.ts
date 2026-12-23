@@ -71,11 +71,12 @@ export async function fetchWorldRange(
  * A small published file, whole, or null when it cannot be fetched. For the
  * files the worker's start reads in full anyway: asked for beside the engine's
  * download instead of after it, and in one request where DuckDB's range reads
- * of the same file are a dozen in a row.
+ * of the same file are a dozen in a row. `cache: 'reload'` goes past the
+ * browser's cached copy and replaces it.
  */
-export async function fetchPublishedFile(url: string): Promise<Uint8Array | null> {
+export async function fetchPublishedFile(url: string, cache: RequestCache = 'default'): Promise<Uint8Array | null> {
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, { cache })
     return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
   } catch {
     return null

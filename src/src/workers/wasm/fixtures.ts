@@ -36,6 +36,13 @@ export const fetchedWorldRanges: { name: string; start: number; bytes: number }[
  */
 export const rangeFault: { mode: 'none' | 'refuse' | 'garble' } = { mode: 'none' }
 
+/**
+ * Published files whose cached copy is unreadable, as Chrome's was after a
+ * republish: the pages garbled, the footer (and so the schema) intact.
+ * `cached` heals on a fetch past the cache, `always` never does.
+ */
+export const publishedFault: { url: string | null; mode: 'cached' | 'always' } = { url: null, mode: 'cached' }
+
 /** Same exports as `../parquetUrls`, all under FIXTURE_DIR. */
 export const fixtureParquetUrls = {
   REMOTE_TREES_BASE_URL: FIXTURE_DIR,
@@ -54,7 +61,15 @@ export const fixtureParquetUrls = {
   DUCKDB_EXTENSION_VERSION: '',
   parquetExtensionUrl: (): string | null => null,
   // The start's small files, whole, as the worker fetches them beside the engine.
-  fetchPublishedFile: async (url: string): Promise<Uint8Array | null> => existsSync(url) ? new Uint8Array(readFileSync(url)) : null,
+  fetchPublishedFile: async (url: string, cache: RequestCache = 'default'): Promise<Uint8Array | null> => {
+    if (!existsSync(url)) return null
+    const bytes = new Uint8Array(readFileSync(url))
+    if (publishedFault.url === url && (publishedFault.mode === 'always' || cache !== 'reload')) {
+      const footer = new DataView(bytes.buffer, bytes.byteOffset).getUint32(bytes.length - 8, true)
+      bytes.fill(0xff, 4, bytes.length - 8 - footer)
+    }
+    return bytes
+  },
   fetchWorldManifest: async (): Promise<unknown> => JSON.parse(readFileSync(`${WORLD_DIR}/manifest.json`, 'utf-8')),
   fetchWorldFile: async (name: string): Promise<Uint8Array> => {
     const path = `${WORLD_DIR}/${name}`

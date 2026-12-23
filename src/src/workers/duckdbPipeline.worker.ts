@@ -1427,6 +1427,109 @@ async function startEngine(bundle: duckdb.DuckDBBundle, module: string | null): 
   return engine
 }
 
+/**
+ * Read a small published file: from `bytes`, the copy fetched ahead, and if
+ * that cannot be read, once more from the bucket past the browser's cache.
+ *
+ * Chrome can hold a cached copy of a republished parquet that DuckDB rejects
+ * ("TProtocolException: Invalid data", duckdb-wasm #1658), and every reload
+ * is then answered with it. The `reload` fetch also replaces that copy. Each
+ * attempt has its own name: DuckDB may answer a name registered twice with
+ * the first file's bytes (duckdb-wasm #2076).
+ */
+async function readPublishedFile(name: string, url: string, bytes: Uint8Array | null, read: (file: string) => Promise<void>): Promise<void> {
+  if (bytes) {
+    try {
+      return await withRegisteredFile(`${name}.parquet`, bytes, () => read(`${name}.parquet`))
+    } catch (e) {
+      console.warn(`[duckdb-worker] ${name}: the fetched copy could not be read; fetching it again past the cache`, e)
+    }
+  }
+  const fresh = await fetchPublishedFile(url, 'reload')
+  if (!fresh) throw new Error(`${name}: could not be fetched`)
+  await withRegisteredFile(`${name}_reloaded.parquet`, fresh, () => read(`${name}_reloaded.parquet`))
+}
+
+/** `species_enrichment` with no species in it, for a load that failed: the columns loadSpeciesEnrichment writes. */
+const EMPTY_SPECIES_ENRICHMENT_SQL = `CREATE OR REPLACE TABLE species_enrichment (
+  species VARCHAR, common_names VARCHAR[], description VARCHAR, tree_form VARCHAR, native_ecoregions INTEGER[],
+  is_evergreen BOOLEAN, genus VARCHAR, mature_height_min_ft DOUBLE, mature_height_max_ft DOUBLE,
+  canopy_spread_min_ft DOUBLE, canopy_spread_max_ft DOUBLE, growth_rate VARCHAR, lifespan_min_years BIGINT,
+  lifespan_max_years BIGINT, drought_tolerance VARCHAR, water_needs VARCHAR, sun_exposure VARCHAR[],
+  bloom_months INTEGER[], wildlife_value VARCHAR, fire_risk VARCHAR, usda_zone_min BIGINT, usda_zone_max BIGINT,
+  photo_url VARCHAR, photo_license VARCHAR, photo_attribution VARCHAR, trunk_photo_url VARCHAR,
+  trunk_photo_license VARCHAR, trunk_photo_attribution VARCHAR, foliage_colors VARCHAR[],
+  fall_foliage_colors VARCHAR[], trunk_color VARCHAR, leaf_drop_timing VARCHAR, leaf_out_timing VARCHAR,
+  leaf_shades VARCHAR[], leaf_shades_overview VARCHAR[], leaf_shade_counts INTEGER[]
+)`
+
+/** Create `species_enrichment` from a registered parquet file. */
+async function loadSpeciesEnrichment(speciesFile: string): Promise<void> {
+  if (!conn) return
+  // The trunk photo columns were added in September 2026 and reach the
+  // published table only when it is next republished; naming a column the
+  // parquet does not have fails this whole load, and with it the tree card.
+  // Probe, and read nulls until then. Fold into the plain select afterwards.
+  const hasTrunkPhoto = await parquetHasColumn(speciesFile, 'trunk_photo_url')
+  const trunkPhotoColumns = hasTrunkPhoto
+    ? 'trunk_photo_url, trunk_photo_license, trunk_photo_attribution'
+    : 'CAST(NULL AS VARCHAR) AS trunk_photo_url, CAST(NULL AS VARCHAR) AS trunk_photo_license, CAST(NULL AS VARCHAR) AS trunk_photo_attribution'
+  // The seasonal shades (November 2026), read the same way until the job
+  // republishes with them; the "Leaf shade" colour mode and the tree card
+  // read nulls and fall back to the tree-form colour meanwhile.
+  const hasShades = await parquetHasColumn(speciesFile, 'foliage_colors')
+  // The genus decides a generic tree's leaf habit where it stands (lib/foliageSeason).
+  const genusColumn = await parquetHasColumn(speciesFile, 'genus') ? 'genus' : 'CAST(NULL AS VARCHAR) AS genus'
+  // The leaf timings (December 2026), likewise: until then every tree turns at its hash alone.
+  const timingColumns = await parquetHasColumn(speciesFile, 'leaf_drop_timing')
+    ? 'leaf_drop_timing, leaf_out_timing'
+    : 'CAST(NULL AS VARCHAR) AS leaf_drop_timing, CAST(NULL AS VARCHAR) AS leaf_out_timing'
+  // The shades packed on both palettes (December 2026): until the job republishes with them the
+  // worker fits the palettes itself (setSpeciesShadeSql).
+  const packed = await parquetHasColumn(speciesFile, 'leaf_shades')
+  const packedColumns = packed
+    ? 'leaf_shades, leaf_shades_overview, leaf_shade_counts'
+    : 'CAST(NULL AS VARCHAR[]) AS leaf_shades, CAST(NULL AS VARCHAR[]) AS leaf_shades_overview, CAST(NULL AS INTEGER[]) AS leaf_shade_counts'
+  const shadeColumns = hasShades
+    ? 'foliage_colors, fall_foliage_colors, trunk_color'
+    : 'CAST(NULL AS VARCHAR[]) AS foliage_colors, CAST(NULL AS VARCHAR[]) AS fall_foliage_colors, CAST(NULL AS VARCHAR) AS trunk_color'
+  await conn.query(`
+    CREATE OR REPLACE TABLE species_enrichment AS
+    SELECT
+      species,
+      common_names,
+      description,
+      tree_form,
+      native_ecoregions,
+      is_evergreen,
+      ${genusColumn},
+      mature_height_min_ft,
+      mature_height_max_ft,
+      canopy_spread_min_ft,
+      canopy_spread_max_ft,
+      growth_rate,
+      lifespan_min_years,
+      lifespan_max_years,
+      drought_tolerance,
+      water_needs,
+      sun_exposure,
+      bloom_months,
+      wildlife_value,
+      fire_risk,
+      usda_zone_min,
+      usda_zone_max,
+      photo_url,
+      photo_license,
+      photo_attribution,
+      ${trunkPhotoColumns},
+      ${shadeColumns},
+      ${timingColumns},
+      ${packedColumns}
+    FROM read_parquet('${speciesFile}')
+  `)
+  packedShades = packed
+}
+
 async function doInit() {
   if (db) return
   const t0 = nowMs()
@@ -1471,98 +1574,36 @@ async function doInit() {
   await conn.query('SET preserve_insertion_order = false')
 
   // Load species enrichment and landmarks once — these are city-agnostic / small.
-  //
-  // The trunk photo columns were added in September 2026 and reach the
-  // published table only when it is next republished; naming a column the
-  // parquet does not have fails this whole load, and with it the tree card.
-  // Probe, and read nulls until then. Fold into the plain select afterwards.
   // The table is read whole, so its file is fetched whole (startEarlyFiles)
-  // and read from memory; from the bucket only if that fetch failed.
+  // and read from memory.
   postInitStage('guide')
   const speciesBytes = await early.species
   // The first parquet read loads the extension: from the cache, once the fetch that put it there is done.
   await extension
-  const speciesFile = speciesBytes ? 'species_enrichment.parquet' : REMOTE_SPECIES_PARQUET_URL
-  if (speciesBytes) await db.registerFileBuffer(speciesFile, speciesBytes)
-  const hasTrunkPhoto = await parquetHasColumn(speciesFile, 'trunk_photo_url')
-  const trunkPhotoColumns = hasTrunkPhoto
-    ? 'trunk_photo_url, trunk_photo_license, trunk_photo_attribution'
-    : 'CAST(NULL AS VARCHAR) AS trunk_photo_url, CAST(NULL AS VARCHAR) AS trunk_photo_license, CAST(NULL AS VARCHAR) AS trunk_photo_attribution'
-  // The seasonal shades (November 2026), read the same way until the job
-  // republishes with them; the "Leaf shade" colour mode and the tree card
-  // read nulls and fall back to the tree-form colour meanwhile.
-  const hasShades = await parquetHasColumn(speciesFile, 'foliage_colors')
-  // The genus decides a generic tree's leaf habit where it stands (lib/foliageSeason).
-  const genusColumn = await parquetHasColumn(speciesFile, 'genus') ? 'genus' : 'CAST(NULL AS VARCHAR) AS genus'
-  // The leaf timings (December 2026), likewise: until then every tree turns at its hash alone.
-  const timingColumns = await parquetHasColumn(speciesFile, 'leaf_drop_timing')
-    ? 'leaf_drop_timing, leaf_out_timing'
-    : 'CAST(NULL AS VARCHAR) AS leaf_drop_timing, CAST(NULL AS VARCHAR) AS leaf_out_timing'
-  // The shades packed on both palettes (December 2026): until the job republishes with them the
-  // worker fits the palettes itself (setSpeciesShadeSql).
-  packedShades = await parquetHasColumn(speciesFile, 'leaf_shades')
-  const packedColumns = packedShades
-    ? 'leaf_shades, leaf_shades_overview, leaf_shade_counts'
-    : 'CAST(NULL AS VARCHAR[]) AS leaf_shades, CAST(NULL AS VARCHAR[]) AS leaf_shades_overview, CAST(NULL AS INTEGER[]) AS leaf_shade_counts'
-  const shadeColumns = hasShades
-    ? 'foliage_colors, fall_foliage_colors, trunk_color'
-    : 'CAST(NULL AS VARCHAR[]) AS foliage_colors, CAST(NULL AS VARCHAR[]) AS fall_foliage_colors, CAST(NULL AS VARCHAR) AS trunk_color'
   try {
-    await conn.query(`
-      CREATE TABLE species_enrichment AS
-      SELECT
-        species,
-        common_names,
-        description,
-        tree_form,
-        native_ecoregions,
-        is_evergreen,
-        ${genusColumn},
-        mature_height_min_ft,
-        mature_height_max_ft,
-        canopy_spread_min_ft,
-        canopy_spread_max_ft,
-        growth_rate,
-        lifespan_min_years,
-        lifespan_max_years,
-        drought_tolerance,
-        water_needs,
-        sun_exposure,
-        bloom_months,
-        wildlife_value,
-        fire_risk,
-        usda_zone_min,
-        usda_zone_max,
-        photo_url,
-        photo_license,
-        photo_attribution,
-        ${trunkPhotoColumns},
-        ${shadeColumns},
-        ${timingColumns},
-        ${packedColumns}
-      FROM read_parquet('${speciesFile}')
-    `)
+    await readPublishedFile('species_enrichment', REMOTE_SPECIES_PARQUET_URL, speciesBytes, loadSpeciesEnrichment)
   } catch (e) {
-    console.error('[duckdb-worker] species-enrichment load failed — parquet schema may be out of date', e)
-  } finally {
-    if (speciesBytes) await db.dropFile(speciesFile).catch(() => {})
+    // The map still has to draw: every colour read joins this table, so an
+    // empty one paints trees as species with no guide entry.
+    console.error('[duckdb-worker] species-enrichment load failed: drawing without the species guide', e)
+    packedShades = false
+    await conn.query(EMPTY_SPECIES_ENRICHMENT_SQL)
   }
   // The published genus shares by cell (lib/foliageSeason): a generic tree's leaf habit where it
   // stands. Until the file is published, or if it fails, a species keeps the enrichment's answer.
   const foliageBytes = await early.foliage
   try {
     if (!foliageBytes) throw new Error('foliage defaults not published')
-    await db.registerFileBuffer('foliage_defaults.parquet', foliageBytes)
-    const table = await conn.query(foliageDefaultsSql('foliage_defaults.parquet'))
-    const cell = table.getChild('cell')!, genus = table.getChild('genus')!, deciduous = table.getChild('deciduous')!
-    foliageDefaults = Array.from({ length: table.numRows }, (_, i) => ({
-      cell: Number(cell.get(i)), genus: String(genus.get(i)), deciduous: !!deciduous.get(i),
-    }))
+    await readPublishedFile('foliage_defaults', REMOTE_FOLIAGE_DEFAULTS_PARQUET_URL, foliageBytes, async (file) => {
+      const table = await conn!.query(foliageDefaultsSql(file))
+      const cell = table.getChild('cell')!, genus = table.getChild('genus')!, deciduous = table.getChild('deciduous')!
+      foliageDefaults = Array.from({ length: table.numRows }, (_, i) => ({
+        cell: Number(cell.get(i)), genus: String(genus.get(i)), deciduous: !!deciduous.get(i),
+      }))
+    })
   } catch (e) {
     console.warn('[Perf] duckdb-worker:foliage-defaults:failed', e)
     foliageDefaults = []
-  } finally {
-    if (foliageBytes) await db.dropFile('foliage_defaults.parquet').catch(() => {})
   }
 
   // The three columns the worker keeps, from the projection the pipeline
