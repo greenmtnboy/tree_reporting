@@ -1,0 +1,66 @@
+# Dortmund's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEDTM"
+name = "Dortmund"
+slug = "dortmund"
+center = [7.4653, 51.5142]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.4, 51.61, 7.29, 7.65]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 1829065
+(ODbL, boundaries/dedtm.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.4157, 51.6001, 7.3023, 7.6382]]
+municipal_sources = ["DORTMUND_OPENDATA"]
+dedup_note = """
+Dortmund: osm_dedup_validation.py --inventory-parquet: 28,431 OSM nodes
+against 155,395 anchors. Mutual-NN 91.8% in 2-5 m, 36.2% in 5-10 m (n=911):
+a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 204 duplicates
+for 187 hidden trees (1.09), 8->10 removes 101 for 194 (0.52), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+DORTMUND_OPENDATA = "Dortmund Open Data"
+
+[[tree_sources]]
+label = "Stadt Dortmund - Baumkataster (Grünflächenamt, open-data.dortmund.de, Datenlizenz Deutschland Zero 2.0)"
+url = "https://open-data.dortmund.de/explore/dataset/baumkataster/"
+
+[[landmark_sources]]
+label = "Regionalverband Ruhr - Schutzgebiete der Metropole Ruhr, Denkmäler (the Dortmund Denkmalliste; Datenlizenz Deutschland Zero 2.0)"
+url = "https://opendata.ruhr/dataset/schutzgebiete-der-metropole-ruhr-denkmaler-punkthaft-unclustered2"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEDTM`.
+"""
+
+[jobs.osm]
+schedule = "0 0 8 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 17 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

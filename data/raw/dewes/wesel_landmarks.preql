@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The newest entry date among the town's monuments in the Ruhr register
+# (shared/rvr_monuments.py): an addition to the list moves it.
+root datasource wesel_landmarks_update_time (
+    data_updated_through: dewes_landmark_data_updated_through
+)
+file `../landmarks_probe.py#rvr`('DEWES', timeout := 180);
+
+# Wesel's listed monuments: the Denkmalliste as the Regionalverband Ruhr
+# publishes it (INSPIRE Protected Sites, Datenlizenz Deutschland Zero 2.0),
+# kept inside the city's boundary.  The list, its number and the day of entry
+# ride along in existing landmark_common properties.
+root partial datasource raw_wesel_landmark_info extends landmark_partition (
+    category: ?category,
+    register_number: ?register_number,
+    designation_date: ?designation_date,
+)
+complete where city = 'DEWES'
+file `./wesel_landmarks.py`;
+
+partial datasource wesel_landmark_info extends published_landmark_info (
+    ?category,
+    ?register_number,
+    ?designation_date,
+    dewes_landmark_data_updated_through,
+)
+complete where city = 'DEWES'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/dewes_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/dewes_landmark_info_v{data_version}.parquet`
+freshness by dewes_landmark_data_updated_through;

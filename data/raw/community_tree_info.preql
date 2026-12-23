@@ -77,9 +77,13 @@ property <*>.cobog_community_data_updated_through datetime; # when approved comm
 property <*>.czprg_community_data_updated_through datetime; # when approved community submissions for CZPRG are through
 property <*>.deber_community_data_updated_through datetime; # when approved community submissions for DEBER are through
 property <*>.decgn_community_data_updated_through datetime; # when approved community submissions for DECGN are through
+property <*>.dedtm_community_data_updated_through datetime; # when approved community submissions for DEDTM are through
+property <*>.dedui_community_data_updated_through datetime; # when approved community submissions for DEDUI are through
 property <*>.defra_community_data_updated_through datetime; # when approved community submissions for DEFRA are through
 property <*>.deham_community_data_updated_through datetime; # when approved community submissions for DEHAM are through
 property <*>.delej_community_data_updated_through datetime; # when approved community submissions for DELEJ are through
+property <*>.denor_community_data_updated_through datetime; # when approved community submissions for DENOR are through
+property <*>.dewes_community_data_updated_through datetime; # when approved community submissions for DEWES are through
 property <*>.dkcph_community_data_updated_through datetime; # when approved community submissions for DKCPH are through
 property <*>.esbcn_community_data_updated_through datetime; # when approved community submissions for ESBCN are through
 property <*>.esmad_community_data_updated_through datetime; # when approved community submissions for ESMAD are through

@@ -73,9 +73,13 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "CZPRG": ("PRAGUE_OPENDATA",),
     "DEBER": ("BERLIN_OPENDATA",),
     "DECGN": ("COLOGNE_OPENDATA",),
+    "DEDTM": ("DORTMUND_OPENDATA",),
+    "DEDUI": ("DUISBURG_OPENDATA",),
     "DEFRA": ("FRANKFURT_OPENDATA",),
     "DEHAM": ("HAMBURG_OPENDATA",),
     "DELEJ": ("LEIPZIG_OPENDATA",),
+    "DENOR": ("NORDERSTEDT_OPENDATA",),
+    "DEWES": ("WESEL_OPENDATA",),
     "DKCPH": ("COPENHAGEN_OPENDATA",),
     "ESBCN": ("BARCELONA_OPENDATA",),
     "ESMAD": ("MADRID_OPENDATA",),
@@ -1750,9 +1754,13 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "CZPRG": "OSM_CZPRG",
     "DEBER": "OSM_DEBER",
     "DECGN": "OSM_DECGN",
+    "DEDTM": "OSM_DEDTM",
+    "DEDUI": "OSM_DEDUI",
     "DEFRA": "OSM_DEFRA",
     "DEHAM": "OSM_DEHAM",
     "DELEJ": "OSM_DELEJ",
+    "DENOR": "OSM_DENOR",
+    "DEWES": "OSM_DEWES",
     "DKCPH": "OSM_DKCPH",
     "ESBCN": "OSM_ESBCN",
     "ESMAD": "OSM_ESMAD",
@@ -2551,9 +2559,13 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "CZPRG": (49.93, 50.19, 14.21, 14.72),
     "DEBER": (52.3, 52.7, 13.05, 13.8),
     "DECGN": (50.83, 51.09, 6.77, 7.17),
+    "DEDTM": (51.4, 51.61, 7.29, 7.65),
+    "DEDUI": (51.32, 51.57, 6.61, 6.85),
     "DEFRA": (50.01, 50.24, 8.47, 8.81),
     "DEHAM": (53.39, 53.74, 9.7, 10.33),
     "DELEJ": (51.23, 51.45, 12.23, 12.55),
+    "DENOR": (53.63, 53.77, 9.92, 10.09),
+    "DEWES": (51.6, 51.74, 6.44, 6.73),
     "DKCPH": (55.58, 55.76, 12.4, 12.7),
     "ESBCN": (41.32, 41.47, 2.05, 2.23),
     "ESMAD": (40.31, 40.65, -3.89, -3.52),
@@ -3763,6 +3775,14 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # (ODbL, boundaries/decgn.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DECGN": ((50.8304, 51.085, 6.7725, 7.1621),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 1829065
+    # (ODbL, boundaries/dedtm.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEDTM": ((51.4157, 51.6001, 7.3023, 7.6382),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62456
+    # (ODbL, boundaries/dedui.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEDUI": ((51.3333, 51.5601, 6.6256, 6.8303),),
     # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62400
     # (ODbL, boundaries/defra.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
@@ -3775,6 +3795,14 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # (ODbL, boundaries/delej.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DELEJ": ((51.2381, 51.4482, 12.2366, 12.5425),),
+    # The polygon of the town (Gemeinde, admin_level 8) in Kreis Segeberg, bordering Hamburg: OpenStreetMap relation 422634
+    # (ODbL, boundaries/denor.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DENOR": ((53.6481, 53.7598, 9.9347, 10.073),),
+    # The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap relation 58590
+    # (ODbL, boundaries/dewes.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEWES": ((51.6162, 51.7237, 6.4603, 6.7138),),
     "DKCPH": ((55.58, 55.76, 12.4, 12.7),),
     "ESBCN": ((41.32, 41.47, 2.05, 2.23),),
     "ESMAD": ((40.31, 40.65, -3.89, -3.52),),
@@ -6288,6 +6316,17 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 6->8 removes 260 duplicates for 219 hidden trees (1.19),
     # 8->10 removes 115 for 227 (0.51), so 8 m.
     "DECGN": 8,
+    # Dortmund: osm_dedup_validation.py --inventory-parquet: 28,431 OSM nodes
+    # against 155,395 anchors. Mutual-NN 91.8% in 2-5 m, 36.2% in 5-10 m (n=911):
+    # a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 204 duplicates
+    # for 187 hidden trees (1.09), 8->10 removes 101 for 194 (0.52), so 8 m.
+    "DEDTM": 8,
+    # Duisburg: osm_dedup_validation.py --inventory-parquet: 5,722 OSM nodes
+    # against 51,269 anchors (street trees only). Mutual-NN 92.6% in 2-5 m, 44.9%
+    # in 5-10 m (n=267): a 5 m guarantee caps it at 10. Marginal table: 6->8
+    # removes 61 duplicates for 46 hidden trees (1.33), 8->10 removes 39 for 48
+    # (0.81), so 8 m.
+    "DEDUI": 8,
     # Frankfurt: osm_dedup_validation.py --inventory-parquet: mutual-NN 91.8% in
     # 2-5 m, 40.8% in 5-10 m (n=995): a 5 m guarantee caps it at 10.
     # Marginal table: 6->8 removes 292 duplicates for 183 hidden trees (1.60),
@@ -6305,6 +6344,16 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 1,329 duplicates for 579 hidden trees (2.30), 6->8 removes 461 for 658
     # (0.70), so 6 m.
     "DELEJ": 6,
+    # Norderstedt: osm_dedup_validation.py --inventory-parquet: 3,641 OSM nodes
+    # against 31,158 anchors. Mutual-NN 89.0% in 2-5 m, 40.3% in 5-10 m (n=181):
+    # a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 52 duplicates
+    # for 32 hidden trees (1.62), 8->10 removes 25 for 41 (0.61), so 8 m.
+    "DENOR": 8,
+    # Wesel: osm_dedup_validation.py --inventory-parquet: 1,694 OSM nodes against
+    # 14,965 anchors. Mutual-NN 95.1% in 2-5 m, 36.9% in 5-10 m (n=111): a 5 m
+    # guarantee caps it at 10. Marginal table: 4->6 removes 85 duplicates for 11
+    # hidden trees (7.73), 6->8 removes 29 for 29 (1.00, no net gain), so 6 m.
+    "DEWES": 6,
     # Calibrated 2026-09-11 against the staged extract (28,764 OSM nodes) and
     # the ingest's 68,462 rows.  5-10 m band 28.2% mutual-NN over n=447:
     # neighbour-dominated, band rule says a 10 m cell.  Marginal table:
@@ -8838,9 +8887,13 @@ OSM_CITY_NAMES: dict[str, str] = {
     "CZPRG": "Prague",
     "DEBER": "Berlin",
     "DECGN": "Cologne",
+    "DEDTM": "Dortmund",
+    "DEDUI": "Duisburg",
     "DEFRA": "Frankfurt",
     "DEHAM": "Hamburg",
     "DELEJ": "Leipzig",
+    "DENOR": "Norderstedt",
+    "DEWES": "Wesel",
     "DKCPH": "Copenhagen",
     "ESBCN": "Barcelona",
     "ESMAD": "Madrid",

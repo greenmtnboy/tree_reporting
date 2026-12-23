@@ -1,0 +1,66 @@
+# Wesel's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEWES"
+name = "Wesel"
+slug = "wesel"
+center = [6.617, 51.659]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.6, 51.74, 6.44, 6.73]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap relation 58590
+(ODbL, boundaries/dewes.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.6162, 51.7237, 6.4603, 6.7138]]
+municipal_sources = ["WESEL_OPENDATA"]
+dedup_note = """
+Wesel: osm_dedup_validation.py --inventory-parquet: 1,694 OSM nodes against
+14,965 anchors. Mutual-NN 95.1% in 2-5 m, 36.9% in 5-10 m (n=111): a 5 m
+guarantee caps it at 10. Marginal table: 4->6 removes 85 duplicates for 11
+hidden trees (7.73), 6->8 removes 29 for 29 (1.00, no net gain), so 6 m.
+"""
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+WESEL_OPENDATA = "Wesel Open Data"
+
+[[tree_sources]]
+label = "Stadt Wesel - Baumkataster des ASG Wesel (geoportal.wesel.de, Datenlizenz Deutschland Zero 2.0)"
+url = "https://opendata.ruhr/dataset/05170048_0099"
+
+[[landmark_sources]]
+label = "Regionalverband Ruhr - Schutzgebiete der Metropole Ruhr, Denkmäler (the Wesel Denkmalliste; Datenlizenz Deutschland Zero 2.0)"
+url = "https://opendata.ruhr/dataset/schutzgebiete-der-metropole-ruhr-denkmaler-punkthaft-unclustered2"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEWES`.
+"""
+
+[jobs.osm]
+schedule = "0 0 9 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 21 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
