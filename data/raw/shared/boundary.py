@@ -61,8 +61,8 @@ BOUNDARY_PUBLIC_PREFIX = "https://storage.googleapis.com/trilogy_public_models/d
 # publish_boundaries:begin
 BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
     "DE": (
-        "boundaries_de_62f9fb54caad.parquet",
-        "DEBER DECGN DEFRA DEHAM DELEJ",
+        "boundaries_de_55c5d0c1d231.parquet",
+        "DEBER DECGN DEDTM DEDUI DEFRA DEHAM DELEJ DENOR DEWES",
     ),
     "FR": (
         "boundaries_fr_b15ca3323a6e.parquet",

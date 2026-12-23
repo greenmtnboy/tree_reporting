@@ -92,6 +92,7 @@ from shared.ingest import (
     stream_to_table,
     validate_coordinates,
 )
+from shared.utm import utm32_to_wgs84
 from shared.platforms.wfs import WfsLayer, iter_wfs_features
 
 
@@ -126,50 +127,14 @@ FIELD_CROWN = "Kronendurchmesser_-_m"
 MAX_UNREADABLE_SHARE = 0.01
 
 # ---------------------------------------------------------------------------
-# ETRS89 / UTM 32N -> geographic.  ETRS89 and WGS84 agree to well under a
-# metre in Germany.  Krüger's series to n^4 (Karney 2011), sub-millimetre
-# inside the zone; no pyproj dependency.
+# ETRS89 / UTM 32N -> geographic: shared/utm.py.
 # ---------------------------------------------------------------------------
-
-_A = 6378137.0
-_F = 1 / 298.257222101
-_K0 = 0.9996
-_E0 = 500000.0
-_LON0 = math.radians(9.0)  # zone 32
-_N = _F / (2 - _F)
-_A_RECT = _A / (1 + _N) * (1 + _N**2 / 4 + _N**4 / 64)
-_BETA = (
-    _N / 2 - 2 * _N**2 / 3 + 37 * _N**3 / 96 - _N**4 / 360,
-    _N**2 / 48 + _N**3 / 15 - 437 * _N**4 / 1440,
-    17 * _N**3 / 480 - 37 * _N**4 / 840,
-    4397 * _N**4 / 161280,
-)
-_DELTA = (
-    2 * _N - 2 * _N**2 / 3 - 2 * _N**3 + 116 * _N**4 / 45,
-    7 * _N**2 / 3 - 8 * _N**3 / 5 - 227 * _N**4 / 45,
-    56 * _N**3 / 15 - 136 * _N**4 / 35,
-    4279 * _N**4 / 630,
-)
 
 # A UTM 32N point anywhere near Cologne.  Wider than the city by tens of
 # kilometres; its job is to tell metres from degrees, not to bound the city
 # (validate_coordinates does that).
 _EASTING_RANGE = (250_000.0, 450_000.0)
 _NORTHING_RANGE = (5_550_000.0, 5_750_000.0)
-
-
-def utm32_to_wgs84(easting: float, northing: float) -> tuple[float, float]:
-    """(latitude, longitude) in degrees for an ETRS89 UTM 32N point."""
-    xi = northing / (_K0 * _A_RECT)
-    eta = (easting - _E0) / (_K0 * _A_RECT)
-    xi_p, eta_p = xi, eta
-    for j, b in enumerate(_BETA, start=1):
-        xi_p -= b * math.sin(2 * j * xi) * math.cosh(2 * j * eta)
-        eta_p -= b * math.cos(2 * j * xi) * math.sinh(2 * j * eta)
-    chi = math.asin(math.sin(xi_p) / math.cosh(eta_p))
-    lat = chi + sum(d * math.sin(2 * j * chi) for j, d in enumerate(_DELTA, start=1))
-    lon = _LON0 + math.atan2(math.sinh(eta_p), math.cos(xi_p))
-    return math.degrees(lat), math.degrees(lon)
 
 
 def point_to_wgs84(geometry: dict | None) -> tuple[float, float] | None:

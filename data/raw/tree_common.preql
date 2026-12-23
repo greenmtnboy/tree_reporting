@@ -170,12 +170,20 @@ property <*>.deber_data_updated_through datetime; # when Berlin data is through
 property <*>.deber_osm_data_updated_through datetime; # GCS publication time of Berlin's staged OSM parquet
 property <*>.decgn_data_updated_through datetime; # when Cologne data is through
 property <*>.decgn_osm_data_updated_through datetime; # GCS publication time of Cologne's staged OSM parquet
+property <*>.dedtm_data_updated_through datetime; # when Dortmund data is through
+property <*>.dedtm_osm_data_updated_through datetime; # GCS publication time of Dortmund's staged OSM parquet
+property <*>.dedui_data_updated_through datetime; # when Duisburg data is through
+property <*>.dedui_osm_data_updated_through datetime; # GCS publication time of Duisburg's staged OSM parquet
 property <*>.defra_data_updated_through datetime; # when Frankfurt data is through
 property <*>.defra_osm_data_updated_through datetime; # GCS publication time of Frankfurt's staged OSM parquet
 property <*>.deham_data_updated_through datetime; # when Hamburg data is through
 property <*>.deham_osm_data_updated_through datetime; # GCS publication time of Hamburg's staged OSM parquet
 property <*>.delej_data_updated_through datetime; # when Leipzig data is through
 property <*>.delej_osm_data_updated_through datetime; # GCS publication time of Leipzig's staged OSM parquet
+property <*>.denor_data_updated_through datetime; # when Norderstedt data is through
+property <*>.denor_osm_data_updated_through datetime; # GCS publication time of Norderstedt's staged OSM parquet
+property <*>.dewes_data_updated_through datetime; # when Wesel data is through
+property <*>.dewes_osm_data_updated_through datetime; # GCS publication time of Wesel's staged OSM parquet
 property <*>.dkcph_data_updated_through datetime; # when Copenhagen data is through
 property <*>.dkcph_osm_data_updated_through datetime; # GCS publication time of Copenhagen's staged OSM parquet
 property <*>.esbcn_data_updated_through datetime; # when Barcelona data is through

@@ -1,0 +1,66 @@
+# Norderstedt's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DENOR"
+name = "Norderstedt"
+slug = "norderstedt"
+center = [9.9892, 53.709]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [53.63, 53.77, 9.92, 10.09]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8) in Kreis Segeberg, bordering Hamburg: OpenStreetMap relation 422634
+(ODbL, boundaries/denor.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[53.6481, 53.7598, 9.9347, 10.073]]
+municipal_sources = ["NORDERSTEDT_OPENDATA"]
+dedup_note = """
+Norderstedt: osm_dedup_validation.py --inventory-parquet: 3,641 OSM nodes
+against 31,158 anchors. Mutual-NN 89.0% in 2-5 m, 40.3% in 5-10 m (n=181):
+a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 52 duplicates
+for 32 hidden trees (1.62), 8->10 removes 25 for 41 (0.61), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+NORDERSTEDT_OPENDATA = "Norderstedt Open Data"
+
+[[tree_sources]]
+label = "Herausgeber: Stadtverwaltung Norderstedt - Baumkataster (WFS, Datenlizenz Deutschland Namensnennung 2.0)"
+url = "https://gdk.gdi-de.org/geonetwork/srv/api/records/242f8b1a-0d2e-494e-a9a3-b802037bf5da"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Norderstedt (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DENOR`.
+"""
+
+[jobs.osm]
+schedule = "0 30 9 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 23 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

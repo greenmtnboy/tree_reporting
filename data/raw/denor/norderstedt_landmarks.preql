@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py DENOR is re-run and uploads.
+root datasource norderstedt_landmarks_update_time (
+    data_updated_through: denor_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('DENOR', 'denor_landmarks_staging.parquet');
+
+# Norderstedt's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).  No register to read instead: Schleswig-Holstein's monument list publishes no machine-readable export for the town.
+root partial datasource raw_norderstedt_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'DENOR'
+file `./norderstedt_landmarks.py`;
+
+partial datasource norderstedt_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    denor_landmark_data_updated_through,
+)
+complete where city = 'DENOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/denor_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/denor_landmark_info_v{data_version}.parquet`
+freshness by denor_landmark_data_updated_through;
