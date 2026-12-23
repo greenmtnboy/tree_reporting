@@ -9,7 +9,7 @@ import {
 } from '@trilogy-data/trilogy-studio-components/connections'
 import { ref } from 'vue'
 import { useTrilogyRuntime } from './useTrilogyRuntime'
-import { ALL_MODEL_SOURCES } from '../trilogyModels'
+import { ALL_MODEL_SOURCES, modelSourcesForCity } from '../trilogyModels'
 import { DUCKDB_ASSET_URLS } from '../duckdbAssetUrls'
 import { buildDashboardContextSource } from './dashboardContextSource'
 import type { CityCode } from './useMapData'
@@ -22,6 +22,7 @@ const initError = ref<string | null>(null)
 let connection: DuckDBConnection | null = null
 let initPromise: Promise<void> | null = null
 const dashboardContextSource = ref(buildDashboardContextSource(null))
+const dashboardCity = ref<CityCode | null>(null)
 
 async function ensureInit(): Promise<void> {
   if (ready.value && connection?.connected) {
@@ -61,7 +62,12 @@ async function executeSql(
   return connection.query_core(sql, parameters ?? null, null)
 }
 
-export function useSummaryDashboardExecution() {
+/**
+ * `cityScoped` is for a page whose every query is about the city given to
+ * `setDashboardContext` (or about no single city): it sends the resolver that
+ * city's datasource alone. See modelSourcesForCity.
+ */
+export function useSummaryDashboardExecution(options: { cityScoped?: boolean } = {}) {
   const trilogy = useTrilogyRuntime()
 
   const provider: ExecutionConnectionProvider = {
@@ -73,7 +79,10 @@ export function useSummaryDashboardExecution() {
       return {
         name: CONNECTION_ID,
         queryType: 'duckdb',
-        isConnected: () => ready.value && connection?.connected === true,
+        // Always: `executeSql` waits for DuckDB itself. Reporting the engine's
+        // real state made the service hold the resolver request until the wasm
+        // was up, when the two can run side by side.
+        isConnected: () => true,
         executeSql,
         // The SQL editor's multi-statement path; the dashboards never call it.
         runScript: async (sql: string) => {
@@ -93,7 +102,8 @@ export function useSummaryDashboardExecution() {
       if (connectionId !== CONNECTION_ID) {
         return []
       }
-      return [...ALL_MODEL_SOURCES, dashboardContextSource.value]
+      const models = options.cityScoped ? modelSourcesForCity(dashboardCity.value) : ALL_MODEL_SOURCES
+      return [...models, dashboardContextSource.value]
     },
   }
 
@@ -106,6 +116,7 @@ export function useSummaryDashboardExecution() {
     connectionId: CONNECTION_ID,
     queryExecutionService,
     setDashboardContext(city: CityCode | null) {
+      dashboardCity.value = city
       dashboardContextSource.value = buildDashboardContextSource(city)
     },
   }

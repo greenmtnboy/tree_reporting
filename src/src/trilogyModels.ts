@@ -57,3 +57,28 @@ export const ALL_MODEL_SOURCES = [
   { alias: 'tree_summary_grains', contents: TREE_SUMMARY_GRAINS_MODEL },
   { alias: 'map_trees', contents: MAP_TREES_MODEL },
 ]
+
+/**
+ * The bundle for a request about one city, or (null) about no single city:
+ * `tree_info` cut down to its cross-city root plus that city's parquet.
+ *
+ * The planner weighs every datasource in scope for every query, so the full
+ * list, one per city, made a dashboard's compile grow with the number of
+ * cities: 13-17 s at 800 of them, against 3 s for this, with the same SQL.
+ *
+ * Only for a page whose filters name its own city. The chat may ask about any
+ * city and keeps ALL_MODEL_SOURCES: without a city's own datasource its trees
+ * are read from the cross-city file.
+ */
+export function modelSourcesForCity(city: string | null) {
+  return ALL_MODEL_SOURCES.map((source) =>
+    source.alias === 'tree_info' ? { ...source, contents: treeInfoForCity(source.contents, city) } : source,
+  )
+}
+
+function treeInfoForCity(contents: string, city: string | null): string {
+  // sync_app_models.py writes one block per city, after the shared preamble.
+  const [preamble, ...cities] = contents.split(/^(?=root partial datasource )/m)
+  const own = cities.filter((block) => city !== null && block.includes(`complete where city = '${city}'`))
+  return [preamble, ...own].join('')
+}

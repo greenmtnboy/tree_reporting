@@ -293,7 +293,7 @@ let syncingRoute = false
 const { selectedCity } = useMapData()
 const { activateCity } = useMapLifecycle()
 const { flyTo } = useFlyTo()
-const { initialize, connectionId, queryExecutionService, setDashboardContext, ready } = useSummaryDashboardExecution()
+const { initialize, connectionId, queryExecutionService, setDashboardContext, ready } = useSummaryDashboardExecution({ cityScoped: true })
 
 const embeddedDashboardGroup = useEmbeddedDashboardGroup({
   dashboardId: `species-${connectionId}`,
