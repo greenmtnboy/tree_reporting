@@ -88,11 +88,12 @@ def fit_scale(a, s) -> 10 ** (a + s ** 2 * ln_10 / 2);
 #
 # A fallback class takes its own fit when that passes the gate, else the fit
 # over every tree; the sentinels' class (`all`) always takes the fit over
-# every tree, and a palm (`none`) takes none.
+# every tree. A palm takes its class's fit or none: the fit over every tree is
+# a broadleaf's.
 
 def fallback_level(cls, division_passes) -> case
-    when cls = 'none' then null
     when cls != 'all' and division_passes then 'division'
+    when cls = 'Palm' then null
     else 'global'
 end;
 def pick_fit(genus_passes, level, genus, division, everything) -> case

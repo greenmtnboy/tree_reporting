@@ -178,7 +178,7 @@ end;
 auto crown_model_level <- case
     when crown_input_dbh_cm is null then 'none'
     when crown_fit_scale is not null then crown_fit_level
-    when crown_fallback_class = 'none' then 'none'
+    when crown_fallback_level is null then 'none'
     else crown_fallback_level
 end;
 auto crown_model_taxon <- case
@@ -226,8 +226,8 @@ auto height_dbh_cm <- case
     else least(greatest(crown_input_dbh_cm, 1.0), height_dbh_max_cm)
 end;
 
-# A palm gets no height, as it gets no crown: its trunk does not thicken with
-# its height, and no palm stands under a Boston crown to fit.
+# A palm gets no height: the surveys cover no palm cities, so there is
+# nothing to fit one on.
 auto allometric_height_m <- cast(height_scale * (height_dbh_cm ** height_b) as float);
 # The published height: the allometric one under the species cap (above).
 auto predicted_height_m <- case
