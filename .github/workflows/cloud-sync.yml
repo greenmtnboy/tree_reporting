@@ -56,7 +56,7 @@ env:
   # 0.3.562 judges a numeric trait (the DECIMAL positions) by its kind (#1197).
   # 0.3.595 reads `for_each`, which declares the tile jobs. An older CLI would
   # deploy that entry as one job and, with --prune, delete every tile job.
-  TRILOGY_CLI: 'pytrilogy>=0.3.595'
+  TRILOGY_CLI: 'pytrilogy>=0.3.606'
   # pytrilogy publishes real platform wheels only for cp311-cp313; the cp314
   # "wheel" is wasm32, so an unpinned interpreter can silently fall back to a
   # slow, fragile source build. Pin to one that has wheels.

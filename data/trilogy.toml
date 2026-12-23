@@ -363,6 +363,13 @@ memory_mb = 1024
 # cut once a day whatever moved, and delete the block files no manifest has
 # named for a few days.
 "world_tree_blocks.preql" = { after = ["raw/full_tree_publish.preql"], when = "always" }
+# The daily 01:00 tick starts some 3,800 jobs, many of which find nothing to do.
+# One `state` job checks them all first: a job it finds fresh ends `up_to_date`
+# without starting, unless something it reads rebuilt on the same tick. Any
+# other answer, or none, runs the job. Needs pytrilogy >= 0.3.606.
+"raw/tile.preql" = { after = ["raw/freshness.preql"], when = "stale" }
+"raw/*/*_tree_city.preql" = { after = ["raw/freshness.preql"], when = "stale" }
+"raw/*/*_tree_derived.preql" = { after = ["raw/freshness.preql"], when = "stale" }
 
 [[cloud.job]]
 key = "refresh-enrichment"
@@ -27940,6 +27947,19 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 # <<< sync_cities: city jobs
+
+# Checks the whole daily tick for stale data before any of it starts (see
+# `[dependencies]`). CPU bound, so it takes the largest worker. It stops five
+# minutes short of its timeout, and jobs it has not reached run as usual.
+[[cloud.job]]
+key = "daily-freshness"
+name = "urban-tree-daily-freshness"
+entrypoint = "raw/freshness.preql"
+operation = "state"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 12288
+cpus = 4
 
 # The world tiles every tree is settled in (docs/WORLD_TILES.md), written by
 # raw/tools/sync_tiles.py: one job a tile, on the daily tick the cities read

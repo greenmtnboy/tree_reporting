@@ -394,6 +394,27 @@ def test_the_homepage_feed_waits_for_its_inputs_on_always_edges(key):
     assert edge.get("when") == "always", f"{feed!r}'s edge must be `when = \"always\"`"
 
 
+def test_the_daily_tick_waits_for_its_freshness_check():
+    """Every refresh on the check's cron waits on it, and on `stale`: a job no
+    pattern matches runs every day whether or not it has work."""
+    config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+    probe = jobs_by_key()["daily-freshness"]
+    assert probe["operation"] == "state"
+    waiting = [
+        re.compile(re.escape(pattern).replace(r"\*", "[^/]*"))
+        for pattern, edge in config["dependencies"].items()
+        if edge["after"] == [probe["entrypoint"]] and edge.get("when") == "stale"
+    ]
+    unmatched = [
+        job["key"]
+        for job in jobs()
+        if job.get("schedule") == probe["schedule"]
+        and job["operation"] == "refresh"
+        and not any(pattern.fullmatch(job["entrypoint"]) for pattern in waiting)
+    ]
+    assert not unmatched, f"these jobs do not wait on the freshness check: {unmatched}"
+
+
 def test_call_entrypoints_sit_at_the_data_root():
     """pytrilogy resolves a `call` target against the entry file's directory
     and then also runs it from that directory, so with the relative entrypoint
