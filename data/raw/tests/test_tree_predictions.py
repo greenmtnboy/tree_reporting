@@ -175,7 +175,12 @@ def test_the_prediction_job_consumes_its_inputs_by_name():
     named exactly like the managed ones that write them; rename either side
     and the platform stops ordering this job after its producers, silently.
     """
-    assert "import full_tree_info_source;" in statements(INPUTS)
+    # The fits declare the rollup themselves, to read only the trees with a
+    # diameter: unfiltered, the age fits' self-join filled the worker's disk.
+    rollup = re.search(r"^root datasource full_tree_info \((.*?);", statements(INPUTS), re.M | re.S)
+    assert rollup and "trees/full_tree_info_v{data_version}.parquet" in rollup[1]
+    assert re.search(r"^where diameter_at_breast_height > 0$", rollup[1].rstrip(), re.M)
+    assert "import full_tree_info_source;" not in statements(INPUTS)
     assert "import tree_enrichment_source;" in statements(ARITHMETIC)
     # The predictions read one city's parquet, never the rollup.
     for path in (ARITHMETIC, MODEL, RAW_DIR / "city_derived.preql"):

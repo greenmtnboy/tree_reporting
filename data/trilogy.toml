@@ -399,7 +399,8 @@ memory_mb = 8192
 # (raw/prediction_inputs_probe.py): they refit at most weekly, and every
 # city's `derived-{code}` job rebuilds the week they do.
 #
-# 4 GiB for the first: the age fits group the whole rollup (10.5M rows). The
+# 4 GiB for the first: the age fits join the rollup's trees with a diameter
+# (19M of 107M rows, December 2026) to themselves. The
 # second reads a sample of ~73k rows.
 [[cloud.job]]
 key = "refresh-allometry-fits"
