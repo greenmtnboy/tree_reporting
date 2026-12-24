@@ -101,7 +101,10 @@ def test_every_osm_city_has_an_extract_job(code: str):
 def test_entrypoint_exists(job: dict):
     """A typo here fails on a provisioned VM, minutes into the job's first run."""
     entrypoint = DATA_DIR / job["entrypoint"]
-    assert entrypoint.is_file(), f"{job['key']} names a missing entrypoint"
+    found = entrypoint.is_file() or (
+        job["operation"] == "state" and entrypoint.is_dir()
+    )
+    assert found, f"{job['key']} names a missing entrypoint"
 
 
 @pytest.mark.parametrize("job", jobs(), ids=lambda job: job["key"])
@@ -392,6 +395,27 @@ def test_the_homepage_feed_waits_for_its_inputs_on_always_edges(key):
     producers = {jobs_by_key()[k]["entrypoint"] for k in ("publish-full", "refresh-enrichment", "refresh-ecoregions")}
     assert producers <= set(edge.get("after", [])), f"[dependencies] must order {feed!r} after {sorted(producers)}"
     assert edge.get("when") == "always", f"{feed!r}'s edge must be `when = \"always\"`"
+
+
+def test_the_daily_tick_waits_for_its_freshness_check():
+    """Every refresh on the check's cron waits on it, and on `stale`: a job no
+    pattern matches runs every day whether or not it has work."""
+    config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+    probe = jobs_by_key()["daily-freshness"]
+    assert probe["operation"] == "state"
+    waiting = [
+        re.compile(re.escape(pattern).replace(r"\*", "[^/]*"))
+        for pattern, edge in config["dependencies"].items()
+        if edge["after"] == [probe["entrypoint"]] and edge.get("when") == "stale"
+    ]
+    unmatched = [
+        job["key"]
+        for job in jobs()
+        if job.get("schedule") == probe["schedule"]
+        and job["operation"] == "refresh"
+        and not any(pattern.fullmatch(job["entrypoint"]) for pattern in waiting)
+    ]
+    assert not unmatched, f"these jobs do not wait on the freshness check: {unmatched}"
 
 
 def test_call_entrypoints_sit_at_the_data_root():
