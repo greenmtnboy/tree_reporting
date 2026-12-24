@@ -1,4 +1,0 @@
-# The daily tick's freshness check (`daily-freshness` in trilogy.toml). The
-# platform hands this run every job waiting on it and records which have
-# something stale; the script itself only needs to parse.
-select 1 as freshness_probe;

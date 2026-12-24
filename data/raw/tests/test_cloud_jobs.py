@@ -101,7 +101,10 @@ def test_every_osm_city_has_an_extract_job(code: str):
 def test_entrypoint_exists(job: dict):
     """A typo here fails on a provisioned VM, minutes into the job's first run."""
     entrypoint = DATA_DIR / job["entrypoint"]
-    assert entrypoint.is_file(), f"{job['key']} names a missing entrypoint"
+    found = entrypoint.is_file() or (
+        job["operation"] == "state" and entrypoint.is_dir()
+    )
+    assert found, f"{job['key']} names a missing entrypoint"
 
 
 @pytest.mark.parametrize("job", jobs(), ids=lambda job: job["key"])

@@ -367,9 +367,9 @@ memory_mb = 1024
 # One `state` job checks them all first: a job it finds fresh ends `up_to_date`
 # without starting, unless something it reads rebuilt on the same tick. Any
 # other answer, or none, runs the job. Needs pytrilogy >= 0.3.606.
-"raw/tile.preql" = { after = ["raw/freshness.preql"], when = "stale" }
-"raw/*/*_tree_city.preql" = { after = ["raw/freshness.preql"], when = "stale" }
-"raw/*/*_tree_derived.preql" = { after = ["raw/freshness.preql"], when = "stale" }
+"raw/tile.preql" = { after = ["raw"], when = "stale" }
+"raw/*/*_tree_city.preql" = { after = ["raw"], when = "stale" }
+"raw/*/*_tree_derived.preql" = { after = ["raw"], when = "stale" }
 
 [[cloud.job]]
 key = "refresh-enrichment"
@@ -27951,10 +27951,12 @@ memory_mb = 2048
 # Checks the whole daily tick for stale data before any of it starts (see
 # `[dependencies]`). CPU bound, so it takes the largest worker. It stops five
 # minutes short of its timeout, and jobs it has not reached run as usual.
+# Only the tick can run it: started by hand it has no jobs to check, and
+# `trilogy state raw` stops at raw/tile.preql, which needs a tile.
 [[cloud.job]]
 key = "daily-freshness"
 name = "urban-tree-daily-freshness"
-entrypoint = "raw/freshness.preql"
+entrypoint = "raw"
 operation = "state"
 schedule = "0 0 1 * * *"
 timeout_seconds = 1800
