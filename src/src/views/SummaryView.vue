@@ -224,7 +224,9 @@ import {
 } from '../composables/summaryDashboardConfig'
 import { extractGenusFromSpecies } from '../composables/speciesDashboardConfig'
 import { filterSummaryDimensionClick, useSummaryFilters, type SummaryFilterField } from '../composables/useSummaryFilters'
+import { useIsMobile } from '../composables/useIsMobile'
 import { useMapLifecycle } from '../composables/useMapLifecycle'
+import { warmSummaryFiles } from '../composables/warmSummaryFiles'
 import { formatArea, formatCompact, formatCount, formatShare, isGenusOnly } from '../lib/dashboardFormat'
 import cityConfig from '../cityConfig.json'
 import { COUNTRY_CITIES, countryName, readRouteCountry, type CountryCode } from '../lib/countries'
@@ -235,7 +237,8 @@ const router = useRouter()
 const { selectedCity, displayCity } = useMapData()
 const { activateCity } = useMapLifecycle()
 const { flyTo } = useFlyTo()
-const { initialize, connectionId, queryExecutionService, setDashboardContext } = useSummaryDashboardExecution()
+const { initialize, connectionId, queryExecutionService, setDashboardContext } = useSummaryDashboardExecution({ cityScoped: true })
+const { isMobile } = useIsMobile()
 const { activeCountry, setActiveCountry } = useMapScope()
 
 const embeddedDashboardGroup = useEmbeddedDashboardGroup({
@@ -669,6 +672,7 @@ if (initialCountry) {
 
 onMounted(() => {
   void initialize()
+  if (!isMobile.value) warmSummaryFiles()
 })
 
 watch(

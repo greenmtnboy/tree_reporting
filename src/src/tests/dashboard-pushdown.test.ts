@@ -36,7 +36,7 @@ vi.hoisted(() => {
   }
 })
 
-import { ALL_MODEL_SOURCES } from '../trilogyModels'
+import { ALL_MODEL_SOURCES, modelSourcesForCity } from '../trilogyModels'
 import {
   buildDashboardContextParameters,
   buildDashboardContextSource,
@@ -75,6 +75,8 @@ type PushdownGroup = {
   /** The dashboard-context city; null is the all-cities view. */
   city: CityCode | null
   cases: DashboardQueryCase[]
+  /** A chat surface: it may name any city, so it sends every city's datasource. */
+  anyCity?: boolean
 }
 
 /** Tree parquets named by one query's SQL, without the version suffix. */
@@ -95,6 +97,7 @@ async function compileBatch(
   city: CityCode | null,
   imports: DashboardQueryCase['imports'],
   cases: DashboardQueryCase[],
+  anyCity = false,
 ): Promise<Map<string, CompiledCase>> {
   // Results are matched back by label, so two cases sharing an id would quietly
   // answer for each other rather than fail.
@@ -108,7 +111,7 @@ async function compileBatch(
     dialect: 'duckdb',
     full_model: {
       name: '',
-      sources: [...ALL_MODEL_SOURCES, buildDashboardContextSource(city)],
+      sources: [...(anyCity ? ALL_MODEL_SOURCES : modelSourcesForCity(city)), buildDashboardContextSource(city)],
     },
     imports,
     parameters: contextParameters,
@@ -200,7 +203,7 @@ async function compileGroups(groups: PushdownGroup[]) {
   let done = 0
   for (const batch of batches) {
     const batchStartedAt = Date.now()
-    const results = await compileBatch(batch.group.city, batch.imports, batch.cases)
+    const results = await compileBatch(batch.group.city, batch.imports, batch.cases, batch.group.anyCity)
     const target = compiled.get(batch.group.key)!
     for (const [id, result] of results) target.set(id, result)
     done += 1
@@ -332,6 +335,7 @@ const CHAT_CITIES = ['USBOS', 'GRMLO'] as CityCode[]
 const CHAT_GROUP: PushdownGroup = {
   key: 'chat',
   city: null,
+  anyCity: true,
   cases: [
     ...CHAT_CITIES.map(chatCase),
     ...MULTI_CITY_SETS.map((cities) => ({
@@ -362,13 +366,14 @@ const MAP_RULE_CASES = [
   ],
 ].map(([id, query]): DashboardQueryCase => ({ ...mapChatCase(id, query), imports: MAP_RULE_IMPORTS }))
 
-const MAP_RULE_GROUP: PushdownGroup = { key: 'map-rule', city: null, cases: MAP_RULE_CASES }
+const MAP_RULE_GROUP: PushdownGroup = { key: 'map-rule', city: null, anyCity: true, cases: MAP_RULE_CASES }
 
 // One batch: every case here declares MAP_CHAT_IMPORTS, and imports are a
 // property of the whole request rather than of a query in it.
 const MAP_CHAT_GROUP: PushdownGroup = {
   key: 'map-chat',
   city: null,
+  anyCity: true,
   cases: [
     ...MAP_CHAT_CASES,
     ...MULTI_CITY_SETS.map((cities) =>

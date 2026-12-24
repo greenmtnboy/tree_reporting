@@ -16,7 +16,7 @@ vi.hoisted(() => {
     removeEventListener() {}
   }
 })
-import { ALL_MODEL_SOURCES } from '../trilogyModels'
+import { modelSourcesForCity } from '../trilogyModels'
 import {
   buildDashboardContextParameters,
   buildDashboardContextSource,
@@ -142,7 +142,7 @@ async function compileBatch(
     dialect: 'duckdb',
     full_model: {
       name: '',
-      sources: [...ALL_MODEL_SOURCES, buildDashboardContextSource(city)],
+      sources: [...modelSourcesForCity(city), buildDashboardContextSource(city)],
     },
     imports,
     parameters: contextParameters,
