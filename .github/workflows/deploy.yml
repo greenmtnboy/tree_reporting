@@ -115,7 +115,8 @@ jobs:
         working-directory: src
         env:
           GH_TOKEN: ${{ github.token }}
-        # One rolling release; the website always takes its latest asset.
+        # One rolling release; the website always takes its latest asset. Its
+        # deploy workflow checks for a new one daily, so nothing here calls it.
         run: |
           if ! gh release view explorer-latest >/dev/null 2>&1; then
             gh release create explorer-latest --title "Tree Explorer (arborary.world build)" \
@@ -125,20 +126,6 @@ jobs:
           gh release upload explorer-latest explorer.tar.gz --clobber
           echo "${GITHUB_SHA}" > explorer-commit.txt
           gh release upload explorer-latest explorer-commit.txt --clobber
-
-      # Optional: redeploy arborary.world now rather than on its next push.
-      # Needs a fine-grained token with Contents read/write on
-      # arborary-world/website, stored as WEBSITE_DISPATCH_TOKEN.
-      - name: Ask arborary.world to redeploy
-        env:
-          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::notice::WEBSITE_DISPATCH_TOKEN not set; arborary.world picks up this build on its next deploy."
-            exit 0
-          fi
-          gh api repos/arborary-world/website/dispatches \
-            -f event_type=explorer-published -f "client_payload[commit]=${GITHUB_SHA}"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
