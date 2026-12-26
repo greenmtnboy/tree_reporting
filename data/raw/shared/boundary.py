@@ -73,8 +73,8 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "COBGA COIBE COPEI COSAB",
     ),
     "DE": (
-        "boundaries_de_55c5d0c1d231.parquet",
-        "DEBER DECGN DEDTM DEDUI DEFRA DEHAM DELEJ DENOR DEWES",
+        "boundaries_de_0d6aa626e91e.parquet",
+        "DEBER DECGN DEDTM DEDUI DEFRA DEHAM DEKRE DELEJ DEMOE DENOR DEROS DEWES DEWUE",
     ),
     "FR": (
         "boundaries_fr_b15ca3323a6e.parquet",

@@ -1,0 +1,67 @@
+# Würzburg's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEWUE"
+name = "Würzburg"
+slug = "wuerzburg"
+center = [9.9534, 49.7913]
+ecoregion = 686
+ecoregion_name = "Western European broadleaf forests"
+usda_zone = 7
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [49.68, 49.88, 9.83, 10.06]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62464
+(ODbL, boundaries/dewue.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[49.7106, 49.8455, 9.8716, 10.0145]]
+municipal_sources = ["WUERZBURG_OPENDATA"]
+dedup_note = """
+Würzburg: osm_dedup_validation.py --inventory-parquet: 7,659 OSM nodes against
+42,873 anchors.
+Mutual-NN 89.5% in 2-5 m, 32.9% in 5-10 m (n=395): a 5 m guarantee caps it
+at 10. Marginal table: 6->8 removes 113 duplicates for 89 hidden trees
+(1.27), 8->10 28 for 100 (0.28), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+WUERZBURG_OPENDATA = "Würzburg Open Data"
+
+[[tree_sources]]
+label = "Stadt Würzburg, Fachabteilung Gartenamt - Baumkataster der Stadt Würzburg (Datenlizenz Deutschland Namensnennung 2.0)"
+url = "https://wuerzburg.opendatasoft.com/explore/dataset/baumkataster_stadt_wuerzburg/"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Würzburg (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEWUE`.
+"""
+
+[jobs.osm]
+schedule = "0 30 10 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 27 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

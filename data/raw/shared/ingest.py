@@ -911,6 +911,12 @@ SPECIES_SYNONYMS: dict[str, str] = {
     "Quercus prinus": "Quercus montana",
     "Quercus sargentii": "Quercus x sargentii",  # Brimbank
     "Ulmus x parvifolia": "Ulmus parvifolia",  # Upper Arlington: no hybrid
+    # The hybrid mark, by WCVP (species_audit.py, Dec 2026 German batch).
+    "Hibiscus x syriacus": "Hibiscus syriacus",  # Krefeld: no hybrid
+    "Malus scheideckeri": "Malus x scheideckeri",  # Würzburg
+    "Pinus schwerinii": "Pinus x schwerinii",  # Krefeld
+    "Prunus syriaca": "Prunus x syriaca",  # Krefeld
+    "Viburnum burkwoodii": "Viburnum x burkwoodii",  # Würzburg
 }
 
 
@@ -2457,6 +2463,17 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Taxodium ascenderis": "Taxodium ascendens",  # Upper Arlington
     "Pyrus x bretscherderii": "Pyrus x bretschneideri",  # Upper Arlington
     "Euonymous europaeus": "Euonymus europaeus",  # Upper Arlington
+    "Acer platanoide": "Acer platanoides",  # Rostock
+    "Araucaria auraucana": "Araucaria araucana",  # Rostock
+    "Liqidambar styraciflua": "Liquidambar styraciflua",  # Rostock
+    "Malus domenstica": "Malus domestica",  # Rostock
+    "Crataegus laevigiata": "Crataegus laevigata",  # Würzburg
+    "Laburnum x watererii": "Laburnum x watereri",  # Würzburg
+    "Cotinus cogygria": "Cotinus coggygria",  # Krefeld
+    "Davidia involukrata": "Davidia involucrata",  # Krefeld
+    "Gymnocladus dioecus": "Gymnocladus dioicus",  # Moers
+    "Quercus macranthea": "Quercus macranthera",  # Moers
+    "Sequoiadenron giganteum": "Sequoiadendron giganteum",  # Moers
 }
 
 

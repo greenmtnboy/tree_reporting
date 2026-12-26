@@ -1,0 +1,66 @@
+# Rostock's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEROS"
+name = "Rostock"
+slug = "rostock"
+center = [12.0991, 54.0924]
+ecoregion = 647
+ecoregion_name = "Baltic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [53.98, 54.27, 11.97, 12.37]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62405
+(ODbL, boundaries/deros.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[54.0508, 54.2445, 11.9983, 12.2955]]
+municipal_sources = ["ROSTOCK_OPENDATA"]
+dedup_note = """
+Rostock: osm_dedup_validation.py --inventory-parquet: 10,032 OSM nodes against
+68,033 anchors. Mutual-NN 94.3% in 2-5 m, 49.5% in 5-10 m (n=402): a 5 m
+guarantee caps it at 10. Marginal table: 6->8 removes 80 duplicates for 59
+hidden trees (1.36), 8->10 70 for 61 (1.15), 10->14 150 for 164 (0.91), so 10 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+ROSTOCK_OPENDATA = "Rostock Open Data"
+
+[[tree_sources]]
+label = "Hanse- und Universitätsstadt Rostock - Bäume (Baumkataster), OpenData.HRO (CC0 1.0)"
+url = "https://www.opendata-hro.de/dataset/baeume"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Rostock (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEROS`.
+"""
+
+[jobs.osm]
+schedule = "0 0 10 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 25 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
