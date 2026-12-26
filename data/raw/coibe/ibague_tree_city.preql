@@ -1,0 +1,141 @@
+# Ibagué's published parquet: its trees in the 12 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit ibague_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.coibe_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource coibe_tile_files (
+    data_updated_through: coibe_tiles_published_through
+)
+file `../tile_probe.py`('COIBE:z11_594_997,z11_594_998,z11_594_999,z11_595_997,z11_595_998,z11_595_999,z11_596_997,z11_596_998,z11_596_999,z11_597_997,z11_597_998,z11_597_999');
+
+root datasource coibe_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_594_997_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_594_998_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_594_999_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_595_997_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_595_998_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_595_999_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_596_997_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_596_998_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_596_999_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_597_997_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_597_998_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_597_999_v{data_version}.parquet`
+];
+
+key coibe_z11_594_997_row string;
+root datasource z11_594_997 (
+    tree_id: coibe_z11_594_997_row,
+)
+grain (coibe_z11_594_997_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_594_997_v{data_version}.parquet`;
+
+key coibe_z11_594_998_row string;
+root datasource z11_594_998 (
+    tree_id: coibe_z11_594_998_row,
+)
+grain (coibe_z11_594_998_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_594_998_v{data_version}.parquet`;
+
+key coibe_z11_594_999_row string;
+root datasource z11_594_999 (
+    tree_id: coibe_z11_594_999_row,
+)
+grain (coibe_z11_594_999_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_594_999_v{data_version}.parquet`;
+
+key coibe_z11_595_997_row string;
+root datasource z11_595_997 (
+    tree_id: coibe_z11_595_997_row,
+)
+grain (coibe_z11_595_997_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_595_997_v{data_version}.parquet`;
+
+key coibe_z11_595_998_row string;
+root datasource z11_595_998 (
+    tree_id: coibe_z11_595_998_row,
+)
+grain (coibe_z11_595_998_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_595_998_v{data_version}.parquet`;
+
+key coibe_z11_595_999_row string;
+root datasource z11_595_999 (
+    tree_id: coibe_z11_595_999_row,
+)
+grain (coibe_z11_595_999_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_595_999_v{data_version}.parquet`;
+
+key coibe_z11_596_997_row string;
+root datasource z11_596_997 (
+    tree_id: coibe_z11_596_997_row,
+)
+grain (coibe_z11_596_997_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_596_997_v{data_version}.parquet`;
+
+key coibe_z11_596_998_row string;
+root datasource z11_596_998 (
+    tree_id: coibe_z11_596_998_row,
+)
+grain (coibe_z11_596_998_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_596_998_v{data_version}.parquet`;
+
+key coibe_z11_596_999_row string;
+root datasource z11_596_999 (
+    tree_id: coibe_z11_596_999_row,
+)
+grain (coibe_z11_596_999_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_596_999_v{data_version}.parquet`;
+
+key coibe_z11_597_997_row string;
+root datasource z11_597_997 (
+    tree_id: coibe_z11_597_997_row,
+)
+grain (coibe_z11_597_997_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_597_997_v{data_version}.parquet`;
+
+key coibe_z11_597_998_row string;
+root datasource z11_597_998 (
+    tree_id: coibe_z11_597_998_row,
+)
+grain (coibe_z11_597_998_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_597_998_v{data_version}.parquet`;
+
+key coibe_z11_597_999_row string;
+root datasource z11_597_999 (
+    tree_id: coibe_z11_597_999_row,
+)
+grain (coibe_z11_597_999_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_597_999_v{data_version}.parquet`;
+
+partial datasource ibague_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    coibe_published_data_updated_through: coibe_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'COIBE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/coibe_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/coibe_tree_info_v{data_version}.parquet`
+where city = 'COIBE'
+freshness by coibe_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

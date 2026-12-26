@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py BRVIX is re-run and uploads.
+root datasource vitoria_landmarks_update_time (
+    data_updated_through: brvix_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('BRVIX', 'brvix_landmarks_staging.parquet');
+
+# Vitória's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_vitoria_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'BRVIX'
+file `./vitoria_landmarks.py`;
+
+partial datasource vitoria_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    brvix_landmark_data_updated_through,
+)
+complete where city = 'BRVIX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/brvix_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/brvix_landmark_info_v{data_version}.parquet`
+freshness by brvix_landmark_data_updated_through;

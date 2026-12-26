@@ -301,7 +301,7 @@ of remarkable trees is never mapped into its inventory ingest; see
   suffix; concatenate genus and epithet; leave a quoted cultivar in (the
   schema moves it to `cultivar`). A portal that publishes common names gets a
   `shared/species/{language}.py` table (English, Japanese, Spanish,
-  Chinese, Czech, Korean and Dutch exist); curate it against POWO, never derive it from the
+  Chinese, Czech, Korean, Hebrew and Dutch exist); curate it against POWO, never derive it from the
   enrichment parquet.
 - **Null a portal's stamped default planting date** in the ingest
   (`PLACEHOLDER_PLANT_DATE`). `enforce_tree_schema` already nulls dates

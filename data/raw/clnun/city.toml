@@ -1,0 +1,66 @@
+# Ñuñoa's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "CLNUN"
+name = "Ñuñoa"
+slug = "nunoa"
+center = [-70.597, -33.456]
+ecoregion = 563
+ecoregion_name = "Valdivian temperate forests"
+usda_zone = 9
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "neotropical"
+bounds = [-33.49, -33.42, -70.65, -70.56]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 162993 (ODbL,
+boundaries/clnun.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[-33.475, -33.4337, -70.6316, -70.5707]]
+municipal_sources = ["NUNOA_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+3,804 OSM nodes against 55,251 anchors. Mutual-NN 82.9% in 2-5 m, 54.5% in
+5-10 m (n=314): a 5 m guarantee caps it at 10. Marginal table: 8->10
+removes 58 duplicates for 47 hidden trees (1.23), so 10 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+NUNOA_OPENDATA = "Ñuñoa Open Data"
+
+[[tree_sources]]
+label = "Municipalidad de Ñuñoa - Catastro de Arbolado Urbano (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://services6.arcgis.com/wXIYE6xA1E2Vw4Je/arcgis/rest/services/CATASTRO_ARBOLADO_URBANO_ARCGIS_ONLINE/FeatureServer/0"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Ñuñoa (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 20 13 * * MON,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city CLNUN`.
+"""
+
+[jobs.osm]
+schedule = "0 30 16 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 37 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

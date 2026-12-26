@@ -1,0 +1,61 @@
+# Sabaneta's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit sabaneta_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.cosab_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource cosab_tile_files (
+    data_updated_through: cosab_tiles_published_through
+)
+file `../tile_probe.py`('COSAB:z11_593_988,z11_593_989');
+
+root datasource cosab_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_593_988_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_593_989_v{data_version}.parquet`
+];
+
+key cosab_z11_593_988_row string;
+root datasource z11_593_988 (
+    tree_id: cosab_z11_593_988_row,
+)
+grain (cosab_z11_593_988_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_593_988_v{data_version}.parquet`;
+
+key cosab_z11_593_989_row string;
+root datasource z11_593_989 (
+    tree_id: cosab_z11_593_989_row,
+)
+grain (cosab_z11_593_989_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_593_989_v{data_version}.parquet`;
+
+partial datasource sabaneta_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    cosab_published_data_updated_through: cosab_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'COSAB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cosab_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/cosab_tree_info_v{data_version}.parquet`
+where city = 'COSAB'
+freshness by cosab_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

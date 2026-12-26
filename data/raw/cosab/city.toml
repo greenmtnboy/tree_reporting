@@ -1,0 +1,65 @@
+# Sabaneta's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "COSAB"
+name = "Sabaneta"
+slug = "sabaneta"
+center = [-75.6166, 6.1515]
+ecoregion = 477
+ecoregion_name = "Magdalena Valley montane forests"
+usda_zone = 12
+biome = "Tropical & Subtropical Moist Broadleaf Forests"
+realm = "neotropical"
+bounds = [6.1, 6.18, -75.65, -75.57]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 1307270 (ODbL,
+boundaries/cosab.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[6.1127, 6.1635, -75.6343, -75.5886]]
+municipal_sources = ["SABANETA_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+4 OSM nodes against 15,169 anchors, none within 20 m of one: nothing to
+calibrate, so the default.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+SABANETA_OPENDATA = "Sabaneta Open Data"
+
+[[tree_sources]]
+label = "Municipio de Sabaneta - Arbolado Urbano (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://services7.arcgis.com/OsNfmcCXlLRPMVA8/arcgis/rest/services/Arbolado_Urbano/FeatureServer/0"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Sabaneta (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 50 13 * * WED,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city COSAB`.
+"""
+
+[jobs.osm]
+schedule = "0 30 16 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 49 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

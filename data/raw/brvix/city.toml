@@ -1,0 +1,70 @@
+# Vitória's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "BRVIX"
+name = "Vitória"
+slug = "vitoria"
+center = [-40.2958, -20.2976]
+ecoregion_note = """
+The centre point falls in the bay's mangroves (616), the city does not.
+"""
+ecoregion = 442
+ecoregion_name = "Bahia coastal forests"
+usda_zone = 12
+biome = "Tropical & Subtropical Moist Broadleaf Forests"
+realm = "neotropical"
+bounds = [-20.35, -20.21, -40.38, -40.19]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 1825817 (ODbL,
+boundaries/brvix.json, `tools/fetch_boundary.py --osm-relation`; the oceanic islands dropped);
+this rectangle is its envelope.
+"""
+territory = [[-20.3302, -20.2291, -40.3624, -40.2149]]
+municipal_sources = ["VITORIA_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+27,693 OSM nodes against 34,367 anchors: most of the city is mapped twice.
+Mutual-NN 80.5% in 2-5 m, 37.8% in 5-10 m (n=5,087): a 5 m guarantee caps
+it at 10. Marginal table: 6->8 removes 1,301 duplicates for 1,301 hidden
+trees (1.00), 8->10 removes 573 for 1,061 (0.54), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+VITORIA_OPENDATA = "Vitória Open Data"
+
+[[tree_sources]]
+label = "Prefeitura de Vitória - GeoWeb, Árvore (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/HubGeoweb/MapServer/4"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Vitória (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 30 13 * * MON,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city BRVIX`.
+"""
+
+[jobs.osm]
+schedule = "0 0 17 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 39 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
