@@ -111,6 +111,10 @@ Currently has data from the following cities:
 - [Duisburg, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEDUI)
 - [Wesel, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEWES)
 - [Norderstedt, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DENOR)
+- [Rostock, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEROS)
+- [Würzburg, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEWUE)
+- [Krefeld, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEKRE)
+- [Moers, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEMOE)
 - [Wellington, New Zealand](https://greenmtnboy.github.io/tree_reporting/#/?city=NZWLG)
 - [Bordeaux, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRBOD)
 - [Strasbourg, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRSXB)
@@ -355,6 +359,10 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Duisburg | Stadt Duisburg, Wirtschaftsbetriebe Duisburg - Straßenbäume Duisburg (CC BY 3.0 DE) | https://opendata-duisburg.de/dataset/stra%C3%9Fenb%C3%A4ume-duisburg |
 | Wesel | Stadt Wesel - Baumkataster des ASG Wesel (Datenlizenz Deutschland Zero 2.0) | https://opendata.ruhr/dataset/05170048_0099 |
 | Norderstedt | Herausgeber: Stadtverwaltung Norderstedt - Baumkataster (WFS, Datenlizenz Deutschland Namensnennung 2.0) | https://gdk.gdi-de.org/geonetwork/srv/api/records/242f8b1a-0d2e-494e-a9a3-b802037bf5da |
+| Rostock | Hanse- und Universitätsstadt Rostock - Bäume (Baumkataster), OpenData.HRO (CC0 1.0) | https://www.opendata-hro.de/dataset/baeume |
+| Würzburg | Stadt Würzburg, Fachabteilung Gartenamt - Baumkataster der Stadt Würzburg (Datenlizenz Deutschland Namensnennung 2.0) | https://wuerzburg.opendatasoft.com/explore/dataset/baumkataster_stadt_wuerzburg/ |
+| Krefeld | Stadt Krefeld - Bäume Krefeld, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-krefeld15cc6 |
+| Moers | ENNI Stadt & Service Niederrhein AöR - Bäume Moers, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-stadt-moers |
 | Wellington | Wellington City Council - WCC Trees (CC BY 4.0) | https://data-wcc.opendata.arcgis.com/datasets/93ca9097fd4b487e9fcf55ad75941136_53 |
 | Bordeaux | Bordeaux Métropole - Patrimoine arboré (Licence Ouverte) | https://opendata.bordeaux-metropole.fr/explore/dataset/ec_arbre_p/ |
 | Strasbourg | Ville et Eurométropole de Strasbourg - Patrimoine arboré (Licence Ouverte v2.0) | https://data.strasbourg.eu/explore/dataset/patrimoine_arbore/ |
@@ -572,6 +580,10 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Duisburg | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Wesel | Regionalverband Ruhr - Schutzgebiete der Metropole Ruhr, Denkmäler (the Wesel Denkmalliste; Datenlizenz Deutschland Zero 2.0) | https://opendata.ruhr/dataset/schutzgebiete-der-metropole-ruhr-denkmaler-punkthaft-unclustered2 |
 | Norderstedt | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Rostock | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Würzburg | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Krefeld | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Moers | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Wellington | Wellington City Council - 2024 District Plan heritage schedules SCHED1-3 (CC BY 4.0) | https://data-wcc.opendata.arcgis.com/datasets/WCC::heritage-buildings-sched1-2024-district-plan/about |
 | Bordeaux | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |
 | Strasbourg | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |

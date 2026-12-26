@@ -1,0 +1,66 @@
+# Krefeld's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEKRE"
+name = "Krefeld"
+slug = "krefeld"
+center = [6.5853, 51.3388]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.26, 51.43, 6.44, 6.74]
+territory_note = """
+The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62748
+(ODbL, boundaries/dekre.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.2857, 51.4055, 6.4779, 6.7063]]
+municipal_sources = ["KREFELD_OPENDATA"]
+dedup_note = """
+Krefeld: osm_dedup_validation.py --inventory-parquet: 2,632 OSM nodes against
+80,756 anchors. Mutual-NN 93.1% in 2-5 m, 43.3% in 5-10 m (n=90): a 5 m
+guarantee caps it at 10. Marginal table: 4->6 removes 66 duplicates for 10
+hidden trees (6.60), 6->8 21 for 20 (1.05), 8->10 14 for 21 (0.67), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+KREFELD_OPENDATA = "Krefeld Open Data"
+
+[[tree_sources]]
+label = "Stadt Krefeld - Bäume Krefeld, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://www.govdata.de/suche/daten/baume-krefeld15cc6"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Krefeld (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEKRE`.
+"""
+
+[jobs.osm]
+schedule = "0 0 11 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 29 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

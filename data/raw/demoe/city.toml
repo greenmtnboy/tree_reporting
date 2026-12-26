@@ -1,0 +1,66 @@
+# Moers's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEMOE"
+name = "Moers"
+slug = "moers"
+center = [6.6408, 51.4516]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.37, 51.55, 6.53, 6.71]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap relation 58623
+(ODbL, boundaries/demoe.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.3907, 51.5238, 6.5583, 6.6788]]
+municipal_sources = ["MOERS_OPENDATA"]
+dedup_note = """
+Moers: osm_dedup_validation.py --inventory-parquet: 9,839 OSM nodes against
+31,362 anchors. Mutual-NN 76.1% in 2-5 m, 20.7% in 5-10 m (n=743): a 5 m
+guarantee caps it at 10. Marginal table: 4->6 removes 186 duplicates for 119
+hidden trees (1.56), 6->8 108 for 187 (0.58), so 6 m.
+"""
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+MOERS_OPENDATA = "Moers Open Data"
+
+[[tree_sources]]
+label = "ENNI Stadt & Service Niederrhein AöR - Bäume Moers, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://www.govdata.de/suche/daten/baume-stadt-moers"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Moers (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 12 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEMOE`.
+"""
+
+[jobs.osm]
+schedule = "0 0 13 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 31 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
