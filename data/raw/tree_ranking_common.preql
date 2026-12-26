@@ -1,0 +1,26 @@
+# What both ranking stages (tree_ranking_lookups.preql, tree_rankings.preql) say
+# about a tree: whether its species names a taxon, and the sizes it competes on.
+# The sizes are the rollup's own columns, never the allometric estimates.
+import full_tree_info_source;
+
+property <*>.ranking_inputs_published_through datetime;
+
+root datasource ranking_inputs_probe (
+    data_updated_through: ranking_inputs_published_through
+)
+file `./prediction_inputs_probe.py`;
+
+# The species values that name no taxon, lowercased: shared.ingest.SPECIES_SENTINELS,
+# which test_tree_rankings.py holds this list to.
+auto species_identified <- lower(trim(species)) not in (
+    '', 'unknown', 'palm', 'shrub', 'cactus', 'dead',
+    'unknown deciduous', 'unknown conifer', 'unknown evergreen'
+);
+
+# A size that can compete: positive and finite. The upper bound is what drops
+# infinity and NaN, which DuckDB sorts above every number.
+def rankable(size) -> case when size > 0 and size < 1000000 then size else null end;
+auto trunk_size <- @rankable(diameter_at_breast_height);
+# To the decimetre: an imagery detection's crown width is raw model output, so
+# unrounded nearly every one is a size of its own (53M of them in December 2026).
+auto canopy_size <- @rankable(round(crown_width_m, 1));

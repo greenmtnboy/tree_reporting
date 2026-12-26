@@ -495,6 +495,7 @@ def test_the_core_shares_one_cron():
             "publish-full", "refresh-enrichment", "refresh-ecoregions", "refresh-allometry-fits",
             "refresh-height-fits", "refresh-foliage-defaults", "validate-core",
             "publish-website", "publish-website-species", "refresh-rollups",
+            "refresh-ranking-lookups", "refresh-rankings",
         )
     }
     assert len(set(crons.values())) == 1, (
@@ -514,7 +515,8 @@ def test_the_core_reads_only_published_parquets():
     have not quietly re-acquired the import.
     """
     for key in ("publish-full", "refresh-enrichment", "refresh-allometry-fits", "refresh-height-fits",
-                "refresh-foliage-defaults", "validate-core", "refresh-rollups"):
+                "refresh-foliage-defaults", "validate-core", "refresh-rollups",
+                "refresh-ranking-lookups", "refresh-rankings"):
         entrypoint = jobs_by_key()[key]["entrypoint"]
         text = statements(DATA_DIR / entrypoint)
         for code in CITY_CODES:
