@@ -827,6 +827,28 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-brnit"
+name = "urban-tree-landmarks-refresh-brnit"
+entrypoint = "raw/brnit/niteroi_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 29 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-brvix"
+name = "urban-tree-landmarks-refresh-brvix"
+entrypoint = "raw/brvix/vitoria_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 39 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-caajx"
 name = "urban-tree-landmarks-refresh-caajx"
 entrypoint = "raw/caajx/ajax_landmarks.preql"
@@ -1253,11 +1275,77 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-clnun"
+name = "urban-tree-landmarks-refresh-clnun"
+entrypoint = "raw/clnun/nunoa_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 37 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-clvit"
+name = "urban-tree-landmarks-refresh-clvit"
+entrypoint = "raw/clvit/vitacura_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 31 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-cobga"
+name = "urban-tree-landmarks-refresh-cobga"
+entrypoint = "raw/cobga/bucaramanga_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 33 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-cobog"
 name = "urban-tree-landmarks-refresh-cobog"
 entrypoint = "raw/cobog/bogota_landmarks.preql"
 operation = "refresh"
 schedule = "0 42 3 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-coibe"
+name = "urban-tree-landmarks-refresh-coibe"
+entrypoint = "raw/coibe/ibague_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 51 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-copei"
+name = "urban-tree-landmarks-refresh-copei"
+entrypoint = "raw/copei/pereira_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 41 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-cosab"
+name = "urban-tree-landmarks-refresh-cosab"
+entrypoint = "raw/cosab/sabaneta_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 49 13 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -1631,6 +1719,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-hkhkg"
+name = "urban-tree-landmarks-refresh-hkhkg"
+entrypoint = "raw/hkhkg/hong_kong_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 25 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-iefin"
 name = "urban-tree-landmarks-refresh-iefin"
 entrypoint = "raw/iefin/fingal_landmarks.preql"
@@ -1638,6 +1737,28 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 38 2 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-ilhod"
+name = "urban-tree-landmarks-refresh-ilhod"
+entrypoint = "raw/ilhod/hod_hasharon_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 45 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-iltlv"
+name = "urban-tree-landmarks-refresh-iltlv"
+entrypoint = "raw/iltlv/tel_aviv_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 43 13 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -1662,6 +1783,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-krdae"
+name = "urban-tree-landmarks-refresh-krdae"
+entrypoint = "raw/krdae/daegu_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 27 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-krsel"
 name = "urban-tree-landmarks-refresh-krsel"
 entrypoint = "raw/krsel/seoul_landmarks.preql"
@@ -1669,6 +1801,17 @@ operation = "refresh"
 # The next free two-minute Sunday slot; every one must land before the 05:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 9 0 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-krujb"
+name = "urban-tree-landmarks-refresh-krujb"
+entrypoint = "raw/krujb/uijeongbu_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 47 13 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2769,6 +2912,17 @@ operation = "refresh"
 # A free Sunday minute; every one must land before the 12:00
 # union (tests/test_cloud_jobs.py).
 schedule = "0 53 10 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
+key = "refresh-landmarks-myipu"
+name = "urban-tree-landmarks-refresh-myipu"
+entrypoint = "raw/myipu/iskandar_puteri_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 14:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 35 13 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -9857,6 +10011,52 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "source-brnit"
+name = "urban-tree-source-brnit"
+entrypoint = "raw/brnit/niteroi_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city BRNIT`.
+schedule = "0 40 13 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-brnit"
+name = "urban-tree-city-brnit"
+entrypoint = "raw/brnit/niteroi_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-brvix"
+name = "urban-tree-source-brvix"
+entrypoint = "raw/brvix/vitoria_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city BRVIX`.
+schedule = "0 30 13 * * MON,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-brvix"
+name = "urban-tree-city-brvix"
+entrypoint = "raw/brvix/vitoria_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "source-caajx"
 name = "urban-tree-source-caajx"
 entrypoint = "raw/caajx/ajax_tree_info.preql"
@@ -10839,6 +11039,75 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "source-clnun"
+name = "urban-tree-source-clnun"
+entrypoint = "raw/clnun/nunoa_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city CLNUN`.
+schedule = "0 20 13 * * MON,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-clnun"
+name = "urban-tree-city-clnun"
+entrypoint = "raw/clnun/nunoa_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-clvit"
+name = "urban-tree-source-clvit"
+entrypoint = "raw/clvit/vitacura_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city CLVIT`.
+schedule = "0 20 13 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-clvit"
+name = "urban-tree-city-clvit"
+entrypoint = "raw/clvit/vitacura_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-cobga"
+name = "urban-tree-source-cobga"
+entrypoint = "raw/cobga/bucaramanga_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city COBGA`.
+schedule = "0 30 13 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-cobga"
+name = "urban-tree-city-cobga"
+entrypoint = "raw/cobga/bucaramanga_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "source-cobog"
 name = "urban-tree-source-cobog"
 entrypoint = "raw/cobog/bogota_tree_info.preql"
@@ -10878,6 +11147,75 @@ schedule = "0 0 1 * * *"
 # the `claimed` event before raising it further.
 timeout_seconds = 3600
 memory_mb = 6144
+
+[[cloud.job]]
+key = "source-coibe"
+name = "urban-tree-source-coibe"
+entrypoint = "raw/coibe/ibague_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city COIBE`.
+schedule = "0 20 14 * * WED,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-coibe"
+name = "urban-tree-city-coibe"
+entrypoint = "raw/coibe/ibague_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-copei"
+name = "urban-tree-source-copei"
+entrypoint = "raw/copei/pereira_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city COPEI`.
+schedule = "0 40 13 * * MON,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-copei"
+name = "urban-tree-city-copei"
+entrypoint = "raw/copei/pereira_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-cosab"
+name = "urban-tree-source-cosab"
+entrypoint = "raw/cosab/sabaneta_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city COSAB`.
+schedule = "0 50 13 * * WED,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-cosab"
+name = "urban-tree-city-cosab"
+entrypoint = "raw/cosab/sabaneta_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
 
 [[cloud.job]]
 key = "source-czprg"
@@ -11701,6 +12039,29 @@ timeout_seconds = 900
 memory_mb = 1024
 
 [[cloud.job]]
+key = "source-hkhkg"
+name = "urban-tree-source-hkhkg"
+entrypoint = "raw/hkhkg/hong_kong_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city HKHKG`.
+schedule = "0 20 13 * * WED,SAT"
+timeout_seconds = 2400
+memory_mb = 4096
+
+[[cloud.job]]
+key = "city-hkhkg"
+name = "urban-tree-city-hkhkg"
+entrypoint = "raw/hkhkg/hong_kong_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 2400
+memory_mb = 4096
+
+[[cloud.job]]
 key = "source-iefin"
 name = "urban-tree-source-iefin"
 entrypoint = "raw/iefin/fingal_tree_info.preql"
@@ -11715,6 +12076,52 @@ memory_mb = 2048
 key = "city-iefin"
 name = "urban-tree-city-iefin"
 entrypoint = "raw/iefin/fingal_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-ilhod"
+name = "urban-tree-source-ilhod"
+entrypoint = "raw/ilhod/hod_hasharon_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city ILHOD`.
+schedule = "0 20 14 * * TUE,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-ilhod"
+name = "urban-tree-city-ilhod"
+entrypoint = "raw/ilhod/hod_hasharon_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-iltlv"
+name = "urban-tree-source-iltlv"
+entrypoint = "raw/iltlv/tel_aviv_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city ILTLV`.
+schedule = "0 50 13 * * TUE,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-iltlv"
+name = "urban-tree-city-iltlv"
+entrypoint = "raw/iltlv/tel_aviv_tree_city.preql"
 operation = "refresh"
 #
 # Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
@@ -11770,6 +12177,29 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "source-krdae"
+name = "urban-tree-source-krdae"
+entrypoint = "raw/krdae/daegu_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city KRDAE`.
+schedule = "0 30 13 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-krdae"
+name = "urban-tree-city-krdae"
+entrypoint = "raw/krdae/daegu_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "source-krsel"
 name = "urban-tree-source-krsel"
 entrypoint = "raw/krsel/seoul_tree_info.preql"
@@ -11784,6 +12214,29 @@ memory_mb = 2048
 key = "city-krsel"
 name = "urban-tree-city-krsel"
 entrypoint = "raw/krsel/seoul_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-krujb"
+name = "urban-tree-source-krujb"
+entrypoint = "raw/krujb/uijeongbu_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city KRUJB`.
+schedule = "0 30 14 * * TUE,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-krujb"
+name = "urban-tree-city-krujb"
+entrypoint = "raw/krujb/uijeongbu_tree_city.preql"
 operation = "refresh"
 #
 # Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
@@ -14084,6 +14537,29 @@ memory_mb = 2048
 key = "city-luwns"
 name = "urban-tree-city-luwns"
 entrypoint = "raw/luwns/winseler_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "source-myipu"
+name = "urban-tree-source-myipu"
+entrypoint = "raw/myipu/iskandar_puteri_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city MYIPU`.
+schedule = "0 40 13 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-myipu"
+name = "urban-tree-city-myipu"
+entrypoint = "raw/myipu/iskandar_puteri_tree_city.preql"
 operation = "refresh"
 #
 # Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
@@ -28245,6 +28721,30 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-brnit"
+name = "urban-tree-osm-brnit"
+entrypoint = "osm_staging/brnit_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 17 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-brvix"
+name = "urban-tree-osm-brvix"
+entrypoint = "osm_staging/brvix_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 17 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-caajx"
 name = "urban-tree-osm-caajx"
 entrypoint = "osm_staging/caajx_osm_staging.preql"
@@ -28746,6 +29246,42 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-clnun"
+name = "urban-tree-osm-clnun"
+entrypoint = "osm_staging/clnun_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 16 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-clvit"
+name = "urban-tree-osm-clvit"
+entrypoint = "osm_staging/clvit_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 16 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-cobga"
+name = "urban-tree-osm-cobga"
+entrypoint = "osm_staging/cobga_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 17 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-cobog"
 name = "urban-tree-osm-cobog"
 entrypoint = "osm_staging/cobog_osm_staging.preql"
@@ -28754,6 +29290,42 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 30 4 * * SUN"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-coibe"
+name = "urban-tree-osm-coibe"
+entrypoint = "osm_staging/coibe_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 17 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-copei"
+name = "urban-tree-osm-copei"
+entrypoint = "osm_staging/copei_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 17 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-cosab"
+name = "urban-tree-osm-cosab"
+entrypoint = "osm_staging/cosab_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 16 * * SAT"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -29164,6 +29736,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-hkhkg"
+name = "urban-tree-osm-hkhkg"
+entrypoint = "osm_staging/hkhkg_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 16 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-iefin"
 name = "urban-tree-osm-iefin"
 entrypoint = "osm_staging/iefin_osm_staging.preql"
@@ -29172,6 +29756,30 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 30 7 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-ilhod"
+name = "urban-tree-osm-ilhod"
+entrypoint = "osm_staging/ilhod_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 17 * * FRI"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-iltlv"
+name = "urban-tree-osm-iltlv"
+entrypoint = "osm_staging/iltlv_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 16 * * FRI"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -29200,6 +29808,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-krdae"
+name = "urban-tree-osm-krdae"
+entrypoint = "osm_staging/krdae_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 0 17 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-krsel"
 name = "urban-tree-osm-krsel"
 entrypoint = "osm_staging/krsel_osm_staging.preql"
@@ -29208,6 +29828,18 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 45 12 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-krujb"
+name = "urban-tree-osm-krujb"
+entrypoint = "osm_staging/krujb_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 17 * * FRI"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -30408,6 +31040,18 @@ operation = "refresh"
 # with HTTP 200 carrying an error remark, so a collision looks like a city with
 # no trees in OSM. This minute must be used by no other extract job.
 schedule = "0 37 0 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
+key = "osm-myipu"
+name = "urban-tree-osm-myipu"
+entrypoint = "osm_staging/myipu_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 30 17 * * WED"
 timeout_seconds = 1800
 memory_mb = 1024
 
@@ -38144,6 +38788,24 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-brnit"
+name = "urban-tree-derived-brnit"
+entrypoint = "raw/brnit/niteroi_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-brvix"
+name = "urban-tree-derived-brvix"
+entrypoint = "raw/brvix/vitoria_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-caajx"
 name = "urban-tree-derived-caajx"
 entrypoint = "raw/caajx/ajax_tree_derived.preql"
@@ -38522,6 +39184,33 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-clnun"
+name = "urban-tree-derived-clnun"
+entrypoint = "raw/clnun/nunoa_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-clvit"
+name = "urban-tree-derived-clvit"
+entrypoint = "raw/clvit/vitacura_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-cobga"
+name = "urban-tree-derived-cobga"
+entrypoint = "raw/cobga/bucaramanga_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-cobog"
 name = "urban-tree-derived-cobog"
 entrypoint = "raw/cobog/bogota_tree_derived.preql"
@@ -38529,6 +39218,33 @@ operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 1800
 memory_mb = 6144
+
+[[cloud.job]]
+key = "derived-coibe"
+name = "urban-tree-derived-coibe"
+entrypoint = "raw/coibe/ibague_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-copei"
+name = "urban-tree-derived-copei"
+entrypoint = "raw/copei/pereira_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-cosab"
+name = "urban-tree-derived-cosab"
+entrypoint = "raw/cosab/sabaneta_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
 
 [[cloud.job]]
 key = "derived-czprg"
@@ -38846,9 +39562,36 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "derived-hkhkg"
+name = "urban-tree-derived-hkhkg"
+entrypoint = "raw/hkhkg/hong_kong_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 4096
+
+[[cloud.job]]
 key = "derived-iefin"
 name = "urban-tree-derived-iefin"
 entrypoint = "raw/iefin/fingal_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-ilhod"
+name = "urban-tree-derived-ilhod"
+entrypoint = "raw/ilhod/hod_hasharon_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-iltlv"
+name = "urban-tree-derived-iltlv"
+entrypoint = "raw/iltlv/tel_aviv_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 1800
@@ -38873,9 +39616,27 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "derived-krdae"
+name = "urban-tree-derived-krdae"
+entrypoint = "raw/krdae/daegu_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "derived-krsel"
 name = "urban-tree-derived-krsel"
 entrypoint = "raw/krsel/seoul_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-krujb"
+name = "urban-tree-derived-krujb"
+entrypoint = "raw/krujb/uijeongbu_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 1800
@@ -39776,6 +40537,15 @@ memory_mb = 2048
 key = "derived-luwns"
 name = "urban-tree-derived-luwns"
 entrypoint = "raw/luwns/winseler_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-myipu"
+name = "urban-tree-derived-myipu"
+entrypoint = "raw/myipu/iskandar_puteri_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 1800

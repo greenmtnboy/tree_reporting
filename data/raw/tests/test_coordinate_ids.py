@@ -33,6 +33,8 @@ COORDINATE_ID_CITIES = {
     "gbyrk/york_tree_info.py": "ID_PREFIX",
     "nzhas/hastings_tree_info.py": "ID_PREFIX",
     "usbvh/beverlyhills_tree_info.py": "ID_PREFIX",
+    "hkhkg/hong_kong_lcsd_tree_info.py": "ID_PREFIX",
+    "iltlv/tel_aviv_tree_info.py": "ID_PREFIX",
 }
 
 

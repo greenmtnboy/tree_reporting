@@ -1,0 +1,75 @@
+# Hong Kong's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "HKHKG"
+name = "Hong Kong"
+slug = "hong_kong"
+center = [114.1694, 22.3193]
+ecoregion = 268
+ecoregion_name = "South China-Vietnam subtropical evergreen forests"
+usda_zone = 11
+biome = "Tropical & Subtropical Moist Broadleaf Forests"
+realm = "indo_malay"
+bounds = [22.13, 22.58, 113.81, 114.51]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 913110 (ODbL,
+boundaries/hkhkg.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[22.1367, 22.5684, 113.8171, 114.5025]]
+municipal_sources = ["HONGKONG_HYD", "HONGKONG_LCSD"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+5,543 OSM nodes against 431,300 anchors. Mutual-NN 79.5% in 2-5 m, 53.5%
+in 5-10 m (n=316): a 5 m guarantee caps it at 10. Marginal table: 8->10
+removes 43 duplicates for 39 hidden trees (1.10), so 10 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+HONGKONG_HYD = "Hong Kong Highways Department"
+HONGKONG_LCSD = "Hong Kong Leisure and Cultural Services Department"
+
+[[tree_sources]]
+label = "Highways Department, HKSAR Government - Trees maintained by HyD, Common Spatial Data Infrastructure portal (free reuse with attribution)"
+url = "https://portal.csdi.gov.hk/csdi-webpage/metadata/hyd_rcd_1632210213867_60179/html"
+
+[[tree_sources]]
+label = "Leisure and Cultural Services Department, HKSAR Government - Trees at LCSD venues other than major parks, CSDI portal (free reuse with attribution)"
+url = "https://portal.csdi.gov.hk/csdi-webpage/metadata/lcsd_rcd_1760154188966_59086/html"
+
+[[tree_sources]]
+label = "Leisure and Cultural Services Department, HKSAR Government - Trees in major parks, CSDI portal (free reuse with attribution)"
+url = "https://portal.csdi.gov.hk/csdi-webpage/metadata/lcsd_rcd_1730101435734_98947/html"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Hong Kong (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 20 13 * * WED,SAT"
+timeout_seconds = 2400
+memory_mb = 4096
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city HKHKG`.
+"""
+
+[jobs.osm]
+schedule = "0 30 16 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 25 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

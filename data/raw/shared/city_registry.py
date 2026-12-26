@@ -27,6 +27,8 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "AUWOD": ("WODONGA_OPENDATA", "ALBURY"),
     "BEANR": ("ANTWERPEN_OPENDATA",),
     "BEGNT": ("GHENT_OPENDATA",),
+    "BRNIT": ("NITEROI_OPENDATA",),
+    "BRVIX": ("VITORIA_OPENDATA",),
     "CAAJX": ("AJAX_OPENDATA",),
     "CABAR": ("BARRIE_OPENDATA",),
     "CABUR": ("BURLINGTON_ON_OPENDATA",),
@@ -69,7 +71,13 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "CHBRN": ("BERN_OPENDATA",),
     "CHGVA": ("GENEVA_SITG",),
     "CHZUR": ("ZURICH_OPENDATA",),
+    "CLNUN": ("NUNOA_OPENDATA",),
+    "CLVIT": ("VITACURA_OPENDATA",),
+    "COBGA": ("BUCARAMANGA_OPENDATA",),
     "COBOG": ("BOGOTA_OPENDATA",),
+    "COIBE": ("IBAGUE_OPENDATA",),
+    "COPEI": ("PEREIRA_OPENDATA",),
+    "COSAB": ("SABANETA_OPENDATA",),
     "CZPRG": ("PRAGUE_OPENDATA",),
     "DEBER": ("BERLIN_OPENDATA",),
     "DECGN": ("COLOGNE_OPENDATA",),
@@ -113,10 +121,15 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # Cyclades publish no municipal tree inventory, so its rows are approved
     # community submissions plus the supplemental OSM extract.
     "GRSAN": (),
+    "HKHKG": ("HONGKONG_HYD", "HONGKONG_LCSD"),
     "IEFIN": ("FINGAL_OPENDATA",),
+    "ILHOD": ("HOD_HASHARON_OPENDATA",),
+    "ILTLV": ("TEL_AVIV_OPENDATA",),
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
+    "KRDAE": ("DAEGU_OPENDATA",),
     "KRSEL": ("SEOUL_OPENDATA",),
+    "KRUJB": ("UIJEONGBU_OPENDATA",),
     # No commune inventory (searched 2026-12-15).  The partition is the
     # ANF's national tree layers inside the commune (shared/anf.py): 3 classed remarkable trees
     # on 2026-12-15.
@@ -509,6 +522,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # ANF's national tree layers inside the commune (shared/anf.py): 1 classed remarkable tree
     # on 2026-12-15.
     "LUWNS": ("ANF_LUWNS",),
+    "MYIPU": ("ISKANDAR_PUTERI_OPENDATA",),
     # No tree inventory for Alphen-Chaam on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLAAC": (),
@@ -1708,6 +1722,8 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "AUWOD": "OSM_AUWOD",
     "BEANR": "OSM_BEANR",
     "BEGNT": "OSM_BEGNT",
+    "BRNIT": "OSM_BRNIT",
+    "BRVIX": "OSM_BRVIX",
     "CAAJX": "OSM_CAAJX",
     "CABAR": "OSM_CABAR",
     "CABUR": "OSM_CABUR",
@@ -1750,7 +1766,13 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "CHBRN": "OSM_CHBRN",
     "CHGVA": "OSM_CHGVA",
     "CHZUR": "OSM_CHZUR",
+    "CLNUN": "OSM_CLNUN",
+    "CLVIT": "OSM_CLVIT",
+    "COBGA": "OSM_COBGA",
     "COBOG": "OSM_COBOG",
+    "COIBE": "OSM_COIBE",
+    "COPEI": "OSM_COPEI",
+    "COSAB": "OSM_COSAB",
     "CZPRG": "OSM_CZPRG",
     "DEBER": "OSM_DEBER",
     "DECGN": "OSM_DECGN",
@@ -1786,10 +1808,15 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "GRATH": "OSM_GRATH",
     "GRMLO": "OSM_GRMLO",
     "GRSAN": "OSM_GRSAN",
+    "HKHKG": "OSM_HKHKG",
     "IEFIN": "OSM_IEFIN",
+    "ILHOD": "OSM_ILHOD",
+    "ILTLV": "OSM_ILTLV",
     "ITMIL": "OSM_ITMIL",
     "JPTYO": "OSM_JPTYO",
+    "KRDAE": "OSM_KRDAE",
     "KRSEL": "OSM_KRSEL",
+    "KRUJB": "OSM_KRUJB",
     "LUBAU": "OSM_LUBAU",
     "LUBCH": "OSM_LUBCH",
     "LUBDF": "OSM_LUBDF",
@@ -1890,6 +1917,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "LUWLG": "OSM_LUWLG",
     "LUWNG": "OSM_LUWNG",
     "LUWNS": "OSM_LUWNS",
+    "MYIPU": "OSM_MYIPU",
     "NLAAC": "OSM_NLAAC",
     "NLAAH": "OSM_NLAAH",
     "NLAAM": "OSM_NLAAM",
@@ -2513,6 +2541,8 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "AUWOD": (-36.3, -35.9, 146.65, 147.1),
     "BEANR": (51.13, 51.38, 4.21, 4.52),
     "BEGNT": (50.97, 51.19, 3.57, 3.85),
+    "BRNIT": (-23.0, -22.84, -43.15, -42.93),
+    "BRVIX": (-20.35, -20.21, -40.38, -40.19),
     "CAAJX": (43.78, 43.95, -79.13, -78.93),
     "CABAR": (44.3, 44.45, -79.78, -79.6),
     "CABUR": (43.25, 43.48, -80.0, -79.68),
@@ -2555,7 +2585,13 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "CHBRN": (46.9, 47.0, 7.28, 7.5),
     "CHGVA": (46.12, 46.37, 5.95, 6.32),
     "CHZUR": (47.31, 47.44, 8.44, 8.63),
+    "CLNUN": (-33.49, -33.42, -70.65, -70.56),
+    "CLVIT": (-33.42, -33.34, -70.63, -70.5),
+    "COBGA": (7.06, 7.28, -73.19, -73.03),
     "COBOG": (4.4, 4.9, -74.3, -73.95),
+    "COIBE": (4.24, 4.72, -75.54, -74.95),
+    "COPEI": (4.65, 4.92, -75.95, -75.36),
+    "COSAB": (6.1, 6.18, -75.65, -75.57),
     "CZPRG": (49.93, 50.19, 14.21, 14.72),
     "DEBER": (52.3, 52.7, 13.05, 13.8),
     "DECGN": (50.83, 51.09, 6.77, 7.17),
@@ -2595,10 +2631,15 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     # The whole Santorini caldera group: Thira, Thirasia, Aspronisi and the
     # two Kameni islets.
     "GRSAN": (36.3, 36.5, 25.3, 25.55),
+    "HKHKG": (22.13, 22.58, 113.81, 114.51),
     "IEFIN": (53.35, 53.64, -6.48, -5.99),
+    "ILHOD": (32.1, 32.19, 34.84, 34.95),
+    "ILTLV": (32.01, 32.16, 34.72, 34.87),
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
+    "KRDAE": (35.6, 36.34, 128.34, 128.91),
     "KRSEL": (37.42, 37.71, 126.76, 127.19),
+    "KRUJB": (37.67, 37.8, 126.99, 127.16),
     "LUBAU": (49.8634, 49.9202, 5.7356, 5.8568),
     "LUBCH": (49.7304, 49.7743, 6.2647, 6.4009),
     "LUBDF": (49.7913, 49.8508, 6.3113, 6.3896),
@@ -2699,6 +2740,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "LUWLG": (49.59, 49.6641, 6.3526, 6.44),
     "LUWNG": (49.9869, 50.1306, 5.8189, 6.0318),
     "LUWNS": (49.9358, 50.0003, 5.8071, 5.9228),
+    "MYIPU": (1.31, 1.62, 103.52, 103.74),
     "NLAAC": (51.4567, 51.5573, 4.7469, 5.0167),
     "NLAAH": (52.8681, 53.0948, 6.5615, 6.9357),
     "NLAAM": (52.2163, 52.3058, 4.6702, 4.8239),
@@ -3340,6 +3382,14 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "AUWOD": ((-36.3, -35.9, 146.65, 147.1),),
     "BEANR": ((51.13, 51.38, 4.21, 4.52),),
     "BEGNT": ((50.97, 51.19, 3.57, 3.85),),
+    # The municipality's polygon: OpenStreetMap relation 2220789 (ODbL,
+    # boundaries/brnit.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BRNIT": ((-22.9897, -22.8534, -43.1391, -42.943),),
+    # The municipality's polygon: OpenStreetMap relation 1825817 (ODbL,
+    # boundaries/brvix.json, `tools/fetch_boundary.py --osm-relation`; the oceanic islands dropped);
+    # this rectangle is its envelope.
+    "BRVIX": ((-20.3302, -20.2291, -40.3624, -40.2149),),
     # Ajax's east edge follows Whitby's boundary (see CAWHI).
     "CAAJX": (
         (43.78, 43.81, -79.1, -78.93),
@@ -3765,7 +3815,31 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "CHBRN": ((46.9, 47.0, 7.28, 7.5),),
     "CHGVA": ((46.12, 46.37, 5.95, 6.32),),
     "CHZUR": ((47.31, 47.44, 8.44, 8.63),),
+    # The municipality's polygon: OpenStreetMap relation 162993 (ODbL,
+    # boundaries/clnun.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "CLNUN": ((-33.475, -33.4337, -70.6316, -70.5707),),
+    # The municipality's polygon: OpenStreetMap relation 162990 (ODbL,
+    # boundaries/clvit.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "CLVIT": ((-33.4093, -33.3507, -70.6135, -70.5176),),
+    # The municipality's polygon: OpenStreetMap relation 1423498 (ODbL,
+    # boundaries/cobga.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "COBGA": ((7.0705, 7.2638, -73.1722, -73.049),),
     "COBOG": ((4.4, 4.9, -74.3, -73.95),),
+    # The municipality's polygon: OpenStreetMap relation 1342108 (ODbL,
+    # boundaries/coibe.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "COIBE": ((4.2578, 4.6994, -75.5247, -74.9667),),
+    # The municipality's polygon: OpenStreetMap relation 1343043 (ODbL,
+    # boundaries/copei.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "COPEI": ((4.6646, 4.9063, -75.936, -75.3754),),
+    # The municipality's polygon: OpenStreetMap relation 1307270 (ODbL,
+    # boundaries/cosab.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "COSAB": ((6.1127, 6.1635, -75.6343, -75.5886),),
     "CZPRG": ((49.93, 50.19, 14.21, 14.72),),
     # The polygon of the city-state (admin_level 4): OpenStreetMap relation 62422
     # (ODbL, boundaries/deber.json, `tools/fetch_boundary.py --osm-relation`);
@@ -3858,6 +3932,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "GRATH": ((37.85, 38.1, 23.6, 23.9),),
     "GRMLO": ((36.55, 36.9, 24.15, 24.65),),
     "GRSAN": ((36.3, 36.5, 25.3, 25.55),),
+    # The municipality's polygon: OpenStreetMap relation 913110 (ODbL,
+    # boundaries/hkhkg.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "HKHKG": ((22.1367, 22.5684, 113.8171, 114.5025),),
     # Fingal: one rectangle per longitude column, each column's south edge the
     # lowest Fingal land or inventory point in it (OSM relation 1114164).
     # Diagonal stretches of the border leave ~8.5 km2 of Dublin City's fringe
@@ -3879,9 +3957,25 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
         (53.3747, 53.64, -6.13, -6.1),
         (53.3597, 53.64, -6.1, -5.995),
     ),
+    # The municipality's polygon: OpenStreetMap relation 1383629 (ODbL,
+    # boundaries/ilhod.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "ILHOD": ((32.12, 32.172, 34.855, 34.9282),),
+    # The municipality's polygon: OpenStreetMap relation 1382494 (ODbL,
+    # boundaries/iltlv.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "ILTLV": ((32.0293, 32.147, 34.7391, 34.8523),),
     "ITMIL": ((45.38, 45.54, 9.03, 9.29),),
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
+    # The municipality's polygon: OpenStreetMap relation 2395674 (ODbL,
+    # boundaries/krdae.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRDAE": ((35.6067, 36.3272, 128.3511, 128.8995),),
     "KRSEL": ((37.42, 37.71, 126.76, 127.19),),
+    # The municipality's polygon: OpenStreetMap relation 2409183 (ODbL,
+    # boundaries/krujb.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRUJB": ((37.6859, 37.7804, 127.0016, 127.1474),),
     # The commune's polygon (INSPIRE 0801, the ACT's administrative units,
     # boundaries/lubau.json); this rectangle is its envelope.
     "LUBAU": ((49.8634, 49.9202, 5.7356, 5.8568),),
@@ -4182,6 +4276,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # The commune's polygon (INSPIRE 0808, the ACT's administrative units,
     # boundaries/luwns.json); this rectangle is its envelope.
     "LUWNS": ((49.9358, 50.0003, 5.8071, 5.9228),),
+    # The municipality's polygon: OpenStreetMap relation 12337490 (ODbL,
+    # boundaries/myipu.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "MYIPU": ((1.3293, 1.6003, 103.5355, 103.7212),),
     # The municipality's polygon (GM1723, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlaac.json); this rectangle is its envelope.
     "NLAAC": ((51.4567, 51.5573, 4.7469, 5.0167),),
@@ -6104,6 +6202,17 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # guarantee caps it at 10. Marginal table: 4->6 removes 379 duplicates for
     # 97 hidden trees (3.91), 6->8 removes 108 for 111 (0.97), so 6 m.
     "BEGNT": 6,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 1,049 OSM nodes against 60,521 anchors. Mutual-NN 98.4% in 2-5 m, 63.4% in
+    # 5-10 m (n=93), 35.8% in 10-20 m. Marginal table: 8->10 removes 15
+    # duplicates for 7 hidden trees (2.14), 10->14 breaks even, so 10 m.
+    "BRNIT": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 27,693 OSM nodes against 34,367 anchors: most of the city is mapped twice.
+    # Mutual-NN 80.5% in 2-5 m, 37.8% in 5-10 m (n=5,087): a 5 m guarantee caps
+    # it at 10. Marginal table: 6->8 removes 1,301 duplicates for 1,301 hidden
+    # trees (1.00), 8->10 removes 573 for 1,061 (0.54), so 8 m.
+    "BRVIX": 8,
     # 5-10 m band 25.7% mutual-NN over n=74: neighbour-dominated, and Ajax
     # plants tight (median 9.1 m to the nearest other inventory tree, a
     # quarter within 6.4 m).  4->6 removes 62 duplicates for 9 hidden trees
@@ -6290,6 +6399,22 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 4->6 removes 531 duplicates for 162 hidden trees (3.28),
     # 6->8 removes 200 for 219 (0.91), so 6 m.
     "CHZUR": 6,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 3,804 OSM nodes against 55,251 anchors. Mutual-NN 82.9% in 2-5 m, 54.5% in
+    # 5-10 m (n=314): a 5 m guarantee caps it at 10. Marginal table: 8->10
+    # removes 58 duplicates for 47 hidden trees (1.23), so 10 m.
+    "CLNUN": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 1,689 OSM nodes against 46,431 anchors, few of them duplicates. Mutual-NN
+    # 75.9% in 5-10 m, 51.0% in 10-20 m (n=418). 8->10 removes 32 duplicates for
+    # 11 hidden trees (2.91); 10->20 removes 204 for 162 (1.26), too close to a
+    # coin flip at a 4.1 m median spacing, so 10 m.
+    "CLVIT": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 1,162 OSM nodes against 71,380 anchors. Mutual-NN 85.2% in 2-5 m, 45.1% in
+    # 5-10 m (n=144): a 5 m guarantee caps it at 10. Marginal table: 8->10
+    # removes 25 duplicates for 14 hidden trees (1.79), so 10 m.
+    "COBGA": 10,
     # Calibrated 2026-09-11 against the staged extract (40,359 OSM nodes) and
     # the first published parquet (1,390,646 municipal rows, read from GCS --
     # the workstation could not hold the ingest's output).  The inventory is
@@ -6302,6 +6427,21 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # (1.00, break-even), 10->14 removes 542 for 987 (0.55).  8 m is where
     # the paying stops, as it did for Tokyo, Helsinki and Copenhagen.
     "COBOG": 8,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 382 OSM nodes against 101,280 anchors. Mutual-NN 89.1% in 2-5 m, 59.1% in
+    # 5-10 m (n=44): a 5 m guarantee caps it at 10. Marginal table: 8->10
+    # removes 10 duplicates for 1 hidden tree, so 10 m.
+    "COIBE": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 3,617 OSM nodes against 45,306 anchors. Mutual-NN 82.4% in 2-5 m, 39.1% in
+    # 5-10 m (n=667): a 5 m guarantee caps it at 10. Marginal table: 6->8
+    # removes 175 duplicates for 168 hidden trees (1.04), 8->10 removes 65 for
+    # 117 (0.56), so 8 m.
+    "COPEI": 8,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 4 OSM nodes against 15,169 anchors, none within 20 m of one: nothing to
+    # calibrate, so the default.
+    "COSAB": 10,
     # Calibrated 2026-11-04 against a local Overpass extract (19,501 OSM nodes)
     # and the ingest's 142,097 rows, before the first build.  5-10 m band 56.7%
     # mutual-NN over n=2,283: a coin flip, so the band rule says a 5 m guarantee
@@ -6444,9 +6584,24 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "GRMLO": 10,
     "GRSAN": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 5,543 OSM nodes against 431,300 anchors. Mutual-NN 79.5% in 2-5 m, 53.5%
+    # in 5-10 m (n=316): a 5 m guarantee caps it at 10. Marginal table: 8->10
+    # removes 43 duplicates for 39 hidden trees (1.10), so 10 m.
+    "HKHKG": 10,
     # Calibrated 2026-11-17 against 115,908 OSM trees: marginal true/false
     # 1.06 at 8 m, 0.68 at 10 m; inventory spacing p50 9.1 m.
     "IEFIN": 8,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 13 OSM nodes against 20,175 anchors, 11 of them duplicates and all inside
+    # 10 m: too few to calibrate, so the default.
+    "ILHOD": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 770 OSM nodes against 22,327 anchors, 83 of them within 10 m of one.
+    # Mutual-NN 68.0% in 5-10 m (n=50), 41.9% in 10-20 m. Marginal table: 8->10
+    # removes 14 duplicates for 3 hidden trees; past it the sample is thin, so
+    # 10 m.
+    "ILTLV": 10,
     # Calibrated 2026-11-15 before the first build, on a local Overpass
     # extract (40,356 nodes) against the Comune's 255,075-row inventory:
     # planting spacing p50 5.5 m; mutual-NN 99.7% under 2 m, 90.4% at 2-5 m,
@@ -6469,9 +6624,18 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and a missed duplicate double-renders a toggleable dot, so 8 m is where
     # the paying stops.
     "JPTYO": 8,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 279 OSM nodes against 107,048 anchors, none within 5 m of one: nothing to
+    # calibrate, so the default.
+    "KRDAE": 10,
     # osm_dedup_validation 2026-11-23: dense street rows; 4 m flags 594,
     # 123 false (20.7%); 6 m adds 180 true for 163 false.
     "KRSEL": 4,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 320 OSM nodes against 29,108 anchors. Mutual-NN 90.7% in 2-5 m, 66.7% in
+    # 5-10 m (n=18). Every step to 10 m removes more duplicates than it hides
+    # trees, and 14 m breaks even, so 10 m.
+    "KRUJB": 10,
     # The ANF's trees are the anchors, and too few to calibrate on; an OSM
     # tree in the cell of one is that tree.  Default.
     "LUBAU": 10,
@@ -6777,6 +6941,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # The ANF's trees are the anchors, and too few to calibrate on; an OSM
     # tree in the cell of one is that tree.  Default.
     "LUWNS": 10,
+    # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+    # 54 OSM nodes against 30,400 anchors, none within 28 m of one: nothing to
+    # calibrate, so the default.
+    "MYIPU": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLAAC": 10,
@@ -8841,6 +9009,8 @@ OSM_CITY_NAMES: dict[str, str] = {
     "AUWOD": "Wodonga",
     "BEANR": "Antwerp",
     "BEGNT": "Ghent",
+    "BRNIT": "Niterói",
+    "BRVIX": "Vitória",
     "CAAJX": "Ajax",
     "CABAR": "Barrie",
     "CABUR": "Burlington, ON",
@@ -8883,7 +9053,13 @@ OSM_CITY_NAMES: dict[str, str] = {
     "CHBRN": "Bern",
     "CHGVA": "Geneva",
     "CHZUR": "Zürich",
+    "CLNUN": "Ñuñoa",
+    "CLVIT": "Vitacura",
+    "COBGA": "Bucaramanga",
     "COBOG": "Bogotá",
+    "COIBE": "Ibagué",
+    "COPEI": "Pereira",
+    "COSAB": "Sabaneta",
     "CZPRG": "Prague",
     "DEBER": "Berlin",
     "DECGN": "Cologne",
@@ -8919,10 +9095,15 @@ OSM_CITY_NAMES: dict[str, str] = {
     "GRATH": "Athens",
     "GRMLO": "Milos",
     "GRSAN": "Santorini",
+    "HKHKG": "Hong Kong",
     "IEFIN": "Fingal",
+    "ILHOD": "Hod HaSharon",
+    "ILTLV": "Tel Aviv",
     "ITMIL": "Milan",
     "JPTYO": "Tokyo",
+    "KRDAE": "Daegu",
     "KRSEL": "Seoul",
+    "KRUJB": "Uijeongbu",
     "LUBAU": "Boulaide",
     "LUBCH": "Bech",
     "LUBDF": "Berdorf",
@@ -9023,6 +9204,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "LUWLG": "Wormeldange",
     "LUWNG": "Wincrange",
     "LUWNS": "Winseler",
+    "MYIPU": "Iskandar Puteri",
     "NLAAC": "Alphen-Chaam",
     "NLAAH": "Aa en Hunze",
     "NLAAM": "Aalsmeer",

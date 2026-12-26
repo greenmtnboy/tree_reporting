@@ -1,0 +1,65 @@
+# Hod HaSharon's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "ILHOD"
+name = "Hod HaSharon"
+slug = "hod_hasharon"
+center = [34.895, 32.155]
+ecoregion = 791
+ecoregion_name = "Eastern Mediterranean conifer-broadleaf forests"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "palearctic"
+bounds = [32.1, 32.19, 34.84, 34.95]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 1383629 (ODbL,
+boundaries/ilhod.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[32.12, 32.172, 34.855, 34.9282]]
+municipal_sources = ["HOD_HASHARON_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+13 OSM nodes against 20,175 anchors, 11 of them duplicates and all inside
+10 m: too few to calibrate, so the default.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+HOD_HASHARON_OPENDATA = "Hod HaSharon Open Data"
+
+[[tree_sources]]
+label = "Hod HaSharon Municipality - Tree survey 2023 (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://services9.arcgis.com/Gj752T1BoB8BUa1n/arcgis/rest/services/%D7%94%D7%95%D7%93_%D7%94%D7%A9%D7%A8%D7%95%D7%9F_%D7%A1%D7%A7%D7%A8_%D7%A2%D7%A6%D7%99%D7%9D_2023/FeatureServer/0"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Hod HaSharon (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 20 14 * * TUE,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city ILHOD`.
+"""
+
+[jobs.osm]
+schedule = "0 0 17 * * FRI"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 45 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

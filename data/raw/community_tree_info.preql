@@ -31,6 +31,8 @@ property <*>.ausyd_community_data_updated_through datetime; # when approved comm
 property <*>.auwod_community_data_updated_through datetime; # when approved community submissions for AUWOD are through
 property <*>.beanr_community_data_updated_through datetime; # when approved community submissions for BEANR are through
 property <*>.begnt_community_data_updated_through datetime; # when approved community submissions for BEGNT are through
+property <*>.brnit_community_data_updated_through datetime; # when approved community submissions for BRNIT are through
+property <*>.brvix_community_data_updated_through datetime; # when approved community submissions for BRVIX are through
 property <*>.caajx_community_data_updated_through datetime; # when approved community submissions for CAAJX are through
 property <*>.cabar_community_data_updated_through datetime; # when approved community submissions for CABAR are through
 property <*>.cabur_community_data_updated_through datetime; # when approved community submissions for CABUR are through
@@ -73,7 +75,13 @@ property <*>.chbas_community_data_updated_through datetime; # when approved comm
 property <*>.chbrn_community_data_updated_through datetime; # when approved community submissions for CHBRN are through
 property <*>.chgva_community_data_updated_through datetime; # when approved community submissions for CHGVA are through
 property <*>.chzur_community_data_updated_through datetime; # when approved community submissions for CHZUR are through
+property <*>.clnun_community_data_updated_through datetime; # when approved community submissions for CLNUN are through
+property <*>.clvit_community_data_updated_through datetime; # when approved community submissions for CLVIT are through
+property <*>.cobga_community_data_updated_through datetime; # when approved community submissions for COBGA are through
 property <*>.cobog_community_data_updated_through datetime; # when approved community submissions for COBOG are through
+property <*>.coibe_community_data_updated_through datetime; # when approved community submissions for COIBE are through
+property <*>.copei_community_data_updated_through datetime; # when approved community submissions for COPEI are through
+property <*>.cosab_community_data_updated_through datetime; # when approved community submissions for COSAB are through
 property <*>.czprg_community_data_updated_through datetime; # when approved community submissions for CZPRG are through
 property <*>.deber_community_data_updated_through datetime; # when approved community submissions for DEBER are through
 property <*>.decgn_community_data_updated_through datetime; # when approved community submissions for DECGN are through
@@ -109,10 +117,15 @@ property <*>.gbyrk_community_data_updated_through datetime; # when approved comm
 property <*>.grath_community_data_updated_through datetime; # when approved community submissions for GRATH are through
 property <*>.grmlo_community_data_updated_through datetime; # when approved community submissions for GRMLO are through
 property <*>.grsan_community_data_updated_through datetime; # when approved community submissions for GRSAN are through
+property <*>.hkhkg_community_data_updated_through datetime; # when approved community submissions for HKHKG are through
 property <*>.iefin_community_data_updated_through datetime; # when approved community submissions for IEFIN are through
+property <*>.ilhod_community_data_updated_through datetime; # when approved community submissions for ILHOD are through
+property <*>.iltlv_community_data_updated_through datetime; # when approved community submissions for ILTLV are through
 property <*>.itmil_community_data_updated_through datetime; # when approved community submissions for ITMIL are through
 property <*>.jptyo_community_data_updated_through datetime; # when approved community submissions for JPTYO are through
+property <*>.krdae_community_data_updated_through datetime; # when approved community submissions for KRDAE are through
 property <*>.krsel_community_data_updated_through datetime; # when approved community submissions for KRSEL are through
+property <*>.krujb_community_data_updated_through datetime; # when approved community submissions for KRUJB are through
 property <*>.lubau_community_data_updated_through datetime; # when approved community submissions for LUBAU are through
 property <*>.lubch_community_data_updated_through datetime; # when approved community submissions for LUBCH are through
 property <*>.lubdf_community_data_updated_through datetime; # when approved community submissions for LUBDF are through
@@ -213,6 +226,7 @@ property <*>.luwlf_community_data_updated_through datetime; # when approved comm
 property <*>.luwlg_community_data_updated_through datetime; # when approved community submissions for LUWLG are through
 property <*>.luwng_community_data_updated_through datetime; # when approved community submissions for LUWNG are through
 property <*>.luwns_community_data_updated_through datetime; # when approved community submissions for LUWNS are through
+property <*>.myipu_community_data_updated_through datetime; # when approved community submissions for MYIPU are through
 property <*>.nlaac_community_data_updated_through datetime; # when approved community submissions for NLAAC are through
 property <*>.nlaah_community_data_updated_through datetime; # when approved community submissions for NLAAH are through
 property <*>.nlaam_community_data_updated_through datetime; # when approved community submissions for NLAAM are through
