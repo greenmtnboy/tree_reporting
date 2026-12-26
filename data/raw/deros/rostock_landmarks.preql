@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py DEROS is re-run and uploads.
+root datasource rostock_landmarks_update_time (
+    data_updated_through: deros_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('DEROS', 'deros_landmarks_staging.parquet');
+
+# Rostock's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).  No monument register with positions under an open licence was found for the city when this was wired; the Ruhr register (RVR) covers only Ruhr towns.
+root partial datasource raw_rostock_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'DEROS'
+file `./rostock_landmarks.py`;
+
+partial datasource rostock_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    deros_landmark_data_updated_through,
+)
+complete where city = 'DEROS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/deros_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/deros_landmark_info_v{data_version}.parquet`
+freshness by deros_landmark_data_updated_through;

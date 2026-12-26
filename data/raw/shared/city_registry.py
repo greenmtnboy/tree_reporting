@@ -77,9 +77,13 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "DEDUI": ("DUISBURG_OPENDATA",),
     "DEFRA": ("FRANKFURT_OPENDATA",),
     "DEHAM": ("HAMBURG_OPENDATA",),
+    "DEKRE": ("KREFELD_OPENDATA",),
     "DELEJ": ("LEIPZIG_OPENDATA",),
+    "DEMOE": ("MOERS_OPENDATA",),
     "DENOR": ("NORDERSTEDT_OPENDATA",),
+    "DEROS": ("ROSTOCK_OPENDATA",),
     "DEWES": ("WESEL_OPENDATA",),
+    "DEWUE": ("WUERZBURG_OPENDATA",),
     "DKCPH": ("COPENHAGEN_OPENDATA",),
     "ESBCN": ("BARCELONA_OPENDATA",),
     "ESMAD": ("MADRID_OPENDATA",),
@@ -1758,9 +1762,13 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "DEDUI": "OSM_DEDUI",
     "DEFRA": "OSM_DEFRA",
     "DEHAM": "OSM_DEHAM",
+    "DEKRE": "OSM_DEKRE",
     "DELEJ": "OSM_DELEJ",
+    "DEMOE": "OSM_DEMOE",
     "DENOR": "OSM_DENOR",
+    "DEROS": "OSM_DEROS",
     "DEWES": "OSM_DEWES",
+    "DEWUE": "OSM_DEWUE",
     "DKCPH": "OSM_DKCPH",
     "ESBCN": "OSM_ESBCN",
     "ESMAD": "OSM_ESMAD",
@@ -2563,9 +2571,13 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "DEDUI": (51.32, 51.57, 6.61, 6.85),
     "DEFRA": (50.01, 50.24, 8.47, 8.81),
     "DEHAM": (53.39, 53.74, 9.7, 10.33),
+    "DEKRE": (51.26, 51.43, 6.44, 6.74),
     "DELEJ": (51.23, 51.45, 12.23, 12.55),
+    "DEMOE": (51.37, 51.55, 6.53, 6.71),
     "DENOR": (53.63, 53.77, 9.92, 10.09),
+    "DEROS": (53.98, 54.27, 11.97, 12.37),
     "DEWES": (51.6, 51.74, 6.44, 6.73),
+    "DEWUE": (49.68, 49.88, 9.83, 10.06),
     "DKCPH": (55.58, 55.76, 12.4, 12.7),
     "ESBCN": (41.32, 41.47, 2.05, 2.23),
     "ESMAD": (40.31, 40.65, -3.89, -3.52),
@@ -3791,18 +3803,34 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # (ODbL, boundaries/deham.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DEHAM": ((53.3951, 53.7395, 9.7301, 10.3253),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62748
+    # (ODbL, boundaries/dekre.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEKRE": ((51.2857, 51.4055, 6.4779, 6.7063),),
     # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62649
     # (ODbL, boundaries/delej.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DELEJ": ((51.2381, 51.4482, 12.2366, 12.5425),),
+    # The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap relation 58623
+    # (ODbL, boundaries/demoe.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEMOE": ((51.3907, 51.5238, 6.5583, 6.6788),),
     # The polygon of the town (Gemeinde, admin_level 8) in Kreis Segeberg, bordering Hamburg: OpenStreetMap relation 422634
     # (ODbL, boundaries/denor.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DENOR": ((53.6481, 53.7598, 9.9347, 10.073),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62405
+    # (ODbL, boundaries/deros.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEROS": ((54.0508, 54.2445, 11.9983, 12.2955),),
     # The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap relation 58590
     # (ODbL, boundaries/dewes.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DEWES": ((51.6162, 51.7237, 6.4603, 6.7138),),
+    # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62464
+    # (ODbL, boundaries/dewue.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEWUE": ((49.7106, 49.8455, 9.8716, 10.0145),),
     "DKCPH": ((55.58, 55.76, 12.4, 12.7),),
     "ESBCN": ((41.32, 41.47, 2.05, 2.23),),
     "ESMAD": ((40.31, 40.65, -3.89, -3.52),),
@@ -6338,22 +6366,43 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # it at 10. Marginal table: 4->6 removes 1,068 duplicates for 362 hidden
     # trees (2.95), 6->8 removes 299 for 514 (0.58), so 6 m.
     "DEHAM": 6,
+    # Krefeld: osm_dedup_validation.py --inventory-parquet: 2,632 OSM nodes against
+    # 80,756 anchors. Mutual-NN 93.1% in 2-5 m, 43.3% in 5-10 m (n=90): a 5 m
+    # guarantee caps it at 10. Marginal table: 4->6 removes 66 duplicates for 10
+    # hidden trees (6.60), 6->8 21 for 20 (1.05), 8->10 14 for 21 (0.67), so 8 m.
+    "DEKRE": 8,
     # Calibrated 2026-11-17 (osm_dedup_validation.py, local inventory parquet)
     # against the staged extract. Mutual-NN 84.0% in 2-5 m, 24.5% in 5-10 m
     # (n=2,637): a 5 m guarantee caps it at 10. Marginal table: 4->6 removes
     # 1,329 duplicates for 579 hidden trees (2.30), 6->8 removes 461 for 658
     # (0.70), so 6 m.
     "DELEJ": 6,
+    # Moers: osm_dedup_validation.py --inventory-parquet: 9,839 OSM nodes against
+    # 31,362 anchors. Mutual-NN 76.1% in 2-5 m, 20.7% in 5-10 m (n=743): a 5 m
+    # guarantee caps it at 10. Marginal table: 4->6 removes 186 duplicates for 119
+    # hidden trees (1.56), 6->8 108 for 187 (0.58), so 6 m.
+    "DEMOE": 6,
     # Norderstedt: osm_dedup_validation.py --inventory-parquet: 3,641 OSM nodes
     # against 31,158 anchors. Mutual-NN 89.0% in 2-5 m, 40.3% in 5-10 m (n=181):
     # a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 52 duplicates
     # for 32 hidden trees (1.62), 8->10 removes 25 for 41 (0.61), so 8 m.
     "DENOR": 8,
+    # Rostock: osm_dedup_validation.py --inventory-parquet: 10,032 OSM nodes against
+    # 68,033 anchors. Mutual-NN 94.3% in 2-5 m, 49.5% in 5-10 m (n=402): a 5 m
+    # guarantee caps it at 10. Marginal table: 6->8 removes 80 duplicates for 59
+    # hidden trees (1.36), 8->10 70 for 61 (1.15), 10->14 150 for 164 (0.91), so 10 m.
+    "DEROS": 10,
     # Wesel: osm_dedup_validation.py --inventory-parquet: 1,694 OSM nodes against
     # 14,965 anchors. Mutual-NN 95.1% in 2-5 m, 36.9% in 5-10 m (n=111): a 5 m
     # guarantee caps it at 10. Marginal table: 4->6 removes 85 duplicates for 11
     # hidden trees (7.73), 6->8 removes 29 for 29 (1.00, no net gain), so 6 m.
     "DEWES": 6,
+    # Würzburg: osm_dedup_validation.py --inventory-parquet: 7,659 OSM nodes against
+    # 42,873 anchors.
+    # Mutual-NN 89.5% in 2-5 m, 32.9% in 5-10 m (n=395): a 5 m guarantee caps it
+    # at 10. Marginal table: 6->8 removes 113 duplicates for 89 hidden trees
+    # (1.27), 8->10 28 for 100 (0.28), so 8 m.
+    "DEWUE": 8,
     # Calibrated 2026-09-11 against the staged extract (28,764 OSM nodes) and
     # the ingest's 68,462 rows.  5-10 m band 28.2% mutual-NN over n=447:
     # neighbour-dominated, band rule says a 10 m cell.  Marginal table:
@@ -8891,9 +8940,13 @@ OSM_CITY_NAMES: dict[str, str] = {
     "DEDUI": "Duisburg",
     "DEFRA": "Frankfurt",
     "DEHAM": "Hamburg",
+    "DEKRE": "Krefeld",
     "DELEJ": "Leipzig",
+    "DEMOE": "Moers",
     "DENOR": "Norderstedt",
+    "DEROS": "Rostock",
     "DEWES": "Wesel",
+    "DEWUE": "Würzburg",
     "DKCPH": "Copenhagen",
     "ESBCN": "Barcelona",
     "ESMAD": "Madrid",
