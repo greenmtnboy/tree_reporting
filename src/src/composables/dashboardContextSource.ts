@@ -141,6 +141,18 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
+  BRNIT: {
+    ecoregionId: 500, // Serra do Mar coastal forests
+    usdaZone: 12,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'neotropical',
+  },
+  BRVIX: {
+    ecoregionId: 442, // Bahia coastal forests
+    usdaZone: 12,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'neotropical',
+  },
   CAAJX: {
     ecoregionId: 342, // Southern Great Lakes forests
     usdaZone: 6,
@@ -393,9 +405,45 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
+  CLNUN: {
+    ecoregionId: 563, // Valdivian temperate forests
+    usdaZone: 9,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'neotropical',
+  },
+  CLVIT: {
+    ecoregionId: 563, // Valdivian temperate forests
+    usdaZone: 9,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'neotropical',
+  },
+  COBGA: {
+    ecoregionId: 477, // Magdalena Valley montane forests
+    usdaZone: 12,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'neotropical',
+  },
   COBOG: {
     ecoregionId: 477, // Magdalena Valley montane forests
     usdaZone: 10,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'neotropical',
+  },
+  COIBE: {
+    ecoregionId: 477, // Magdalena Valley montane forests
+    usdaZone: 12,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'neotropical',
+  },
+  COPEI: {
+    ecoregionId: 448, // Cauca Valley montane forests
+    usdaZone: 12,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'neotropical',
+  },
+  COSAB: {
+    ecoregionId: 477, // Magdalena Valley montane forests
+    usdaZone: 12,
     biome: 'Tropical & Subtropical Moist Broadleaf Forests',
     realm: 'neotropical',
   },
@@ -609,10 +657,28 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'palearctic',
   },
+  HKHKG: {
+    ecoregionId: 268, // South China-Vietnam subtropical evergreen forests
+    usdaZone: 11,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'indo_malay',
+  },
   IEFIN: {
     ecoregionId: 651, // Celtic broadleaf forests
     usdaZone: 9,
     biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  ILHOD: {
+    ecoregionId: 791, // Eastern Mediterranean conifer-broadleaf forests
+    usdaZone: 10,
+    biome: 'Mediterranean Forests, Woodlands & Scrub',
+    realm: 'palearctic',
+  },
+  ILTLV: {
+    ecoregionId: 791, // Eastern Mediterranean conifer-broadleaf forests
+    usdaZone: 11,
+    biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'palearctic',
   },
   ITMIL: {
@@ -627,9 +693,21 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
+  KRDAE: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
   KRSEL: {
     ecoregionId: 655, // Central Korean deciduous forests
     usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  KRUJB: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 6,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
@@ -1232,6 +1310,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     usdaZone: 7,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
+  },
+  MYIPU: {
+    ecoregionId: 265, // Peninsular Malaysian rain forests
+    usdaZone: 13,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'indo_malay',
   },
   NLAAC: {
     ecoregionId: 664, // European Atlantic mixed forests

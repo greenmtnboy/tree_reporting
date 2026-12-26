@@ -1,0 +1,66 @@
+# Niterói's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "BRNIT"
+name = "Niterói"
+slug = "niteroi"
+center = [-43.11, -22.896]
+ecoregion = 500
+ecoregion_name = "Serra do Mar coastal forests"
+usda_zone = 12
+biome = "Tropical & Subtropical Moist Broadleaf Forests"
+realm = "neotropical"
+bounds = [-23.0, -22.84, -43.15, -42.93]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 2220789 (ODbL,
+boundaries/brnit.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[-22.9897, -22.8534, -43.1391, -42.943]]
+municipal_sources = ["NITEROI_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+1,049 OSM nodes against 60,521 anchors. Mutual-NN 98.4% in 2-5 m, 63.4% in
+5-10 m (n=93), 35.8% in 10-20 m. Marginal table: 8->10 removes 15
+duplicates for 7 hidden trees (2.14), 10->14 breaks even, so 10 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+NITEROI_OPENDATA = "Niterói Open Data"
+
+[[tree_sources]]
+label = "Prefeitura de Niterói, SECONSER - Arbóribus, Cadastro de Árvores (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://www.arcgis.com/home/item.html?id=0bd714fd0cf8448d986e1fdad0a17d75"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Niterói (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 40 13 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city BRNIT`.
+"""
+
+[jobs.osm]
+schedule = "0 30 17 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 29 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

@@ -28,7 +28,11 @@ without stating them, is not one: free display is not selling.
 |---|---|---|
 | Zagreb, ArcGIS item `07e1bc958853430d84d1f0ba0a66fd7b` | 2026-11-17 | An Esri/GDi demo account (`gdi3demo`), not the city's; no licence. |
 | Cape Town, ArcGIS item `4ea4a97a40744b90a99e87a66270b6be` | 2026-11-17 | Polyphagous shot-hole borer sightings, not a tree inventory. |
-| Hong Kong, data.gov.hk `hk-housing-lt-lt` | 2026-11-17 | Housing Authority estates only. |
+| Hong Kong, data.gov.hk `hk-housing-lt-lt` | 2026-11-17 | Housing Authority estates only. The highway and park trees are wired as HKHKG. |
+| Hong Kong, Architectural Services Department slope trees, CSDI `archsd_rcd_1629267205233_1276` | 2026-12-26 | 92,180 trees on government slopes, partly woodland, left out of HKHKG. Openly licensed; reconsider if slope trees are wanted. |
+| Busan street trees, data.go.kr | 2026-12-26 | 190,172 trees with species and diameter, but no coordinates. |
+| Daejeon street trees, data.go.kr | 2026-12-26 | 103,783 trees with coordinates, but no species or diameter. |
+| Cartagena (Colombia) tree census, datos.gov.co | 2026-12-26 | 264,931 trees, no coordinates, and a no-derivatives licence. |
 | Medellín, GeoMedellín dataset 398 | 2026-11-17 | The server returns 403 to scripted access. |
 | Budapest, infogardenweb.hu/bpfatar | 2026-11-21 | The API needs authentication; no licence. |
 | South Dublin County, ArcGIS item `af5db0cb62984fe8afea30e8b2389904` (IESDC) | 2026-11-17 | The council's March 2026 overwrite left 6,136 of 68,218 rows with a point. Recheck if the layer is repaired. |

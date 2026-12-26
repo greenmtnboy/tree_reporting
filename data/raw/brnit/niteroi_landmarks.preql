@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py BRNIT is re-run and uploads.
+root datasource niteroi_landmarks_update_time (
+    data_updated_through: brnit_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('BRNIT', 'brnit_landmarks_staging.parquet');
+
+# Niterói's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_niteroi_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'BRNIT'
+file `./niteroi_landmarks.py`;
+
+partial datasource niteroi_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    brnit_landmark_data_updated_through,
+)
+complete where city = 'BRNIT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/brnit_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/brnit_landmark_info_v{data_version}.parquet`
+freshness by brnit_landmark_data_updated_through;

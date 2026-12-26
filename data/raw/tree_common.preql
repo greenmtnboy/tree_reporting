@@ -78,6 +78,10 @@ property <*>.beanr_data_updated_through datetime; # when Antwerp data is through
 property <*>.beanr_osm_data_updated_through datetime; # GCS publication time of Antwerp's staged OSM parquet
 property <*>.begnt_data_updated_through datetime; # when Ghent data is through
 property <*>.begnt_osm_data_updated_through datetime; # GCS publication time of Ghent's staged OSM parquet
+property <*>.brnit_data_updated_through datetime; # when Niterói data is through
+property <*>.brnit_osm_data_updated_through datetime; # GCS publication time of Niterói's staged OSM parquet
+property <*>.brvix_data_updated_through datetime; # when Vitória data is through
+property <*>.brvix_osm_data_updated_through datetime; # GCS publication time of Vitória's staged OSM parquet
 property <*>.caajx_data_updated_through datetime; # when Ajax data is through
 property <*>.caajx_osm_data_updated_through datetime; # GCS publication time of Ajax's staged OSM parquet
 property <*>.cabar_data_updated_through datetime; # when Barrie data is through
@@ -162,8 +166,20 @@ property <*>.chgva_data_updated_through datetime; # when Geneva data is through
 property <*>.chgva_osm_data_updated_through datetime; # GCS publication time of Geneva's staged OSM parquet
 property <*>.chzur_data_updated_through datetime; # when Zürich data is through
 property <*>.chzur_osm_data_updated_through datetime; # GCS publication time of Zürich's staged OSM parquet
+property <*>.clnun_data_updated_through datetime; # when Ñuñoa data is through
+property <*>.clnun_osm_data_updated_through datetime; # GCS publication time of Ñuñoa's staged OSM parquet
+property <*>.clvit_data_updated_through datetime; # when Vitacura data is through
+property <*>.clvit_osm_data_updated_through datetime; # GCS publication time of Vitacura's staged OSM parquet
+property <*>.cobga_data_updated_through datetime; # when Bucaramanga data is through
+property <*>.cobga_osm_data_updated_through datetime; # GCS publication time of Bucaramanga's staged OSM parquet
 property <*>.cobog_data_updated_through datetime; # when Bogotá data is through
 property <*>.cobog_osm_data_updated_through datetime; # GCS publication time of Bogotá's staged OSM parquet
+property <*>.coibe_data_updated_through datetime; # when Ibagué data is through
+property <*>.coibe_osm_data_updated_through datetime; # GCS publication time of Ibagué's staged OSM parquet
+property <*>.copei_data_updated_through datetime; # when Pereira data is through
+property <*>.copei_osm_data_updated_through datetime; # GCS publication time of Pereira's staged OSM parquet
+property <*>.cosab_data_updated_through datetime; # when Sabaneta data is through
+property <*>.cosab_osm_data_updated_through datetime; # GCS publication time of Sabaneta's staged OSM parquet
 property <*>.czprg_data_updated_through datetime; # when Prague data is through
 property <*>.czprg_osm_data_updated_through datetime; # GCS publication time of Prague's staged OSM parquet
 property <*>.deber_data_updated_through datetime; # when Berlin data is through
@@ -232,14 +248,24 @@ property <*>.grath_data_updated_through datetime; # when Athens data is through
 property <*>.grath_osm_data_updated_through datetime; # GCS publication time of Athens's staged OSM parquet
 property <*>.grmlo_osm_data_updated_through datetime; # GCS publication time of Milos's staged OSM parquet
 property <*>.grsan_osm_data_updated_through datetime; # GCS publication time of Santorini's staged OSM parquet
+property <*>.hkhkg_data_updated_through datetime; # when Hong Kong data is through
+property <*>.hkhkg_osm_data_updated_through datetime; # GCS publication time of Hong Kong's staged OSM parquet
 property <*>.iefin_data_updated_through datetime; # when Fingal data is through
 property <*>.iefin_osm_data_updated_through datetime; # GCS publication time of Fingal's staged OSM parquet
+property <*>.ilhod_data_updated_through datetime; # when Hod HaSharon data is through
+property <*>.ilhod_osm_data_updated_through datetime; # GCS publication time of Hod HaSharon's staged OSM parquet
+property <*>.iltlv_data_updated_through datetime; # when Tel Aviv data is through
+property <*>.iltlv_osm_data_updated_through datetime; # GCS publication time of Tel Aviv's staged OSM parquet
 property <*>.itmil_data_updated_through datetime; # when Milan data is through
 property <*>.itmil_osm_data_updated_through datetime; # GCS publication time of Milan's staged OSM parquet
 property <*>.jptyo_data_updated_through datetime; # when Tokyo data is through
 property <*>.jptyo_osm_data_updated_through datetime; # GCS publication time of Tokyo's staged OSM parquet
+property <*>.krdae_data_updated_through datetime; # when Daegu data is through
+property <*>.krdae_osm_data_updated_through datetime; # GCS publication time of Daegu's staged OSM parquet
 property <*>.krsel_data_updated_through datetime; # when Seoul data is through
 property <*>.krsel_osm_data_updated_through datetime; # GCS publication time of Seoul's staged OSM parquet
+property <*>.krujb_data_updated_through datetime; # when Uijeongbu data is through
+property <*>.krujb_osm_data_updated_through datetime; # GCS publication time of Uijeongbu's staged OSM parquet
 property <*>.lubau_data_updated_through datetime; # when Boulaide data is through
 property <*>.lubau_osm_data_updated_through datetime; # GCS publication time of Boulaide's staged OSM parquet
 property <*>.lubch_data_updated_through datetime; # when Bech data is through
@@ -431,6 +457,8 @@ property <*>.luwng_data_updated_through datetime; # when Wincrange data is throu
 property <*>.luwng_osm_data_updated_through datetime; # GCS publication time of Wincrange's staged OSM parquet
 property <*>.luwns_data_updated_through datetime; # when Winseler data is through
 property <*>.luwns_osm_data_updated_through datetime; # GCS publication time of Winseler's staged OSM parquet
+property <*>.myipu_data_updated_through datetime; # when Iskandar Puteri data is through
+property <*>.myipu_osm_data_updated_through datetime; # GCS publication time of Iskandar Puteri's staged OSM parquet
 property <*>.nlaac_osm_data_updated_through datetime; # GCS publication time of Alphen-Chaam's staged OSM parquet
 property <*>.nlaah_osm_data_updated_through datetime; # GCS publication time of Aa en Hunze's staged OSM parquet
 property <*>.nlaam_osm_data_updated_through datetime; # GCS publication time of Aalsmeer's staged OSM parquet

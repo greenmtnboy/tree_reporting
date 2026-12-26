@@ -1,0 +1,67 @@
+# Vitacura's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "CLVIT"
+name = "Vitacura"
+slug = "vitacura"
+center = [-70.57, -33.39]
+ecoregion = 563
+ecoregion_name = "Valdivian temperate forests"
+usda_zone = 9
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "neotropical"
+bounds = [-33.42, -33.34, -70.63, -70.5]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 162990 (ODbL,
+boundaries/clvit.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[-33.4093, -33.3507, -70.6135, -70.5176]]
+municipal_sources = ["VITACURA_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+1,689 OSM nodes against 46,431 anchors, few of them duplicates. Mutual-NN
+75.9% in 5-10 m, 51.0% in 10-20 m (n=418). 8->10 removes 32 duplicates for
+11 hidden trees (2.91); 10->20 removes 204 for 162 (1.26), too close to a
+coin flip at a 4.1 m median spacing, so 10 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+VITACURA_OPENDATA = "Vitacura Open Data"
+
+[[tree_sources]]
+label = "Municipalidad de Vitacura - Arbolado público (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://services3.arcgis.com/5vLt4epekc6aLljO/arcgis/rest/services/Arboles_final_v2/FeatureServer/0"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Vitacura (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 20 13 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city CLVIT`.
+"""
+
+[jobs.osm]
+schedule = "0 30 16 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 31 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

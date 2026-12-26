@@ -35,10 +35,24 @@ Plus they look nice! Charismatic megaplants.
 There are several projects that collect open tree data; this one aims to be more exploratory and fun. Raw data is available in parquet, and of course also from the original sources.
 
 Currently has data from the following cities:
+- [Bucaramanga, Colombia](https://greenmtnboy.github.io/tree_reporting/#/?city=COBGA)
+- [Daegu, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRDAE)
+- [Hod HaSharon, Israel](https://greenmtnboy.github.io/tree_reporting/#/?city=ILHOD)
+- [Hong Kong](https://greenmtnboy.github.io/tree_reporting/#/?city=HKHKG)
+- [Ibagué, Colombia](https://greenmtnboy.github.io/tree_reporting/#/?city=COIBE)
+- [Iskandar Puteri, Malaysia](https://greenmtnboy.github.io/tree_reporting/#/?city=MYIPU)
+- [Niterói, Brazil](https://greenmtnboy.github.io/tree_reporting/#/?city=BRNIT)
+- [Ñuñoa, Chile](https://greenmtnboy.github.io/tree_reporting/#/?city=CLNUN)
+- [Pereira, Colombia](https://greenmtnboy.github.io/tree_reporting/#/?city=COPEI)
+- [Sabaneta, Colombia](https://greenmtnboy.github.io/tree_reporting/#/?city=COSAB)
 - [San Francisco, CA, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USSFO)
 - [New York City, NY, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USNYC)
 - [Boston, MA, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USBOS)
 - [Burlington, VT, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USBTV)
+- [Tel Aviv, Israel](https://greenmtnboy.github.io/tree_reporting/#/?city=ILTLV)
+- [Uijeongbu, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRUJB)
+- [Vitacura, Chile](https://greenmtnboy.github.io/tree_reporting/#/?city=CLVIT)
+- [Vitória, Brazil](https://greenmtnboy.github.io/tree_reporting/#/?city=BRVIX)
 - [Washington, DC, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USWAS)
 - [Los Angeles, CA, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USLAX)
 - [Tempe, AZ, United States](https://greenmtnboy.github.io/tree_reporting/#/?city=USTEM)
@@ -467,6 +481,23 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | 90 of Luxembourg's other communes | Administration de la nature et des forêts - Arbres remarquables and Cormier (Sorbus domestica), the State's two national single-tree layers, clipped to each commune (CC0) | https://data.public.lu/en/datasets/arbres-remarquables/ ; https://data.public.lu/en/datasets/cormier-sorbus-domestica/ |
 | Luxembourg's communes (each drawn by its boundary from the ACT's INSPIRE administrative units, CC0) | Community submissions and OpenStreetMap (no commune publishes an inventory but Luxembourg City) | (contributed via the app); https://www.openstreetmap.org/ |
 | Chapel Hill (NC), Aurora (IL), Oswego (IL), Louisville (CO), Chula Vista (CA) | Community submissions and OpenStreetMap (no municipal inventory published) | (contributed via the app) |
+| Hong Kong | Highways Department, HKSAR Government - Trees maintained by HyD, Common Spatial Data Infrastructure portal (free reuse with attribution) | https://portal.csdi.gov.hk/csdi-webpage/metadata/hyd_rcd_1632210213867_60179/html |
+| Hong Kong | Leisure and Cultural Services Department, HKSAR Government - Trees at LCSD venues other than major parks, CSDI portal (free reuse with attribution) | https://portal.csdi.gov.hk/csdi-webpage/metadata/lcsd_rcd_1760154188966_59086/html |
+| Hong Kong | Leisure and Cultural Services Department, HKSAR Government - Trees in major parks, CSDI portal (free reuse with attribution) | https://portal.csdi.gov.hk/csdi-webpage/metadata/lcsd_rcd_1730101435734_98947/html |
+| Daegu | Daegu Metropolitan City - 대구광역시 가로수 현황 (street trees), data.go.kr 15109655 (no restriction on use) | https://www.data.go.kr/data/15109655/fileData.do |
+| Niterói | Prefeitura de Niterói, SECONSER - Arbóribus, Cadastro de Árvores (no licence stated; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=0bd714fd0cf8448d986e1fdad0a17d75 |
+| Vitacura | Municipalidad de Vitacura - Arbolado público (no licence stated; displayed with attribution only, not licensed for reuse) | https://services3.arcgis.com/5vLt4epekc6aLljO/arcgis/rest/services/Arboles_final_v2/FeatureServer/0 |
+| Bucaramanga | Alcaldía de Bucaramanga - Censo de arbolado urbano, datos.gov.co (CC BY-SA 4.0) | https://www.datos.gov.co/d/puap-u3gu |
+| Iskandar Puteri | Majlis Bandaraya Iskandar Puteri (MBIP) - Inventori Pokok (no licence stated; displayed with attribution only, not licensed for reuse) | https://services6.arcgis.com/8GJqUgU0VtLv244p/arcgis/rest/services/Inventori_Pokok/FeatureServer/0 |
+| Ñuñoa | Municipalidad de Ñuñoa - Catastro de Arbolado Urbano (no licence stated; displayed with attribution only, not licensed for reuse) | https://services6.arcgis.com/wXIYE6xA1E2Vw4Je/arcgis/rest/services/CATASTRO_ARBOLADO_URBANO_ARCGIS_ONLINE/FeatureServer/0 |
+| Vitória | Prefeitura de Vitória - GeoWeb, Árvore (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/HubGeoweb/MapServer/4 |
+| Pereira | Alcaldía de Pereira - Arbolado urbano, datos.gov.co (CC BY-SA 4.0) | https://www.datos.gov.co/d/re2w-tnph |
+| Tel Aviv | Tel Aviv-Yafo Municipality - Trees (עצים), city GIS (used with attribution) | https://gisn.tel-aviv.gov.il/arcgis/rest/services/IView2/MapServer/628 |
+| Hod HaSharon | Hod HaSharon Municipality - Tree survey 2023 (no licence stated; displayed with attribution only, not licensed for reuse) | https://services9.arcgis.com/Gj752T1BoB8BUa1n/arcgis/rest/services/%D7%94%D7%95%D7%93_%D7%94%D7%A9%D7%A8%D7%95%D7%9F_%D7%A1%D7%A7%D7%A8_%D7%A2%D7%A6%D7%99%D7%9D_2023/FeatureServer/0 |
+| Uijeongbu | Uijeongbu City - 가로수 현황 (street trees), data.go.kr 15095497 (no restriction on use) | https://www.data.go.kr/data/15095497/fileData.do |
+| Uijeongbu | Uijeongbu City - 공원 수목 현황 (park trees), data.go.kr 15095501 (no restriction on use) | https://www.data.go.kr/data/15095501/fileData.do |
+| Sabaneta | Municipio de Sabaneta - Arbolado Urbano (no licence stated; displayed with attribution only, not licensed for reuse) | https://services7.arcgis.com/OsNfmcCXlLRPMVA8/arcgis/rest/services/Arbolado_Urbano/FeatureServer/0 |
+| Ibagué | Alcaldía de Ibagué - Inventario de arbolado urbano, datos.gov.co (CC BY-SA 4.0) | https://www.datos.gov.co/d/am4p-tz7w |
 | All cities (supplemental) | © OpenStreetMap contributors (ODbL) | https://www.openstreetmap.org/copyright |
 | All cities | Community submissions, reviewed and approved before publication | (contributed via the app) |
 | Aurora, CO | City of Aurora Parks, Recreation & Open Space - Trees (no licence stated; displayed with attribution only, not licensed for reuse) | https://data-auroraco.opendata.arcgis.com/datasets/57e72a34af8348bfb7b9a24d5fbcd698_0 |
@@ -704,6 +735,20 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Breda | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | The other 331 Dutch municipalities | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | Luxembourg's 100 communes | Institut national pour le patrimoine architectural - Immeubles protégés par l'Etat (CC0), clipped to the commune and named by the national address register (BD-Adresses, CC0) | https://data.public.lu/en/datasets/geometries-des-immeubles-proteges-par-letat-luxembourgeois/ |
+| Hong Kong | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Daegu | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Niterói | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Vitacura | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Bucaramanga | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Iskandar Puteri | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Ñuñoa | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Vitória | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Pereira | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Tel Aviv | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Hod HaSharon | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Uijeongbu | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Sabaneta | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Ibagué | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 
 ### Species enrichment
 

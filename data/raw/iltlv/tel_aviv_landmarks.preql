@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py ILTLV is re-run and uploads.
+root datasource tel_aviv_landmarks_update_time (
+    data_updated_through: iltlv_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('ILTLV', 'iltlv_landmarks_staging.parquet');
+
+# Tel Aviv's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_tel_aviv_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'ILTLV'
+file `./tel_aviv_landmarks.py`;
+
+partial datasource tel_aviv_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    iltlv_landmark_data_updated_through,
+)
+complete where city = 'ILTLV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/iltlv_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/iltlv_landmark_info_v{data_version}.parquet`
+freshness by iltlv_landmark_data_updated_through;

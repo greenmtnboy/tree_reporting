@@ -158,6 +158,18 @@ root partial datasource ghent_tree_info extends app_city_trees (
 complete where city = 'BEGNT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/begnt_tree_info_v{data_version}.parquet`;
 
+root partial datasource niteroi_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'BRNIT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/brnit_tree_info_v{data_version}.parquet`;
+
+root partial datasource vitoria_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'BRVIX'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/brvix_tree_info_v{data_version}.parquet`;
+
 root partial datasource ajax_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -411,12 +423,48 @@ root partial datasource zurich_tree_info extends app_city_trees (
 complete where city = 'CHZUR'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/chzur_tree_info_v{data_version}.parquet`;
 
+root partial datasource nunoa_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'CLNUN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/clnun_tree_info_v{data_version}.parquet`;
+
+root partial datasource vitacura_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'CLVIT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/clvit_tree_info_v{data_version}.parquet`;
+
+root partial datasource bucaramanga_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'COBGA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cobga_tree_info_v{data_version}.parquet`;
+
 root partial datasource bogota_tree_info extends app_city_trees (
     height_m: ?height_m,
     borough: ?borough,
 )
 complete where city = 'COBOG'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cobog_tree_info_v{data_version}.parquet`;
+
+root partial datasource ibague_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'COIBE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/coibe_tree_info_v{data_version}.parquet`;
+
+root partial datasource pereira_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'COPEI'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/copei_tree_info_v{data_version}.parquet`;
+
+root partial datasource sabaneta_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'COSAB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/cosab_tree_info_v{data_version}.parquet`;
 
 root partial datasource prague_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -631,11 +679,29 @@ root partial datasource santorini_tree_info extends app_city_trees (
 complete where city = 'GRSAN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/grsan_tree_info_v{data_version}.parquet`;
 
+root partial datasource hong_kong_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'HKHKG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/hkhkg_tree_info_v{data_version}.parquet`;
+
 root partial datasource fingal_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'IEFIN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/iefin_tree_info_v{data_version}.parquet`;
+
+root partial datasource hod_hasharon_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'ILHOD'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ilhod_tree_info_v{data_version}.parquet`;
+
+root partial datasource tel_aviv_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'ILTLV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/iltlv_tree_info_v{data_version}.parquet`;
 
 root partial datasource milan_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -650,12 +716,24 @@ root partial datasource tokyo_tree_info extends app_city_trees (
 complete where city = 'JPTYO'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/jptyo_tree_info_v{data_version}.parquet`;
 
+root partial datasource daegu_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'KRDAE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krdae_tree_info_v{data_version}.parquet`;
+
 root partial datasource seoul_tree_info extends app_city_trees (
     height_m: ?height_m,
     borough: ?borough,
 )
 complete where city = 'KRSEL'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krsel_tree_info_v{data_version}.parquet`;
+
+root partial datasource uijeongbu_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'KRUJB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krujb_tree_info_v{data_version}.parquet`;
 
 root partial datasource boulaide_tree_info extends app_city_trees (
     species: ?species,
@@ -1356,6 +1434,12 @@ root partial datasource winseler_tree_info extends app_city_trees (
 )
 complete where city = 'LUWNS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/luwns_tree_info_v{data_version}.parquet`;
+
+root partial datasource iskandar_puteri_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'MYIPU'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/myipu_tree_info_v{data_version}.parquet`;
 
 root partial datasource alphen_chaam_tree_info extends app_city_trees (
     species: ?species,

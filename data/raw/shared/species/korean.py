@@ -6,7 +6,7 @@ Seoul publishes its street trees under the Korean vernacular name and nothing
 else: `은행나무`, `느티나무`, `이팝나무`, 73 distinct values over 287,636 rows
 of the 2026 street-tree file, with no binomial column anywhere.  `species` is
 the join key into the enrichment table, so without this the whole city arrives
-labelled `Unknown`.
+labelled `Unknown`.  Daegu and Uijeongbu publish the same way and share it.
 
 The shape is `shared.species.japanese`'s, deliberately: a curated dict, a key
 normaliser, and a lookup that returns `None` rather than guessing.  It is a
@@ -202,6 +202,67 @@ KOREAN_SPECIES: dict[str, str] = {
     "비술나무": "Ulmus pumila",
     "느티나무": "Zelkova serrata",
     "대추나무": "Ziziphus jujuba",
+    # Daegu's and Uijeongbu's registers (2026), whose spellings Seoul's file
+    # does not use: mostly the same trees with 나무 written out.
+    "전나무": "Abies holophylla",
+    "중국단풍나무": "Acer buergerianum",
+    "네군도단풍": "Acer negundo",
+    "은단풍나무": "Acer saccharinum",
+    "신나무": "Acer tataricum",
+    "복자기나무": "Acer triflorum",
+    "마로니에": "Aesculus hippocastanum",
+    "박달나무": "Betula schmidtii",
+    "동백나무": "Camellia japonica",
+    "녹나무": "Camphora officinarum",
+    "서어나무": "Carpinus laxiflora",
+    "소사나무": "Carpinus turczaninovii",
+    "개잎갈나무": "Cedrus deodara",
+    "편백나무": "Chamaecyparis obtusa",
+    "산수유나무": "Cornus officinalis",
+    "두충나무": "Eucommia ulmoides",
+    "화살나무": "Euonymus alatus",
+    "벤저민나무": "Ficus benjamina",
+    "물푸레나무": "Fraxinus chinensis",
+    "칠자화나무": "Heptacodium miconioides",
+    "호두나무": "Juglans regia",
+    "모감주나무": "Koelreuteria paniculata",
+    "쥐똥나무": "Ligustrum obtusifolium",
+    "생강나무": "Lindera obtusiloba",
+    "백합나무": "Liriodendron tulipifera",
+    "괴불나무": "Lonicera maackii",
+    "백목련": "Magnolia denudata",
+    "꽃사과": "Malus",
+    "사과나무": "Malus domestica",
+    "메타세콰이어": "Metasequoia glyptostroboides",
+    "뽕나무": "Morus alba",
+    "금목서": "Osmanthus fragrans",
+    "황벽나무": "Phellodendron amurense",
+    "독일가문비": "Picea abies",
+    "독일가문비나무": "Picea abies",
+    "잣나무": "Pinus koraiensis",
+    "버즘나무": "Platanus",
+    "양버들나무": "Populus nigra",
+    "벚나무": "Prunus",  # a cherry, no kind given; see 왕벚나무
+    "벗나무": "Prunus",
+    "자엽자두": "Prunus cerasifera",
+    "자엽자두나무": "Prunus cerasifera",
+    "복숭아나무": "Prunus persica",
+    "석류나무": "Punica granatum",
+    "돌배나무": "Pyrus pyrifolia",
+    "참나무": "Quercus",
+    "상수리나무": "Quercus acutissima",
+    "신갈나무": "Quercus mongolica",
+    "가시나무": "Quercus myrsinifolia",
+    "아까시나무": "Robinia pseudoacacia",
+    "이태리포푸라": "Populus x canadensis",
+    "버들나무": "Salix",
+    "노각나무": "Stewartia pseudocamellia",
+    "낙우송": "Taxodium distichum",
+    "에메랄드그린": "Thuja occidentalis",
+    "찰피나무": "Tilia mandshurica",
+    "참죽나무": "Toona sinensis",
+    "오구나무": "Triadica sebifera",
+    "백당나무": "Viburnum opulus",
 }
 
 # Named selections whose taxon is in `KOREAN_SPECIES`; the cultivar rides on
@@ -209,6 +270,7 @@ KOREAN_SPECIES: dict[str, str] = {
 KOREAN_CULTIVARS: dict[str, str] = {
     "공작단풍": "Dissectum",
     "코니카가문비": "Conica",
+    "에메랄드그린": "Smaragd",
 }
 
 # Values that record something other than a tree.  See the module docstring.

@@ -1,0 +1,165 @@
+# Hong Kong's published parquet: its trees in the 15 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit hong_kong_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.hkhkg_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource hkhkg_tile_files (
+    data_updated_through: hkhkg_tiles_published_through
+)
+file `../tile_probe.py`('HKHKG:z11_1671_892,z11_1671_893,z11_1671_894,z11_1672_892,z11_1672_893,z11_1672_894,z11_1673_892,z11_1673_893,z11_1673_894,z11_1674_892,z11_1674_893,z11_1674_894,z11_1675_892,z11_1675_893,z11_1675_894');
+
+root datasource hkhkg_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1671_892_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1671_893_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1671_894_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1672_892_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1672_893_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1672_894_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1673_892_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1673_893_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1673_894_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1674_892_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1674_893_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1674_894_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1675_892_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1675_893_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1675_894_v{data_version}.parquet`
+];
+
+key hkhkg_z11_1671_892_row string;
+root datasource z11_1671_892 (
+    tree_id: hkhkg_z11_1671_892_row,
+)
+grain (hkhkg_z11_1671_892_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1671_892_v{data_version}.parquet`;
+
+key hkhkg_z11_1671_893_row string;
+root datasource z11_1671_893 (
+    tree_id: hkhkg_z11_1671_893_row,
+)
+grain (hkhkg_z11_1671_893_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1671_893_v{data_version}.parquet`;
+
+key hkhkg_z11_1671_894_row string;
+root datasource z11_1671_894 (
+    tree_id: hkhkg_z11_1671_894_row,
+)
+grain (hkhkg_z11_1671_894_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1671_894_v{data_version}.parquet`;
+
+key hkhkg_z11_1672_892_row string;
+root datasource z11_1672_892 (
+    tree_id: hkhkg_z11_1672_892_row,
+)
+grain (hkhkg_z11_1672_892_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1672_892_v{data_version}.parquet`;
+
+key hkhkg_z11_1672_893_row string;
+root datasource z11_1672_893 (
+    tree_id: hkhkg_z11_1672_893_row,
+)
+grain (hkhkg_z11_1672_893_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1672_893_v{data_version}.parquet`;
+
+key hkhkg_z11_1672_894_row string;
+root datasource z11_1672_894 (
+    tree_id: hkhkg_z11_1672_894_row,
+)
+grain (hkhkg_z11_1672_894_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1672_894_v{data_version}.parquet`;
+
+key hkhkg_z11_1673_892_row string;
+root datasource z11_1673_892 (
+    tree_id: hkhkg_z11_1673_892_row,
+)
+grain (hkhkg_z11_1673_892_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1673_892_v{data_version}.parquet`;
+
+key hkhkg_z11_1673_893_row string;
+root datasource z11_1673_893 (
+    tree_id: hkhkg_z11_1673_893_row,
+)
+grain (hkhkg_z11_1673_893_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1673_893_v{data_version}.parquet`;
+
+key hkhkg_z11_1673_894_row string;
+root datasource z11_1673_894 (
+    tree_id: hkhkg_z11_1673_894_row,
+)
+grain (hkhkg_z11_1673_894_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1673_894_v{data_version}.parquet`;
+
+key hkhkg_z11_1674_892_row string;
+root datasource z11_1674_892 (
+    tree_id: hkhkg_z11_1674_892_row,
+)
+grain (hkhkg_z11_1674_892_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1674_892_v{data_version}.parquet`;
+
+key hkhkg_z11_1674_893_row string;
+root datasource z11_1674_893 (
+    tree_id: hkhkg_z11_1674_893_row,
+)
+grain (hkhkg_z11_1674_893_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1674_893_v{data_version}.parquet`;
+
+key hkhkg_z11_1674_894_row string;
+root datasource z11_1674_894 (
+    tree_id: hkhkg_z11_1674_894_row,
+)
+grain (hkhkg_z11_1674_894_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1674_894_v{data_version}.parquet`;
+
+key hkhkg_z11_1675_892_row string;
+root datasource z11_1675_892 (
+    tree_id: hkhkg_z11_1675_892_row,
+)
+grain (hkhkg_z11_1675_892_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1675_892_v{data_version}.parquet`;
+
+key hkhkg_z11_1675_893_row string;
+root datasource z11_1675_893 (
+    tree_id: hkhkg_z11_1675_893_row,
+)
+grain (hkhkg_z11_1675_893_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1675_893_v{data_version}.parquet`;
+
+key hkhkg_z11_1675_894_row string;
+root datasource z11_1675_894 (
+    tree_id: hkhkg_z11_1675_894_row,
+)
+grain (hkhkg_z11_1675_894_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1675_894_v{data_version}.parquet`;
+
+partial datasource hong_kong_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    hkhkg_published_data_updated_through: hkhkg_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'HKHKG'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/hkhkg_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/hkhkg_tree_info_v{data_version}.parquet`
+where city = 'HKHKG'
+freshness by hkhkg_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

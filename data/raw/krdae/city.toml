@@ -1,0 +1,65 @@
+# Daegu's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "KRDAE"
+name = "Daegu"
+slug = "daegu"
+center = [128.6014, 35.8714]
+ecoregion = 655
+ecoregion_name = "Central Korean deciduous forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [35.6, 36.34, 128.34, 128.91]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 2395674 (ODbL,
+boundaries/krdae.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[35.6067, 36.3272, 128.3511, 128.8995]]
+municipal_sources = ["DAEGU_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+279 OSM nodes against 107,048 anchors, none within 5 m of one: nothing to
+calibrate, so the default.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+DAEGU_OPENDATA = "Daegu Open Data"
+
+[[tree_sources]]
+label = "Daegu Metropolitan City - 대구광역시 가로수 현황 (street trees), data.go.kr 15109655 (no restriction on use)"
+url = "https://www.data.go.kr/data/15109655/fileData.do"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Daegu (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 30 13 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city KRDAE`.
+"""
+
+[jobs.osm]
+schedule = "0 0 17 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 27 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

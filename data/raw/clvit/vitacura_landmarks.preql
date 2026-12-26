@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py CLVIT is re-run and uploads.
+root datasource vitacura_landmarks_update_time (
+    data_updated_through: clvit_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('CLVIT', 'clvit_landmarks_staging.parquet');
+
+# Vitacura's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_vitacura_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'CLVIT'
+file `./vitacura_landmarks.py`;
+
+partial datasource vitacura_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    clvit_landmark_data_updated_through,
+)
+complete where city = 'CLVIT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/clvit_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/clvit_landmark_info_v{data_version}.parquet`
+freshness by clvit_landmark_data_updated_through;

@@ -1,0 +1,65 @@
+# Iskandar Puteri's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "MYIPU"
+name = "Iskandar Puteri"
+slug = "iskandar_puteri"
+center = [103.64, 1.49]
+ecoregion = 265
+ecoregion_name = "Peninsular Malaysian rain forests"
+usda_zone = 13
+biome = "Tropical & Subtropical Moist Broadleaf Forests"
+realm = "indo_malay"
+bounds = [1.31, 1.62, 103.52, 103.74]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 12337490 (ODbL,
+boundaries/myipu.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[1.3293, 1.6003, 103.5355, 103.7212]]
+municipal_sources = ["ISKANDAR_PUTERI_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+54 OSM nodes against 30,400 anchors, none within 28 m of one: nothing to
+calibrate, so the default.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+ISKANDAR_PUTERI_OPENDATA = "Iskandar Puteri Open Data"
+
+[[tree_sources]]
+label = "Majlis Bandaraya Iskandar Puteri (MBIP) - Inventori Pokok (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://services6.arcgis.com/8GJqUgU0VtLv244p/arcgis/rest/services/Inventori_Pokok/FeatureServer/0"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Iskandar Puteri (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 40 13 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city MYIPU`.
+"""
+
+[jobs.osm]
+schedule = "0 30 17 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 35 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

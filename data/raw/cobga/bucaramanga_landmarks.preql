@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py COBGA is re-run and uploads.
+root datasource bucaramanga_landmarks_update_time (
+    data_updated_through: cobga_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('COBGA', 'cobga_landmarks_staging.parquet');
+
+# Bucaramanga's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_bucaramanga_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'COBGA'
+file `./bucaramanga_landmarks.py`;
+
+partial datasource bucaramanga_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    cobga_landmark_data_updated_through,
+)
+complete where city = 'COBGA'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/cobga_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/cobga_landmark_info_v{data_version}.parquet`
+freshness by cobga_landmark_data_updated_through;
