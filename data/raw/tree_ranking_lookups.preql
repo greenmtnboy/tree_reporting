@@ -1,0 +1,72 @@
+# The first ranking stage: how common each species is in each city, and the rank
+# of every trunk and canopy size there. tree_rankings.preql joins them onto the
+# trees. Two stages, like the allometry fits, because in one the planner holds
+# the whole rollup (107M rows in December 2026) once per lookup, which fills a
+# worker's disk; here each lookup is an aggregate, and all four are under 2 MB.
+#
+# The rollup is read through a root named like the managed datasource that
+# writes it, so the platform orders this job after publish-full.
+import tree_ranking_common;
+
+# Rarity is species frequency among a city's identified trees, not conservation
+# status.
+auto identified_city_count <- count(tree_id ? species_identified) by city;
+auto species_city_count <- count(tree_id ? species_identified) by city, species;
+auto species_city_share <- species_city_count::float / nullif(identified_city_count, 0);
+auto rarity_tier <- case
+    when species_city_count * 100 <= identified_city_count then 'rare'
+    when species_city_count * 20 <= identified_city_count then 'unusual'
+    else 'common'
+end;
+
+# A size's rank is one more than the trees in its city of a greater size, so
+# equal sizes share a rank.
+auto trunk_ties <- count(tree_id) by city, trunk_size;
+auto trunk_rank <- (sum(trunk_ties) over (partition by city order by trunk_size desc nulls last) - trunk_ties + 1)::bigint;
+auto canopy_ties <- count(tree_id) by city, canopy_size;
+auto canopy_rank <- (sum(canopy_ties) over (partition by city order by canopy_size desc nulls last) - canopy_ties + 1)::bigint;
+
+datasource ranking_cities (
+    city,
+    identified_city_count,
+    ranking_inputs_published_through,
+)
+grain (city)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_cities_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ranking_cities_v{data_version}.parquet`
+freshness by ranking_inputs_published_through
+assert @kept(city, 0.75);
+
+datasource ranking_city_species (
+    city,
+    species,
+    species_city_count,
+    ?species_city_share,
+    rarity_tier,
+    ranking_inputs_published_through,
+)
+grain (city, species)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_city_species_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ranking_city_species_v{data_version}.parquet`
+where species_city_count > 0
+freshness by ranking_inputs_published_through;
+
+datasource ranking_trunk_sizes (
+    city,
+    trunk_size,
+    trunk_rank,
+    ranking_inputs_published_through,
+)
+grain (city, trunk_size)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_trunk_sizes_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ranking_trunk_sizes_v{data_version}.parquet`
+where trunk_size is not null
+freshness by ranking_inputs_published_through;
+
+datasource ranking_canopy_sizes (
+    city,
+    canopy_size,
+    canopy_rank,
+    ranking_inputs_published_through,
+)
+grain (city, canopy_size)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_canopy_sizes_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/ranking_canopy_sizes_v{data_version}.parquet`
+where canopy_size is not null
+freshness by ranking_inputs_published_through;

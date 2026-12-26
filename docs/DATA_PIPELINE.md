@@ -717,17 +717,22 @@ read-only. Needs `gcloud auth application-default login`;
 
 ## City rankings and badges
 
-`refresh-rankings` refreshes `raw/tree_rankings.preql` daily after the published
-rollup and species enrichment. Its Python source reads only those two published
-parquets. Like predictions, it uses their publication times for freshness. The
-output is `tree_rankings_v{data_version}.parquet`, one row per published tree,
-ordered by city and tree ID. It stays outside the frontend Trilogy model bundle.
+Two jobs build the rankings in the core's tick, at most weekly like the fits.
+`refresh-ranking-lookups` (`raw/tree_ranking_lookups.preql`) publishes, per
+city, how common each species is and the rank of each trunk and canopy size.
+`refresh-rankings` (`raw/tree_rankings.preql`) reads the rollup once and joins
+them on. In one stage the planner held the whole rollup several times over,
+which fills a worker's disk. The output is
+`tree_rankings_v{data_version}.parquet`, ordered by city and tree ID. It holds
+every published tree except the imagery detections whose species the model could
+not name; of those it keeps only the ones that lead their city's canopy. It
+stays outside the frontend Trilogy model bundle.
 
 - Trunk and canopy ranks are descending within a city. Ties share rank 1 and all
-  tied leaders qualify. Only positive finite recorded DBH/crown widths count;
-  predicted sizes do not compete with recorded measurements. Older rollups
-  without the crown-width column still produce trunk and rarity rankings; their
-  canopy ranks stay null until the column is published.
+  tied leaders qualify. Only positive finite DBH/crown widths count, and the
+  allometric estimates do not. Crown widths are ranked to the decimetre. An
+  imagery detection's crown width, read by the model, does compete: in about
+  half the cities with any crown width, detections have the only ones.
 - Species share uses identified trees in that city's mapped inventory as the
   denominator. Sentinels have no rarity tier and do not enter that denominator.
   Rare is ≤1%, unusual is >1–5%, common is >5%. These describe inventory

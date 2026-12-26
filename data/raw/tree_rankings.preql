@@ -1,43 +1,86 @@
-# A separate published dataset, never imported into the frontend model bundle.
-# The script reads published rollup + enrichment only. Explicit job edges live
-# in trilogy.toml because its input URLs are not visible to the planner.
-import core;
+# Each published tree's rank in its city: how common its species is there, and
+# where its trunk and canopy place. Badges and missions read it
+# (src/src/lib/treeRankings.ts). Never imported into the frontend bundle.
+#
+# The second ranking stage: it reads the rollup once and joins on the lookups
+# tree_ranking_lookups.preql publishes. Every input is a root named like the
+# managed datasource that writes it, so the platform orders this job after
+# publish-full, refresh-enrichment and refresh-ranking-lookups.
+import tree_ranking_common;
+import tree_enrichment_source;
 
-key ranking_tree_id string;
-property ranking_tree_id.ranking_city string;
-property ranking_tree_id.ranking_species string;
-property ranking_tree_id.ranking_latitude numeric(9,7); # as published (tree_common.preql)
-property ranking_tree_id.ranking_longitude numeric(10,7);
-property ranking_tree_id.ranking_tree_form string;
-property ranking_tree_id.species_city_count int;
-property ranking_tree_id.identified_city_count int;
-property ranking_tree_id.species_city_share float;
-property ranking_tree_id.rarity_tier string;
-property ranking_tree_id.trunk_rank int;
-property ranking_tree_id.canopy_rank int;
-property <*>.ranking_inputs_published_through datetime;
+property city.identified_city_count int;
+property <city, species>.species_city_count int;
+property <city, species>.species_city_share float;
+property <city, species>.rarity_tier string;
+property <city, trunk_size>.trunk_rank bigint;
+property <city, canopy_size>.canopy_rank bigint;
 
-root datasource ranking_inputs_probe (
-    data_updated_through: ranking_inputs_published_through
+root datasource ranking_cities (
+    city,
+    identified_city_count,
 )
-file `./prediction_inputs_probe.py`;
+grain (city)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_cities_v{data_version}.parquet`;
 
-root datasource raw_tree_rankings (
-    ranking_tree_id, ranking_city, ranking_species,
-    ?ranking_latitude, ?ranking_longitude, ?ranking_tree_form,
-    ?species_city_count, identified_city_count, ?species_city_share,
-    ?rarity_tier, ?trunk_rank, ?canopy_rank,
+# `~`: a species that names no taxon has no row, nor has a tree with no size.
+root datasource ranking_city_species (
+    ~city,
+    ~species,
+    species_city_count,
+    ?species_city_share,
+    rarity_tier,
 )
-grain (ranking_tree_id)
-file `./tree_rankings.py`;
+grain (city, species)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_city_species_v{data_version}.parquet`;
 
+root datasource ranking_trunk_sizes (
+    ~city,
+    ~trunk_size,
+    trunk_rank,
+)
+grain (city, trunk_size)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_trunk_sizes_v{data_version}.parquet`;
+
+root datasource ranking_canopy_sizes (
+    ~city,
+    ~canopy_size,
+    canopy_rank,
+)
+grain (city, canopy_size)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/ranking_canopy_sizes_v{data_version}.parquet`;
+
+# An imagery detection whose species the model could not name: 75M of the
+# rollup's 107M rows. It competes for its city's canopy rank, but has nothing
+# else to publish, and sorting these rows with the rest fills a worker's disk.
+auto unnamed_detection <- substring(data_source, 1, 10) = 'PREDICTED_'
+    and species in ('Unknown', 'Unknown deciduous', 'Unknown evergreen');
+
+# Every tree but those, and those too where they lead their city's canopy: in
+# many cities only detections carry a crown width, and the canopy mission needs
+# its rank 1. In city order, so a phone's range reads fetch only its city's row
+# groups. The null test is on `data_source`, not `tree_id`: it drops the species
+# no tree carries either way, but on the key the planner also joins the trees to
+# themselves to attach the watermark. `data_source` is stored because a `where`
+# may only read stored columns.
 datasource tree_rankings (
-    ranking_tree_id, ranking_city, ranking_species,
-    ?ranking_latitude, ?ranking_longitude, ?ranking_tree_form,
-    ?species_city_count, identified_city_count, ?species_city_share,
-    ?rarity_tier, ?trunk_rank, ?canopy_rank,
+    ranking_tree_id: tree_id,
+    ranking_city: city,
+    ranking_species: species,
+    ranking_data_source: data_source,
+    ranking_latitude: ?latitude,
+    ranking_longitude: ?longitude,
+    ranking_tree_form: ?tree_form,
+    ?species_city_count,
+    identified_city_count,
+    ?species_city_share,
+    ?rarity_tier,
+    ?trunk_rank,
+    ?canopy_rank,
     ranking_inputs_published_through,
 )
-grain (ranking_tree_id)
+grain (tree_id)
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tree_rankings_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/tree_rankings_v{data_version}.parquet`
-freshness by ranking_inputs_published_through;
+where data_source is not null and (not unnamed_detection or canopy_rank = 1)
+freshness by ranking_inputs_published_through
+order by city asc, tree_id asc;
