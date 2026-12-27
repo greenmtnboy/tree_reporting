@@ -1,0 +1,67 @@
+# Pereira's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "COPEI"
+name = "Pereira"
+slug = "pereira"
+center = [-75.6906, 4.8087]
+ecoregion = 448
+ecoregion_name = "Cauca Valley montane forests"
+usda_zone = 12
+biome = "Tropical & Subtropical Moist Broadleaf Forests"
+realm = "neotropical"
+bounds = [4.65, 4.92, -75.95, -75.36]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 1343043 (ODbL,
+boundaries/copei.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[4.6646, 4.9063, -75.936, -75.3754]]
+municipal_sources = ["PEREIRA_OPENDATA"]
+dedup_note = """
+osm_dedup_validation.py --inventory-parquet, 2026-12-26:
+3,617 OSM nodes against 45,306 anchors. Mutual-NN 82.4% in 2-5 m, 39.1% in
+5-10 m (n=667): a 5 m guarantee caps it at 10. Marginal table: 6->8
+removes 175 duplicates for 168 hidden trees (1.04), 8->10 removes 65 for
+117 (0.56), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+PEREIRA_OPENDATA = "Pereira Open Data"
+
+[[tree_sources]]
+label = "Alcaldía de Pereira - Arbolado urbano, datos.gov.co (CC BY-SA 4.0)"
+url = "https://www.datos.gov.co/d/re2w-tnph"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Pereira (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 40 13 * * MON,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city COPEI`.
+"""
+
+[jobs.osm]
+schedule = "0 30 17 * * THU"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 41 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

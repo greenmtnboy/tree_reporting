@@ -76,6 +76,9 @@ which still separates a sum (1.4x and up) from the rest.
 | Marysville | `dbh_stem_1`..`4`, `MultiStemmed` | measured | no one rule | combined of the stems |
 | Naperville | `MULTIPLE_DIAMETER` (`6+6`) | measured | no one rule | combined of the listed stems |
 | Barrie, Lisbon, MIT | a typed or per-stem list | measured | – | combined (already), now with the count |
+| Hod HaSharon | `TRUNK_DIMM` (`10+10`) | measured | – | combined of the listed stems |
+| Bucaramanga | `dap_1`..`dap_4` (circumferences), `n_dap_tota` | measured | `dap_total` is the sum | combined of the stems |
+| Niterói | `tx_cap` (`Multifurcado`) | – | not measured | no diameter, count 2 |
 | Baltimore | `MULTI_STEM` (`1`..`5`, `>5`) | 0.95 / 0.97 / 1.12 / 1.02 | combined | as recorded |
 | Lethbridge | `trunks` | 0.98 / 1.30 / – / 1.06 | combined | as recorded |
 | New Orleans | `TrunkNum` (single/multiple) | 0.99 | combined | as recorded, count 1 or 2 |

@@ -60,6 +60,18 @@ BOUNDARY_PUBLIC_PREFIX = "https://storage.googleapis.com/trilogy_public_models/d
 # do not edit by hand.
 # publish_boundaries:begin
 BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
+    "BR": (
+        "boundaries_br_ff647dba1944.parquet",
+        "BRNIT BRVIX",
+    ),
+    "CL": (
+        "boundaries_cl_f6ab5c9a8f37.parquet",
+        "CLNUN CLVIT",
+    ),
+    "CO": (
+        "boundaries_co_1787e151518f.parquet",
+        "COBGA COIBE COPEI COSAB",
+    ),
     "DE": (
         "boundaries_de_f011e8b81fb9.parquet",
         "DEBER DECGN DEDTM DEDUI DEFRA DEHAM DEKLE DEKRE DELEJ DEMOE DENOR DEROS DEVIE DEWES "
@@ -68,6 +80,18 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
     "FR": (
         "boundaries_fr_b15ca3323a6e.parquet",
         "FRBES FRBOD FRGNB FRLYO FRMPL FRNTE FRPAR FRRNS FRSXB FRTLS",
+    ),
+    "HK": (
+        "boundaries_hk_66f0863e5215.parquet",
+        "HKHKG",
+    ),
+    "IL": (
+        "boundaries_il_b6fdea146373.parquet",
+        "ILHOD ILTLV",
+    ),
+    "KR": (
+        "boundaries_kr_4ddf5d77f215.parquet",
+        "KRDAE KRUJB",
     ),
     "LU": (
         "boundaries_lu_af137d3cffd7.parquet",
@@ -79,6 +103,10 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "LUREM LURKM LUROE LURSP LURUM LUSAN LUSBD LUSCH LUSCR LUSEL LUSFG LUSKK LUSSG LUSTE "
         "LUSTG LUSTN LUSWL LUTDL LUTRO LUUSL LUVIA LUVIC LUWEI LUWET LUWIL LUWLB LUWLF LUWLG "
         "LUWNG LUWNS",
+    ),
+    "MY": (
+        "boundaries_my_0dac1da882a9.parquet",
+        "MYIPU",
     ),
     "NL": (
         "boundaries_nl_85a7bd29b3f1.parquet",
