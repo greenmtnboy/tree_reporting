@@ -1,8 +1,9 @@
 """The KRZN tree WFS reader (shared/krzn_trees.py): names, points and GML.
 
-Krefeld, Moers, Kleve, Viersen and Xanten read one service, each town's
-`BOTANISCHER_NAME` free-typed in its own way; these are the shapes seen in
-the five layers when they were wired.
+Krefeld, Moers, Kleve, Viersen, Xanten, Emmerich, Kevelaer, Issum,
+Schwalmtal and Bedburg-Hau read one service, each town's `BOTANISCHER_NAME`
+free-typed in its own way; these are the shapes seen in the layers when they
+were wired.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from shared.krzn_trees import gml_feature, is_stand, parse_species, point  # noqa: E402
+from shared.krzn_trees import full_layer_table, gml_feature, is_stand, parse_species, point  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -51,6 +52,12 @@ from shared.krzn_trees import gml_feature, is_stand, parse_species, point  # noq
         ("neuer Baum", (None, None)),
         ("AA Laubbaum unbekannt", (None, None)),
         ("Obst", (None, None)),
+        ("Betulspec.", ("Betula", None)),
+        ("Prunus avium aggregat", ("Prunus avium", None)),
+        ("Tilia euchlora selektion", ("Tilia euchlora", None)),
+        ('Acer platanoides "Faassen\xb4s Black"', ("Acer platanoides", "Faassen's Black")),
+        ("Morus alba Fruitless", ("Morus alba", "Fruitless")),
+        ("Robinia Casque Rouge", ("Robinia", "Casque Rouge")),
         (None, (None, None)),
     ],
 )
@@ -60,7 +67,7 @@ def test_parse_species(raw, expected):
 
 @pytest.mark.parametrize(
     "raw",
-    ["geschlossener Bestand", "verschiedene", "*gemischte Baumgruppe", "nicht mehr vorhanden", "Frei"],
+    ["geschlossener Bestand", "verschiedene", "*gemischte Baumgruppe", "nicht mehr vorhanden", "Frei", "Sträucher"],
 )
 def test_stands_and_empty_sites_are_not_trees(raw):
     assert is_stand(raw)
@@ -102,3 +109,36 @@ def test_gml_feature_converts_utm_32n_to_lon_lat():
 def test_gml_feature_outside_the_window_has_no_point():
     feature = gml_feature(ET.fromstring(GML.format(pos="3317423.234 5682923.782")))
     assert point(feature) is None
+
+
+def _feature(lon, **props):
+    return {"geometry": {"type": "Point", "coordinates": [lon, 51.8]}, "properties": props}
+
+
+def test_full_layer_table_drops_felled_trees_and_reads_the_measurements():
+    features = [
+        # The server omits a null field, so no one feature carries every field.
+        _feature(6.20, BOTANISCHER_NAME='Tilia cordata "Greenspire"', GEFAELLT=0, STAMMDURCHMESSER=30.0,
+                 BAUMHOEHE=12.0, KRONENDURCHMESSER=0.0, PFLANZJAHR=1990),
+        _feature(6.21, BOTANISCHER_NAME="Quercus robur", GEFAELLT=1, STAMMDURCHMESSER=40.0),
+        _feature(6.22, BOTANISCHER_NAME="Acer campestre", GEFAELLT=0),
+        {"geometry": None, "properties": {"BOTANISCHER_NAME": "Acer", "GEFAELLT": 0}},
+    ]
+    table = full_layer_table(features, city_code="DEEMM", id_prefix="emmerich", label="test")
+    rows = table.to_pylist()
+    assert [r["species"] for r in rows] == ["Tilia cordata", "Acer campestre"]
+    first = rows[0]
+    assert first["cultivar"] == "Greenspire"
+    assert first["height_m"] == 12.0 and first["crown_width_m"] is None
+    assert round(first["diameter_at_breast_height"], 2) == round(30 / 2.54, 2)
+    assert first["plant_date"].year == 1990
+    assert rows[1]["height_m"] is None and rows[1]["plant_date"] is None
+
+
+def test_full_layer_table_refuses_a_layer_without_the_felled_flag():
+    with pytest.raises(RuntimeError, match="GEFAELLT"):
+        full_layer_table(
+            [_feature(6.2, BOTANISCHER_NAME="Tilia", STAMMDURCHMESSER=1, BAUMHOEHE=1,
+                      KRONENDURCHMESSER=1, PFLANZJAHR=1)],
+            city_code="DEEMM", id_prefix="emmerich", label="test",
+        )

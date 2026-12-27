@@ -1,0 +1,66 @@
+# Schwalmtal's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DESWT"
+name = "Schwalmtal"
+slug = "schwalmtal"
+center = [6.2707, 51.2273]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.16, 51.28, 6.19, 6.35]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8), in the Kreis Viersen: OpenStreetMap relation 88529
+(ODbL, boundaries/deswt.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.1754, 51.2688, 6.2096, 6.3311]]
+municipal_sources = ["SCHWALMTAL_OPENDATA"]
+dedup_note = """
+Schwalmtal: osm_dedup_validation.py --inventory-parquet: 2,442 OSM nodes against
+5,160 anchors. Mutual-NN 88.8% in 2-5 m, 41.2% in 5-10 m (n=102): a 5 m
+guarantee caps it at 10. Marginal table: 4->6 removes 56 duplicates for 11
+hidden trees (5.09), 6->8 15 for 22 (0.68), so 6 m.
+"""
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+SCHWALMTAL_OPENDATA = "Schwalmtal Open Data"
+
+[[tree_sources]]
+label = "Gemeinde Schwalmtal - Bäume Schwalmtal, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://www.govdata.de/suche/daten/baume-schwalmtal89aa5"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Schwalmtal (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 30 14 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DESWT`.
+"""
+
+[jobs.osm]
+schedule = "0 30 13 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 52 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

@@ -368,7 +368,9 @@ def test_hybrid_alias_works_in_both_directions():
 
 
 def test_hybrid_alias_does_not_duplicate_an_existing_twin():
-    both = ["Alnus x spaethii", "Alnus × spaethii"]
+    # A hybrid no synonym or misspelling folds into, so its twin is the only alias
+    # (Alnus x spaethii was the example until `Anus spaethii` joined the map).
+    both = ["Tilia x moltkei", "Tilia × moltkei"]
     out = with_species_aliases(_hybrid_table(both))
     assert sorted(out.column("species").to_pylist()) == sorted(both)
 

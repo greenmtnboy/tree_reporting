@@ -1,0 +1,66 @@
+# Bedburg-Hau's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEBDH"
+name = "Bedburg-Hau"
+slug = "bedburg_hau"
+center = [6.1933, 51.7625]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.7, 51.83, 6.1, 6.3]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8), in the Kreis Kleve: OpenStreetMap relation 167967
+(ODbL, boundaries/debdh.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.7118, 51.8128, 6.1156, 6.2845]]
+municipal_sources = ["BEDBURG_HAU_OPENDATA"]
+dedup_note = """
+Bedburg-Hau: osm_dedup_validation.py --inventory-parquet: 202 OSM nodes against
+5,718 anchors. Mutual-NN 96.6% in 2-5 m, 33.3% in 5-10 m (n=3): a 5 m
+guarantee caps it at 10. Marginal table: 4->6 removes 16 duplicates for no
+hidden tree, 6->8 none for 3 (0.00), so 6 m.
+"""
+dedup_cell_metres = 6
+data_freshness = "probe"
+
+[labels]
+BEDBURG_HAU_OPENDATA = "Bedburg-Hau Open Data"
+
+[[tree_sources]]
+label = "Gemeinde Bedburg-Hau - Bäume, KRZN WFS Baum gis:bedh_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms)"
+url = "https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Bedburg-Hau (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 40 14 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEBDH`.
+"""
+
+[jobs.osm]
+schedule = "0 40 13 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 54 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
