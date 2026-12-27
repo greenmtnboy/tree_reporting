@@ -58,19 +58,11 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.wfs import WfsLayer, geojson_to_wkt, iter_wfs_features
-
-BASE_URL = "https://www.mercator.vlaanderen.be/raadpleegdienstenmercatorpubliek/wfs"
-
-LAYERS = (
-    ("ps:ps_bes_monument", "Protected monument"),
-    ("ps:ps_bes_land", "Protected cultural-historical landscape"),
-    ("ps:ps_bes_sd_gezicht", "Protected town or village view"),
-)
+from shared.onroerend_erfgoed import LAYERS, designations
+from shared.platforms.wfs import geojson_to_wkt
 
 # The municipality as the register writes it at the end of `locatie`.
-GHENT_FILTER = "locatie LIKE '%(Gent)%'"
-PROPERTIES = ["aanduid_id", "naam", "locatie", "geld_start", "geld_einde", "geom"]
+MUNICIPALITY = "Gent"
 ID_PREFIX = "ghent-"
 
 _MUNICIPALITY = re.compile(r"\s*\(Gent\)\s*$")
@@ -103,34 +95,30 @@ def address_of(locatie) -> str | None:
 
 
 def read_layer(type_name: str, category: str, counts: Counter) -> list[dict]:
-    layer = WfsLayer(BASE_URL, type_name, timeout=300)
     records: list[dict] = []
     today = date.today()
-    for page in iter_wfs_features(
-        layer, sort_by="aanduid_id", properties=PROPERTIES, cql_filter=GHENT_FILTER
-    ):
-        for feature in page:
-            props = feature.get("properties") or {}
-            key = props.get("aanduid_id")
-            name = clean(props.get("naam"))
-            wkt = geojson_to_wkt(feature.get("geometry"))
-            if key is None or name is None or wkt is None:
-                counts["no id, name or geometry"] += 1
-                continue
-            ends = parse_date(props.get("geld_einde"))
-            if ends is not None and ends <= today:
-                counts["designation ended"] += 1
-                continue
-            records.append(
-                {
-                    "landmark_id": f"{ID_PREFIX}{int(key)}",
-                    "name": name,
-                    "geometry_raw": wkt,
-                    "category": category,
-                    "address": address_of(props.get("locatie")),
-                    "designation_date": parse_date(props.get("geld_start")),
-                }
-            )
+    for feature in designations(type_name, MUNICIPALITY):
+        props = feature.get("properties") or {}
+        key = props.get("aanduid_id")
+        name = clean(props.get("naam"))
+        wkt = geojson_to_wkt(feature.get("geometry"))
+        if key is None or name is None or wkt is None:
+            counts["no id, name or geometry"] += 1
+            continue
+        ends = parse_date(props.get("geld_einde"))
+        if ends is not None and ends <= today:
+            counts["designation ended"] += 1
+            continue
+        records.append(
+            {
+                "landmark_id": f"{ID_PREFIX}{int(key)}",
+                "name": name,
+                "geometry_raw": wkt,
+                "category": category,
+                "address": address_of(props.get("locatie")),
+                "designation_date": parse_date(props.get("geld_start")),
+            }
+        )
     if not records:
         raise RuntimeError(f"Ghent landmarks: {type_name} returned no Ghent features")
     return records

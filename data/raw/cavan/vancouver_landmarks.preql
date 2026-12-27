@@ -8,7 +8,8 @@ file `./vancouver_landmarks_probe.py`;
 
 root partial datasource raw_vancouver_landmark_info extends landmark_partition (
     category: ?category,
-    evaluation_group: ?evaluation_group,
+    address: ?address,
+    protection_type: ?protection_type,
 )
 complete where city = 'CAVAN'
 file `./vancouver_landmarks.py`;
@@ -16,7 +17,8 @@ file `./vancouver_landmarks.py`;
 
 partial datasource vancouver_landmark_info extends published_landmark_info (
     ?category,
-    ?evaluation_group,
+    ?address,
+    ?protection_type,
     cavan_landmark_data_updated_through,
 )
 complete where city = 'CAVAN'

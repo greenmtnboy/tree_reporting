@@ -35,8 +35,6 @@ a title shared by several designations ("Immeuble", "Château") is
 disambiguated by its address, or its commune when it has none.
 """
 
-import csv
-import io
 import sys
 from collections import Counter
 from pathlib import Path
@@ -46,13 +44,10 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    get_with_retry,
     make_point_wkt,
     validate_coordinates,
 )
-
-# Kept in step with `lyon_landmarks_probe.py`.
-REGISTER_URL = "https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv"
+from shared.merimee import protected_buildings
 
 # The Métropole de Lyon's communes (INSEE codes), Lyon whole and by arrondissement.
 METROPOLE_INSEE = frozenset(
@@ -91,15 +86,11 @@ def parse_coordinates(value) -> tuple[float | None, float | None]:
 
 
 def read_lyon_rows() -> list[dict]:
-    response = get_with_retry(REGISTER_URL, timeout=600)
-    reader = csv.DictReader(
-        io.StringIO(response.content.decode("utf-8-sig"), newline=""), delimiter="|"
-    )
     rows: list[dict] = []
     national = 0
     unusable = 0
     seen: set[str] = set()
-    for record in reader:
+    for record in protected_buildings():
         national += 1
         if clean(record.get("COG_Insee_lors_de_la_protection")) not in METROPOLE_INSEE:
             continue
@@ -135,7 +126,7 @@ def read_lyon_rows() -> list[dict]:
         # column renamed), and publishing zero rows would blank the city.
         raise RuntimeError(
             "the national register returned no rows for the Métropole de Lyon; "
-            f"check `COG_Insee_lors_de_la_protection` in {REGISTER_URL}"
+            "check `COG_Insee_lors_de_la_protection` in shared/merimee.py"
         )
     return rows
 

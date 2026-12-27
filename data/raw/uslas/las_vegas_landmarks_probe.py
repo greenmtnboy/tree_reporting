@@ -32,6 +32,7 @@ from shared.platforms.arcgis import (
     layer_last_edit,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness
+from shared.nrhp import NRHP_LAYERS
 
 CITY_REGISTER = FeatureLayer(
     "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/"
@@ -39,8 +40,6 @@ CITY_REGISTER = FeatureLayer(
     timeout=60,
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def national_register_last_edit() -> datetime:

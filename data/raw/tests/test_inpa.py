@@ -55,7 +55,7 @@ def test_polygons_with_one_key_are_one_landmark(monkeypatch):
         def contains(self, lat, lon):
             return True
 
-    def features(collection, box, timeout=120):
+    def features(collection, box):
         if collection == inpa.ADDRESSES:
             return [{"geometry": {"coordinates": [6.0, 49.5]},
                      "properties": {"rue": "Rue de l'Église", "numero": "1", "localite": "Betzdorf"}}]

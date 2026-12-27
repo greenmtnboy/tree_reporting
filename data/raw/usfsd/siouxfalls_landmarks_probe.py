@@ -30,6 +30,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness, get_json_with_retry
+from shared.nrhp import NRHP_LAYERS
 
 REGISTER = FeatureLayer(
     "https://gis.siouxfalls.gov/arcgis/rest/services/Data/Community/MapServer/13"
@@ -37,8 +38,6 @@ REGISTER = FeatureLayer(
 REGISTER_ITEM = "7b0407feca3e4f47bfe54559b9c1dd5d"
 ITEM_URL = f"https://www.arcgis.com/sharing/rest/content/items/{REGISTER_ITEM}"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def register_item_modified() -> datetime:

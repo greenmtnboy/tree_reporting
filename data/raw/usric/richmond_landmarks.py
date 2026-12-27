@@ -51,6 +51,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS
+from shared.nrhp import NRHP_LAYERS
 
 CITY_SITES = FeatureLayer(
     "https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/"
@@ -58,8 +59,6 @@ CITY_SITES = FeatureLayer(
 )
 CITY_FIELDS = "OBJECTID,GlobalID,SiteName,Address,LastAffectingOrdinance"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,County,State,CertDate,STATUS"
 
 LOCAL_TYPE = "City of Richmond Old and Historic Site"

@@ -57,6 +57,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, make_point_wkt
+from shared.nrhp import NRHP_LAYERS
 
 HRB = FeatureLayer(
     "https://webmaps.sandiego.gov/arcgis/rest/services/Planning/"
@@ -65,8 +66,6 @@ HRB = FeatureLayer(
 )
 HRB_FIELDS = "OBJECTID,feature_nm,feature_de"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,CertDate,STATUS"
 # NPS's `City` for listings inside the City of San Diego.
 NRHP_CITIES = frozenset({"san diego", "la jolla", "san ysidro"})

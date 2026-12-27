@@ -28,6 +28,8 @@ data/
   overture_staging/       one thin model per opted-in city over the shared
                           overture_snap_rows.py: the position lookup
   landmark_staging/       the curated-CSV landmark publishers
+  register_staging/       one thin model per national register over the shared
+                          portals.py (LANDMARKS.md, "Shared registers")
 ```
 
 `shared/` ships whole in the workspace bundle. The CLI drops `tests/`;
@@ -58,6 +60,10 @@ per city, three independent schedules
   landmarks-{code}   no cron, by hand       landmark_staging/{code}_landmarks_staging.preql
   refresh-landmarks-{code}  weekly, Sun 03:00-04:20, 2 min apart
                                             raw/{code}/{slug}_landmarks.preql
+
+per national register
+  register-{name}    weekly, SAT 20:00-22:30
+                                            register_staging/{name}_register.preql
 
 per world tile, daily (docs/WORLD_TILES.md)
   tile-{x}-{y}       raw/tiles/z11_{x}_{y}.preql: the source files around it,

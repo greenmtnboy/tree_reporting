@@ -76,8 +76,8 @@ def test_probe_falls_back_to_the_staged_object(monkeypatch):
     import shared.ingest as ingest
 
     stamp = datetime(2026, 12, 19, tzinfo=timezone.utc)
-    monkeypatch.setattr(nrhp, "bounds_query", lambda code: {})
-    monkeypatch.setattr(nrhp, "iter_features", lambda *a, **k: iter([[]]))
+    monkeypatch.setitem(nrhp.CITY_BOUNDS, "USXXX", (0, 1, 0, 1))
+    monkeypatch.setattr(nrhp, "register_edited_at", lambda register, box: None)
     monkeypatch.setattr(ingest, "staging_modified_at", lambda name: stamp if name == "usxxx_landmarks_staging.parquet" else None)
     assert nrhp.national_register_modified_at("USXXX", "USXXX", osm_fallback=True) == stamp
     with pytest.raises(RuntimeError, match="no National Register EDIT_DATE"):

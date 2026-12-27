@@ -1,0 +1,54 @@
+# Shared declarations for the staged national registers.
+#
+# One `{name}_register.preql` per register, each run by its own
+# `register-{name}` [[cloud.job]] in ../trilogy.toml: the one place its portal
+# is read. The cities read the staged parquet (raw/shared/registers.py), so a
+# register three hundred cities use costs its portal one read a week.
+#
+# Standalone, like ../osm_staging: nothing here imports raw/, and nothing in
+# raw/ imports this, so a city refresh never adopts a register.
+
+key feature_key string; # {layer}#{position}
+property feature_key.layer string; # the portal's own layer name
+property feature_key.position int; # the portal's order within the layer
+property feature_key.west float; # the envelope, WGS84; null without a geometry
+property feature_key.south float;
+property feature_key.east float;
+property feature_key.north float;
+property feature_key.edited_at datetime; # the row's own stamp, or its register's; UTC
+property feature_key.feature string; # the portal's feature, as JSON
+
+property <*>.register_updated_through datetime;
+
+template datasource register_rows (
+    feature_key: feature_key,
+    layer: layer,
+    position: position,
+    west: ?west,
+    south: ?south,
+    east: ?east,
+    north: ?north,
+    edited_at: ?edited_at,
+    feature: feature,
+)
+grain (feature_key);
+
+# A read cut short is refused and the last copy kept: ../raw/core.preql's
+# `kept`, declared here because nothing in this directory imports raw/.
+def kept(key, pct) -> count(key) >= pct * prior(count(key));
+
+template datasource register_staging (
+    feature_key,
+    layer,
+    position,
+    ?west,
+    ?south,
+    ?east,
+    ?north,
+    ?edited_at,
+    feature,
+    register_updated_through,
+)
+grain (feature_key)
+freshness by register_updated_through
+assert @kept(feature_key, 0.75);

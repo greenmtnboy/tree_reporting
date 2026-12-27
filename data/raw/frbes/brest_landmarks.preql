@@ -15,7 +15,7 @@ import ..landmark_common;
 root datasource brest_landmarks_update_time (
     data_updated_through: frbes_landmark_data_updated_through
 )
-file `../landmarks_probe.py#http_last_modified`('FRBES', 'https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv', timeout := 60);
+file `../landmarks_probe.py#register`('FRBES', 'merimee');
 
 # Brest's protected monuments -- buildings classés or inscrits under the
 # Monuments Historiques -- read from the Ministry of Culture's national Mérimée

@@ -1,0 +1,16 @@
+# The US National Register of Historic Places (National Park Service): points
+# and polygons, for every US city.
+import staging_common;
+
+root datasource nrhp_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('nrhp');
+
+root datasource nrhp_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('nrhp');
+
+datasource nrhp_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nrhp_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/nrhp_register_staging.parquet`;

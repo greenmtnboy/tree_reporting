@@ -30,6 +30,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness, get_json_with_retry
+from shared.nrhp import NRHP_LAYERS
 
 INVENTORY = FeatureLayer(
     "https://geo.sanjoseca.gov/server/rest/services/OPN/OPN_OpenDataService/MapServer/406"
@@ -37,8 +38,6 @@ INVENTORY = FeatureLayer(
 INVENTORY_ITEM = "c4eb3973a70d40b688fbe6971035761b"
 ITEM_URL = f"https://www.arcgis.com/sharing/rest/content/items/{INVENTORY_ITEM}"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def inventory_item_modified() -> datetime:

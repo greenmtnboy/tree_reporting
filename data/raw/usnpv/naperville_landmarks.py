@@ -47,6 +47,7 @@ from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
 from shared.ingest import CITY_BOUNDS, make_point_wkt
+from shared.nrhp import NRHP_LAYERS
 
 PLAQUES = FeatureLayer(
     "https://services1.arcgis.com/rXJ6QApc2sOtl1Pd/arcgis/rest/services/"
@@ -54,8 +55,6 @@ PLAQUES = FeatureLayer(
 )
 PLAQUE_FIELDS = "OBJECTID,FULL_ADDRE,HistName,YearBuilt,District,Plaque"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,CertDate,STATUS"
 
 PLAQUE_TYPE = "Naperville Heritage Society plaque"

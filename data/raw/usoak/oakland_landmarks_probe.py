@@ -28,13 +28,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_datetime, iter_features
 from shared.ingest import CITY_BOUNDS, emit_freshness
+from shared.nrhp import NRHP_LAYERS
 
 REGISTER = FeatureLayer(
     "https://gismaps.oaklandca.gov/server/rest/services/Planning_and_Zoning_Controls/MapServer/35"
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 MONTHS = {m: i for i, m in enumerate(
     ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1

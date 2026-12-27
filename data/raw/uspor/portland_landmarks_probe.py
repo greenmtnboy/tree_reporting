@@ -27,19 +27,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (
-    FeatureLayer,
     esri_ms_to_datetime,
     hub_last_modified,
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness
+from shared.nrhp import NRHP_LAYERS
 
 HUB = "gis-pdx.opendata.arcgis.com"
 PDX = "https://www.portlandmaps.com/od/rest/services/COP_OpenData_ZoningCode/MapServer"
 CITY_LAYERS = (f"{PDX}/131", f"{PDX}/133")
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def national_register_last_edit() -> datetime:

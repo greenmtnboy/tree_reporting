@@ -67,6 +67,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, make_point_wkt
+from shared.nrhp import NRHP_LAYERS
 
 INVENTORY = FeatureLayer(
     "https://geo.sanjoseca.gov/server/rest/services/OPN/OPN_OpenDataService/MapServer/406"
@@ -77,8 +78,6 @@ INVENTORY_FIELDS = (
 )
 INVENTORY_WHERE = "CLS = 1 OR LANDMARKID IS NOT NULL"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,CertDate,STATUS"
 # NPS's `City` for listings inside San José: Alviso was annexed in 1968, and
 # one listing carries the typo.

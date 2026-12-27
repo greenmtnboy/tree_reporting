@@ -27,14 +27,13 @@ from shared.platforms.arcgis import (
     layer_last_edit,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness
+from shared.nrhp import NRHP_LAYERS
 
 BUILDINGS = FeatureLayer(
     "https://services.arcgis.com/FLM8UAw9y5MmuVTV/arcgis/rest/services/"
     "Historic_Buildings___Structures/FeatureServer/0"
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def national_register_last_edit() -> datetime:

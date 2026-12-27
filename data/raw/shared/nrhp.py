@@ -1,7 +1,8 @@
 """The National Register of Historic Places, as a city's landmark source.
 
 The National Park Service's `cultural_resources/nrhp_locations` MapServer
-(points, then polygons for the listings that have no point), read live within
+(points, then polygons for the listings that have no point), read from the
+staged copy (`shared.registers`, the `register-nrhp` job) within
 `CITY_BOUNDS[code]` and kept where the listing's `City` is the city -- the box
 also holds the towns around it.  Listed buildings, sites and structures only:
 districts are areas, and a listing whose `STATUS` is not `Listed` (removed,
@@ -27,10 +28,12 @@ import pyarrow as pa
 
 from shared.boundary import city_boundary
 from shared.ingest import CITY_BOUNDS
-from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, esri_ms_to_datetime, iter_features
+from shared.platforms.arcgis import esri_geometry_to_wkt, iter_features
+from shared.registers import StagedLayer, register_edited_at
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
+NRHP_LAYERS = (StagedLayer("nrhp", "0"), StagedLayer("nrhp", "1"))  # points first
+# What the staged copy carries: every field a city reads.
+STAGED_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,County,State,CertDate,STATUS,EDIT_DATE"
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,CertDate,STATUS"
 
 NATIONAL_TYPE = "National Register of Historic Places"
@@ -183,18 +186,12 @@ def national_register_modified_at(
     A box with no register rows at all raises, unless *osm_fallback*: then the
     town's landmarks are its staged OpenStreetMap sites, and their watermark is
     the staged object's publication time (the epoch when none was staged)."""
-    stamps = [
-        esri_ms_to_datetime((feature.get("attributes") or {}).get("EDIT_DATE"))
-        for layer in NRHP_LAYERS
-        for page in iter_features(layer, out_fields="OBJECTID,EDIT_DATE", extra_params=bounds_query(city_code))
-        for feature in page
-    ]
-    stamps = [s for s in stamps if s is not None]
-    if not stamps and osm_fallback:
+    stamp = register_edited_at("nrhp", CITY_BOUNDS[city_code])
+    if stamp is None and osm_fallback:
         from shared.ingest import staging_modified_at
         from shared.osm_landmarks import staging_name
 
         return staging_modified_at(staging_name(city_code))
-    if not stamps:
+    if stamp is None:
         raise RuntimeError(f"no National Register EDIT_DATE inside {city_name}'s bounds")
-    return max(stamps)
+    return stamp

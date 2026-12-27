@@ -59,8 +59,7 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import get_json_with_retry
-from shared.rce import rce_box_features
+from shared.rce import municipality_polygons, rce_box_features
 from shared.platforms.wfs import WfsLayer, geojson_to_wkt, iter_wfs_features
 
 CITY_LAYER = WfsLayer(
@@ -70,10 +69,8 @@ CITY_LAYER = WfsLayer(
 )
 CITY_PROPERTIES = ["objectcode", "mon_objectnaam", "beschermingscode", "geom"]
 MUNICIPAL_CODE = "G"
-RCE_WFS = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0"
 RCE_LAYERS = ("ps-ch:rce_inspire_polygons", "ps-ch:rce_inspire_points")
 RCE_NAMESPACE = "nlps-rijksmonumenten"
-BOUNDARY_WFS = "https://service.pdok.nl/kadaster/bestuurlijkegebieden/wfs/v1_0"
 MUNICIPALITY_CODE = "GM0014"
 # lat_min, lon_min, lat_max, lon_max: the municipality's envelope
 # (53.106-53.313 N, 6.463-6.773 E), padded.
@@ -202,29 +199,6 @@ def in_polygons(lon: float, lat: float, polygons: list) -> bool:
     )
 
 
-def municipality_polygons() -> list:
-    payload = get_json_with_retry(
-        BOUNDARY_WFS,
-        params={
-            "service": "WFS",
-            "version": "2.0.0",
-            "request": "GetFeature",
-            "typeNames": "bestuurlijkegebieden:Gemeentegebied",
-            "outputFormat": "application/json",
-            "srsName": "EPSG:4326",
-            "filter": (
-                "<Filter><PropertyIsEqualTo><ValueReference>identificatie</ValueReference>"
-                f"<Literal>{MUNICIPALITY_CODE}</Literal></PropertyIsEqualTo></Filter>"
-            ),
-        },
-        timeout=120,
-    )
-    polygons = [p for f in payload.get("features") or [] for p in polygons_of(f.get("geometry"))]
-    if not polygons:
-        raise RuntimeError(f"PDOK bestuurlijkegebieden: no boundary for {MUNICIPALITY_CODE}")
-    return polygons
-
-
 def rce_features(layer: str) -> list[dict]:
     return rce_box_features(layer, BBOX)
 
@@ -249,7 +223,7 @@ def representative_point(geometry: dict) -> tuple[float, float] | None:
 
 
 def read_national(counts: Counter) -> list[dict]:
-    boundary = municipality_polygons()
+    boundary = municipality_polygons(MUNICIPALITY_CODE)
     polygons: dict[str, list] = defaultdict(list)
     points: dict[str, dict] = {}
     names: dict[str, Counter] = defaultdict(Counter)

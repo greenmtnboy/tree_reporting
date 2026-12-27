@@ -6,7 +6,7 @@ inventory (*inscrits à l'inventaire supplémentaire*), kept by the Institut
 national pour le patrimoine architectural (INPA).  Its geometries are
 published on data.public.lu as "Géométries des immeubles protégés par l'Etat
 luxembourgeois" (CC0) and served by the national geoportal's OGC API
-Features endpoint, which is what this reads:
+Features endpoint, read from the staged copy (`shared.registers`):
 
     https://features.geoportail.lu/collections/709/0   monuments nationaux
     https://features.geoportail.lu/collections/709/1   inventaire supplémentaire
@@ -45,19 +45,17 @@ import re
 import sys
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime
 
 import pyarrow as pa
 
 from shared.boundary import city_boundary
-from shared.ingest import CITY_BOUNDS, get_json_with_retry
+from shared.ingest import CITY_BOUNDS
 from shared.platforms.wfs import geojson_to_wkt
+from shared.registers import register_updated_at, staged_features
 
-FEATURES = "https://features.geoportail.lu/collections"
 REGISTERS = (("709/0", "Monument national"), ("709/1", "Inventaire supplémentaire"))
 ADDRESSES = "152"
-# The service answers at most this many features a page and links the next.
-PAGE = 1000
 # How far from a footprint an address still names it: a protected house's
 # address point sits on its facade or in its parcel, a few metres out.
 ADDRESS_REACH_M = 30.0
@@ -108,26 +106,9 @@ def building_type(key: str) -> str | None:
     return None
 
 
-def features(collection: str, box: tuple[float, float, float, float], timeout: int = 120) -> list[dict]:
-    """Every feature of *collection* inside (lat0, lat1, lon0, lon1), a page at a time."""
-    lat0, lat1, lon0, lon1 = box
-    url = f"{FEATURES}/{collection}/items"
-    params: dict | None = {"f": "json", "limit": PAGE, "bbox": f"{lon0},{lat0},{lon1},{lat1}"}
-    out: list[dict] = []
-    while url:
-        payload = get_json_with_retry(url, params=params, timeout=timeout)
-        page = payload.get("features")
-        if not isinstance(page, list):
-            raise RuntimeError(f"geoportail {collection}: no features array")
-        out.extend(page)
-        nexts = [link["href"] for link in payload.get("links") or [] if link.get("rel") == "next"]
-        if not page or not nexts:
-            break
-        url, params = nexts[0], None
-    matched = payload.get("numberMatched")
-    if isinstance(matched, int) and len(out) < matched:
-        raise RuntimeError(f"geoportail {collection}: {len(out)} of {matched} features read in {box}")
-    return out
+def features(collection: str, box: tuple[float, float, float, float]) -> list[dict]:
+    """Every feature of the geoportal's *collection* inside (lat0, lat1, lon0, lon1)."""
+    return staged_features("geoportail", collection, box)
 
 
 def polygons_of(geometry: dict | None) -> list:
@@ -349,24 +330,9 @@ def protected_buildings_table(city_code: str, prefix: str, *, required: bool = T
     )
 
 
-UDATA_DATASET = "https://data.public.lu/api/1/datasets/geometries-des-immeubles-proteges-par-letat-luxembourgeois/"
-INSPIRE_DATASET = "https://data.public.lu/api/1/datasets/inspire-annex-i-theme-protected-sites-protected-sites-cultural-monuments/"
-
-
-def register_modified_at(timeout: int = 60) -> datetime:
+def register_modified_at() -> datetime:
     """When the register last changed, as data.public.lu records it.
 
-    The OGC API carries no edit date, so the stamp is the newer of the two
-    catalogue entries the register is published under: the INPA's own and
-    the INSPIRE Protected Sites export the geoportal regenerates from it.
-    National, not per commune: a change anywhere rebuilds every commune's
-    landmarks, which is a hundred small reads."""
-    stamps = []
-    for url in (UDATA_DATASET, INSPIRE_DATASET):
-        payload = get_json_with_retry(url, timeout=timeout)
-        stamp = payload.get("last_update") or payload.get("last_modified")
-        if not stamp:
-            raise RuntimeError(f"data.public.lu {url}: no last_update")
-        parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        stamps.append(parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc))
-    return max(stamps)
+    National, not per commune: the OGC API carries no edit date, so a change
+    anywhere rebuilds every commune's landmarks."""
+    return max(register_updated_at("geoportail", layer=collection) for collection, _ in REGISTERS)

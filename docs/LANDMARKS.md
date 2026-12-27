@@ -22,7 +22,8 @@ existing per-city blocks. Each city also adds its freshness property to
 ## Sources, in order of preference
 
 1. An official historic-landmark or heritage designation registry (city or
-   national). Read live where the portal supports it.
+   national). Read live where the portal supports it, unless several cities
+   share it: see "Shared registers".
 2. A heritage dataset on the same portal as the trees.
 3. An OpenStreetMap extract (`historic=*`). **Stage it**: an extract script
    publishes `staging/{code}_landmarks_staging.parquet` and the model reads
@@ -46,6 +47,35 @@ existing per-city blocks. Each city also adds its freshness property to
 Prefer pattern 4 for any curated CSV; it keeps upload credentials out of
 the loop entirely.
 
+## Shared registers
+
+A register many cities read is read from its portal **once**, by one job, and
+by the cities from the copy. `register-{name}` (Saturday evening) runs
+`register_staging/{name}_register.preql`, which publishes the whole register
+as `staging/{name}_register_staging.parquet`: one row per feature, its geometry
+and properties as the portal wrote them. `shared/registers.py` reads it.
+
+| Register | Portal | Read through |
+|---|---|---|
+| `nrhp` | US National Register (National Park Service) | `shared/nrhp.py` |
+| `rce` | Dutch rijksmonumenten and municipalities (PDOK) | `shared/rce.py` |
+| `geoportail` | Luxembourg's protected buildings, addresses and ANF trees | `shared/inpa.py`, `shared/anf.py` |
+| `erfgoed` | Flemish designations (Onroerend Erfgoed) | `shared/onroerend_erfgoed.py` |
+| `vicmap` | Victorian Heritage Register and council areas | `shared/vicmap.py` |
+| `merimee` | France's protected buildings (Ministry of Culture) | `shared/merimee.py` |
+
+- **A city never calls these portals** (`tests/test_registers.py`). A field or
+  layer a city needs and the copy lacks is added to
+  `register_staging/portals.py`, the one file that knows their addresses.
+- **A city's watermark is still its own**: the newest edit inside its box (or
+  its municipality), where the register dates its rows. An edit in Texas does
+  not rebuild a town in Ohio.
+- A portal that is down fails or skips its one job; the cities build from the
+  last copy. A register never staged degrades like a dead portal.
+- **When a fifth city wants the same national register, stage it**: a `Portal`
+  in `portals.py`, a model, a `register-{name}` job, and a run by hand before
+  the first city needs it.
+
 ## Files
 
 ```
@@ -63,9 +93,10 @@ address, and each such call is its own source and watermark to Trilogy.
 file `../landmarks_probe.py#nrhp`('USBEL');
 file `../landmarks_probe.py#arcgis_edit`('AUPER', 'https://.../FeatureServer/1');
 file `../landmarks_probe.py#wfs_max_property`('AUBAL', 'https://...', 'layer', 'ufi_created', timeout := 180);
+file `../landmarks_probe.py#register`('FRPAR', 'merimee');
 ```
 
-The sources (`nrhp`, `arcgis_edit`, `arcgis_field_max`, `arcgis_hub`, `ckan`,
+The sources (`nrhp`, `register`, `arcgis_edit`, `arcgis_field_max`, `arcgis_hub`, `ckan`,
 `socrata`, `wfs_max_property`, `http_last_modified`, `staging`, `reviewed`) and
 their arguments are listed in the script's docstring. A register that combines
 several stamps, or needs a request no platform helper makes, keeps a

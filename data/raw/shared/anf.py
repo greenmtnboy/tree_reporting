@@ -9,7 +9,8 @@ data.public.lu, the national geoportal's 784 OGC API collections, the
 communes' own portals; Luxembourg City's register is the one exception and is
 read by `lulux/luxembourg_tree_info.py`).  What the State publishes is two
 small national layers of single trees, both CC0 on data.public.lu and served
-by the geoportal's OGC API (features.geoportail.lu):
+by the geoportal's OGC API (features.geoportail.lu), read from the staged
+copy (`shared.registers`):
 
   * **Arbres remarquables** (collection 419, dataset `arbres-remarquables`):
     the 238 trees classed as remarkable by grand-ducal regulation, with
@@ -44,7 +45,7 @@ from __future__ import annotations
 import re
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime
 
 import pyarrow as pa
 
@@ -52,17 +53,13 @@ from shared.ingest import (
     CITY_BOUNDS,
     DEAD_SPECIES,
     enforce_tree_schema,
-    get_json_with_retry,
     validate_coordinates,
 )
 from shared.inpa import features
+from shared.registers import register_updated_at
 
 REMARKABLE = "419"
 SERVICE_TREES = "3242"
-DATASETS = (
-    "https://data.public.lu/api/1/datasets/arbres-remarquables/",
-    "https://data.public.lu/api/1/datasets/cormier-sorbus-domestica/",
-)
 SERVICE_TREE = "Sorbus domestica"
 DEAD = "abgestorbener b."
 AGES = {"plantation", "adulterb.", "altbaum", DEAD}
@@ -125,12 +122,10 @@ def service_tree_rows(found: list[dict]) -> list[dict]:
     return rows
 
 
-def anf_table(code: str, *, timeout: int = 120) -> pa.Table:
+def anf_table(code: str) -> pa.Table:
     """The commune's ANF trees: both layers inside its box, clipped to its line."""
     box = CITY_BOUNDS[code]
-    rows = remarkable_rows(features(REMARKABLE, box, timeout)) + service_tree_rows(
-        features(SERVICE_TREES, box, timeout)
-    )
+    rows = remarkable_rows(features(REMARKABLE, box)) + service_tree_rows(features(SERVICE_TREES, box))
     ids = Counter(r["tree_id"] for r in rows)
     if repeated := [i for i, n in ids.items() if n > 1]:
         raise RuntimeError(f"ANF {code}: ids repeat: {repeated[:5]}")
@@ -145,17 +140,9 @@ def anf_table(code: str, *, timeout: int = 120) -> pa.Table:
     return enforce_tree_schema(table, city=code, data_source=data_source_for(code))
 
 
-def modified_at(timeout: int = 60) -> datetime:
+def modified_at() -> datetime:
     """The newer of the two datasets' `last_update` on data.public.lu.
 
     The OGC API carries no edit date.  National, not per commune: an edit
     anywhere rebuilds every wired commune, which is ninety small reads."""
-    stamps = []
-    for url in DATASETS:
-        payload = get_json_with_retry(url, timeout=timeout)
-        stamp = payload.get("last_update") or payload.get("last_modified")
-        if not stamp:
-            raise RuntimeError(f"data.public.lu {url}: no last_update")
-        parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        stamps.append(parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc))
-    return max(stamps)
+    return max(register_updated_at("geoportail", layer=layer) for layer in (REMARKABLE, SERVICE_TREES))

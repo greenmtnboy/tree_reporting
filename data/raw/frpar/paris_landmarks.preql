@@ -19,7 +19,7 @@ import ..landmark_common;
 root datasource paris_landmarks_update_time (
     data_updated_through: frpar_landmark_data_updated_through
 )
-file `../landmarks_probe.py#http_last_modified`('FRPAR', 'https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv', timeout := 60);
+file `../landmarks_probe.py#register`('FRPAR', 'merimee');
 
 
 root partial datasource raw_paris_landmark_info extends landmark_partition (

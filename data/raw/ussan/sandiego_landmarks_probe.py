@@ -33,6 +33,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness
+from shared.nrhp import NRHP_LAYERS
 
 HRB = FeatureLayer(
     "https://webmaps.sandiego.gov/arcgis/rest/services/Planning/"
@@ -40,8 +41,6 @@ HRB = FeatureLayer(
     timeout=180,
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def national_register_last_edit() -> datetime:

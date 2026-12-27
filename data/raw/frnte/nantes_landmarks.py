@@ -33,8 +33,6 @@ Field mapping:
 Rows with no reference, title or coordinate are dropped with a count.
 """
 
-import csv
-import io
 import sys
 import unicodedata
 from collections import Counter
@@ -45,14 +43,10 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    get_with_retry,
     make_point_wkt,
     validate_coordinates,
 )
-
-# The Ministry of Culture's POP bucket.  `nantes_landmarks_probe.py` HEADs
-# the same URL for its `Last-Modified`.
-REGISTER_URL = "https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv"
+from shared.merimee import protected_buildings
 
 DEPARTMENT = "44"
 # Nantes Métropole's communes (EPCI 244400404), INSEE code to name, from
@@ -126,14 +120,10 @@ def is_metropole(record: dict) -> bool:
 
 
 def read_rows() -> list[dict]:
-    response = get_with_retry(REGISTER_URL, timeout=600)
-    reader = csv.DictReader(
-        io.StringIO(response.content.decode("utf-8-sig"), newline=""), delimiter="|"
-    )
     rows: list[dict] = []
     national = 0
     unusable = 0
-    for record in reader:
+    for record in protected_buildings():
         national += 1
         if not is_metropole(record):
             continue
@@ -166,7 +156,7 @@ def read_rows() -> list[dict]:
         # city silently.
         raise RuntimeError(
             f"the national register returned no rows for INSEE {NANTES_INSEE} "
-            f"and its metropole; check `COG_Insee_lors_de_la_protection` in {REGISTER_URL}"
+            f"and its metropole; check `COG_Insee_lors_de_la_protection` in shared/merimee.py"
         )
     return rows
 

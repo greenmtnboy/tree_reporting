@@ -17,40 +17,12 @@ a transport failure degrades to the epoch through `emit_freshness`.
 """
 
 import sys
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.ingest import emit_freshness, get_json_with_retry
-from shared.platforms.wfs import WfsLayer, parse_wfs_datetime
-
-sys.path.insert(0, str(Path(__file__).parent))
-from ghent_landmarks import BASE_URL, GHENT_FILTER, LAYERS  # noqa: E402
-
-
-def latest_designation(type_name: str) -> datetime:
-    layer = WfsLayer(BASE_URL, type_name, timeout=120)
-    payload = get_json_with_retry(
-        layer.base_url,
-        params=layer.params(
-            count=1,
-            sortBy="geld_start D",
-            propertyName="geld_start",
-            cql_filter=f"{GHENT_FILTER} AND geld_start IS NOT NULL",
-        ),
-        timeout=layer.timeout,
-    )
-    features = payload.get("features") or []
-    raw = (features[0].get("properties") or {}).get("geld_start") if features else None
-    stamp = parse_wfs_datetime(raw)
-    if stamp is None:
-        raise RuntimeError(f"{type_name}: cannot read MAX(geld_start) for Ghent ({raw!r})")
-    return stamp
-
-
-def fetch_modified_at() -> datetime:
-    return max(latest_designation(type_name) for type_name, _ in LAYERS)
+from shared.ingest import emit_freshness
+from shared.onroerend_erfgoed import register_modified_at
 
 
 if __name__ == "__main__":
-    emit_freshness("BEGNT", fetch_modified_at, label="BEGNT landmarks")
+    emit_freshness("BEGNT", lambda: register_modified_at("Gent"), label="BEGNT landmarks")

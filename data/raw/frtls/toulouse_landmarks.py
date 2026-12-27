@@ -36,8 +36,6 @@ Field mapping:
 Rows with no reference, title or coordinate are dropped with a count.
 """
 
-import csv
-import io
 import sys
 from collections import Counter
 from pathlib import Path
@@ -47,14 +45,10 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    get_with_retry,
     make_point_wkt,
     validate_coordinates,
 )
-
-# The Ministry of Culture's POP bucket.  `toulouse_landmarks_probe.py` HEADs
-# the same URL for its `Last-Modified`.
-REGISTER_URL = "https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv"
+from shared.merimee import protected_buildings
 
 DEPARTMENT = "31"
 TOULOUSE_INSEE = "31555"
@@ -93,14 +87,10 @@ def is_toulouse(record: dict) -> bool:
 
 
 def read_toulouse_rows() -> list[dict]:
-    response = get_with_retry(REGISTER_URL, timeout=600)
-    reader = csv.DictReader(
-        io.StringIO(response.content.decode("utf-8-sig"), newline=""), delimiter="|"
-    )
     rows: list[dict] = []
     national = 0
     unusable = 0
-    for record in reader:
+    for record in protected_buildings():
         national += 1
         if not is_toulouse(record):
             continue
@@ -133,7 +123,7 @@ def read_toulouse_rows() -> list[dict]:
         # city silently.
         raise RuntimeError(
             f"the national register returned no rows for INSEE {TOULOUSE_INSEE}; "
-            f"check `COG_Insee_lors_de_la_protection` in {REGISTER_URL}"
+            f"check `COG_Insee_lors_de_la_protection` in shared/merimee.py"
         )
     return rows
 

@@ -39,6 +39,7 @@ from typing import TYPE_CHECKING
 # so the package import has to be bootstrapped.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from shared.ingest import CITY_TERRITORY, UpstreamUnavailable, get_json_with_retry  # noqa: E402
+from shared.registers import StagedLayer  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -278,7 +279,7 @@ def territory_envelope(city_code: str) -> dict[str, str]:
 
 
 def iter_features(
-    layer: FeatureLayer,
+    layer: FeatureLayer | StagedLayer,
     *,
     out_fields: str = "*",
     where: str = "1=1",
@@ -321,7 +322,14 @@ def iter_features(
     75 s at 450,000, against 0.7 s for the same page by range, so offset paging
     the whole layer outran a two-hour job.  It needs *order_by* to be a
     unique numeric field returned in *out_fields*.
+
+    A `StagedLayer` (`shared.registers`) answers from the staged copy, as one
+    page: a national register is read from its portal by its own job only.
     """
+    if isinstance(layer, StagedLayer):
+        if found := layer.features(out_fields=out_fields, where=where, out_sr=out_sr, extra_params=extra_params):
+            yield found
+        return
     if not order_by:
         raise ValueError(
             "iter_features needs order_by: offset paging over an unordered "

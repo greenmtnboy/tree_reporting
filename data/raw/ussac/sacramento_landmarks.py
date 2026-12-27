@@ -62,6 +62,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS
+from shared.nrhp import NRHP_LAYERS
 
 REGISTER = FeatureLayer(
     "https://services5.arcgis.com/54falWtcpty3V47Z/arcgis/rest/services/"
@@ -73,8 +74,6 @@ REGISTER_ASSESSMENTS = {
     "protected": "Sacramento Register of Historic and Cultural Resources (Protected)",
 }
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,CertDate,STATUS"
 NRHP_CITY_NAMES = frozenset({"sacramento", "sacremento"})
 NATIONAL_TYPE = "National Register of Historic Places"

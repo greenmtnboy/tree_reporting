@@ -8,7 +8,8 @@ of `shared/rce.py`.  Protected monuments, cultural-historical landscapes, and
 town and village views are read; the inventories that protect nothing and the
 transition zones are not.
 
-* A municipality's rows are selected server-side on `locatie`, which ends each
+* Read from the staged copy (`shared.registers`, the `register-erfgoed` job).
+* A municipality's rows are selected on `locatie`, which ends each
   address with the municipality in parentheses (`Kerkstraat 1 (Schoten)`); an
   object spanning several lists each, and is every one of theirs.
 * Keyed on `aanduid_id`, unique across the layers, as `{prefix}-{id}`.  A row
@@ -29,16 +30,14 @@ from datetime import date, datetime
 
 import pyarrow as pa
 
-from shared.ingest import get_json_with_retry
-from shared.platforms.wfs import WfsLayer, geojson_to_wkt, iter_wfs_features, parse_wfs_datetime
+from shared.platforms.wfs import geojson_to_wkt, parse_wfs_datetime
+from shared.registers import staged_features
 
-BASE_URL = "https://www.mercator.vlaanderen.be/raadpleegdienstenmercatorpubliek/wfs"
 LAYERS = (
     ("ps:ps_bes_monument", "Protected monument"),
     ("ps:ps_bes_land", "Protected cultural-historical landscape"),
     ("ps:ps_bes_sd_gezicht", "Protected town or village view"),
 )
-PROPERTIES = ["aanduid_id", "naam", "locatie", "geld_start", "geld_einde", "geom"]
 
 SCHEMA = pa.schema(
     [
@@ -53,8 +52,13 @@ SCHEMA = pa.schema(
 )
 
 
-def _filter(municipality: str) -> str:
-    return f"locatie LIKE '%({municipality})%'"
+def designations(type_name: str, municipality: str) -> list[dict]:
+    """One layer's features whose `locatie` names the municipality."""
+    named = f"({municipality})"
+    return [
+        f for f in staged_features("erfgoed", type_name, containing=named)
+        if named in ((f.get("properties") or {}).get("locatie") or "")
+    ]
 
 
 def _clean(value) -> str | None:
@@ -101,12 +105,9 @@ def protected_heritage(city_code: str, municipality: str, prefix: str) -> pa.Tab
     counts: Counter = Counter()
     by_id: dict[str, dict] = {}
     for type_name, category in LAYERS:
-        layer = WfsLayer(BASE_URL, type_name, timeout=300)
-        for page in iter_wfs_features(
-            layer, sort_by="aanduid_id", properties=PROPERTIES, cql_filter=_filter(municipality)
-        ):
-            for row in landmark_rows(page, city_code, municipality, category, prefix, counts):
-                by_id.setdefault(row["landmark_id"], row)
+        found = designations(type_name, municipality)
+        for row in landmark_rows(found, city_code, municipality, category, prefix, counts):
+            by_id.setdefault(row["landmark_id"], row)
     rows = list(by_id.values())
     if not rows:
         raise RuntimeError(f"{municipality}: the heritage register returned no designation")
@@ -119,24 +120,15 @@ def protected_heritage(city_code: str, municipality: str, prefix: str) -> pa.Tab
     return pa.Table.from_pylist(rows, schema=SCHEMA)
 
 
-def register_modified_at(municipality: str, timeout: int = 120) -> datetime:
+def register_modified_at(municipality: str) -> datetime:
     """The latest designation in force in the municipality.  The layers carry
     no edit date, so a repeal waits for the next new designation."""
-    stamps = []
-    for type_name, _ in LAYERS:
-        layer = WfsLayer(BASE_URL, type_name, timeout=timeout)
-        payload = get_json_with_retry(
-            layer.base_url,
-            params=layer.params(
-                count=1, sortBy="geld_start D", propertyName="geld_start",
-                cql_filter=f"{_filter(municipality)} AND geld_start IS NOT NULL",
-            ),
-            timeout=layer.timeout,
-        )
-        for feature in payload.get("features") or []:
-            stamp = parse_wfs_datetime((feature.get("properties") or {}).get("geld_start"))
-            if stamp is not None:
-                stamps.append(stamp)
+    stamps = [
+        parse_wfs_datetime((feature.get("properties") or {}).get("geld_start"))
+        for type_name, _ in LAYERS
+        for feature in designations(type_name, municipality)
+    ]
+    stamps = [s for s in stamps if s is not None]
     if not stamps:
         raise RuntimeError(f"{municipality}: the heritage register returned no dated designation")
     return max(stamps)

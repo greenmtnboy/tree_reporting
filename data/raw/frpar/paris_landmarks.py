@@ -50,8 +50,6 @@ with no position cannot be placed on the map, and keeping it would publish a
 null-geometry row.
 """
 
-import csv
-import io
 import sys
 from collections import Counter
 from pathlib import Path
@@ -61,14 +59,10 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.ingest import (
-    get_with_retry,
     make_point_wkt,
     validate_coordinates,
 )
-
-# The Ministry of Culture's POP bucket. `paris_landmarks_probe.py` HEADs the
-# same URL for its `Last-Modified`, which is the register's publication time.
-REGISTER_URL = "https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv"
+from shared.merimee import protected_buildings
 
 # `Departement_format_numerique` for Paris.
 PARIS_DEPARTMENT = "75"
@@ -94,14 +88,10 @@ def parse_coordinates(value) -> tuple[float | None, float | None]:
 
 
 def read_paris_rows() -> list[dict]:
-    response = get_with_retry(REGISTER_URL, timeout=600)
-    reader = csv.DictReader(
-        io.StringIO(response.content.decode("utf-8-sig"), newline=""), delimiter="|"
-    )
     rows: list[dict] = []
     national = 0
     unusable = 0
-    for record in reader:
+    for record in protected_buildings():
         national += 1
         if clean(record.get("Departement_format_numerique")) != PARIS_DEPARTMENT:
             continue
@@ -135,7 +125,7 @@ def read_paris_rows() -> list[dict]:
         # Paris, and publishing zero rows would blank the city silently.
         raise RuntimeError(
             "the national register returned no rows for department "
-            f"{PARIS_DEPARTMENT}; check `Departement_format_numerique` in {REGISTER_URL}"
+            f"{PARIS_DEPARTMENT}; check `Departement_format_numerique` in shared/merimee.py"
         )
     return rows
 

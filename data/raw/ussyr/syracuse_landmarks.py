@@ -38,14 +38,13 @@ from shared.platforms.arcgis import (  # noqa: E402
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS  # noqa: E402
+from shared.nrhp import NRHP_LAYERS  # noqa: E402
 
 BOUNDARY = FeatureLayer(
     "https://services.arcgis.com/uDTUpUPbk8X8mXwl/arcgis/rest/services/"
     "Syracuse_City_Boundary/FeatureServer/0"
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,County,State,CertDate,STATUS"
 
 NATIONAL_TYPE = "National Register of Historic Places"
