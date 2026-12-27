@@ -508,6 +508,12 @@ root partial datasource hamburg_tree_info extends app_city_trees (
 complete where city = 'DEHAM'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/deham_tree_info_v{data_version}.parquet`;
 
+root partial datasource kleve_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'DEKLE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dekle_tree_info_v{data_version}.parquet`;
+
 root partial datasource krefeld_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -538,6 +544,12 @@ root partial datasource rostock_tree_info extends app_city_trees (
 complete where city = 'DEROS'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/deros_tree_info_v{data_version}.parquet`;
 
+root partial datasource viersen_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'DEVIE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/devie_tree_info_v{data_version}.parquet`;
+
 root partial datasource wesel_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
@@ -549,6 +561,12 @@ root partial datasource wuerzburg_tree_info extends app_city_trees (
 )
 complete where city = 'DEWUE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dewue_tree_info_v{data_version}.parquet`;
+
+root partial datasource xanten_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'DEXAN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dexan_tree_info_v{data_version}.parquet`;
 
 root partial datasource copenhagen_tree_info extends app_city_trees (
     height_m: ?height_m,

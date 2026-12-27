@@ -1,0 +1,66 @@
+# Xanten's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEXAN"
+name = "Xanten"
+slug = "xanten"
+center = [6.4539, 51.6622]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.6, 51.77, 6.34, 6.53]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8) in the Kreis Wesel: OpenStreetMap relation 58591
+(ODbL, boundaries/dexan.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.6133, 51.7552, 6.3549, 6.5176]]
+municipal_sources = ["XANTEN_OPENDATA"]
+dedup_note = """
+Xanten: osm_dedup_validation.py --inventory-parquet: 2,013 OSM nodes against
+7,652 anchors. Mutual-NN 93.5% in 2-5 m, 56.7% in 5-10 m (n=60): a 5 m
+guarantee caps it at 10. Marginal table: 8->10 removes 11 duplicates for 9
+hidden trees (1.22), 10->14 7 for 25 (0.28), so 10 m.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+XANTEN_OPENDATA = "Xanten Open Data"
+
+[[tree_sources]]
+label = "Stadt Xanten - Xanten Baum, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://www.govdata.de/suche/daten/xanten-baum"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Xanten (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 18 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEXAN`.
+"""
+
+[jobs.osm]
+schedule = "0 0 17 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 6 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

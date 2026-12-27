@@ -1,0 +1,66 @@
+# Viersen's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEVIE"
+name = "Viersen"
+slug = "viersen"
+center = [6.3906, 51.2562]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.2, 51.34, 6.25, 6.47]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8) in the Kreis Viersen: OpenStreetMap relation 88531
+(ODbL, boundaries/devie.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.2165, 51.3224, 6.2642, 6.4579]]
+municipal_sources = ["VIERSEN_OPENDATA"]
+dedup_note = """
+Viersen: osm_dedup_validation.py --inventory-parquet: 7,179 OSM nodes against
+24,685 anchors. Mutual-NN 93.1% in 2-5 m, 39.2% in 5-10 m (n=365): a 5 m
+guarantee caps it at 10. Marginal table: 6->8 removes 87 duplicates for 69
+hidden trees (1.26), 8->10 38 for 75 (0.51), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+VIERSEN_OPENDATA = "Viersen Open Data"
+
+[[tree_sources]]
+label = "Kreis Viersen - Bäume Stadt Viersen, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://www.govdata.de/suche/daten/baume-stadt-viersen"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Viersen (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 17 * * TUE,FRI"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEVIE`.
+"""
+
+[jobs.osm]
+schedule = "0 0 16 * * MON"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 4 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""
