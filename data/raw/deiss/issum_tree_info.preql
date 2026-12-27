@@ -36,6 +36,7 @@ file `../osm_probe.py`('DEISS');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource issum_raw_tree_info extends tree_partition (
     data_source: deiss_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DEISS' and deiss_source = 'ISSUM_OPENDATA'
 file `./issum_tree_info.py`;

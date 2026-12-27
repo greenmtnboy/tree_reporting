@@ -36,6 +36,7 @@ file `../osm_probe.py`('DESWT');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource schwalmtal_raw_tree_info extends tree_partition (
     data_source: deswt_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DESWT' and deswt_source = 'SCHWALMTAL_OPENDATA'
 file `./schwalmtal_tree_info.py`;

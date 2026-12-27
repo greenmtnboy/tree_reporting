@@ -142,3 +142,28 @@ def test_full_layer_table_refuses_a_layer_without_the_felled_flag():
                       KRONENDURCHMESSER=1, PFLANZJAHR=1)],
             city_code="DEEMM", id_prefix="emmerich", label="test",
         )
+
+
+def _full_schema_towns() -> list[str]:
+    """The cities whose ingest reads the KRZN full schema, which records heights."""
+    return sorted(
+        path.parent.name.upper()
+        for path in Path(__file__).resolve().parent.parent.glob("*/*_tree_info.py")
+        if "full_layer_table" in path.read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize("code", _full_schema_towns())
+def test_a_full_schema_town_publishes_its_heights(code):
+    """`tree_partition` binds `raw_height_m` to a null literal, so a partition
+    publishes its inventory's heights only if it re-binds the column.  Xanten
+    and the five towns after it emitted `height_m` and published none."""
+    from tests.test_data_sources import raw_partitions
+
+    municipal = [ds for ds in raw_partitions(code) if ds.name.endswith("_raw_tree_info")]
+    assert municipal, code
+    for ds in municipal:
+        bound = [col for col in ds.columns if col.concept.address == "local.raw_height_m"]
+        assert [str(col.alias) for col in bound] == ["height_m"], (
+            f"{ds.name} does not read its height_m column: add `height_m: ?raw_height_m,`"
+        )
