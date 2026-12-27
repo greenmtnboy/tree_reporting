@@ -115,6 +115,9 @@ Currently has data from the following cities:
 - [Würzburg, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEWUE)
 - [Krefeld, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEKRE)
 - [Moers, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEMOE)
+- [Kleve, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEKLE)
+- [Viersen, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEVIE)
+- [Xanten, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEXAN)
 - [Wellington, New Zealand](https://greenmtnboy.github.io/tree_reporting/#/?city=NZWLG)
 - [Bordeaux, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRBOD)
 - [Strasbourg, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRSXB)
@@ -363,6 +366,9 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Würzburg | Stadt Würzburg, Fachabteilung Gartenamt - Baumkataster der Stadt Würzburg (Datenlizenz Deutschland Namensnennung 2.0) | https://wuerzburg.opendatasoft.com/explore/dataset/baumkataster_stadt_wuerzburg/ |
 | Krefeld | Stadt Krefeld - Bäume Krefeld, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-krefeld15cc6 |
 | Moers | ENNI Stadt & Service Niederrhein AöR - Bäume Moers, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-stadt-moers |
+| Kleve | Stadt Kleve - Bäume, KRZN WFS Baum gis:skle_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Viersen | Kreis Viersen - Bäume Stadt Viersen, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-stadt-viersen |
+| Xanten | Stadt Xanten - Xanten Baum, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/xanten-baum |
 | Wellington | Wellington City Council - WCC Trees (CC BY 4.0) | https://data-wcc.opendata.arcgis.com/datasets/93ca9097fd4b487e9fcf55ad75941136_53 |
 | Bordeaux | Bordeaux Métropole - Patrimoine arboré (Licence Ouverte) | https://opendata.bordeaux-metropole.fr/explore/dataset/ec_arbre_p/ |
 | Strasbourg | Ville et Eurométropole de Strasbourg - Patrimoine arboré (Licence Ouverte v2.0) | https://data.strasbourg.eu/explore/dataset/patrimoine_arbore/ |
@@ -584,6 +590,9 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Würzburg | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Krefeld | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Moers | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Kleve | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Viersen | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Xanten | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Wellington | Wellington City Council - 2024 District Plan heritage schedules SCHED1-3 (CC BY 4.0) | https://data-wcc.opendata.arcgis.com/datasets/WCC::heritage-buildings-sched1-2024-district-plan/about |
 | Bordeaux | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |
 | Strasbourg | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |

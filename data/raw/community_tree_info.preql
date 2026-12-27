@@ -81,13 +81,16 @@ property <*>.dedtm_community_data_updated_through datetime; # when approved comm
 property <*>.dedui_community_data_updated_through datetime; # when approved community submissions for DEDUI are through
 property <*>.defra_community_data_updated_through datetime; # when approved community submissions for DEFRA are through
 property <*>.deham_community_data_updated_through datetime; # when approved community submissions for DEHAM are through
+property <*>.dekle_community_data_updated_through datetime; # when approved community submissions for DEKLE are through
 property <*>.dekre_community_data_updated_through datetime; # when approved community submissions for DEKRE are through
 property <*>.delej_community_data_updated_through datetime; # when approved community submissions for DELEJ are through
 property <*>.demoe_community_data_updated_through datetime; # when approved community submissions for DEMOE are through
 property <*>.denor_community_data_updated_through datetime; # when approved community submissions for DENOR are through
 property <*>.deros_community_data_updated_through datetime; # when approved community submissions for DEROS are through
+property <*>.devie_community_data_updated_through datetime; # when approved community submissions for DEVIE are through
 property <*>.dewes_community_data_updated_through datetime; # when approved community submissions for DEWES are through
 property <*>.dewue_community_data_updated_through datetime; # when approved community submissions for DEWUE are through
+property <*>.dexan_community_data_updated_through datetime; # when approved community submissions for DEXAN are through
 property <*>.dkcph_community_data_updated_through datetime; # when approved community submissions for DKCPH are through
 property <*>.esbcn_community_data_updated_through datetime; # when approved community submissions for ESBCN are through
 property <*>.esmad_community_data_updated_through datetime; # when approved community submissions for ESMAD are through

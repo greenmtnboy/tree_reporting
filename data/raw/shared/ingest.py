@@ -937,6 +937,17 @@ SPECIES_SYNONYMS: dict[str, str] = {
 # `Celtis`/`Cercis occidentalis`, `Pinus`/`Prunus nigra` and
 # `Malus`/`Taxus baccata`.  Add an entry only with that check behind it.
 SPECIES_MISSPELLINGS: dict[str, str] = {
+    # --- Kleve, Viersen, Xanten (species_audit.py --map --parquet, WCVP: no such name) ---
+    "Calocedrus decurrenns": "Calocedrus decurrens",  # Kleve
+    "Cercis siliqastrum": "Cercis siliquastrum",  # Kleve
+    "Chamaecyparies lawsoniana": "Chamaecyparis lawsoniana",  # Kleve
+    "Fraxinus exselsior": "Fraxinus excelsior",  # Kleve
+    "Fraxsinus angustifolia": "Fraxinus angustifolia",  # Kleve
+    "Fraxsinus excelsior": "Fraxinus excelsior",  # Kleve
+    "Fraxsinus pennsyvanica": "Fraxinus pennsylvanica",  # Kleve
+    "Corylus avelana": "Corylus avellana",  # Xanten
+    "Crategus laevigata": "Crataegus laevigata",  # Xanten
+    "Taxus baccatus": "Taxus baccata",  # Xanten
     # --- Dortmund, Duisburg, Wesel, Norderstedt (species_audit.py --parquet, WCVP: no such name) ---
     "Fraxinus angustifolie": "Fraxinus angustifolia",  # Wesel
     "Zelkova serata": "Zelkova serrata",

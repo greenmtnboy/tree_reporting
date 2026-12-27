@@ -178,6 +178,8 @@ property <*>.defra_data_updated_through datetime; # when Frankfurt data is throu
 property <*>.defra_osm_data_updated_through datetime; # GCS publication time of Frankfurt's staged OSM parquet
 property <*>.deham_data_updated_through datetime; # when Hamburg data is through
 property <*>.deham_osm_data_updated_through datetime; # GCS publication time of Hamburg's staged OSM parquet
+property <*>.dekle_data_updated_through datetime; # when Kleve data is through
+property <*>.dekle_osm_data_updated_through datetime; # GCS publication time of Kleve's staged OSM parquet
 property <*>.dekre_data_updated_through datetime; # when Krefeld data is through
 property <*>.dekre_osm_data_updated_through datetime; # GCS publication time of Krefeld's staged OSM parquet
 property <*>.delej_data_updated_through datetime; # when Leipzig data is through
@@ -188,10 +190,14 @@ property <*>.denor_data_updated_through datetime; # when Norderstedt data is thr
 property <*>.denor_osm_data_updated_through datetime; # GCS publication time of Norderstedt's staged OSM parquet
 property <*>.deros_data_updated_through datetime; # when Rostock data is through
 property <*>.deros_osm_data_updated_through datetime; # GCS publication time of Rostock's staged OSM parquet
+property <*>.devie_data_updated_through datetime; # when Viersen data is through
+property <*>.devie_osm_data_updated_through datetime; # GCS publication time of Viersen's staged OSM parquet
 property <*>.dewes_data_updated_through datetime; # when Wesel data is through
 property <*>.dewes_osm_data_updated_through datetime; # GCS publication time of Wesel's staged OSM parquet
 property <*>.dewue_data_updated_through datetime; # when Würzburg data is through
 property <*>.dewue_osm_data_updated_through datetime; # GCS publication time of Würzburg's staged OSM parquet
+property <*>.dexan_data_updated_through datetime; # when Xanten data is through
+property <*>.dexan_osm_data_updated_through datetime; # GCS publication time of Xanten's staged OSM parquet
 property <*>.dkcph_data_updated_through datetime; # when Copenhagen data is through
 property <*>.dkcph_osm_data_updated_through datetime; # GCS publication time of Copenhagen's staged OSM parquet
 property <*>.esbcn_data_updated_through datetime; # when Barcelona data is through

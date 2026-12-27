@@ -441,6 +441,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
+  DEKLE: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
   DEKRE: {
     ecoregionId: 664, // European Atlantic mixed forests
     usdaZone: 8,
@@ -471,6 +477,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
+  DEVIE: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
   DEWES: {
     ecoregionId: 664, // European Atlantic mixed forests
     usdaZone: 8,
@@ -480,6 +492,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
   DEWUE: {
     ecoregionId: 686, // Western European broadleaf forests
     usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  DEXAN: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },

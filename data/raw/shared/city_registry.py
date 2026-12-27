@@ -77,13 +77,16 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "DEDUI": ("DUISBURG_OPENDATA",),
     "DEFRA": ("FRANKFURT_OPENDATA",),
     "DEHAM": ("HAMBURG_OPENDATA",),
+    "DEKLE": ("KLEVE_OPENDATA",),
     "DEKRE": ("KREFELD_OPENDATA",),
     "DELEJ": ("LEIPZIG_OPENDATA",),
     "DEMOE": ("MOERS_OPENDATA",),
     "DENOR": ("NORDERSTEDT_OPENDATA",),
     "DEROS": ("ROSTOCK_OPENDATA",),
+    "DEVIE": ("VIERSEN_OPENDATA",),
     "DEWES": ("WESEL_OPENDATA",),
     "DEWUE": ("WUERZBURG_OPENDATA",),
+    "DEXAN": ("XANTEN_OPENDATA",),
     "DKCPH": ("COPENHAGEN_OPENDATA",),
     "ESBCN": ("BARCELONA_OPENDATA",),
     "ESMAD": ("MADRID_OPENDATA",),
@@ -1762,13 +1765,16 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "DEDUI": "OSM_DEDUI",
     "DEFRA": "OSM_DEFRA",
     "DEHAM": "OSM_DEHAM",
+    "DEKLE": "OSM_DEKLE",
     "DEKRE": "OSM_DEKRE",
     "DELEJ": "OSM_DELEJ",
     "DEMOE": "OSM_DEMOE",
     "DENOR": "OSM_DENOR",
     "DEROS": "OSM_DEROS",
+    "DEVIE": "OSM_DEVIE",
     "DEWES": "OSM_DEWES",
     "DEWUE": "OSM_DEWUE",
+    "DEXAN": "OSM_DEXAN",
     "DKCPH": "OSM_DKCPH",
     "ESBCN": "OSM_ESBCN",
     "ESMAD": "OSM_ESMAD",
@@ -2571,13 +2577,16 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "DEDUI": (51.32, 51.57, 6.61, 6.85),
     "DEFRA": (50.01, 50.24, 8.47, 8.81),
     "DEHAM": (53.39, 53.74, 9.7, 10.33),
+    "DEKLE": (51.72, 51.88, 6.02, 6.26),
     "DEKRE": (51.26, 51.43, 6.44, 6.74),
     "DELEJ": (51.23, 51.45, 12.23, 12.55),
     "DEMOE": (51.37, 51.55, 6.53, 6.71),
     "DENOR": (53.63, 53.77, 9.92, 10.09),
     "DEROS": (53.98, 54.27, 11.97, 12.37),
+    "DEVIE": (51.2, 51.34, 6.25, 6.47),
     "DEWES": (51.6, 51.74, 6.44, 6.73),
     "DEWUE": (49.68, 49.88, 9.83, 10.06),
+    "DEXAN": (51.6, 51.77, 6.34, 6.53),
     "DKCPH": (55.58, 55.76, 12.4, 12.7),
     "ESBCN": (41.32, 41.47, 2.05, 2.23),
     "ESMAD": (40.31, 40.65, -3.89, -3.52),
@@ -3803,6 +3812,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # (ODbL, boundaries/deham.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DEHAM": ((53.3951, 53.7395, 9.7301, 10.3253),),
+    # The polygon of the town (Gemeinde, admin_level 8) in the Kreis Kleve: OpenStreetMap relation 167966
+    # (ODbL, boundaries/dekle.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEKLE": ((51.7318, 51.8655, 6.0368, 6.245),),
     # The polygon of the kreisfreie Stadt (admin_level 6): OpenStreetMap relation 62748
     # (ODbL, boundaries/dekre.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
@@ -3823,6 +3836,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # (ODbL, boundaries/deros.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DEROS": ((54.0508, 54.2445, 11.9983, 12.2955),),
+    # The polygon of the town (Gemeinde, admin_level 8) in the Kreis Viersen: OpenStreetMap relation 88531
+    # (ODbL, boundaries/devie.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEVIE": ((51.2165, 51.3224, 6.2642, 6.4579),),
     # The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap relation 58590
     # (ODbL, boundaries/dewes.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
@@ -3831,6 +3848,10 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # (ODbL, boundaries/dewue.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "DEWUE": ((49.7106, 49.8455, 9.8716, 10.0145),),
+    # The polygon of the town (Gemeinde, admin_level 8) in the Kreis Wesel: OpenStreetMap relation 58591
+    # (ODbL, boundaries/dexan.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "DEXAN": ((51.6133, 51.7552, 6.3549, 6.5176),),
     "DKCPH": ((55.58, 55.76, 12.4, 12.7),),
     "ESBCN": ((41.32, 41.47, 2.05, 2.23),),
     "ESMAD": ((40.31, 40.65, -3.89, -3.52),),
@@ -6366,6 +6387,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # it at 10. Marginal table: 4->6 removes 1,068 duplicates for 362 hidden
     # trees (2.95), 6->8 removes 299 for 514 (0.58), so 6 m.
     "DEHAM": 6,
+    # Kleve: osm_dedup_validation.py --inventory-parquet: 531 OSM nodes against
+    # 14,129 anchors. Mutual-NN 80.8% in 2-5 m, 5.0% in 5-10 m (n=40): a 5 m
+    # guarantee caps it at 10. Marginal table: 4->6 removes 46 duplicates for 30
+    # hidden trees (1.53), 6->8 4 for 19 (0.21), so 6 m.
+    "DEKLE": 6,
     # Krefeld: osm_dedup_validation.py --inventory-parquet: 2,632 OSM nodes against
     # 80,756 anchors. Mutual-NN 93.1% in 2-5 m, 43.3% in 5-10 m (n=90): a 5 m
     # guarantee caps it at 10. Marginal table: 4->6 removes 66 duplicates for 10
@@ -6392,6 +6418,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # guarantee caps it at 10. Marginal table: 6->8 removes 80 duplicates for 59
     # hidden trees (1.36), 8->10 70 for 61 (1.15), 10->14 150 for 164 (0.91), so 10 m.
     "DEROS": 10,
+    # Viersen: osm_dedup_validation.py --inventory-parquet: 7,179 OSM nodes against
+    # 24,685 anchors. Mutual-NN 93.1% in 2-5 m, 39.2% in 5-10 m (n=365): a 5 m
+    # guarantee caps it at 10. Marginal table: 6->8 removes 87 duplicates for 69
+    # hidden trees (1.26), 8->10 38 for 75 (0.51), so 8 m.
+    "DEVIE": 8,
     # Wesel: osm_dedup_validation.py --inventory-parquet: 1,694 OSM nodes against
     # 14,965 anchors. Mutual-NN 95.1% in 2-5 m, 36.9% in 5-10 m (n=111): a 5 m
     # guarantee caps it at 10. Marginal table: 4->6 removes 85 duplicates for 11
@@ -6403,6 +6434,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # at 10. Marginal table: 6->8 removes 113 duplicates for 89 hidden trees
     # (1.27), 8->10 28 for 100 (0.28), so 8 m.
     "DEWUE": 8,
+    # Xanten: osm_dedup_validation.py --inventory-parquet: 2,013 OSM nodes against
+    # 7,652 anchors. Mutual-NN 93.5% in 2-5 m, 56.7% in 5-10 m (n=60): a 5 m
+    # guarantee caps it at 10. Marginal table: 8->10 removes 11 duplicates for 9
+    # hidden trees (1.22), 10->14 7 for 25 (0.28), so 10 m.
+    "DEXAN": 10,
     # Calibrated 2026-09-11 against the staged extract (28,764 OSM nodes) and
     # the ingest's 68,462 rows.  5-10 m band 28.2% mutual-NN over n=447:
     # neighbour-dominated, band rule says a 10 m cell.  Marginal table:
@@ -8940,13 +8976,16 @@ OSM_CITY_NAMES: dict[str, str] = {
     "DEDUI": "Duisburg",
     "DEFRA": "Frankfurt",
     "DEHAM": "Hamburg",
+    "DEKLE": "Kleve",
     "DEKRE": "Krefeld",
     "DELEJ": "Leipzig",
     "DEMOE": "Moers",
     "DENOR": "Norderstedt",
     "DEROS": "Rostock",
+    "DEVIE": "Viersen",
     "DEWES": "Wesel",
     "DEWUE": "Würzburg",
+    "DEXAN": "Xanten",
     "DKCPH": "Copenhagen",
     "ESBCN": "Barcelona",
     "ESMAD": "Madrid",
