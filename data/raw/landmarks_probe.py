@@ -31,6 +31,7 @@ epoch and the city sits the tick out, while a payload that changed shape fails.
     rce                 CODE                      the newest rijksmonument inside the city's box (NL)
     inpa                CODE                      when the protected-buildings register last changed (LU, national)
     rvr                 CODE                      the newest entry among the town's Ruhr-listed monuments (DE)
+    erfgoed             CODE MUNICIPALITY         the newest designation in the Flemish municipality
     http_last_modified  CODE URL                  one HEAD's Last-Modified
     staging             CODE OBJECT               a staged parquet's publication time
     reviewed            CODE YYYY-MM-DD           a constant: the day a person last checked
@@ -50,6 +51,7 @@ from trilogy.io import run
 sys.path.insert(0, str(Path(__file__).parent))
 from shared.ingest import freshness_table, head_with_retry, staging_modified_at  # noqa: E402
 from shared.nrhp import national_register_modified_at  # noqa: E402
+from shared.onroerend_erfgoed import register_modified_at as erfgoed_modified_at  # noqa: E402
 from shared.inpa import register_modified_at  # noqa: E402
 from shared.rce import rijksmonumenten_modified_at  # noqa: E402
 from shared.rvr_monuments import register_modified_at as rvr_modified_at  # noqa: E402
@@ -109,6 +111,7 @@ SOURCES = {
     "rce": probe(lambda code, _, t: rijksmonumenten_modified_at(code, t)),
     "inpa": probe(lambda _, __, t: register_modified_at(t)),
     "rvr": probe(lambda code, _, t: rvr_modified_at(code, t)),
+    "erfgoed": probe(lambda _, a, t: erfgoed_modified_at(a[0], t)),
     "wfs_max_property": probe(lambda _, a, t: wfs_max_property(WfsLayer(a[0], a[1], timeout=t), a[2])),
     "http_last_modified": probe(lambda _, a, t: http_last_modified(a[0], t)),
     "staging": probe(lambda _, a, __: staging_modified_at(a[0])),

@@ -70,10 +70,7 @@ root partial datasource sgsin_osm_tree_info extends tree_partition (
 )
 complete where city = 'SGSIN' and sgsin_source = 'OSM_SGSIN'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/sgsin_osm_staging.parquet`
-where (raw_latitude >= 1.15 and raw_latitude < 1.44 and raw_longitude >= 103.59 and raw_longitude < 103.9)
-    or (raw_latitude >= 1.25 and raw_latitude < 1.44 and raw_longitude >= 103.9 and raw_longitude < 104.1)
-    or (raw_latitude >= 1.44 and raw_latitude < 1.47 and raw_longitude >= 103.8 and raw_longitude < 103.88)
-    or (raw_latitude >= 1.44 and raw_latitude < 1.452 and raw_longitude >= 103.66 and raw_longitude < 103.8);
+where (raw_latitude >= 1.1266 and raw_latitude < 1.5144 and raw_longitude >= 103.5655 and raw_longitude < 104.5713);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

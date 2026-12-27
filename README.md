@@ -136,6 +136,18 @@ Currently has data from the following cities:
 - [Bern, Switzerland](https://greenmtnboy.github.io/tree_reporting/#/?city=CHBRN)
 - [Rennes, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRRNS)
 - [Antwerp, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEANR)
+- [Stabroek, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BESTB)
+- [Kapellen, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEKAP)
+- [Brasschaat, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEBRS)
+- [Schoten, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BESCT)
+- [Wijnegem, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEWIJ)
+- [Wommelgem, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEWOM)
+- [Mortsel, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEMOR)
+- [Edegem, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEEDE)
+- [Aartselaar, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEAAR)
+- [Hemiksem, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEHEM)
+- [Beveren-Kruibeke-Zwijndrecht, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEBKZ)
+- [Kontich, Belgium](https://greenmtnboy.github.io/tree_reporting/#/?city=BEKON)
 - [San Diego, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USSAN)
 - [Kitchener, Ontario, Canada](https://greenmtnboy.github.io/tree_reporting/#/?city=CAKIT)
 - [Sydney, Australia](https://greenmtnboy.github.io/tree_reporting/#/?city=AUSYD)
@@ -200,6 +212,7 @@ Currently has data from the following cities:
 - [Colac Otway Shire, Victoria, Australia](https://greenmtnboy.github.io/tree_reporting/#/?city=AUCOL)
 - [Barcelona, Spain](https://greenmtnboy.github.io/tree_reporting/#/?city=ESBCN)
 - [Singapore](https://greenmtnboy.github.io/tree_reporting/#/?city=SGSIN)
+- [Johor Bahru, Malaysia](https://greenmtnboy.github.io/tree_reporting/#/?city=MYJHB)
 - [Baton Rouge, Louisiana](https://greenmtnboy.github.io/tree_reporting/#/?city=USBTR)
 - [Lansing, Michigan](https://greenmtnboy.github.io/tree_reporting/#/?city=USLAN)
 - [Boise, Idaho](https://greenmtnboy.github.io/tree_reporting/#/?city=USBOI)
@@ -209,6 +222,11 @@ Currently has data from the following cities:
 - [Springfield, Missouri](https://greenmtnboy.github.io/tree_reporting/#/?city=USSPF)
 - [Grand Junction, Colorado](https://greenmtnboy.github.io/tree_reporting/#/?city=USGJT)
 - [Seoul, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRSEL)
+- [Goyang, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRGOY)
+- [Namyangju, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRNYJ)
+- [Hanam, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRHNM)
+- [Guri, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRGUR)
+- [Gwacheon, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRGWC)
 - [York Region, ON, Canada](https://greenmtnboy.github.io/tree_reporting/#/?city=CAYRK)
 - [Whitby, ON, Canada](https://greenmtnboy.github.io/tree_reporting/#/?city=CAWHI)
 - [Salem, Oregon](https://greenmtnboy.github.io/tree_reporting/#/?city=USSLM)
@@ -622,6 +640,18 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Bern | Stadt Bern - Sehenswürdigkeiten and Bauinventar Baugruppen (opendata.swiss open use) | https://opendata.swiss/en/dataset/bauinventar1 |
 | Rennes | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |
 | Antwerp | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/erfgoedobjecten?gemeente=11002 |
+| Stabroek | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Kapellen | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Brasschaat | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Schoten | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Wijnegem | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Wommelgem | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Mortsel | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Edegem | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Aartselaar | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Hemiksem | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Beveren-Kruibeke-Zwijndrecht | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
+| Kontich | Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen) | https://inventaris.onroerenderfgoed.be/aanduidingsobjecten |
 | San Diego | City of San Diego Historical Resources Board - designated resources (no licence stated; displayed with attribution only, not licensed for reuse); National Park Service - National Register of Historic Places | https://webmaps.sandiego.gov/arcgis/rest/services/Planning/Historic_Preservation_Resources/MapServer/0 |
 | Kitchener | City of Kitchener - Heritage Properties (Open Government Licence - The Corporation of the City of Kitchener v1.0) | https://open-kitchenergis.opendata.arcgis.com/datasets/KitchenerGIS::heritage-properties |
 | Sydney | NSW State Heritage Register curtilages (DCCEEW, CC BY) | https://data.nsw.gov.au/data/dataset/state-heritage-register-curtilages1c5ee |
@@ -753,12 +783,18 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Vitacura | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Bucaramanga | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Iskandar Puteri | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Johor Bahru | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Ñuñoa | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Vitória | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Pereira | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Tel Aviv | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Hod HaSharon | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Uijeongbu | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Goyang | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Namyangju | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Hanam | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Guri | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Gwacheon | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Sabaneta | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Ibagué | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 

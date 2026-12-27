@@ -258,7 +258,17 @@ trilogy cloud jobs run urban-tree-osm-{code} --force {code}_osm_staging --wait
 trilogy cloud jobs run urban-tree-source-{code} --force {slug}_tree_source --wait
 ```
 
-The daily tile, city and core ticks carry it from there.
+A city that gives up more than a quarter of its OSM trees is refused by its
+own guards (Antwerp's rectangle held 6,816 and its boundary holds 1,219):
+measure the drop first, then add `--skip-validation` with the same datasource
+name to both commands. The daily tile, city and core ticks carry it from there.
+
+**Add the town a rectangle was covering for.** Where a rectangle published a
+neighbour's OSM trees, moving it to its line takes them off the map unless the
+neighbour is a city. One with no inventory can be OSM only (`municipal_sources
+= []`, `data_freshness = "none"`): Antwerp's twelve and Seoul's five were
+added for that, each having 50 or more trees in the old rectangle. A Flemish
+town's landmarks are `shared/onroerend_erfgoed.py`.
 
 ### 4. The freshness probe (mandatory)
 

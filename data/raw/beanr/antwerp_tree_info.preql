@@ -63,7 +63,7 @@ root partial datasource beanr_osm_tree_info extends tree_partition (
 )
 complete where city = 'BEANR' and beanr_source = 'OSM_BEANR'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/beanr_osm_staging.parquet`
-where (raw_latitude >= 51.13 and raw_latitude < 51.38 and raw_longitude >= 4.21 and raw_longitude < 4.52);
+where (raw_latitude >= 51.1432 and raw_latitude < 51.3777 and raw_longitude >= 4.2175 and raw_longitude < 4.5091);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

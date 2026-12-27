@@ -9,20 +9,14 @@ ecoregion_name = "Peninsular Malaysian rain forests"
 usda_zone = 13
 biome = "Tropical & Subtropical Moist Broadleaf Forests"
 realm = "indo_malay"
-bounds = [1.15, 1.48, 103.59, 104.1]
+bounds = [1.12, 1.52, 103.56, 104.58]
 territory_note = """
-Singapore's shore, not the scaffold box: the box also held Johor Bahru's
-waterfront (Malaysia, north of ~1.452 west of the Causeway) and Batam's
-north coast (Indonesia, south of 1.25 east of 103.90). All 255 NParks
-heritage trees fall inside; the north strip loses a sliver of
-Woodlands' waterfront west of 103.80.
+The country's polygon: OpenStreetMap relation 536780 (ODbL,
+boundaries/sgsin.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+It runs to the middle of the Johor Strait and out over the territorial sea.
 """
-territory = [
-    [1.15, 1.44, 103.59, 103.9],
-    [1.25, 1.44, 103.9, 104.1],
-    [1.44, 1.47, 103.8, 103.88],
-    [1.44, 1.452, 103.66, 103.8],
-]
+territory = [[1.1266, 1.5144, 103.5655, 104.5713]]
 municipal_sources = ["SINGAPORE_NPARKS"]
 dedup_note = """
 osm_dedup_validation (2026-11-22): 255 heritage anchors against 5,348 OSM trees;

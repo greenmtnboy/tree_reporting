@@ -1,0 +1,117 @@
+# Namyangju's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit namyangju_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.krnyj_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource krnyj_tile_files (
+    data_updated_through: krnyj_tiles_published_through
+)
+file `../tile_probe.py`('KRNYJ:z11_1746_791,z11_1746_792,z11_1746_793,z11_1747_791,z11_1747_792,z11_1747_793,z11_1748_791,z11_1748_792,z11_1748_793');
+
+root datasource krnyj_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_791_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_791_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_793_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1748_791_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1748_792_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1748_793_v{data_version}.parquet`
+];
+
+key krnyj_z11_1746_791_row string;
+root datasource z11_1746_791 (
+    tree_id: krnyj_z11_1746_791_row,
+)
+grain (krnyj_z11_1746_791_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_791_v{data_version}.parquet`;
+
+key krnyj_z11_1746_792_row string;
+root datasource z11_1746_792 (
+    tree_id: krnyj_z11_1746_792_row,
+)
+grain (krnyj_z11_1746_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_792_v{data_version}.parquet`;
+
+key krnyj_z11_1746_793_row string;
+root datasource z11_1746_793 (
+    tree_id: krnyj_z11_1746_793_row,
+)
+grain (krnyj_z11_1746_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1746_793_v{data_version}.parquet`;
+
+key krnyj_z11_1747_791_row string;
+root datasource z11_1747_791 (
+    tree_id: krnyj_z11_1747_791_row,
+)
+grain (krnyj_z11_1747_791_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_791_v{data_version}.parquet`;
+
+key krnyj_z11_1747_792_row string;
+root datasource z11_1747_792 (
+    tree_id: krnyj_z11_1747_792_row,
+)
+grain (krnyj_z11_1747_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_792_v{data_version}.parquet`;
+
+key krnyj_z11_1747_793_row string;
+root datasource z11_1747_793 (
+    tree_id: krnyj_z11_1747_793_row,
+)
+grain (krnyj_z11_1747_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1747_793_v{data_version}.parquet`;
+
+key krnyj_z11_1748_791_row string;
+root datasource z11_1748_791 (
+    tree_id: krnyj_z11_1748_791_row,
+)
+grain (krnyj_z11_1748_791_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1748_791_v{data_version}.parquet`;
+
+key krnyj_z11_1748_792_row string;
+root datasource z11_1748_792 (
+    tree_id: krnyj_z11_1748_792_row,
+)
+grain (krnyj_z11_1748_792_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1748_792_v{data_version}.parquet`;
+
+key krnyj_z11_1748_793_row string;
+root datasource z11_1748_793 (
+    tree_id: krnyj_z11_1748_793_row,
+)
+grain (krnyj_z11_1748_793_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1748_793_v{data_version}.parquet`;
+
+partial datasource namyangju_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    krnyj_published_data_updated_through: krnyj_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'KRNYJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krnyj_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/krnyj_tree_info_v{data_version}.parquet`
+where city = 'KRNYJ'
+freshness by krnyj_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

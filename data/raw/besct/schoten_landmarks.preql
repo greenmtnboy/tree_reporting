@@ -1,0 +1,26 @@
+import ..landmark_common;
+
+root datasource schoten_landmarks_update_time (
+    data_updated_through: besct_landmark_data_updated_through
+)
+file `../landmarks_probe.py#erfgoed`('BESCT', 'Schoten');
+
+# Schoten's protected heritage, from the Flemish heritage register
+# (shared/onroerend_erfgoed.py): one landmark per designation object.
+root partial datasource raw_schoten_landmark_info extends landmark_partition (
+    category: ?category,
+    address: ?address,
+    designation_date: ?designation_date,
+)
+complete where city = 'BESCT'
+file `./schoten_landmarks.py`;
+
+partial datasource schoten_landmark_info extends published_landmark_info (
+    ?category,
+    ?address,
+    ?designation_date,
+    besct_landmark_data_updated_through,
+)
+complete where city = 'BESCT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/besct_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/besct_landmark_info_v{data_version}.parquet`
+freshness by besct_landmark_data_updated_through;

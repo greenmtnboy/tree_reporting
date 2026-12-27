@@ -60,6 +60,10 @@ BOUNDARY_PUBLIC_PREFIX = "https://storage.googleapis.com/trilogy_public_models/d
 # do not edit by hand.
 # publish_boundaries:begin
 BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
+    "BE": (
+        "boundaries_be_a01b983c7637.parquet",
+        "BEAAR BEANR BEBKZ BEBRS BEEDE BEHEM BEKAP BEKON BEMOR BESCT BESTB BEWIJ BEWOM",
+    ),
     "BR": (
         "boundaries_br_ff647dba1944.parquet",
         "BRNIT BRVIX",
@@ -89,8 +93,8 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "ILHOD ILTLV",
     ),
     "KR": (
-        "boundaries_kr_4ddf5d77f215.parquet",
-        "KRDAE KRUJB",
+        "boundaries_kr_7baf7d49abad.parquet",
+        "KRDAE KRGOY KRGUR KRGWC KRHNM KRNYJ KRSEL KRUJB",
     ),
     "LU": (
         "boundaries_lu_af137d3cffd7.parquet",
@@ -104,8 +108,8 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "LUWNG LUWNS",
     ),
     "MY": (
-        "boundaries_my_0dac1da882a9.parquet",
-        "MYIPU",
+        "boundaries_my_a5eb3387f8a0.parquet",
+        "MYIPU MYJHB",
     ),
     "NL": (
         "boundaries_nl_85a7bd29b3f1.parquet",
@@ -134,6 +138,10 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "NLWET NLWEV NLWGW NLWID NLWIM NLWLK NLWMW NLWOD NLWOE NLWOM NLWOR NLWRT NLWSB NLWSS "
         "NLWST NLWSW NLWTL NLWTV NLWTW NLZBQ NLZDP NLZDV NLZEV NLZEW NLZIT NLZLB NLZOU NLZST "
         "NLZTM NLZUD NLZUT NLZWA NLZWI NLZWO",
+    ),
+    "SG": (
+        "boundaries_sg_08aeeb2e59ea.parquet",
+        "SGSIN",
     ),
     "US": (
         "boundaries_us_bda017170e58.parquet",

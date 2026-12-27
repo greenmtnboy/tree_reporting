@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py KRGUR is re-run and uploads.
+root datasource guri_landmarks_update_time (
+    data_updated_through: krgur_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('KRGUR', 'krgur_landmarks_staging.parquet');
+
+# Guri's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_guri_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'KRGUR'
+file `./guri_landmarks.py`;
+
+partial datasource guri_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    krgur_landmark_data_updated_through,
+)
+complete where city = 'KRGUR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/krgur_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/krgur_landmark_info_v{data_version}.parquet`
+freshness by krgur_landmark_data_updated_through;

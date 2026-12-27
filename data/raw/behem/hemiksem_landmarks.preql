@@ -1,0 +1,26 @@
+import ..landmark_common;
+
+root datasource hemiksem_landmarks_update_time (
+    data_updated_through: behem_landmark_data_updated_through
+)
+file `../landmarks_probe.py#erfgoed`('BEHEM', 'Hemiksem');
+
+# Hemiksem's protected heritage, from the Flemish heritage register
+# (shared/onroerend_erfgoed.py): one landmark per designation object.
+root partial datasource raw_hemiksem_landmark_info extends landmark_partition (
+    category: ?category,
+    address: ?address,
+    designation_date: ?designation_date,
+)
+complete where city = 'BEHEM'
+file `./hemiksem_landmarks.py`;
+
+partial datasource hemiksem_landmark_info extends published_landmark_info (
+    ?category,
+    ?address,
+    ?designation_date,
+    behem_landmark_data_updated_through,
+)
+complete where city = 'BEHEM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/behem_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/behem_landmark_info_v{data_version}.parquet`
+freshness by behem_landmark_data_updated_through;

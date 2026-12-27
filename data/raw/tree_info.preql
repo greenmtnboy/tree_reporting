@@ -146,17 +146,101 @@ root partial datasource wodonga_tree_info extends app_city_trees (
 complete where city = 'AUWOD'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/auwod_tree_info_v{data_version}.parquet`;
 
+root partial datasource aartselaar_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEAAR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/beaar_tree_info_v{data_version}.parquet`;
+
 root partial datasource antwerp_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'BEANR'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/beanr_tree_info_v{data_version}.parquet`;
 
+root partial datasource beveren_kruibeke_zwijndrecht_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEBKZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bebkz_tree_info_v{data_version}.parquet`;
+
+root partial datasource brasschaat_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEBRS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bebrs_tree_info_v{data_version}.parquet`;
+
+root partial datasource edegem_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEEDE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/beede_tree_info_v{data_version}.parquet`;
+
 root partial datasource ghent_tree_info extends app_city_trees (
     height_m: ?height_m,
 )
 complete where city = 'BEGNT'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/begnt_tree_info_v{data_version}.parquet`;
+
+root partial datasource hemiksem_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEHEM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/behem_tree_info_v{data_version}.parquet`;
+
+root partial datasource kapellen_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEKAP'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bekap_tree_info_v{data_version}.parquet`;
+
+root partial datasource kontich_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEKON'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bekon_tree_info_v{data_version}.parquet`;
+
+root partial datasource mortsel_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEMOR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bemor_tree_info_v{data_version}.parquet`;
+
+root partial datasource schoten_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BESCT'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/besct_tree_info_v{data_version}.parquet`;
+
+root partial datasource stabroek_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BESTB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bestb_tree_info_v{data_version}.parquet`;
+
+root partial datasource wijnegem_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEWIJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bewij_tree_info_v{data_version}.parquet`;
+
+root partial datasource wommelgem_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'BEWOM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/bewom_tree_info_v{data_version}.parquet`;
 
 root partial datasource niteroi_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -745,6 +829,41 @@ root partial datasource daegu_tree_info extends app_city_trees (
 )
 complete where city = 'KRDAE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krdae_tree_info_v{data_version}.parquet`;
+
+root partial datasource goyang_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'KRGOY'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krgoy_tree_info_v{data_version}.parquet`;
+
+root partial datasource guri_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'KRGUR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krgur_tree_info_v{data_version}.parquet`;
+
+root partial datasource gwacheon_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'KRGWC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krgwc_tree_info_v{data_version}.parquet`;
+
+root partial datasource hanam_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'KRHNM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krhnm_tree_info_v{data_version}.parquet`;
+
+root partial datasource namyangju_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'KRNYJ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krnyj_tree_info_v{data_version}.parquet`;
 
 root partial datasource seoul_tree_info extends app_city_trees (
     height_m: ?height_m,
@@ -1464,6 +1583,13 @@ root partial datasource iskandar_puteri_tree_info extends app_city_trees (
 )
 complete where city = 'MYIPU'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/myipu_tree_info_v{data_version}.parquet`;
+
+root partial datasource johor_bahru_tree_info extends app_city_trees (
+    species: ?species,
+    height_m: ?height_m,
+)
+complete where city = 'MYJHB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/myjhb_tree_info_v{data_version}.parquet`;
 
 root partial datasource alphen_chaam_tree_info extends app_city_trees (
     species: ?species,

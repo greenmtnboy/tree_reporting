@@ -1,0 +1,26 @@
+import ..landmark_common;
+
+root datasource kontich_landmarks_update_time (
+    data_updated_through: bekon_landmark_data_updated_through
+)
+file `../landmarks_probe.py#erfgoed`('BEKON', 'Kontich');
+
+# Kontich's protected heritage, from the Flemish heritage register
+# (shared/onroerend_erfgoed.py): one landmark per designation object.
+root partial datasource raw_kontich_landmark_info extends landmark_partition (
+    category: ?category,
+    address: ?address,
+    designation_date: ?designation_date,
+)
+complete where city = 'BEKON'
+file `./kontich_landmarks.py`;
+
+partial datasource kontich_landmark_info extends published_landmark_info (
+    ?category,
+    ?address,
+    ?designation_date,
+    bekon_landmark_data_updated_through,
+)
+complete where city = 'BEKON'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/bekon_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/bekon_landmark_info_v{data_version}.parquet`
+freshness by bekon_landmark_data_updated_through;

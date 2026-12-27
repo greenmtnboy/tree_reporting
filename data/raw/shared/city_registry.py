@@ -25,8 +25,44 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "AUSHT": ("SHEPPARTON_OPENDATA",),
     "AUSYD": ("SYDNEY_OPENDATA",),
     "AUWOD": ("WODONGA_OPENDATA", "ALBURY"),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 523 OpenStreetMap trees here had published as Antwerp's.
+    "BEAAR": (),
     "BEANR": ("ANTWERPEN_OPENDATA",),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 537 OpenStreetMap trees here had published as Antwerp's.
+    "BEBKZ": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 1067 OpenStreetMap trees here had published as Antwerp's.
+    "BEBRS": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 696 OpenStreetMap trees here had published as Antwerp's.
+    "BEEDE": (),
     "BEGNT": ("GHENT_OPENDATA",),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 181 OpenStreetMap trees here had published as Antwerp's.
+    "BEHEM": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 69 OpenStreetMap trees here had published as Antwerp's.
+    "BEKAP": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 257 OpenStreetMap trees here had published as Antwerp's.
+    "BEKON": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 88 OpenStreetMap trees here had published as Antwerp's.
+    "BEMOR": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 1285 OpenStreetMap trees here had published as Antwerp's.
+    "BESCT": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 482 OpenStreetMap trees here had published as Antwerp's.
+    "BESTB": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 91 OpenStreetMap trees here had published as Antwerp's.
+    "BEWIJ": (),
+    # No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+    # boundary: 244 OpenStreetMap trees here had published as Antwerp's.
+    "BEWOM": (),
     "BRNIT": ("NITEROI_OPENDATA",),
     "BRVIX": ("VITORIA_OPENDATA",),
     "CAAJX": ("AJAX_OPENDATA",),
@@ -132,6 +168,21 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRDAE": ("DAEGU_OPENDATA",),
+    # No tree inventory wired.  Added 2026-12-27 when Seoul became its own
+    # boundary: 477 OpenStreetMap trees here had published as Seoul's.
+    "KRGOY": (),
+    # No tree inventory wired.  Added 2026-12-27 when Seoul became its own
+    # boundary: 165 OpenStreetMap trees here had published as Seoul's.
+    "KRGUR": (),
+    # No tree inventory wired.  Added 2026-12-27 when Seoul became its own
+    # boundary: 50 OpenStreetMap trees here had published as Seoul's.
+    "KRGWC": (),
+    # No tree inventory wired.  Added 2026-12-27 when Seoul became its own
+    # boundary: 74 OpenStreetMap trees here had published as Seoul's.
+    "KRHNM": (),
+    # No tree inventory wired.  Added 2026-12-27 when Seoul became its own
+    # boundary: 439 OpenStreetMap trees here had published as Seoul's.
+    "KRNYJ": (),
     "KRSEL": ("SEOUL_OPENDATA",),
     "KRUJB": ("UIJEONGBU_OPENDATA",),
     # No commune inventory (searched 2026-12-15).  The partition is the
@@ -527,6 +578,9 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     # on 2026-12-15.
     "LUWNS": ("ANF_LUWNS",),
     "MYIPU": ("ISKANDAR_PUTERI_OPENDATA",),
+    # No tree inventory wired.  Added 2026-12-27 when Singapore became its own
+    # boundary: 100 OpenStreetMap trees here had published as Singapore's.
+    "MYJHB": (),
     # No tree inventory for Alphen-Chaam on an open portal (searched 2026-12-12 with the
     # rest of the country); a city so the whole of the Netherlands is cities.
     "NLAAC": (),
@@ -1724,8 +1778,20 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "AUSHT": "OSM_AUSHT",
     "AUSYD": "OSM_AUSYD",
     "AUWOD": "OSM_AUWOD",
+    "BEAAR": "OSM_BEAAR",
     "BEANR": "OSM_BEANR",
+    "BEBKZ": "OSM_BEBKZ",
+    "BEBRS": "OSM_BEBRS",
+    "BEEDE": "OSM_BEEDE",
     "BEGNT": "OSM_BEGNT",
+    "BEHEM": "OSM_BEHEM",
+    "BEKAP": "OSM_BEKAP",
+    "BEKON": "OSM_BEKON",
+    "BEMOR": "OSM_BEMOR",
+    "BESCT": "OSM_BESCT",
+    "BESTB": "OSM_BESTB",
+    "BEWIJ": "OSM_BEWIJ",
+    "BEWOM": "OSM_BEWOM",
     "BRNIT": "OSM_BRNIT",
     "BRVIX": "OSM_BRVIX",
     "CAAJX": "OSM_CAAJX",
@@ -1823,6 +1889,11 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "ITMIL": "OSM_ITMIL",
     "JPTYO": "OSM_JPTYO",
     "KRDAE": "OSM_KRDAE",
+    "KRGOY": "OSM_KRGOY",
+    "KRGUR": "OSM_KRGUR",
+    "KRGWC": "OSM_KRGWC",
+    "KRHNM": "OSM_KRHNM",
+    "KRNYJ": "OSM_KRNYJ",
     "KRSEL": "OSM_KRSEL",
     "KRUJB": "OSM_KRUJB",
     "LUBAU": "OSM_LUBAU",
@@ -1926,6 +1997,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "LUWNG": "OSM_LUWNG",
     "LUWNS": "OSM_LUWNS",
     "MYIPU": "OSM_MYIPU",
+    "MYJHB": "OSM_MYJHB",
     "NLAAC": "OSM_NLAAC",
     "NLAAH": "OSM_NLAAH",
     "NLAAM": "OSM_NLAAM",
@@ -2547,8 +2619,20 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "AUSHT": (-36.71, -36.03, 145.03, 145.81),
     "AUSYD": (-33.93, -33.85, 151.17, 151.24),
     "AUWOD": (-36.3, -35.9, 146.65, 147.1),
+    "BEAAR": (51.1094, 51.1511, 4.3537, 4.4088),
     "BEANR": (51.13, 51.38, 4.21, 4.52),
+    "BEBKZ": (51.1235, 51.354, 4.1524, 4.357),
+    "BEBRS": (51.2686, 51.3509, 4.4402, 4.5588),
+    "BEEDE": (51.1444, 51.1733, 4.3969, 4.4638),
     "BEGNT": (50.97, 51.19, 3.57, 3.85),
+    "BEHEM": (51.1294, 51.1619, 4.3226, 4.3585),
+    "BEKAP": (51.2926, 51.3645, 4.3917, 4.5191),
+    "BEKON": (51.093, 51.1499, 4.3964, 4.4866),
+    "BEMOR": (51.161, 51.1896, 4.4329, 4.4841),
+    "BESCT": (51.2355, 51.3042, 4.4548, 4.553),
+    "BESTB": (51.297, 51.3567, 4.3261, 4.4172),
+    "BEWIJ": (51.2158, 51.2424, 4.4799, 4.5531),
+    "BEWOM": (51.1866, 51.223, 4.4822, 4.5623),
     "BRNIT": (-23.0, -22.84, -43.15, -42.93),
     "BRVIX": (-20.35, -20.21, -40.38, -40.19),
     "CAAJX": (43.78, 43.95, -79.13, -78.93),
@@ -2650,6 +2734,11 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRDAE": (35.6, 36.34, 128.34, 128.91),
+    "KRGOY": (37.5717, 37.7486, 126.6703, 126.9943),
+    "KRGUR": (37.5556, 37.6461, 127.1009, 127.1715),
+    "KRGWC": (37.4006, 37.4677, 126.9609, 127.0476),
+    "KRHNM": (37.4687, 37.5919, 127.1399, 127.2857),
+    "KRNYJ": (37.5054, 37.7803, 127.0804, 127.3817),
     "KRSEL": (37.42, 37.71, 126.76, 127.19),
     "KRUJB": (37.67, 37.8, 126.99, 127.16),
     "LUBAU": (49.8634, 49.9202, 5.7356, 5.8568),
@@ -2753,6 +2842,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "LUWNG": (49.9869, 50.1306, 5.8189, 6.0318),
     "LUWNS": (49.9358, 50.0003, 5.8071, 5.9228),
     "MYIPU": (1.31, 1.62, 103.52, 103.74),
+    "MYJHB": (1.4256, 1.6719, 103.5436, 104.0234),
     "NLAAC": (51.4567, 51.5573, 4.7469, 5.0167),
     "NLAAH": (52.8681, 53.0948, 6.5615, 6.9357),
     "NLAAM": (52.2163, 52.3058, 4.6702, 4.8239),
@@ -3099,7 +3189,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "NZHAS": (-39.85, -39.1, 176.5, 177.05),
     "NZWLG": (-41.37, -41.13, 174.6, 174.9),
     "PTLIS": (38.68, 38.8, -9.24, -9.08),
-    "SGSIN": (1.15, 1.48, 103.59, 104.1),
+    "SGSIN": (1.12, 1.52, 103.56, 104.58),
     "TWTPE": (24.95, 25.22, 121.45, 121.68),
     "USAAC": (38.706, 39.242, -76.845, -76.344),
     "USACO": (39.53, 39.85, -104.95, -104.45),
@@ -3392,8 +3482,63 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "AUSHT": ((-36.71, -36.03, 145.03, 145.81),),
     "AUSYD": ((-33.93, -33.85, 151.17, 151.24),),
     "AUWOD": ((-36.3, -35.9, 146.65, 147.1),),
-    "BEANR": ((51.13, 51.38, 4.21, 4.52),),
+    # The municipality's polygon: OpenStreetMap relation 58545 (ODbL,
+    # boundaries/beaar.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEAAR": ((51.1094, 51.1511, 4.3537, 4.4088),),
+    # The municipality's polygon: OpenStreetMap relation 59518 (ODbL,
+    # boundaries/beanr.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    # The Dutch towns' Kadaster lines are cut out (`--minus NLHUL,NLREW,NLWOE`).
+    "BEANR": ((51.1432, 51.3777, 4.2175, 4.5091),),
+    # The municipality's polygon: OpenStreetMap relation 18493532 (ODbL,
+    # boundaries/bebkz.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    # The Dutch towns' Kadaster lines are cut out (`--minus NLHUL,NLREW,NLWOE`).
+    "BEBKZ": ((51.1235, 51.354, 4.1524, 4.357),),
+    # The municipality's polygon: OpenStreetMap relation 408294 (ODbL,
+    # boundaries/bebrs.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEBRS": ((51.2686, 51.3509, 4.4402, 4.5588),),
+    # The municipality's polygon: OpenStreetMap relation 58565 (ODbL,
+    # boundaries/beede.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEEDE": ((51.1444, 51.1733, 4.3969, 4.4638),),
     "BEGNT": ((50.97, 51.19, 3.57, 3.85),),
+    # The municipality's polygon: OpenStreetMap relation 58376 (ODbL,
+    # boundaries/behem.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEHEM": ((51.1294, 51.1619, 4.3226, 4.3585),),
+    # The municipality's polygon: OpenStreetMap relation 61255 (ODbL,
+    # boundaries/bekap.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    # The Dutch towns' Kadaster lines are cut out (`--minus NLHUL,NLREW,NLWOE`).
+    "BEKAP": ((51.2926, 51.3645, 4.3917, 4.5191),),
+    # The municipality's polygon: OpenStreetMap relation 58564 (ODbL,
+    # boundaries/bekon.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEKON": ((51.093, 51.1499, 4.3964, 4.4866),),
+    # The municipality's polygon: OpenStreetMap relation 58641 (ODbL,
+    # boundaries/bemor.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEMOR": ((51.161, 51.1896, 4.4329, 4.4841),),
+    # The municipality's polygon: OpenStreetMap relation 408297 (ODbL,
+    # boundaries/besct.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BESCT": ((51.2355, 51.3042, 4.4548, 4.553),),
+    # The municipality's polygon: OpenStreetMap relation 60973 (ODbL,
+    # boundaries/bestb.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    # The Dutch towns' Kadaster lines are cut out (`--minus NLHUL,NLREW,NLWOE`).
+    "BESTB": ((51.297, 51.3567, 4.3261, 4.4172),),
+    # The municipality's polygon: OpenStreetMap relation 310363 (ODbL,
+    # boundaries/bewij.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEWIJ": ((51.2158, 51.2424, 4.4799, 4.5531),),
+    # The municipality's polygon: OpenStreetMap relation 310381 (ODbL,
+    # boundaries/bewom.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "BEWOM": ((51.1866, 51.223, 4.4822, 4.5623),),
     # The municipality's polygon: OpenStreetMap relation 2220789 (ODbL,
     # boundaries/brnit.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
@@ -3999,7 +4144,30 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # boundaries/krdae.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "KRDAE": ((35.6067, 36.3272, 128.3511, 128.8995),),
-    "KRSEL": ((37.42, 37.71, 126.76, 127.19),),
+    # The municipality's polygon: OpenStreetMap relation 2409166 (ODbL,
+    # boundaries/krgoy.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRGOY": ((37.5717, 37.7486, 126.6703, 126.9943),),
+    # The municipality's polygon: OpenStreetMap relation 2409168 (ODbL,
+    # boundaries/krgur.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRGUR": ((37.5556, 37.6461, 127.1009, 127.1715),),
+    # The municipality's polygon: OpenStreetMap relation 2409169 (ODbL,
+    # boundaries/krgwc.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRGWC": ((37.4006, 37.4677, 126.9609, 127.0476),),
+    # The municipality's polygon: OpenStreetMap relation 2409172 (ODbL,
+    # boundaries/krhnm.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRHNM": ((37.4687, 37.5919, 127.1399, 127.2857),),
+    # The municipality's polygon: OpenStreetMap relation 2409175 (ODbL,
+    # boundaries/krnyj.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRNYJ": ((37.5054, 37.7803, 127.0804, 127.3817),),
+    # The municipality's polygon: OpenStreetMap relation 2297418 (ODbL,
+    # boundaries/krsel.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    "KRSEL": ((37.4285, 37.7015, 126.7644, 127.1838),),
     # The municipality's polygon: OpenStreetMap relation 2409183 (ODbL,
     # boundaries/krujb.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
@@ -4308,6 +4476,12 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # boundaries/myipu.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "MYIPU": ((1.3293, 1.6003, 103.5355, 103.7212),),
+    # The municipality's polygon: OpenStreetMap relation 12306920 (ODbL,
+    # boundaries/myjhb.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    # The relation is the district: the city council's ground and Pasir Gudang's,
+    # with Iskandar Puteri cut out (`--minus MYIPU`).
+    "MYJHB": ((1.4256, 1.6719, 103.5436, 104.0234),),
     # The municipality's polygon (GM1723, Kadaster Bestuurlijke Gebieden via PDOK,
     # boundaries/nlaac.json); this rectangle is its envelope.
     "NLAAC": ((51.4567, 51.5573, 4.7469, 5.0167),),
@@ -5345,17 +5519,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     ),
     "NZWLG": ((-41.37, -41.13, 174.6, 174.9),),
     "PTLIS": ((38.68, 38.8, -9.24, -9.08),),
-    # Singapore's shore, not the scaffold box: the box also held Johor Bahru's
-    # waterfront (Malaysia, north of ~1.452 west of the Causeway) and Batam's
-    # north coast (Indonesia, south of 1.25 east of 103.90). All 255 NParks
-    # heritage trees fall inside; the north strip loses a sliver of
-    # Woodlands' waterfront west of 103.80.
-    "SGSIN": (
-        (1.15, 1.44, 103.59, 103.9),
-        (1.25, 1.44, 103.9, 104.1),
-        (1.44, 1.47, 103.8, 103.88),
-        (1.44, 1.452, 103.66, 103.8),
-    ),
+    # The country's polygon: OpenStreetMap relation 536780 (ODbL,
+    # boundaries/sgsin.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope.
+    # It runs to the middle of the Johor Strait and out over the territorial sea.
+    "SGSIN": ((1.1266, 1.5144, 103.5655, 104.5713),),
     "TWTPE": ((24.95, 25.22, 121.45, 121.68),),
     # Anne Arundel County's own line (boundaries/usaac.json), the Census county layer
     # (GEOID 24003): in Maryland the county is the local government for land no
@@ -6223,13 +6391,49 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # it is 8 for 1 to 14 m and 4 for 3 to 20 m (n=9 in the 10-20 m band),
     # too few to justify the next calibrated size, so 10 m.
     "AUWOD": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEAAR": 10,
     # Calibrated 2026-11-18: 8m cell: recall 93.7%, 3.2% false; 10m adds +27 true / +58 false.
     "BEANR": 8,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEBKZ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEBRS": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEEDE": 10,
     # Ghent: calibrated 2026-11-17 with --inventory-parquet (68,232 anchors)
     # against the staged extract. Mutual-NN 32.1% in 5-10 m (n=470): a 5 m
     # guarantee caps it at 10. Marginal table: 4->6 removes 379 duplicates for
     # 97 hidden trees (3.91), 6->8 removes 108 for 111 (0.97), so 6 m.
     "BEGNT": 6,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEHEM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEKAP": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEKON": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEMOR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BESCT": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BESTB": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEWIJ": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "BEWOM": 10,
     # osm_dedup_validation.py --inventory-parquet, 2026-12-26:
     # 1,049 OSM nodes against 60,521 anchors. Mutual-NN 98.4% in 2-5 m, 63.4% in
     # 5-10 m (n=93), 35.8% in 10-20 m. Marginal table: 8->10 removes 15
@@ -6677,6 +6881,21 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 279 OSM nodes against 107,048 anchors, none within 5 m of one: nothing to
     # calibrate, so the default.
     "KRDAE": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "KRGOY": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "KRGUR": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "KRGWC": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "KRHNM": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "KRNYJ": 10,
     # osm_dedup_validation 2026-11-23: dense street rows; 4 m flags 594,
     # 123 false (20.7%); 6 m adds 180 true for 163 false.
     "KRSEL": 4,
@@ -6994,6 +7213,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 54 OSM nodes against 30,400 anchors, none within 28 m of one: nothing to
     # calibrate, so the default.
     "MYIPU": 10,
+    # Community submissions are the only anchors; a match means someone
+    # recorded a tree OSM already maps, and the submission wins.  Default.
+    "MYJHB": 10,
     # Community submissions are the only anchors; a match means someone
     # recorded a tree OSM already maps, and the submission wins.  Default.
     "NLAAC": 10,
@@ -9056,8 +9278,20 @@ OSM_CITY_NAMES: dict[str, str] = {
     "AUSHT": "Greater Shepparton",
     "AUSYD": "Sydney",
     "AUWOD": "Wodonga",
+    "BEAAR": "Aartselaar",
     "BEANR": "Antwerp",
+    "BEBKZ": "Beveren-Kruibeke-Zwijndrecht",
+    "BEBRS": "Brasschaat",
+    "BEEDE": "Edegem",
     "BEGNT": "Ghent",
+    "BEHEM": "Hemiksem",
+    "BEKAP": "Kapellen",
+    "BEKON": "Kontich",
+    "BEMOR": "Mortsel",
+    "BESCT": "Schoten",
+    "BESTB": "Stabroek",
+    "BEWIJ": "Wijnegem",
+    "BEWOM": "Wommelgem",
     "BRNIT": "Niterói",
     "BRVIX": "Vitória",
     "CAAJX": "Ajax",
@@ -9155,6 +9389,11 @@ OSM_CITY_NAMES: dict[str, str] = {
     "ITMIL": "Milan",
     "JPTYO": "Tokyo",
     "KRDAE": "Daegu",
+    "KRGOY": "Goyang",
+    "KRGUR": "Guri",
+    "KRGWC": "Gwacheon",
+    "KRHNM": "Hanam",
+    "KRNYJ": "Namyangju",
     "KRSEL": "Seoul",
     "KRUJB": "Uijeongbu",
     "LUBAU": "Boulaide",
@@ -9258,6 +9497,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "LUWNG": "Wincrange",
     "LUWNS": "Winseler",
     "MYIPU": "Iskandar Puteri",
+    "MYJHB": "Johor Bahru",
     "NLAAC": "Alphen-Chaam",
     "NLAAH": "Aa en Hunze",
     "NLAAM": "Aalsmeer",
