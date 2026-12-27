@@ -3,88 +3,74 @@
 # requires-python = ">=3.13"
 # dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
+"""San Francisco's designated landmarks.
+
+Source: "Landmarks" (`rzic-39gi`) on data.sf.gov, the Planning Department's
+register: 402 site polygons (2026-12-27), of which 399 are named and
+published.  The rest are proposals with nothing but an outline.
+
+Rows come from `/resource/{id}`, through `shared.platforms.socrata`.  Until
+December 2026 this read `/api/views/{id}/rows.csv`, Socrata's SODA1 export,
+which the platform retired on 2026-12-16 and now answers with 410 Gone.  The
+410 is about that address, not the dataset.
+
+The host is data.sf.gov: the old data.sfgov.org refuses the row query (see
+`sf_tree_info.py`).
+"""
 
 import sys
-import io
-import requests
-import pyarrow as pa
-import pyarrow.compute as pc
-import pyarrow.csv as pv
 from pathlib import Path
+
+import pyarrow as pa
 from trilogy.io import run
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from shared.platforms.socrata import SocrataDataset, iter_rows
+from shared.platforms.wfs import geojson_to_wkt
 
-DATASET_ID = "rzic-39gi"
-DATASET_URL = (
-    f"https://data.sfgov.org/api/views/{DATASET_ID}/rows.csv?accessType=DOWNLOAD"
-)
+DATASET = SocrataDataset("data.sf.gov", "rzic-39gi")
 
-
-def download_csv() -> io.BytesIO:
-    r = requests.get(DATASET_URL, stream=True)
-    r.raise_for_status()
-
-    buf = io.BytesIO()
-    for chunk in r.iter_content(chunk_size=1024 * 1024):
-        if chunk:
-            buf.write(chunk)
-    buf.seek(0)
-    return buf
+SELECT = "objectid,name,landmarkno,address,proptype,yearbuilt,yeardes,desage,the_geom"
 
 
-def load_arrow_table(csv_bytes: io.BytesIO) -> pa.Table:
-    table = pv.read_csv(
-        csv_bytes,
-        convert_options=pv.ConvertOptions(strings_can_be_null=True),
-    )
-    name_col = next((c for c in table.schema.names if c.lower() == "name"), None)
-    if name_col is not None:
-        table = table.set_column(
-            table.schema.get_field_index(name_col),
-            "name",
-            table[name_col],
+def whole(value) -> int | None:
+    """Socrata serves a number column as text; null is a missing key."""
+    return None if value is None else int(float(value))
+
+
+def transform(rows: list[dict]) -> pa.Table:
+    named = [r for r in rows if r.get("objectid") and (r.get("name") or "").strip()]
+    if len(named) < len(rows):
+        print(
+            f"San Francisco landmarks ingest: dropped {len(rows) - len(named)} rows with no id or a blank name",
+            file=sys.stderr,
         )
-        before = table.num_rows
-        non_blank = pc.and_(
-            pc.is_valid(table["name"]),
-            pc.not_equal(pc.utf8_trim_whitespace(table["name"]), ""),
-        )
-        table = table.filter(non_blank)
-        dropped = before - table.num_rows
-        if dropped:
-            print(
-                f"San Francisco landmarks ingest: dropped {dropped} rows with null or blank names",
-                file=sys.stderr,
-            )
-    return table
 
+    def column(key: str, convert=lambda v: v) -> list:
+        return [convert(r.get(key)) for r in named]
 
-def add_city_prefix(table: pa.Table) -> pa.Table:
-    # Prefix OBJECTID with "sf-" to make landmark_id globally unique
-    if "OBJECTID" in table.schema.names:
-        ids = table["OBJECTID"].to_pylist()
-        prefixed = pa.array(
-            [f"sf-{v}" if v is not None else None for v in ids],
-            type=pa.string(),
-        )
-        table = table.set_column(
-            table.schema.get_field_index("OBJECTID"), "OBJECTID", prefixed
-        )
-    return table
-
-
-def add_city_column(table: pa.Table) -> pa.Table:
-    return table.append_column(
-        "city", pa.array(["USSFO"] * table.num_rows, type=pa.string())
+    return pa.table(
+        {
+            # The city prefix makes landmark_id globally unique.
+            "OBJECTID": pa.array([f"sf-{whole(r['objectid'])}" for r in named], type=pa.string()),
+            "name": pa.array(column("name"), type=pa.string()),
+            "city": pa.array(["USSFO"] * len(named), type=pa.string()),
+            "landmarkno": pa.array(column("landmarkno", whole), type=pa.int64()),
+            "address": pa.array(column("address"), type=pa.string()),
+            "proptype": pa.array(column("proptype"), type=pa.string()),
+            "yearbuilt": pa.array(column("yearbuilt", whole), type=pa.int64()),
+            "yeardes": pa.array(column("yeardes", whole), type=pa.int64()),
+            "desage": pa.array(column("desage", whole), type=pa.int64()),
+            "the_geom": pa.array(column("the_geom", geojson_to_wkt), type=pa.string()),
+        }
     )
 
 
 def landmarks() -> pa.Table:
-    csv_bytes = download_csv()
-    table = load_arrow_table(csv_bytes)
-    table = add_city_prefix(table)
-    table = add_city_column(table)
-    return table
+    rows: list[dict] = []
+    for page in iter_rows(DATASET, select=SELECT):
+        rows.extend(page)
+    return transform(rows)
 
 
 if __name__ == "__main__":
