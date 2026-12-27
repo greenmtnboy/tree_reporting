@@ -50,6 +50,13 @@ model and the imagery tools read the per-city files as before.
   strictly inside it. Source rows are never merged with each other here: two
   neighbouring cities' inventories stay two inventories, as the city
   boundaries already guarantee.
+- **An OSM tree in another city is dropped** (`drop_moved_osm`). A city's
+  staged OSM extract keeps the territory it was cut with for up to a week, and
+  its model filters it by rectangle only, so a town with a boundary added
+  inside a rectangle city had its trees listed by both: Seoul and Uijeongbu
+  published 41 ids twice on 2026-12-27, which `validate-core` caught in the
+  rollup. The tile asks the polygon, and the new town's source file is what
+  rebuilds it, so the change holds from the town's first build.
 - **Predictions.** The tile's staged predictions are given the city whose
   territory holds them (`in_city_territory`, only cities that set
   `predicted = true`; a detection in no such city is dropped, as before) and
@@ -142,3 +149,26 @@ trilogy refresh raw/tile.preql --param x=321 --param y=707 --param 'inputs=z11_3
 
 On the platform, a forced run of `tile-{x}-{y}` names the datasource
 `world_tile`, which is the same in every tile job.
+
+## Why the rollup is still one file
+
+`full_tree_info_v2.parquet` repeats what the tiles hold, so pointing its
+readers at the tiles, or splitting it, was measured on 2026-12-27 (108,858,106
+rows either way; 1.38 GB in one file, 1.97 GB in 2,329 tiles with their extra
+columns). It stays one file:
+
+- **Reading the tiles is slower for every reader.** Counting trees by city and
+  species from a workstation took 13 s over the file and 73 s over the tiles;
+  held to a worker's two threads, 40 s and 358 s. The cost is requests, so a
+  worker beside the bucket pays less, but `refresh-rollups` builds nine files
+  from the rollup in 283 s of its 900 s. The browser reads the rollup too, for
+  questions about every city, and would open 2,329 files.
+- **Splitting by country saves little.** 11 of 31 countries had a tile move
+  that day, and they hold 92% of the rows; the tiles that moved hold 12%. The
+  US alone is 78%.
+- **Writing it is cheap.** `publish-full` took 4 minutes of its 30.
+
+Look again when `publish-full` runs out of memory (it peaked at 2.9 of 3 GB,
+some of which is DuckDB's cache) or time, or when pytrilogy can write a
+partitioned target (docs/TRILOGY_BUCKETED_OUTPUT_SPEC.md). Predictions are 71%
+of the rows, so a split of recorded from predicted trees is the first to try.

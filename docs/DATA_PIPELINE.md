@@ -119,7 +119,9 @@ Rules:
   URL, so nothing in the model orders it after `publish-full`; the
   `[dependencies]` table in `trilogy.toml` does.
 - **`validate-core` runs `validate datasource` over the rollup and the
-  enrichment table after both land** and fails the tick on a repeated key.
+  enrichment table after both land** and fails the tick on a repeated key. A
+  repeated `osm-` id is a tree two cities list: compare their territories
+  (docs/WORLD_TILES.md, "The tile").
 - **`publish-website` publishes the arborary.world homepage feed** after the
   rollup, enrichment and ecoregions, on `when = "always"` edges so a city
   that moved still reaches the homepage on a day the rollup did not. See
