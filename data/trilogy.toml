@@ -488,6 +488,7 @@ memory_mb = 2048
 # the Summary and Species pages' default charts re-sum from. Read from the
 # published rollup through a root named `full_tree_info`, so it runs after
 # publish-full in the same tick. See raw/tree_rollups.preql.
+# 109M trees (2026-12-27) filled the 3 GB container 2048 gives.
 [[cloud.job]]
 key = "refresh-rollups"
 name = "urban-tree-data-rollups"
@@ -495,7 +496,7 @@ entrypoint = "raw/tree_rollups.preql"
 operation = "refresh"
 schedule = "0 0 6 * * *"
 timeout_seconds = 900
-memory_mb = 2048
+memory_mb = 4096
 
 # The ecoregion dimension as the browser reads it (three columns, no
 # geometry), read from the published ecoregion parquet through a root named

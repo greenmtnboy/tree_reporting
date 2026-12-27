@@ -142,3 +142,30 @@ trilogy refresh raw/tile.preql --param x=321 --param y=707 --param 'inputs=z11_3
 
 On the platform, a forced run of `tile-{x}-{y}` names the datasource
 `world_tile`, which is the same in every tile job.
+
+## Why the rollup is still one file
+
+`full_tree_info_v2.parquet` repeats what the tiles hold, so pointing its
+readers at the tiles, or splitting it, was measured on 2026-12-27 (108,858,106
+rows either way; 1.38 GB in one file, 1.97 GB in 2,329 tiles with their extra
+columns). It stays one file:
+
+- **Reading the tiles is slower for every reader.** Counting trees by city and
+  species from a workstation took 13 s over the file and 73 s over the tiles;
+  held to a worker's two threads, 40 s and 358 s. The cost is requests, so a
+  worker beside the bucket pays less, but `refresh-rollups` builds nine files
+  from the rollup in 283 s of its 900 s. The browser reads the rollup too, for
+  questions about every city, and would open 2,329 files.
+- **Splitting by country saves little.** 11 of 31 countries had a tile move
+  that day, and they hold 92% of the rows; the tiles that moved hold 12%. The
+  US alone is 78%.
+- **Writing it is cheap.** `publish-full` took 4 minutes of its 30.
+
+It does not hold for a billion rows. In a straight line from today's run
+times, `refresh-rollups` passes its 15-minute timeout near 350M rows and
+`publish-full` its 30 minutes near 800M, and any split of the file is still
+read whole every day.
+The way out is to stop reading every tree, with the tiles as the source: each
+tile publishes its partial counts and the rollups add those up, and a repeated
+id is looked for inside a tile (two cities listing one tree list it at one
+position). Rollups first. Not started.

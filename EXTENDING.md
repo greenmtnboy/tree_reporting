@@ -240,6 +240,26 @@ national line from PDOK (CC BY 4.0) instead. The file is the whole registration
 A town outside the US needs its own boundary source; write the same
 one-feature file and say where it came from in its properties.
 
+**Move its neighbours to boundaries too.** When a city becomes a polygon,
+every city on the map that borders it becomes one in the same pull request,
+from the same layer. A rectangle left beside a polygon still claims ground
+that belongs to no city or to the next town to be added.
+
+**After the merge, re-extract every city that gave up ground.** A staged OSM
+extract keeps the territory it was cut with until its weekly run, and the
+model filters it by rectangle only, so until then both cities publish the
+same trees. Uijeongbu, added inside Seoul's rectangle, put 41 OSM ids in the
+rollup twice (2026-12-27), and `validate-core` failed on them. Once the sync
+has deployed the boundary, for each neighbour that was cut or moved, one after
+the other:
+
+```bash
+trilogy cloud jobs run urban-tree-osm-{code} --force {code}_osm_staging --wait
+trilogy cloud jobs run urban-tree-source-{code} --force {slug}_tree_source --wait
+```
+
+The daily tile, city and core ticks carry it from there.
+
 ### 4. The freshness probe (mandatory)
 
 `{slug}_update_time.py` emits one row with the portal's last-modified time via
