@@ -38,6 +38,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS
+from shared.nrhp import NRHP_LAYERS
 
 CITY_BOUNDARY = FeatureLayer(
     "https://maps.cityofrochester.gov/server/rest/services/Hosted/"
@@ -45,8 +46,6 @@ CITY_BOUNDARY = FeatureLayer(
     timeout=60,
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,County,State,CertDate,STATUS"
 
 NATIONAL_TYPE = "National Register of Historic Places"

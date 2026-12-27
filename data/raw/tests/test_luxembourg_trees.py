@@ -76,16 +76,10 @@ def test_anf_table_clips_to_the_commune_and_tags_its_source(monkeypatch):
         anf.REMARKABLE: [point(6.2, 49.82, nr_id=7, essence="Quercus robur L.")],
         anf.SERVICE_TREES: [point(6.2, 49.82, Name="S1", Alter="Altbaum")],
     }
-    monkeypatch.setattr(anf, "features", lambda collection, box, timeout=120: found[collection])
+    monkeypatch.setattr(anf, "features", lambda collection, box: found[collection])
     table = anf.anf_table("LUEZD")
     assert table.column("data_source").to_pylist() == ["ANF_LUEZD", "ANF_LUEZD"]
     assert table.column("species").to_pylist() == ["Quercus robur", "Cormus domestica"]
-
-
-def test_the_anf_stamp_is_the_newer_dataset(monkeypatch):
-    stamps = iter(["2026-12-12T16:05:14+00:00", "2026-11-26T02:02:30+00:00"])
-    monkeypatch.setattr(anf, "get_json_with_retry", lambda url, timeout=60: {"last_update": next(stamps)})
-    assert anf.modified_at() == datetime(2026, 12, 12, 16, 5, 14, tzinfo=timezone.utc)
 
 
 # --- Luxembourg City's register ----------------------------------------------

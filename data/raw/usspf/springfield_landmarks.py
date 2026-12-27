@@ -28,11 +28,10 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, esri_geometry_to_wkt, iter_features
+from shared.platforms.arcgis import esri_geometry_to_wkt, iter_features
 from shared.ingest import CITY_BOUNDS
+from shared.nrhp import NRHP_LAYERS
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,CertDate,STATUS"
 
 NATIONAL_TYPE = "National Register of Historic Places"

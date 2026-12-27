@@ -47329,6 +47329,74 @@ operation = "run"
 timeout_seconds = 600
 memory_mb = 1024
 
+# ===========================================================================
+# The national registers -- one job per portal
+# ===========================================================================
+#
+# The only jobs that read these portals. Each publishes the register whole as
+# `staging/{name}_register_staging.parquet`; the cities it covers read that
+# (raw/shared/registers.py), so a register three hundred cities use is one
+# read a week and one failed job when its portal is down. Saturday evening,
+# before the landmark lane opens on Sunday at 00:00 (and before Luxembourg's
+# tree sources, SUN and WED). A tick whose register has not moved exits
+# `up_to_date` after its probe.
+#
+# A city built before its register was ever staged keeps its published
+# parquet; a new one needs the job run once by hand first.
+[[cloud.job]]
+key = "register-nrhp"
+name = "urban-tree-register-nrhp"
+entrypoint = "register_staging/nrhp_register.preql"
+operation = "refresh"
+schedule = "0 0 20 * * SAT"
+timeout_seconds = 3600
+memory_mb = 4096
+
+[[cloud.job]]
+key = "register-rce"
+name = "urban-tree-register-rce"
+entrypoint = "register_staging/rce_register.preql"
+operation = "refresh"
+schedule = "0 30 20 * * SAT"
+timeout_seconds = 1800
+memory_mb = 4096
+
+[[cloud.job]]
+key = "register-geoportail"
+name = "urban-tree-register-geoportail"
+entrypoint = "register_staging/geoportail_register.preql"
+operation = "refresh"
+schedule = "0 0 21 * * SAT"
+timeout_seconds = 3600
+memory_mb = 4096
+
+[[cloud.job]]
+key = "register-erfgoed"
+name = "urban-tree-register-erfgoed"
+entrypoint = "register_staging/erfgoed_register.preql"
+operation = "refresh"
+schedule = "0 30 21 * * SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "register-vicmap"
+name = "urban-tree-register-vicmap"
+entrypoint = "register_staging/vicmap_register.preql"
+operation = "refresh"
+schedule = "0 0 22 * * SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "register-merimee"
+name = "urban-tree-register-merimee"
+entrypoint = "register_staging/merimee_register.preql"
+operation = "refresh"
+schedule = "0 30 22 * * SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
 # Current environmental observations: independent of the tree/core lanes.
 # Monthly on day 2; latest completed June-August season and current water source.
 [[cloud.job]]

@@ -28,6 +28,7 @@ epoch and the city sits the tick out, while a payload that changed shape fails.
     ckan                CODE DOMAIN ID [ID...]    the newest data stamp over the resources
     socrata             CODE DOMAIN DATASET       the dataset's rowsUpdatedAt
     wfs_max_property    CODE BASE TYPE PROPERTY   the newest value of a WFS property
+    register            CODE REGISTER             the newest stamp in a staged national register
     rce                 CODE                      the newest rijksmonument inside the city's box (NL)
     inpa                CODE                      when the protected-buildings register last changed (LU, national)
     rvr                 CODE                      the newest entry among the town's Ruhr-listed monuments (DE)
@@ -53,6 +54,7 @@ from shared.ingest import freshness_table, head_with_retry, staging_modified_at 
 from shared.nrhp import national_register_modified_at  # noqa: E402
 from shared.onroerend_erfgoed import register_modified_at as erfgoed_modified_at  # noqa: E402
 from shared.inpa import register_modified_at  # noqa: E402
+from shared.registers import register_updated_at  # noqa: E402
 from shared.rce import rijksmonumenten_modified_at  # noqa: E402
 from shared.rvr_monuments import register_modified_at as rvr_modified_at  # noqa: E402
 from shared.platforms.arcgis import FeatureLayer, field_max, hub_last_modified, layer_last_edit  # noqa: E402
@@ -108,10 +110,11 @@ SOURCES = {
     "arcgis_hub": probe(lambda _, a, t: hub_last_modified(a[0], a[1], timeout=t)),
     "ckan": probe(lambda _, a, t: max(data_last_modified(CkanResource(a[0], r, timeout=t)) for r in a[1:])),
     "socrata": probe(lambda _, a, t: rows_updated_at(SocrataDataset(a[0], a[1], timeout=t))),
-    "rce": probe(lambda code, _, t: rijksmonumenten_modified_at(code, t)),
-    "inpa": probe(lambda _, __, t: register_modified_at(t)),
+    "register": probe(lambda _, a, __: register_updated_at(a[0])),
+    "rce": probe(lambda code, _, __: rijksmonumenten_modified_at(code)),
+    "inpa": probe(lambda _, __, ___: register_modified_at()),
     "rvr": probe(lambda code, _, t: rvr_modified_at(code, t)),
-    "erfgoed": probe(lambda _, a, t: erfgoed_modified_at(a[0], t)),
+    "erfgoed": probe(lambda _, a, __: erfgoed_modified_at(a[0])),
     "wfs_max_property": probe(lambda _, a, t: wfs_max_property(WfsLayer(a[0], a[1], timeout=t), a[2])),
     "http_last_modified": probe(lambda _, a, t: http_last_modified(a[0], t)),
     "staging": probe(lambda _, a, __: staging_modified_at(a[0])),

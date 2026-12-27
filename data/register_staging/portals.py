@@ -1,0 +1,324 @@
+"""The portals behind the staged registers: how each is read, whole, once.
+
+NOT a uv inline script.  `register_rows.py` serves this to the seven models
+beside it, and **nothing else may import it**: a city reads the staged copy
+(`raw/shared/registers.py`), never the portal.
+
+Per register, `rows` reads every feature and `updated` answers when the
+register last changed -- one or two small requests, so a tick that finds
+nothing new costs the portal almost nothing.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import re
+import sys
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+import pyarrow as pa
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "raw"))
+from shared import anf, inpa, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
+from shared.ingest import get_json_with_retry, get_with_retry, head_with_retry  # noqa: E402
+from shared.platforms.arcgis import FeatureLayer, esri_ms_to_datetime, field_max, iter_features  # noqa: E402
+from shared.platforms.wfs import WfsLayer, iter_wfs_features, parse_wfs_datetime, wfs_max_property  # noqa: E402
+from shared.registers import register_table  # noqa: E402
+
+
+def iso_utc(text: str | None) -> datetime | None:
+    if not text:
+        return None
+    stamp = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    return stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
+def flatten(pages) -> Iterator[dict]:
+    for page in pages:
+        yield from page
+
+
+# --- US: the National Register of Historic Places (National Park Service) ----
+
+NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
+
+
+def _nrhp_layer(layer) -> FeatureLayer:
+    return FeatureLayer(f"{NRHP}/{layer.layer}", timeout=300)
+
+
+def nrhp_rows() -> pa.Table:
+    return register_table(
+        (
+            (
+                layer.layer,
+                flatten(
+                    iter_features(
+                        _nrhp_layer(layer), out_fields=nrhp.STAGED_FIELDS, return_geometry=True, out_sr=4326,
+                        page_size=1000, keyset=True,
+                    )
+                ),
+            )
+            for layer in nrhp.NRHP_LAYERS
+        ),
+        lambda f: esri_ms_to_datetime((f.get("attributes") or {}).get("EDIT_DATE")),
+    )
+
+
+def nrhp_updated() -> datetime:
+    return max(field_max(_nrhp_layer(layer), "EDIT_DATE") for layer in nrhp.NRHP_LAYERS)
+
+
+# --- NL: the rijksmonumenten (RCE) and the municipalities (Kadaster), PDOK ---
+
+RCE_WFS = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0"
+MUNICIPALITY_WFS = "https://service.pdok.nl/kadaster/bestuurlijkegebieden/wfs/v1_0"
+# lat0, lon0, lat1, lon1: the European Netherlands.
+NETHERLANDS = (50.0, 3.0, 54.0, 7.5)
+# The service answers at most 1,000 features a request, whatever `count` asks
+# for, refuses a `startIndex` past 50,000, and can return a page a feature or
+# two short of `count` in the middle of a box.  So a box is read by
+# `startIndex` until the `resultType=hits` total is covered, never until a
+# short page, and one holding too many is split.
+PAGE = 1000
+MAX_START = 50_000
+
+
+def _wfs(layer: str, **extra) -> dict:
+    return {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": layer, **extra}
+
+
+def _hits(url: str, layer: str, **extra) -> int:
+    response = get_with_retry(url, params=_wfs(layer, resultType="hits", **extra), timeout=60)
+    match = re.search(r'numberMatched="(\d+)"', response.text)
+    if match is None:
+        raise RuntimeError(f"PDOK {layer}: no numberMatched in the hits answer")
+    return int(match.group(1))
+
+
+def _pdok_page(url: str, layer: str, **extra) -> list[dict]:
+    payload = get_json_with_retry(
+        url, params=_wfs(layer, outputFormat="application/json", srsName="EPSG:4326", **extra), timeout=180
+    )
+    page = payload.get("features")
+    if not isinstance(page, list):
+        raise RuntimeError(f"PDOK {layer}: no features array")
+    return page
+
+
+def rce_box(layer: str, box: tuple[float, float, float, float]) -> dict[str, dict]:
+    """Every feature of *layer* in (lat0, lon0, lat1, lon1), by feature id."""
+    lat0, lon0, lat1, lon1 = box
+    bbox = f"{lat0},{lon0},{lat1},{lon1},urn:ogc:def:crs:EPSG::4326"
+    total = _hits(RCE_WFS, layer, bbox=bbox)
+    if total > MAX_START:
+        middle = (lat0 + lat1) / 2
+        return rce_box(layer, (lat0, lon0, middle, lon1)) | rce_box(layer, (middle, lon0, lat1, lon1))
+    found: dict[str, dict] = {}
+    for start in range(0, total, PAGE):
+        for feature in _pdok_page(RCE_WFS, layer, count=PAGE, startIndex=start, sortBy="localId", bbox=bbox):
+            found[str(feature.get("id"))] = feature
+    return found
+
+
+def _rce_layer(layer: str) -> list[dict]:
+    found = rce_box(layer, NETHERLANDS)
+    total = _hits(RCE_WFS, layer)
+    if len(found) < 0.99 * total:
+        raise RuntimeError(f"PDOK RCE {layer}: {len(found)} of {total} features read")
+    # The order one unsplit read has.
+    return sorted(found.values(), key=lambda f: str((f.get("properties") or {}).get("localId")))
+
+
+def _municipalities() -> list[dict]:
+    total = _hits(MUNICIPALITY_WFS, rce.MUNICIPALITIES)
+    found = {
+        str(f.get("id")): f
+        for start in range(0, total, 100)
+        for f in _pdok_page(MUNICIPALITY_WFS, rce.MUNICIPALITIES, count=100, startIndex=start, sortBy="identificatie")
+    }
+    if len(found) < total:
+        raise RuntimeError(f"PDOK bestuurlijkegebieden: {len(found)} of {total} municipalities read")
+    return list(found.values())
+
+
+def rce_rows() -> pa.Table:
+    return register_table(
+        [*((layer, _rce_layer(layer)) for layer in rce.RCE_LAYERS), (rce.MUNICIPALITIES, _municipalities())],
+        # A municipality carries no stamp: a border is redrawn on 1 January,
+        # and a city's watermark is its monuments'.
+        lambda f: iso_utc((f.get("properties") or {}).get("versionid")),
+    )
+
+
+def rce_updated() -> datetime:
+    stamps = []
+    for layer in rce.RCE_LAYERS:
+        page = _pdok_page(RCE_WFS, layer, count=1, sortBy="versionid DESC", propertyName="versionid")
+        stamp = iso_utc((page[0].get("properties") or {}).get("versionid")) if page else None
+        if stamp is None:
+            raise RuntimeError(f"PDOK RCE {layer}: no newest versionid")
+        stamps.append(stamp)
+    return max(stamps)
+
+
+# --- LU: the national geoportal (INPA's buildings, addresses, ANF's trees) ---
+
+GEOPORTAL = "https://features.geoportail.lu/collections"
+UDATA = "https://data.public.lu/api/1/datasets"
+# The OGC API carries no edit date, so a collection's stamp is its catalogue
+# entry's.  The buildings are published under two: the INPA's own and the
+# INSPIRE Protected Sites export the geoportal regenerates from it.
+INPA_DATASETS = (
+    f"{UDATA}/geometries-des-immeubles-proteges-par-letat-luxembourgeois/",
+    f"{UDATA}/inspire-annex-i-theme-protected-sites-protected-sites-cultural-monuments/",
+)
+ANF_DATASETS = (f"{UDATA}/arbres-remarquables/", f"{UDATA}/cormier-sorbus-domestica/")
+
+
+def udata_updated(datasets: tuple[str, ...]) -> datetime:
+    """The newest `last_update` over the catalogue entries."""
+    stamps = []
+    for url in datasets:
+        payload = get_json_with_retry(url, timeout=60)
+        stamp = iso_utc(payload.get("last_update") or payload.get("last_modified"))
+        if stamp is None:
+            raise RuntimeError(f"data.public.lu {url}: no last_update")
+        stamps.append(stamp)
+    return max(stamps)
+
+
+def geoportal_features(collection: str) -> list[dict]:
+    """Every feature of *collection*; the service answers 1,000 a page and links the next."""
+    url: str | None = f"{GEOPORTAL}/{collection}/items"
+    params: dict | None = {"f": "json", "limit": 1000}
+    found: list[dict] = []
+    matched = None
+    while url:
+        payload = get_json_with_retry(url, params=params, timeout=120)
+        page = payload.get("features")
+        if not isinstance(page, list):
+            raise RuntimeError(f"geoportail {collection}: no features array")
+        found.extend(page)
+        matched = payload.get("numberMatched", matched)
+        nexts = [link["href"] for link in payload.get("links") or [] if link.get("rel") == "next"]
+        url, params = (nexts[0] if page and nexts else None), None
+    if isinstance(matched, int) and len(found) < matched:
+        raise RuntimeError(f"geoportail {collection}: {len(found)} of {matched} features read")
+    return found
+
+
+def geoportail_rows() -> pa.Table:
+    dated = {collection: udata_updated(INPA_DATASETS) for collection, _ in inpa.REGISTERS}
+    dated |= dict.fromkeys((anf.REMARKABLE, anf.SERVICE_TREES), udata_updated(ANF_DATASETS))
+    collections = (*dated, inpa.ADDRESSES)
+    return pa.concat_tables(
+        register_table([(collection, geoportal_features(collection))], lambda _, c=collection: dated.get(c))
+        for collection in collections
+    )
+
+
+def geoportail_updated() -> datetime:
+    return udata_updated((*INPA_DATASETS, *ANF_DATASETS))
+
+
+# --- BE: the Flemish heritage designations (Onroerend Erfgoed, Mercator) -----
+
+MERCATOR_WFS = "https://www.mercator.vlaanderen.be/raadpleegdienstenmercatorpubliek/wfs"
+ERFGOED_PROPERTIES = ["aanduid_id", "naam", "locatie", "geld_start", "geld_einde", "geom"]
+
+
+def erfgoed_rows() -> pa.Table:
+    return register_table(
+        (
+            (
+                type_name,
+                flatten(
+                    iter_wfs_features(
+                        WfsLayer(MERCATOR_WFS, type_name, timeout=300),
+                        sort_by="aanduid_id", properties=ERFGOED_PROPERTIES, page_size=5000,
+                    )
+                ),
+            )
+            for type_name, _ in onroerend_erfgoed.LAYERS
+        ),
+        lambda f: parse_wfs_datetime((f.get("properties") or {}).get("geld_start")),
+    )
+
+
+def erfgoed_updated() -> datetime:
+    return max(
+        wfs_max_property(WfsLayer(MERCATOR_WFS, type_name, timeout=120), "geld_start")
+        for type_name, _ in onroerend_erfgoed.LAYERS
+    )
+
+
+# --- AU: the Victorian Heritage Register and the council areas (Vicmap) ------
+
+VICMAP_WFS = "https://opendata.maps.vic.gov.au/geoserver/wfs"
+
+
+def vicmap_rows() -> pa.Table:
+    properties = {
+        vicmap.REGISTER: ["ufi", "vhr_num", "site_name", "ufi_created", "geom"],
+        vicmap.COUNCILS: ["ufi", "official_name", "geom"],
+    }
+    return register_table(
+        (
+            (name, flatten(iter_wfs_features(WfsLayer(VICMAP_WFS, name, timeout=300), sort_by="ufi",
+                                             properties=columns, page_size=1000)))
+            for name, columns in properties.items()
+        ),
+        lambda f: parse_wfs_datetime((f.get("properties") or {}).get("ufi_created")),
+    )
+
+
+def vicmap_updated() -> datetime:
+    return wfs_max_property(WfsLayer(VICMAP_WFS, vicmap.REGISTER, timeout=180), "ufi_created")
+
+
+# --- FR: the protected buildings (Ministry of Culture, POP "Merimee") --------
+
+MERIMEE_CSV = "https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv"
+
+
+def _last_modified(response) -> datetime:
+    header = response.headers.get("Last-Modified")
+    if not header:
+        raise RuntimeError(f"no Last-Modified header on {MERIMEE_CSV}")
+    return parsedate_to_datetime(header).astimezone(timezone.utc)
+
+
+def merimee_rows() -> pa.Table:
+    response = get_with_retry(MERIMEE_CSV, timeout=600)
+    published = _last_modified(response)
+    reader = csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"), newline=""), delimiter="|")
+    if missing := set(merimee.COLUMNS) - set(reader.fieldnames or ()):
+        raise RuntimeError(f"{MERIMEE_CSV} lost its columns {sorted(missing)}")
+    features = ({"properties": {c: record.get(c) for c in merimee.COLUMNS}} for record in reader)
+    return register_table([(merimee.LAYER, features)], lambda _: published)
+
+
+def merimee_updated() -> datetime:
+    return _last_modified(head_with_retry(MERIMEE_CSV, timeout=60))
+
+
+@dataclass(frozen=True)
+class Portal:
+    rows: Callable[[], pa.Table]
+    updated: Callable[[], datetime]
+
+
+PORTALS = {
+    "nrhp": Portal(nrhp_rows, nrhp_updated),
+    "rce": Portal(rce_rows, rce_updated),
+    "geoportail": Portal(geoportail_rows, geoportail_updated),
+    "erfgoed": Portal(erfgoed_rows, erfgoed_updated),
+    "vicmap": Portal(vicmap_rows, vicmap_updated),
+    "merimee": Portal(merimee_rows, merimee_updated),
+}

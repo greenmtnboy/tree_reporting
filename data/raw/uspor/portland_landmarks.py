@@ -57,6 +57,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, make_point_wkt
+from shared.nrhp import NRHP_LAYERS
 
 PDX = "https://www.portlandmaps.com/od/rest/services/COP_OpenData_ZoningCode/MapServer"
 HISTORIC = FeatureLayer(f"{PDX}/131", timeout=120)
@@ -70,8 +71,6 @@ CONSERVATION_FIELDS = (
     "NR_date_Listed,NR_date_Delisted,delete_record_flag"
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,State,CertDate,STATUS"
 
 LOCAL_TYPE = "Portland Historic Landmark"

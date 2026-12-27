@@ -31,6 +31,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness, get_json_with_retry
+from shared.nrhp import NRHP_LAYERS
 
 REGISTER = FeatureLayer(
     "https://maps2.columbus.gov/arcgis/rest/services/Schemas/Development/MapServer/0"
@@ -38,8 +39,6 @@ REGISTER = FeatureLayer(
 REGISTER_ITEM = "0f7a15c4cea0418b8162de5a704aeb2b"
 ITEM_URL = f"https://www.arcgis.com/sharing/rest/content/items/{REGISTER_ITEM}"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def register_item_modified() -> datetime:

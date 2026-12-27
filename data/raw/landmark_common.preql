@@ -44,7 +44,6 @@ property landmark_id.neighborhood string;    # Boston neighborhood
 # --- Vancouver-specific properties ---
 
 property landmark_id.category string;        # landmark category (e.g. "Architecture", "Cultural")
-property landmark_id.evaluation_group string; # evaluation group classification
 
 # --- Paris-specific properties ---
 

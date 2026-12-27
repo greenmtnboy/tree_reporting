@@ -12,7 +12,7 @@ import ..landmark_common;
 root datasource geelong_landmarks_update_time (
     data_updated_through: augee_landmark_data_updated_through
 )
-file `../landmarks_probe.py#wfs_max_property`('AUGEE', 'https://opendata.maps.vic.gov.au/geoserver/wfs', 'open-data-platform:heritage_register', 'ufi_created', timeout := 180);
+file `../landmarks_probe.py#register`('AUGEE', 'vicmap');
 
 # Greater Geelong's places on the Victorian Heritage Register, read live from
 # Vicmap's open-data WFS and cut to the City of Greater Geelong with the LGA's own

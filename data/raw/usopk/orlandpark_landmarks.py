@@ -50,7 +50,6 @@ DISTRICT_FIELDS = "OBJECTID_1,OBJECTID,Address,HistName"
 # The district houses' labels: not names.
 UNNAMED = frozenset({"residence", "former residence"})
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
 
 LOCAL_TYPE = "Old Orland Historic District contributing structure"
 

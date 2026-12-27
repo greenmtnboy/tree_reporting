@@ -27,4 +27,4 @@ LAYER = FeatureLayer(
 REQUIRED = frozenset({"STRINGGUID", "BAUMART"})
 
 if __name__ == "__main__":
-    emit_freshness("LULUX", lambda: max(start_of_week(LAYER, REQUIRED), modified_at(60)))
+    emit_freshness("LULUX", lambda: max(start_of_week(LAYER, REQUIRED), modified_at()))

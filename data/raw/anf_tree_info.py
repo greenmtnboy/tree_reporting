@@ -39,7 +39,7 @@ def trees(args: tuple[str, ...]) -> pa.Table:
 
 def updated(args: tuple[str, ...]) -> pa.Table:
     code = code_of(args)
-    return freshness_table(code, lambda: modified_at(60), label=f"{code} ANF trees")
+    return freshness_table(code, modified_at, label=f"{code} ANF trees")
 
 
 SOURCES = {"trees": trees, "updated": updated}

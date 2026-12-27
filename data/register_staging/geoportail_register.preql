@@ -1,0 +1,16 @@
+# Luxembourg's national geoportal: the protected buildings (INPA), the address
+# register that names them, and the State's tree layers (ANF), for every commune.
+import staging_common;
+
+root datasource geoportail_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('geoportail');
+
+root datasource geoportail_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('geoportail');
+
+datasource geoportail_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/geoportail_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/geoportail_register_staging.parquet`;

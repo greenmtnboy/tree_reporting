@@ -35,14 +35,13 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness, get_json_with_retry
+from shared.nrhp import NRHP_LAYERS
 
 METRO = FeatureLayer(
     "https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataDevelopment/MapServer/4"
 )
 HUB_HOST = "data.louisvilleky.gov"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 REV_DATE = re.compile(r"^(\d{4})\.(\d{2})\.(\d{2})$")
 

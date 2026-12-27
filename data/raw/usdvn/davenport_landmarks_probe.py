@@ -21,14 +21,13 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, esri_ms_to_datetime, iter_features  # noqa: E402
+from shared.platforms.arcgis import esri_ms_to_datetime, iter_features  # noqa: E402
 from shared.ingest import CITY_BOUNDS, emit_freshness, get_json_with_retry  # noqa: E402
+from shared.nrhp import NRHP_LAYERS  # noqa: E402
 
 REGISTER_ITEM = "ee0cc2a528b94b9e9508371957690d58"
 ITEM_URL = f"https://gis.davenportiowa.com/portal/sharing/rest/content/items/{REGISTER_ITEM}"
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def register_item_modified() -> datetime:

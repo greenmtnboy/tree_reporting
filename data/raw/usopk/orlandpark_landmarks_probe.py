@@ -27,6 +27,7 @@ from shared.platforms.arcgis import (  # noqa: E402
     layer_last_edit,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness  # noqa: E402
+from shared.nrhp import NRHP_LAYERS  # noqa: E402
 
 DISTRICT = FeatureLayer(
     "https://services3.arcgis.com/sVDuYsm37AMvFL49/arcgis/rest/services/"
@@ -34,8 +35,6 @@ DISTRICT = FeatureLayer(
     timeout=60,
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))
 
 
 def national_register_last_edit() -> datetime:

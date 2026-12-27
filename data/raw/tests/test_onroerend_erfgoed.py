@@ -34,13 +34,13 @@ def test_a_row_without_a_name_or_in_the_past_is_dropped():
 
 
 def test_a_repeated_name_takes_its_address_and_an_empty_layer_is_allowed(monkeypatch):
-    pages = {"ps:ps_bes_monument": [[feature(1, "Hoeve"), feature(2, "Hoeve", "Dorp 2 (Schoten)")]]}
-    monkeypatch.setattr(register, "iter_wfs_features", lambda layer, **_: pages.get(layer.type_name, []))
+    found = {"ps:ps_bes_monument": [feature(1, "Hoeve"), feature(2, "Hoeve", "Dorp 2 (Schoten)")]}
+    monkeypatch.setattr(register, "staged_features", lambda _, layer, containing: found.get(layer, []))
     table = register.protected_heritage("BESCT", "Schoten", "schoten")
     assert table["name"].to_pylist() == ["Hoeve, Kerkstraat 1", "Hoeve, Dorp 2"]
 
 
 def test_nothing_in_any_layer_raises(monkeypatch):
-    monkeypatch.setattr(register, "iter_wfs_features", lambda layer, **_: [])
+    monkeypatch.setattr(register, "staged_features", lambda _, layer, containing: [])
     with pytest.raises(RuntimeError, match="no designation"):
         register.protected_heritage("BESCT", "Schoten", "schoten")

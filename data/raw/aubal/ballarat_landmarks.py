@@ -51,11 +51,7 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.wfs import WfsLayer, iter_wfs_features
-
-VICMAP_WFS = "https://opendata.maps.vic.gov.au/geoserver/wfs"
-REGISTER = WfsLayer(VICMAP_WFS, "open-data-platform:heritage_register")
-LGA = WfsLayer(VICMAP_WFS, "open-data-platform:ad_lga_area_polygon")
+from shared.vicmap import council_features, heritage_places
 
 CITY_CODE = "AUBAL"
 ID_PREFIX = "bal"
@@ -118,11 +114,8 @@ def polygon_wkt(polygon: Polygon) -> str:
 
 def city_boundary() -> list[Polygon]:
     area: list[Polygon] = []
-    for page in iter_wfs_features(
-        LGA, sort_by="ufi", cql_filter=f"official_name = '{LGA_NAME}'"
-    ):
-        for feature in page:
-            area.extend(polygons_of(feature.get("geometry")))
+    for feature in council_features(LGA_NAME):
+        area.extend(polygons_of(feature.get("geometry")))
     if not area:
         raise RuntimeError(f"Vicmap returned no boundary for {LGA_NAME}")
     return area
@@ -161,27 +154,21 @@ def build() -> pa.Table:
     xmin, ymin, xmax, ymax = bbox(area)
     places: dict[str, dict] = {}
     parts: dict[str, list[Polygon]] = defaultdict(list)
-    for page in iter_wfs_features(
-        REGISTER,
-        sort_by="ufi",
-        properties=["ufi", "vhr_num", "site_name", "geom"],
-        cql_filter=f"BBOX(geom, {xmin}, {ymin}, {xmax}, {ymax}, 'EPSG:4326')",
-    ):
-        for feature in page:
-            props = feature.get("properties") or {}
-            number = (props.get("vhr_num") or "").strip()
-            name = display_name(props.get("site_name"))
-            if not number or not name:
-                continue
-            inside = [
-                polygon
-                for polygon in polygons_of(feature.get("geometry"))
-                if polygon and in_area(*vertex_centroid(polygon), area)
-            ]
-            if not inside:
-                continue
-            places.setdefault(number, {"name": name})
-            parts[number].extend(inside)
+    for feature in heritage_places(xmin, ymin, xmax, ymax):
+        props = feature.get("properties") or {}
+        number = (props.get("vhr_num") or "").strip()
+        name = display_name(props.get("site_name"))
+        if not number or not name:
+            continue
+        inside = [
+            polygon
+            for polygon in polygons_of(feature.get("geometry"))
+            if polygon and in_area(*vertex_centroid(polygon), area)
+        ]
+        if not inside:
+            continue
+        places.setdefault(number, {"name": name})
+        parts[number].extend(inside)
 
     numbers = sorted(places)
     if not numbers:

@@ -56,6 +56,7 @@ from shared.platforms.arcgis import (
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS
+from shared.nrhp import NRHP_LAYERS
 
 CITY_REGISTER = FeatureLayer(
     "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/"
@@ -68,8 +69,6 @@ CITY_LIMITS = FeatureLayer(
     "City_Limits_View/FeatureServer/0"
 )
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0"), FeatureLayer(f"{NRHP}/1"))  # points first
 NRHP_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,County,State,CertDate,STATUS"
 
 LOCAL_TYPE = "City of Las Vegas Historic Property Register"

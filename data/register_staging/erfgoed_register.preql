@@ -1,0 +1,16 @@
+# The Flemish heritage designations (Onroerend Erfgoed), for every Flemish
+# municipality.
+import staging_common;
+
+root datasource erfgoed_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('erfgoed');
+
+root datasource erfgoed_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('erfgoed');
+
+datasource erfgoed_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/erfgoed_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/erfgoed_register_staging.parquet`;

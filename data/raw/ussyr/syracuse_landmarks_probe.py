@@ -18,14 +18,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.platforms.arcgis import (  # noqa: E402
-    FeatureLayer,
     esri_ms_to_datetime,
     iter_features,
 )
 from shared.ingest import CITY_BOUNDS, emit_freshness  # noqa: E402
+from shared.nrhp import NRHP_LAYERS  # noqa: E402
 
-NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
-NRHP_LAYERS = (FeatureLayer(f"{NRHP}/0", timeout=60), FeatureLayer(f"{NRHP}/1", timeout=60))
 
 
 def fetch_modified_at() -> datetime:
