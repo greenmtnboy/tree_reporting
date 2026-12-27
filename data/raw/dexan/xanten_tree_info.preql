@@ -36,6 +36,7 @@ file `../osm_probe.py`('DEXAN');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource xanten_raw_tree_info extends tree_partition (
     data_source: dexan_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DEXAN' and dexan_source = 'XANTEN_OPENDATA'
 file `./xanten_tree_info.py`;

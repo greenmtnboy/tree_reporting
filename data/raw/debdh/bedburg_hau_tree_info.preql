@@ -36,6 +36,7 @@ file `../osm_probe.py`('DEBDH');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource bedburg_hau_raw_tree_info extends tree_partition (
     data_source: debdh_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DEBDH' and debdh_source = 'BEDBURG_HAU_OPENDATA'
 file `./bedburg_hau_tree_info.py`;

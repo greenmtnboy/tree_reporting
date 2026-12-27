@@ -36,6 +36,7 @@ file `../osm_probe.py`('DEKEV');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource kevelaer_raw_tree_info extends tree_partition (
     data_source: dekev_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DEKEV' and dekev_source = 'KEVELAER_OPENDATA'
 file `./kevelaer_tree_info.py`;

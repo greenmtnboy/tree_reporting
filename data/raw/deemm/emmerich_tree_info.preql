@@ -36,6 +36,7 @@ file `../osm_probe.py`('DEEMM');
 # it here (`dbh: ?raw_dbh`).
 root partial datasource emmerich_raw_tree_info extends tree_partition (
     data_source: deemm_source,
+    height_m: ?raw_height_m,
 )
 complete where city = 'DEEMM' and deemm_source = 'EMMERICH_OPENDATA'
 file `./emmerich_tree_info.py`;
