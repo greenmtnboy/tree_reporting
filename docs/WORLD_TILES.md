@@ -50,13 +50,6 @@ model and the imagery tools read the per-city files as before.
   strictly inside it. Source rows are never merged with each other here: two
   neighbouring cities' inventories stay two inventories, as the city
   boundaries already guarantee.
-- **An OSM tree in another city is dropped** (`drop_moved_osm`). A city's
-  staged OSM extract keeps the territory it was cut with for up to a week, and
-  its model filters it by rectangle only, so a town with a boundary added
-  inside a rectangle city had its trees listed by both: Seoul and Uijeongbu
-  published 41 ids twice on 2026-12-27, which `validate-core` caught in the
-  rollup. The tile asks the polygon, and the new town's source file is what
-  rebuilds it, so the change holds from the town's first build.
 - **Predictions.** The tile's staged predictions are given the city whose
   territory holds them (`in_city_territory`, only cities that set
   `predicted = true`; a detection in no such city is dropped, as before) and
@@ -168,7 +161,11 @@ columns). It stays one file:
   US alone is 78%.
 - **Writing it is cheap.** `publish-full` took 4 minutes of its 30.
 
-Look again when `publish-full` runs out of memory (it peaked at 2.9 of 3 GB,
-some of which is DuckDB's cache) or time, or when pytrilogy can write a
-partitioned target (docs/TRILOGY_BUCKETED_OUTPUT_SPEC.md). Predictions are 71%
-of the rows, so a split of recorded from predicted trees is the first to try.
+It does not hold for a billion rows. In a straight line from today's run
+times, `refresh-rollups` passes its 15-minute timeout near 350M rows and
+`publish-full` its 30 minutes near 800M, and any split of the file is still
+read whole every day.
+The way out is to stop reading every tree, with the tiles as the source: each
+tile publishes its partial counts and the rollups add those up, and a repeated
+id is looked for inside a tile (two cities listing one tree list it at one
+position). Rollups first. Not started.

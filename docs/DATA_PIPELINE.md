@@ -120,8 +120,8 @@ Rules:
   `[dependencies]` table in `trilogy.toml` does.
 - **`validate-core` runs `validate datasource` over the rollup and the
   enrichment table after both land** and fails the tick on a repeated key. A
-  repeated `osm-` id is a tree two cities list: compare their territories
-  (docs/WORLD_TILES.md, "The tile").
+  repeated `osm-` id is usually a tree two neighbours list, one from an
+  extract older than the other's boundary: re-extract that one.
 - **`publish-website` publishes the arborary.world homepage feed** after the
   rollup, enrichment and ecoregions, on `when = "always"` edges so a city
   that moved still reaches the homepage on a day the rollup did not. See
@@ -341,7 +341,9 @@ and only there:
 - **The OSM extract keeps the nodes inside the polygon** (`in_city_territory`
   in `shared/osm.py`); the model's read of the staged extract filters by the
   envelope only (`tools/sync_osm_territory.py`). No model carries a polygon.
-  After changing a boundary file, force the town's `osm-{code}` job.
+  After adding or changing a boundary file, force the `osm-{code}` and then
+  the `source-{code}` job of the town and of every neighbour that gave up
+  ground to it (`EXTENDING.md`, "Register the code").
 - **A worker reads the polygons from one parquet per country**, not the files: the cloud
   bundle excludes `raw/boundaries/*` (a polygon is tens of kilobytes and the
   sync caps its body), and `tools/publish_boundaries.py --publish` uploads

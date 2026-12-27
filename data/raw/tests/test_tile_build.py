@@ -10,8 +10,7 @@ table. What is checked is what a tile publishes:
 * a source tree just past the tile's edge still absorbs a prediction inside it,
   and is not published by this tile;
 * a prediction in no city that publishes predictions belongs to no city;
-* every row, source or prediction, takes the crown over its own position;
-* an OSM tree two cities list is published by the one it stands in.
+* every row, source or prediction, takes the crown over its own position.
 """
 
 from __future__ import annotations
@@ -226,37 +225,8 @@ def test_a_recorded_height_is_kept_under_a_crown(tile):
 def test_the_tile_has_one_schema(tile):
     rows, counts, _ = tile
     assert counts == {
-        "sources": 2, "predictions": 3, "absorbed": 2, "OSM trees in another city": 0, "with height": 3, "with LIDAR height": 2,
+        "sources": 2, "predictions": 3, "absorbed": 2, "with height": 3, "with LIDAR height": 2,
     }
-
-
-def test_an_osm_tree_in_a_new_towns_ground_leaves_the_old_city(tmp_path):
-    # Seoul's rectangle holds part of Uijeongbu, a polygon. An extract of
-    # Seoul's cut before Uijeongbu was added still lists its trees.
-    in_uijeongbu, in_seoul = (37.7, 127.05), (37.65, 127.05)
-    x, y = tile_of(*in_uijeongbu)
-    assert tile_of(*in_seoul) == (x, y)
-
-    def row(tree_id: str, city: str, point: tuple[float, float], source: str = "OSM", **extra) -> dict:
-        label = f"{source}_{city}"
-        return source_row(tree_id, point, city=city, data_source=label, merged_sources=label, **extra)
-
-    seoul = write_sources(tmp_path / "krsel.parquet", [
-        row("osm-shared", "KRSEL", in_uijeongbu),
-        row("osm-only-in-the-old-extract", "KRSEL", in_uijeongbu),
-        row("osm-seoul", "KRSEL", in_seoul),
-        # Corrected across the line, but surveyed in Seoul: still Seoul's.
-        row("osm-nudged", "KRSEL", in_uijeongbu,
-            source_latitude=Decimal("37.65"), source_longitude=Decimal("127.05")),
-        # An inventory is clipped by its own ingest, not here.
-        row("inventory", "KRSEL", in_uijeongbu, source="COMMUNITY"),
-    ])
-    uijeongbu = write_sources(tmp_path / "krujb.parquet", [row("osm-shared", "KRUJB", in_uijeongbu)])
-    table, counts = settle(duckdb.connect(), x, y, [seoul, uijeongbu], prediction_table([]), [])
-    assert sorted((r["tree_id"], r["city"]) for r in table.to_pylist()) == [
-        ("inventory", "KRSEL"), ("osm-nudged", "KRSEL"), ("osm-seoul", "KRSEL"), ("osm-shared", "KRUJB"),
-    ]
-    assert counts["OSM trees in another city"] == 2
 
 
 def test_a_prediction_in_no_predicting_city_belongs_to_none():

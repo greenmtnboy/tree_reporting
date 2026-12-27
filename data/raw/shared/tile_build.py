@@ -5,8 +5,7 @@ here so tests can run it over fixture files. A tile's rows are
 
 * the source rows inside it: every city's own merged sources, from the
   `{code}_tree_source_v2.parquet` each `source-{code}` job publishes, passed
-  through unchanged (two cities' inventories are never merged here), less the
-  OSM trees that now stand in another city (`drop_moved_osm`);
+  through unchanged (two cities' inventories are never merged here);
 * its staged predictions, given the city whose territory holds them and
   dropped where a source tree shares a dedup cell with them;
 * and, for every one of them, the LIDAR crown over its published position.
@@ -301,30 +300,6 @@ def load_sources(con, files: Sequence[str], bounds: tuple[float, float, float, f
     )
 
 
-def drop_moved_osm(con) -> int:
-    """Drop from table `src` every OSM tree outside the territory of the city
-    that lists it, and return how many went.
-
-    A city's OSM extract is cut to its territory once a week, and its model
-    filters the staged file again by rectangle only. So when a town with a
-    boundary is added inside a rectangle city, both list the town's trees
-    until the city's next extract: Seoul and Uijeongbu published 41 OSM ids
-    twice on 2026-12-27. The polygon is asked here because a new town's
-    source file rebuilds every tile it touches.
-
-    The point tested is the one the extract tested, the tree's own position
-    before any correction, so a tree nudged across the line keeps its city."""
-    rows = con.execute(
-        "SELECT rowid, city, cast(coalesce(source_latitude, latitude) as double),"
-        " cast(coalesce(source_longitude, longitude) as double)"
-        " FROM src WHERE starts_with(data_source, 'OSM_')"
-    ).fetchall()
-    moved = [(rowid,) for rowid, city, lat, lon in rows if not in_city_territory(city, lat, lon)]
-    if moved:
-        con.executemany("DELETE FROM src WHERE rowid = ?", moved)
-    return len(moved)
-
-
 def _duck_type(kind: pa.DataType) -> str:
     if kind == DECIMAL_LATITUDE:
         return "DECIMAL(9,7)"
@@ -397,7 +372,6 @@ def settle(
     bounds = tile_bounds(x, y)
     south, north, west, east = bounds
     load_sources(con, source_files, bounds)
-    moved = drop_moved_osm(con)
     con.register("pred_in", predictions)
     con.execute("CREATE OR REPLACE TABLE pred AS SELECT * FROM pred_in")
     con.unregister("pred_in")
@@ -420,7 +394,6 @@ def settle(
         "sources": con.execute(f"SELECT count(*) FROM src WHERE {inside}").fetchone()[0],
         "predictions": con.execute("SELECT count(*) FROM pred").fetchone()[0],
         "absorbed": absorbed,
-        "OSM trees in another city": moved,
         "with height": con.execute("SELECT count(*) FROM tile WHERE height_m IS NOT NULL").fetchone()[0],
         "with LIDAR height": con.execute(
             "SELECT count(*) FROM tile WHERE height_crown_radius_m IS NOT NULL"
