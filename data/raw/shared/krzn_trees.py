@@ -65,6 +65,7 @@ from shared.ingest import (
     coordinate_tree_id,
     get_json_with_retry,
     get_with_retry,
+    parse_plant_date_year,
 )
 from shared.utm import utm32_to_wgs84
 
@@ -85,6 +86,7 @@ NOT_A_TREE = frozenset({
     "nicht mehr vorhanden",
     "nicht vorhanden",
     "frei",
+    "sträucher",  # shrubs (Emmerich)
 })
 # Names of no taxon: a tree, species unrecorded.
 UNNAMED = frozenset({
@@ -98,9 +100,17 @@ UNNAMED = frozenset({
 })
 # Words after a name that say how the tree is trained or what it is, not
 # which cultivar: a pollard (`Salix Kopf`), a pruned or espaliered tree.
-FORM_WORDS = frozenset({"hybride", "hybriden", "kopf", "geschnitten", "spalier"})
+FORM_WORDS = frozenset({
+    "hybride", "hybriden", "kopf", "geschnitten", "spalier",
+    # A note on the epithet, not a cultivar: `Prunus avium aggregat`, `Tilia
+    # euchlora selektion` (Emmerich).
+    "aggregat", "selektion",
+})
 # `spec.` after a genus: a tree known to its genus.
 GENUS_ONLY = frozenset({"spec.", "spec", "sp.", "sp", "spp.", "spp", "species"})
+# A genus glued to `spec.` and cut short (`Betulspec.`, Kevelaer, Issum,
+# Schwalmtal and Bedburg-Hau): the whole name is the genus.
+GLUED_GENUS = {"betulspec.": "Betula"}
 ABBREVIATED_EPITHETS = {"com.": "communis", "av.": "avium", "av": "avium"}
 # German fruit names written where the Latin name belongs (Viersen's orchards).
 GERMAN_NAMES = {
@@ -280,6 +290,8 @@ def parse_species(value) -> tuple[str | None, str | None]:
     text = clean(value)
     if text is None or text.lower() in UNNAMED:
         return None, None
+    if text.lower() in GLUED_GENUS:
+        return GLUED_GENUS[text.lower()], None
     text = text.translate(_QUOTES).replace("×", " x ")
     text = _GLUED.sub(" ", _PARENS.sub(" ", text))
     cultivar = None
@@ -382,6 +394,82 @@ def trunk_layer_table(features: list[dict], *, city_code: str, id_prefix: str, l
             "latitude": pa.array(columns["latitude"], type=pa.float64()),
             "longitude": pa.array(columns["longitude"], type=pa.float64()),
             "diameter_at_breast_height": pa.array(columns["diameter_at_breast_height"], type=pa.float64()),
+            "crown_width_m": pa.array(columns["crown_width_m"], type=pa.float64()),
+        }
+    )
+
+
+# The schema Xanten, Emmerich, Kevelaer, Issum, Schwalmtal and Bedburg-Hau
+# share: the Latin name, `STAMMDURCHMESSER` the trunk diameter in centimetres
+# (`UMFANG`, the girth, is pi times it and is not mapped), `BAUMHOEHE` the
+# height in metres, `KRONENDURCHMESSER` the crown diameter in metres,
+# `PFLANZJAHR` the planting year and `GEFAELLT` = 1 a felled tree.  A 0 or
+# blank measurement is unrecorded.  The server omits a null field from a
+# feature, so the fields are checked over the whole layer, not its first row.
+# `BAUMART` (the German name), `ALTERSPHASE` and `STRASSE` are not mapped.
+FULL_FIELDS = (
+    "BOTANISCHER_NAME", "STAMMDURCHMESSER", "BAUMHOEHE", "KRONENDURCHMESSER", "PFLANZJAHR", "GEFAELLT",
+)
+FELLED = 1
+
+
+def full_layer_table(features: list[dict], *, city_code: str, id_prefix: str, label: str) -> pa.Table:
+    """A full-schema layer as tree rows: felled trees and stands dropped, keyed on position."""
+    present = {k for f in features for k in (f.get("properties") or {})}
+    missing = set(FULL_FIELDS) - present
+    if missing:
+        raise RuntimeError(f"{label}: the layer is missing field(s) {sorted(missing)}")
+    felled_values = {(f.get("properties") or {}).get("GEFAELLT") for f in features}
+    if not felled_values <= {0, FELLED, None}:
+        raise RuntimeError(f"{label}: GEFAELLT holds {sorted(map(str, felled_values))}, not 0 or 1")
+
+    columns: dict[str, list] = {
+        k: [] for k in ("tree_id", "species", "cultivar", "plant_date", "latitude", "longitude",
+                        "diameter_at_breast_height", "height_m", "crown_width_m")
+    }
+    dropped = {"felled": 0, "stand": 0, "no_point": 0}
+    for feature in features:
+        props = feature.get("properties") or {}
+        if props.get("GEFAELLT") == FELLED:
+            dropped["felled"] += 1
+            continue
+        name = props.get("BOTANISCHER_NAME")
+        if is_stand(name):
+            dropped["stand"] += 1
+            continue
+        position = point(feature)
+        if position is None:
+            dropped["no_point"] += 1
+            continue
+        lon, lat = position
+        species, cultivar = parse_species(name)
+        diameter = positive(props.get("STAMMDURCHMESSER"))
+        columns["tree_id"].append(coordinate_tree_id(id_prefix, lon, lat))
+        columns["species"].append(species)
+        columns["cultivar"].append(cultivar)
+        columns["plant_date"].append(parse_plant_date_year(props.get("PFLANZJAHR")))
+        columns["latitude"].append(lat)
+        columns["longitude"].append(lon)
+        columns["diameter_at_breast_height"].append(cm_to_inches(diameter) if diameter else None)
+        columns["height_m"].append(positive(props.get("BAUMHOEHE")))
+        columns["crown_width_m"].append(positive(props.get("KRONENDURCHMESSER")))
+    print(
+        f"{label}: dropped {dropped['felled']} felled tree(s), {dropped['stand']} "
+        f"stand row(s) and {dropped['no_point']} with no point",
+        file=sys.stderr,
+    )
+    n = len(columns["tree_id"])
+    return pa.table(
+        {
+            "tree_id": pa.array(columns["tree_id"], type=pa.string()),
+            "city": pa.array([city_code] * n, type=pa.string()),
+            "species": pa.array(columns["species"], type=pa.string()),
+            "cultivar": pa.array(columns["cultivar"], type=pa.string()),
+            "plant_date": pa.array(columns["plant_date"], type=pa.date32()),
+            "latitude": pa.array(columns["latitude"], type=pa.float64()),
+            "longitude": pa.array(columns["longitude"], type=pa.float64()),
+            "diameter_at_breast_height": pa.array(columns["diameter_at_breast_height"], type=pa.float64()),
+            "height_m": pa.array(columns["height_m"], type=pa.float64()),
             "crown_width_m": pa.array(columns["crown_width_m"], type=pa.float64()),
         }
     )

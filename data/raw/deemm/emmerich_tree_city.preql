@@ -1,0 +1,93 @@
+# Emmerich am Rhein's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit emmerich_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.deemm_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource deemm_tile_files (
+    data_updated_through: deemm_tiles_published_through
+)
+file `../tile_probe.py`('DEEMM:z11_1058_677,z11_1058_678,z11_1059_677,z11_1059_678,z11_1060_677,z11_1060_678');
+
+root datasource deemm_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_678_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_678_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_677_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_678_v{data_version}.parquet`
+];
+
+key deemm_z11_1058_677_row string;
+root datasource z11_1058_677 (
+    tree_id: deemm_z11_1058_677_row,
+)
+grain (deemm_z11_1058_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_677_v{data_version}.parquet`;
+
+key deemm_z11_1058_678_row string;
+root datasource z11_1058_678 (
+    tree_id: deemm_z11_1058_678_row,
+)
+grain (deemm_z11_1058_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1058_678_v{data_version}.parquet`;
+
+key deemm_z11_1059_677_row string;
+root datasource z11_1059_677 (
+    tree_id: deemm_z11_1059_677_row,
+)
+grain (deemm_z11_1059_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_677_v{data_version}.parquet`;
+
+key deemm_z11_1059_678_row string;
+root datasource z11_1059_678 (
+    tree_id: deemm_z11_1059_678_row,
+)
+grain (deemm_z11_1059_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_678_v{data_version}.parquet`;
+
+key deemm_z11_1060_677_row string;
+root datasource z11_1060_677 (
+    tree_id: deemm_z11_1060_677_row,
+)
+grain (deemm_z11_1060_677_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_677_v{data_version}.parquet`;
+
+key deemm_z11_1060_678_row string;
+root datasource z11_1060_678 (
+    tree_id: deemm_z11_1060_678_row,
+)
+grain (deemm_z11_1060_678_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_678_v{data_version}.parquet`;
+
+partial datasource emmerich_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    deemm_published_data_updated_through: deemm_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'DEEMM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/deemm_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/deemm_tree_info_v{data_version}.parquet`
+where city = 'DEEMM'
+freshness by deemm_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

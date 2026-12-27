@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py DEEMM is re-run and uploads.
+root datasource emmerich_landmarks_update_time (
+    data_updated_through: deemm_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('DEEMM', 'deemm_landmarks_staging.parquet');
+
+# Emmerich am Rhein's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).  The Ruhr monument register (RVR) does not reach the Kreis Kleve.
+root partial datasource raw_emmerich_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'DEEMM'
+file `./emmerich_landmarks.py`;
+
+partial datasource emmerich_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    deemm_landmark_data_updated_through,
+)
+complete where city = 'DEEMM'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/deemm_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/deemm_landmark_info_v{data_version}.parquet`
+freshness by deemm_landmark_data_updated_through;

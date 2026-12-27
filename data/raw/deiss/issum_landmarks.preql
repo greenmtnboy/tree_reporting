@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py DEISS is re-run and uploads.
+root datasource issum_landmarks_update_time (
+    data_updated_through: deiss_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('DEISS', 'deiss_landmarks_staging.parquet');
+
+# Issum's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).  The Ruhr monument register (RVR) does not reach the Kreis Kleve.
+root partial datasource raw_issum_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'DEISS'
+file `./issum_landmarks.py`;
+
+partial datasource issum_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    deiss_landmark_data_updated_through,
+)
+complete where city = 'DEISS'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/deiss_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/deiss_landmark_info_v{data_version}.parquet`
+freshness by deiss_landmark_data_updated_through;

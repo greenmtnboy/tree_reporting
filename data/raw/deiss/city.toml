@@ -1,0 +1,66 @@
+# Issum's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DEISS"
+name = "Issum"
+slug = "issum"
+center = [6.4245, 51.5347]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.45, 51.59, 6.36, 6.52]
+territory_note = """
+The polygon of the town (Gemeinde, admin_level 8), in the Kreis Kleve: OpenStreetMap relation 167991
+(ODbL, boundaries/deiss.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.4664, 51.576, 6.3779, 6.4977]]
+municipal_sources = ["ISSUM_OPENDATA"]
+dedup_note = """
+Issum: osm_dedup_validation.py --inventory-parquet: 681 OSM nodes against
+5,967 anchors. Mutual-NN 87.2% in 2-5 m, 38.2% in 5-10 m (n=34): a 5 m
+guarantee caps it at 10. Marginal table: 6->8 removes 10 duplicates for 8
+hidden trees (1.25), 8->10 4 for 6 (0.67), so 8 m.
+"""
+dedup_cell_metres = 8
+data_freshness = "probe"
+
+[labels]
+ISSUM_OPENDATA = "Issum Open Data"
+
+[[tree_sources]]
+label = "Gemeinde Issum - Bäume, KRZN WFS Baum gis:issu_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms)"
+url = "https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Issum (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 20 14 * * WED,SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DEISS`.
+"""
+
+[jobs.osm]
+schedule = "0 20 13 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 50 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

@@ -953,6 +953,12 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Corylus avelana": "Corylus avellana",  # Xanten
     "Crategus laevigata": "Crataegus laevigata",  # Xanten
     "Taxus baccatus": "Taxus baccata",  # Xanten
+    # --- Emmerich, Kevelaer, Issum, Schwalmtal, Bedburg-Hau, Münster ---
+    "Anus spaethii": "Alnus x spaethii",  # Schwalmtal
+    "Prunus sangentii": "Prunus sargentii",  # Issum
+    "Catalpha": "Catalpa",  # Münster
+    "Cladrastris": "Cladrastis",  # Münster
+    "Prunus hillerii": "Prunus x hillieri",  # Emmerich
     # --- Batch 21 (Hong Kong, Daegu, Niterói and 11 others: Brazil, Chile, Colombia, Israel, Korea, Malaysia) ---
     "Acaranda brasiliana": "Jacaranda brasiliana",
     "Acer platanoide": "Acer platanoides",
