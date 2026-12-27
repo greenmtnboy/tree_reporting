@@ -353,6 +353,16 @@ def test_the_neighbours_are_carved_where_the_rollup_showed_duplicates():
         (37.8800, -122.5300): ("USMRN", "USMVL"),  # Strawberry, between Mill Valley and Tiburon
         (37.4783, -122.2003): ("USSMT", "USRWC"),  # North Fair Oaks, beside Redwood City
         (39.1532, -77.0669): ("USMGC", "USRKV"),  # Olney
+        # Antwerp, Seoul and Singapore were rectangles over their neighbours until December 2026.
+        (51.2516, 4.4980): ("BESCT", "BEANR"),  # Schoten
+        (51.1548, 4.4458): ("BEEDE", "BEANR"),  # Edegem
+        (51.2185, 4.3303): ("BEBKZ", "BEANR"),  # Zwijndrecht, across the Scheldt
+        (51.2650, 4.3900): ("BEANR", "BEBRS"),  # the port, north of the city
+        (37.5936, 127.1298): ("KRGUR", "KRSEL"),  # Guri
+        (37.5392, 127.2149): ("KRHNM", "KRSEL"),  # Hanam
+        (37.7000, 127.0500): ("KRUJB", "KRSEL"),  # Uijeongbu
+        (1.4582, 103.7649): ("MYJHB", "SGSIN"),  # Johor Bahru, across the Causeway
+        (1.4360, 103.7860): ("SGSIN", "MYJHB"),  # Woodlands
     }
     for (lat, lon), (owner, other) in cases.items():
         assert in_city_territory(owner, lat, lon), (lat, lon, owner)

@@ -69,7 +69,7 @@ root partial datasource krsel_osm_tree_info extends tree_partition (
 )
 complete where city = 'KRSEL' and krsel_source = 'OSM_KRSEL'
 file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/krsel_osm_staging.parquet`
-where (raw_latitude >= 37.42 and raw_latitude < 37.71 and raw_longitude >= 126.76 and raw_longitude < 127.19);
+where (raw_latitude >= 37.4285 and raw_latitude < 37.7015 and raw_longitude >= 126.7644 and raw_longitude < 127.1838);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

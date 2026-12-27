@@ -1,0 +1,26 @@
+import ..landmark_common;
+
+root datasource stabroek_landmarks_update_time (
+    data_updated_through: bestb_landmark_data_updated_through
+)
+file `../landmarks_probe.py#erfgoed`('BESTB', 'Stabroek');
+
+# Stabroek's protected heritage, from the Flemish heritage register
+# (shared/onroerend_erfgoed.py): one landmark per designation object.
+root partial datasource raw_stabroek_landmark_info extends landmark_partition (
+    category: ?category,
+    address: ?address,
+    designation_date: ?designation_date,
+)
+complete where city = 'BESTB'
+file `./stabroek_landmarks.py`;
+
+partial datasource stabroek_landmark_info extends published_landmark_info (
+    ?category,
+    ?address,
+    ?designation_date,
+    bestb_landmark_data_updated_through,
+)
+complete where city = 'BESTB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/bestb_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/bestb_landmark_info_v{data_version}.parquet`
+freshness by bestb_landmark_data_updated_through;

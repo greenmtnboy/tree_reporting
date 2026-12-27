@@ -10,7 +10,12 @@ usda_zone = 7
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [37.42, 37.71, 126.76, 127.19]
-territory = [[37.42, 37.71, 126.76, 127.19]]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 2297418 (ODbL,
+boundaries/krsel.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[37.4285, 37.7015, 126.7644, 127.1838]]
 municipal_sources = ["SEOUL_OPENDATA"]
 dedup_note = """
 osm_dedup_validation 2026-11-23: dense street rows; 4 m flags 594,

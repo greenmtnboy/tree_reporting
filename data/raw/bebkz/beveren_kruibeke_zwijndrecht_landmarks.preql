@@ -1,0 +1,26 @@
+import ..landmark_common;
+
+root datasource beveren_kruibeke_zwijndrecht_landmarks_update_time (
+    data_updated_through: bebkz_landmark_data_updated_through
+)
+file `../landmarks_probe.py#erfgoed`('BEBKZ', 'Beveren-Kruibeke-Zwijndrecht');
+
+# Beveren-Kruibeke-Zwijndrecht's protected heritage, from the Flemish heritage register
+# (shared/onroerend_erfgoed.py): one landmark per designation object.
+root partial datasource raw_beveren_kruibeke_zwijndrecht_landmark_info extends landmark_partition (
+    category: ?category,
+    address: ?address,
+    designation_date: ?designation_date,
+)
+complete where city = 'BEBKZ'
+file `./beveren_kruibeke_zwijndrecht_landmarks.py`;
+
+partial datasource beveren_kruibeke_zwijndrecht_landmark_info extends published_landmark_info (
+    ?category,
+    ?address,
+    ?designation_date,
+    bebkz_landmark_data_updated_through,
+)
+complete where city = 'BEBKZ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/bebkz_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/bebkz_landmark_info_v{data_version}.parquet`
+freshness by bebkz_landmark_data_updated_through;

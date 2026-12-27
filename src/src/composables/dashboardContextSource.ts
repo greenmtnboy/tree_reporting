@@ -129,13 +129,85 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Temperate Grasslands, Savannas & Shrublands',
     realm: 'australasia',
   },
+  BEAAR: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
   BEANR: {
     ecoregionId: 664, // European Atlantic mixed forests
     usdaZone: 8,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
+  BEBKZ: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEBRS: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEEDE: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
   BEGNT: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEHEM: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEKAP: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEKON: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEMOR: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BESCT: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BESTB: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEWIJ: {
+    ecoregionId: 664, // European Atlantic mixed forests
+    usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  BEWOM: {
     ecoregionId: 664, // European Atlantic mixed forests
     usdaZone: 8,
     biome: 'Temperate Broadleaf & Mixed Forests',
@@ -738,6 +810,36 @@ const CITY_DASHBOARD_CONTEXT: Record<
   KRDAE: {
     ecoregionId: 655, // Central Korean deciduous forests
     usdaZone: 8,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  KRGOY: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  KRGUR: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  KRGWC: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  KRHNM: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 7,
+    biome: 'Temperate Broadleaf & Mixed Forests',
+    realm: 'palearctic',
+  },
+  KRNYJ: {
+    ecoregionId: 655, // Central Korean deciduous forests
+    usdaZone: 7,
     biome: 'Temperate Broadleaf & Mixed Forests',
     realm: 'palearctic',
   },
@@ -1354,6 +1456,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     realm: 'palearctic',
   },
   MYIPU: {
+    ecoregionId: 265, // Peninsular Malaysian rain forests
+    usdaZone: 13,
+    biome: 'Tropical & Subtropical Moist Broadleaf Forests',
+    realm: 'indo_malay',
+  },
+  MYJHB: {
     ecoregionId: 265, // Peninsular Malaysian rain forests
     usdaZone: 13,
     biome: 'Tropical & Subtropical Moist Broadleaf Forests',

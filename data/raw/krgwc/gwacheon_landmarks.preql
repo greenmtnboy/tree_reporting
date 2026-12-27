@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py KRGWC is re-run and uploads.
+root datasource gwacheon_landmarks_update_time (
+    data_updated_through: krgwc_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('KRGWC', 'krgwc_landmarks_staging.parquet');
+
+# Gwacheon's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).
+root partial datasource raw_gwacheon_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'KRGWC'
+file `./gwacheon_landmarks.py`;
+
+partial datasource gwacheon_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    krgwc_landmark_data_updated_through,
+)
+complete where city = 'KRGWC'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/krgwc_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/krgwc_landmark_info_v{data_version}.parquet`
+freshness by krgwc_landmark_data_updated_through;

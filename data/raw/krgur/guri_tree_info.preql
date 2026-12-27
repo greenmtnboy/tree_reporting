@@ -1,0 +1,75 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Guri publishes no tree inventory that this project reads; it is a city because
+# Seoul's rectangle published its OpenStreetMap trees until Seoul became its
+# own boundary.  Its partitions are approved community submissions and the
+# staged OSM extract, and the watermark combines those two columns with no
+# municipal term.  Wire the town's register here when one is published.
+auto krgur_published_data_updated_through <- greatest(krgur_community_data_updated_through, krgur_osm_data_updated_through);
+
+key krgur_source enum<string>['COMMUNITY_KRGUR', 'OSM_KRGUR']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto krgur_source_label <- concat(krgur_source, '');
+merge krgur_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark KRGUR's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource krgur_community_update_time (
+    krgur_community_data_updated_through: krgur_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource krgur_osm_update_time (
+    data_updated_through: krgur_osm_data_updated_through
+)
+file `../osm_probe.py`('KRGUR');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to KRGUR and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource krgur_community_tree_info extends tree_partition (
+    data_source: krgur_source,
+    species: ?raw_species,
+)
+complete where city = 'KRGUR' and krgur_source = 'COMMUNITY_KRGUR'
+file `../community_tree_info.py`
+where city = 'KRGUR';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource krgur_osm_tree_info extends tree_partition (
+    data_source: krgur_source,
+    species: ?raw_species,
+)
+complete where city = 'KRGUR' and krgur_source = 'OSM_KRGUR'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/krgur_osm_staging.parquet`
+where (raw_latitude >= 37.5556 and raw_latitude < 37.6461 and raw_longitude >= 127.1009 and raw_longitude < 127.1715);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource guri_tree_source extends published_tree_info (
+    data_source: krgur_source,
+    ?species,
+    published_data_updated_through: krgur_published_data_updated_through,
+)
+complete where city = 'KRGUR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/krgur_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/krgur_tree_source_v{data_version}.parquet`
+freshness by krgur_published_data_updated_through
+assert @source_kept(tree_id, krgur_source, 'OSM_KRGUR', 0.75);

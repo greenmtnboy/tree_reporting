@@ -1,0 +1,64 @@
+# Beveren-Kruibeke-Zwijndrecht's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "BEBKZ"
+name = "Beveren-Kruibeke-Zwijndrecht"
+slug = "beveren_kruibeke_zwijndrecht"
+center = [4.2578, 51.2126]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.1235, 51.354, 4.1524, 4.357]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 18493532 (ODbL,
+boundaries/bebkz.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+The Dutch towns' Kadaster lines are cut out (`--minus NLHUL,NLREW,NLWOE`).
+"""
+territory = [[51.1235, 51.354, 4.1524, 4.357]]
+municipal_sources_note = """
+No tree inventory wired.  Added 2026-12-27 when Antwerp became its own
+boundary: 537 OpenStreetMap trees here had published as Antwerp's.
+"""
+municipal_sources = []
+dedup_note = """
+Community submissions are the only anchors; a match means someone
+recorded a tree OSM already maps, and the submission wins.  Default.
+"""
+dedup_cell_metres = 10
+data_freshness = "none"
+
+[[tree_sources]]
+label = "Community submissions and OpenStreetMap (no municipal inventory)"
+
+[[landmark_sources]]
+label = "Agentschap Onroerend Erfgoed - protected monuments, landscapes and town views (Gratis open data licentie Vlaanderen)"
+url = "https://inventaris.onroerenderfgoed.be/aanduidingsobjecten"
+
+[jobs.city]
+schedule = "0 38 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+The day after this city's OSM extract and three days later.
+"""
+
+[jobs.osm]
+schedule = "0 54 0 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 22 13 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+A free Sunday minute; every one must land before the 14:00
+union (tests/test_cloud_jobs.py).
+"""

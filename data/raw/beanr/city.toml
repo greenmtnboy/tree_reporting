@@ -10,7 +10,13 @@ usda_zone = 8
 biome = "Temperate Broadleaf & Mixed Forests"
 realm = "palearctic"
 bounds = [51.13, 51.38, 4.21, 4.52]
-territory = [[51.13, 51.38, 4.21, 4.52]]
+territory_note = """
+The municipality's polygon: OpenStreetMap relation 59518 (ODbL,
+boundaries/beanr.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+The Dutch towns' Kadaster lines are cut out (`--minus NLHUL,NLREW,NLWOE`).
+"""
+territory = [[51.1432, 51.3777, 4.2175, 4.5091]]
 municipal_sources = ["ANTWERPEN_OPENDATA"]
 dedup_note = """
 Calibrated 2026-11-18: 8m cell: recall 93.7%, 3.2% false; 10m adds +27 true / +58 false.
