@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py DEKLE is re-run and uploads.
+root datasource kleve_landmarks_update_time (
+    data_updated_through: dekle_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('DEKLE', 'dekle_landmarks_staging.parquet');
+
+# Kleve's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).  The Ruhr monument register (RVR) does not reach the Kreis Kleve; no other register was looked for when the town was wired.
+root partial datasource raw_kleve_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'DEKLE'
+file `./kleve_landmarks.py`;
+
+partial datasource kleve_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    dekle_landmark_data_updated_through,
+)
+complete where city = 'DEKLE'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/dekle_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/dekle_landmark_info_v{data_version}.parquet`
+freshness by dekle_landmark_data_updated_through;

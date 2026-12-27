@@ -3,88 +3,76 @@
 # requires-python = ">=3.13"
 # dependencies = ["pyarrow", "requests", "pytrilogy>=0.3.580"]
 # ///
+"""New York City's designated individual landmarks.
+
+Source: "Individual Landmark Sites" (`buis-pvji`) on data.cityofnewyork.us,
+the Landmarks Preservation Commission's own register: 1,545 site polygons with
+name, LP number and borough (2026-12-27).
+
+Rows come from `/resource/{id}`, through `shared.platforms.socrata`.  Until
+December 2026 this read `/api/views/{id}/rows.csv`, Socrata's SODA1 export,
+which the platform retired on 2026-12-16 and now answers with 410 Gone.  The
+410 is about that address, not the dataset.
+
+**The LP number is not unique.**  It is the designation, and one designation
+can cover several sites: LP-01961 is 66 rows, five others are two each (1,475
+distinct over 1,545 rows).  Every site is published, under its designation's
+number, as it always has been.
+"""
 
 import sys
-import io
-import requests
-import pyarrow as pa
-import pyarrow.csv as pv
 from pathlib import Path
+
+import pyarrow as pa
 from trilogy.io import run
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from shared.platforms.socrata import SocrataDataset, iter_rows
+from shared.platforms.wfs import geojson_to_wkt
 
-DATASET_ID = "buis-pvji"  # Individual Landmark Sites (LPC)
-DATASET_URL = (
-    f"https://data.cityofnewyork.us/api/views/{DATASET_ID}/rows.csv?accessType=DOWNLOAD"
-)
+DATASET = SocrataDataset("data.cityofnewyork.us", "buis-pvji")
 
-
-def download_csv() -> io.BytesIO:
-    r = requests.get(DATASET_URL, stream=True)
-    r.raise_for_status()
-
-    buf = io.BytesIO()
-    for chunk in r.iter_content(chunk_size=1024 * 1024):
-        if chunk:
-            buf.write(chunk)
-    buf.seek(0)
-    return buf
+SELECT = "lpc_lpnumb,lpc_name,borough,the_geom"
 
 
-def cast_columns(table: pa.Table) -> pa.Table:
-    # Normalize column names to lowercase for consistent mapping
-    table = table.rename_columns([c.lower() for c in table.schema.names])
+def transform(rows: list[dict]) -> pa.Table:
+    landmark_id: list[str] = []
+    name: list[str] = []
+    borough: list[str | None] = []
+    the_geom: list[str | None] = []
+    skipped = 0
 
-    # Normalize ID → "landmark_id" with "nyc-" prefix
-    # Prefer lpc_lpnumb (LP number like "LP-00011"), fall back to objectid
-    id_col = next(
-        (c for c in table.schema.names if c in ("lpc_lpnumb", "lp_number", "lm_id", "objectid")),
-        None,
-    )
-    if id_col is not None:
-        ids = table[id_col].to_pylist()
-        prefixed = pa.array(
-            [f"nyc-{v}" if v is not None else None for v in ids],
-            type=pa.string(),
-        )
-        idx = table.schema.get_field_index(id_col)
-        table = table.set_column(idx, id_col, prefixed)
-        table = table.rename_columns(
-            [("landmark_id" if c == id_col else c) for c in table.schema.names]
-        )
+    for rec in rows:
+        number = rec.get("lpc_lpnumb")
+        label = rec.get("lpc_name")
+        if not number or not label:
+            skipped += 1
+            continue
+        landmark_id.append(f"nyc-{number}")
+        name.append(label)
+        # Socrata leaves a null column out of the record.
+        borough.append(rec.get("borough"))
+        the_geom.append(geojson_to_wkt(rec.get("the_geom")))
 
-    # Normalize name → "name" (buis-pvji uses "lpc_name")
-    name_col = next(
-        (c for c in table.schema.names if c in ("lpc_name", "scen_lm_na", "lm_name", "name")),
-        None,
-    )
-    if name_col is not None and name_col != "name":
-        table = table.rename_columns(
-            [("name" if c == name_col else c) for c in table.schema.names]
-        )
+    if skipped:
+        print(f"New York landmarks: skipped {skipped} row(s) without an LP number or name", file=sys.stderr)
 
-    return table
-
-
-def load_arrow_table(csv_bytes: io.BytesIO) -> pa.Table:
-    table = pv.read_csv(
-        csv_bytes,
-        convert_options=pv.ConvertOptions(strings_can_be_null=True),
-    )
-    return cast_columns(table)
-
-
-def add_city_column(table: pa.Table) -> pa.Table:
-    return table.append_column(
-        "city", pa.array(["USNYC"] * table.num_rows, type=pa.string())
+    return pa.table(
+        {
+            "landmark_id": pa.array(landmark_id, type=pa.string()),
+            "name": pa.array(name, type=pa.string()),
+            "city": pa.array(["USNYC"] * len(landmark_id), type=pa.string()),
+            "borough": pa.array(borough, type=pa.string()),
+            "the_geom": pa.array(the_geom, type=pa.string()),
+        }
     )
 
 
 def landmarks() -> pa.Table:
-    csv_bytes = download_csv()
-    table = load_arrow_table(csv_bytes)
-    table = add_city_column(table)
-    return table
+    rows: list[dict] = []
+    for page in iter_rows(DATASET, select=SELECT):
+        rows.extend(page)
+    return transform(rows)
 
 
 if __name__ == "__main__":

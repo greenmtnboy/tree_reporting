@@ -54,7 +54,7 @@ no trees in OSM. This minute must be used by no other extract job.
 """
 
 [jobs.landmarks]
-schedule = "0 6 13 * * SUN"
+schedule = "0 40 13 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 schedule_note = """
