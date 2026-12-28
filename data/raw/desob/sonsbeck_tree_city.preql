@@ -1,0 +1,77 @@
+# Sonsbeck's published parquet: its trees in the 4 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit sonsbeck_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.desob_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource desob_tile_files (
+    data_updated_through: desob_tiles_published_through
+)
+file `../tile_probe.py`('DESOB:z11_1059_679,z11_1059_680,z11_1060_679,z11_1060_680');
+
+root datasource desob_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_680_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_679_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_680_v{data_version}.parquet`
+];
+
+key desob_z11_1059_679_row string;
+root datasource z11_1059_679 (
+    tree_id: desob_z11_1059_679_row,
+)
+grain (desob_z11_1059_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_679_v{data_version}.parquet`;
+
+key desob_z11_1059_680_row string;
+root datasource z11_1059_680 (
+    tree_id: desob_z11_1059_680_row,
+)
+grain (desob_z11_1059_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1059_680_v{data_version}.parquet`;
+
+key desob_z11_1060_679_row string;
+root datasource z11_1060_679 (
+    tree_id: desob_z11_1060_679_row,
+)
+grain (desob_z11_1060_679_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_679_v{data_version}.parquet`;
+
+key desob_z11_1060_680_row string;
+root datasource z11_1060_680 (
+    tree_id: desob_z11_1060_680_row,
+)
+grain (desob_z11_1060_680_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1060_680_v{data_version}.parquet`;
+
+partial datasource sonsbeck_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    desob_published_data_updated_through: desob_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'DESOB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/desob_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/desob_tree_info_v{data_version}.parquet`
+where city = 'DESOB'
+freshness by desob_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

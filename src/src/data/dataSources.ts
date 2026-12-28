@@ -97,6 +97,7 @@ export const DATA_SOURCE_LABELS: Record<string, string> = {
   PEREIRA_OPENDATA: 'Pereira Open Data',
   SABANETA_OPENDATA: 'Sabaneta Open Data',
   PRAGUE_OPENDATA: 'Prague Open Data',
+  KREIS_WESEL_ROADS: 'Kreis Wesel roads',
   BEDBURG_HAU_OPENDATA: 'Bedburg-Hau Open Data',
   BERLIN_OPENDATA: 'Berlin GDI',
   COLOGNE_OPENDATA: 'Cologne Open Data',

@@ -1,6 +1,6 @@
 """The portals behind the staged registers: how each is read, whole, once.
 
-NOT a uv inline script.  `register_rows.py` serves this to the seven models
+NOT a uv inline script.  `register_rows.py` serves this to the models
 beside it, and **nothing else may import it**: a city reads the staged copy
 (`raw/shared/registers.py`), never the portal.
 
@@ -24,7 +24,7 @@ from pathlib import Path
 import pyarrow as pa
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "raw"))
-from shared import anf, inpa, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
+from shared import anf, inpa, kreis_wesel_trees, krzn_trees, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
 from shared.ingest import get_json_with_retry, get_with_retry, head_with_retry  # noqa: E402
 from shared.platforms.arcgis import FeatureLayer, esri_ms_to_datetime, field_max, iter_features  # noqa: E402
 from shared.platforms.wfs import WfsLayer, iter_wfs_features, parse_wfs_datetime, wfs_max_property  # noqa: E402
@@ -308,6 +308,20 @@ def merimee_updated() -> datetime:
     return _last_modified(head_with_retry(MERIMEE_CSV, timeout=60))
 
 
+# --- DE: the Kreis Wesel's road trees (KRZN tree WFS) -----------------------
+
+
+def kreiswesel_rows() -> pa.Table:
+    """The layer whole, stamped with the week it was read: it has no date column."""
+    stamp = kreis_wesel_trees.read_week()
+    features = krzn_trees.town_features(kreis_wesel_trees.TYPE_NAME)
+    return register_table([(kreis_wesel_trees.TYPE_NAME, features)], lambda _: stamp)
+
+
+def kreiswesel_updated() -> datetime:
+    return kreis_wesel_trees.read_week()
+
+
 @dataclass(frozen=True)
 class Portal:
     rows: Callable[[], pa.Table]
@@ -321,4 +335,5 @@ PORTALS = {
     "erfgoed": Portal(erfgoed_rows, erfgoed_updated),
     "vicmap": Portal(vicmap_rows, vicmap_updated),
     "merimee": Portal(merimee_rows, merimee_updated),
+    "kreiswesel": Portal(kreiswesel_rows, kreiswesel_updated),
 }

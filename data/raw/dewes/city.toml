@@ -16,7 +16,7 @@ The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap 
 this rectangle is its envelope.
 """
 territory = [[51.6162, 51.7237, 6.4603, 6.7138]]
-municipal_sources = ["WESEL_OPENDATA"]
+municipal_sources = ["WESEL_OPENDATA", "KREIS_WESEL_ROADS"]
 dedup_note = """
 Wesel: osm_dedup_validation.py --inventory-parquet: 1,694 OSM nodes against
 14,965 anchors. Mutual-NN 95.1% in 2-5 m, 36.9% in 5-10 m (n=111): a 5 m
@@ -24,14 +24,20 @@ guarantee caps it at 10. Marginal table: 4->6 removes 85 duplicates for 11
 hidden trees (7.73), 6->8 removes 29 for 29 (1.00, no net gain), so 6 m.
 """
 dedup_cell_metres = 6
-data_freshness = "probe"
+data_freshness = "model"
+data_freshness_comment = "derived in dewes/wesel_tree_info.preql from the town's register and the Kreis Wesel's road trees"
 
 [labels]
 WESEL_OPENDATA = "Wesel Open Data"
+KREIS_WESEL_ROADS = "Kreis Wesel roads"
 
 [[tree_sources]]
 label = "Stadt Wesel - Baumkataster des ASG Wesel (geoportal.wesel.de, Datenlizenz Deutschland Zero 2.0)"
 url = "https://opendata.ruhr/dataset/05170048_0099"
+
+[[tree_sources]]
+label = "Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&REQUEST=GetCapabilities"
 
 [[landmark_sources]]
 label = "Regionalverband Ruhr - Schutzgebiete der Metropole Ruhr, Denkmäler (the Wesel Denkmalliste; Datenlizenz Deutschland Zero 2.0)"

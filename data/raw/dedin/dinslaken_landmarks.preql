@@ -1,0 +1,30 @@
+import ..landmark_common;
+
+# The staged OpenStreetMap sites' publication time: it moves only when
+# tools/osm_landmarks_extract.py DEDIN is re-run and uploads.
+root datasource dinslaken_landmarks_update_time (
+    data_updated_through: dedin_landmark_data_updated_through
+)
+file `../landmarks_probe.py#staging`('DEDIN', 'dedin_landmarks_staging.parquet');
+
+# Dinslaken's named OpenStreetMap historic and heritage sites inside its boundary
+# (ODbL; shared/osm_landmarks.py).  The Ruhr monument register (RVR) covers the Kreis Wesel but lists no Dinslaken monument.
+root partial datasource raw_dinslaken_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'DEDIN'
+file `./dinslaken_landmarks.py`;
+
+partial datasource dinslaken_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    dedin_landmark_data_updated_through,
+)
+complete where city = 'DEDIN'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/dedin_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/dedin_landmark_info_v{data_version}.parquet`
+freshness by dedin_landmark_data_updated_through;

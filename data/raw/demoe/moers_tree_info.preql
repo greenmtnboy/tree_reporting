@@ -4,7 +4,11 @@ import ..tree_dedup;
 
 auto demoe_published_data_updated_through <- greatest(demoe_data_updated_through, demoe_community_data_updated_through, demoe_osm_data_updated_through);
 
-key demoe_source enum<string>['MOERS_OPENDATA', 'COMMUNITY_DEMOE', 'OSM_DEMOE']; # originating dataset for the row
+property <*>.demoe_city_data_updated_through datetime; # when Moers's own register is through
+property <*>.demoe_kreis_wesel_data_updated_through datetime; # the week the Kreis Wesel's road trees were staged
+auto demoe_data_updated_through <- greatest(demoe_city_data_updated_through, demoe_kreis_wesel_data_updated_through);
+
+key demoe_source enum<string>['MOERS_OPENDATA', 'KREIS_WESEL_ROADS', 'COMMUNITY_DEMOE', 'OSM_DEMOE']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -12,9 +16,14 @@ auto demoe_source_label <- concat(demoe_source, '');
 merge demoe_source_label into source_label;
 
 root datasource moers_update_time (
-    data_updated_through: demoe_data_updated_through
+    data_updated_through: demoe_city_data_updated_through
 )
 file `./moers_update_time.py`;
+
+root datasource moers_kreis_wesel_update_time (
+    data_updated_through: demoe_kreis_wesel_data_updated_through
+)
+file `./moers_kreis_wesel_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark DEMOE's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -39,6 +48,15 @@ root partial datasource moers_raw_tree_info extends tree_partition (
 )
 complete where city = 'DEMOE' and demoe_source = 'MOERS_OPENDATA'
 file `./moers_tree_info.py`;
+
+# The Kreis Wesel's road trees inside the town (shared/kreis_wesel_trees.py),
+# read from the staged register, never the WFS.
+root partial datasource moers_kreis_wesel_tree_info extends tree_partition (
+    data_source: demoe_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'DEMOE' and demoe_source = 'KREIS_WESEL_ROADS'
+file `./moers_kreis_wesel_trees.py`;
 
 
 # Approved community submissions for this city. The shared ingest script emits
@@ -94,4 +112,5 @@ complete where city = 'DEMOE'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/demoe_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/demoe_tree_source_v{data_version}.parquet`
 freshness by demoe_published_data_updated_through
 assert @source_kept(tree_id, demoe_source, 'MOERS_OPENDATA', 0.75)
+assert @source_kept(tree_id, demoe_source, 'KREIS_WESEL_ROADS', 0.75)
 assert @source_kept(tree_id, demoe_source, 'OSM_DEMOE', 0.75);

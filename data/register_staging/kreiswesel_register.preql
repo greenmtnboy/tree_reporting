@@ -1,0 +1,16 @@
+# The Kreis Wesel's road trees (KRZN tree WFS, `gis:kwes_baum`), for every
+# town of the district on the map (raw/shared/kreis_wesel_trees.py).
+import staging_common;
+
+root datasource kreiswesel_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('kreiswesel');
+
+root datasource kreiswesel_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('kreiswesel');
+
+datasource kreiswesel_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/kreiswesel_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/kreiswesel_register_staging.parquet`;

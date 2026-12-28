@@ -4,7 +4,11 @@ import ..tree_dedup;
 
 auto dewes_published_data_updated_through <- greatest(dewes_data_updated_through, dewes_community_data_updated_through, dewes_osm_data_updated_through);
 
-key dewes_source enum<string>['WESEL_OPENDATA', 'COMMUNITY_DEWES', 'OSM_DEWES']; # originating dataset for the row
+property <*>.dewes_city_data_updated_through datetime; # when Wesel's own register is through
+property <*>.dewes_kreis_wesel_data_updated_through datetime; # the week the Kreis Wesel's road trees were staged
+auto dewes_data_updated_through <- greatest(dewes_city_data_updated_through, dewes_kreis_wesel_data_updated_through);
+
+key dewes_source enum<string>['WESEL_OPENDATA', 'KREIS_WESEL_ROADS', 'COMMUNITY_DEWES', 'OSM_DEWES']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -12,9 +16,14 @@ auto dewes_source_label <- concat(dewes_source, '');
 merge dewes_source_label into source_label;
 
 root datasource wesel_update_time (
-    data_updated_through: dewes_data_updated_through
+    data_updated_through: dewes_city_data_updated_through
 )
 file `./wesel_update_time.py`;
+
+root datasource wesel_kreis_wesel_update_time (
+    data_updated_through: dewes_kreis_wesel_data_updated_through
+)
+file `./wesel_kreis_wesel_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark DEWES's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -40,6 +49,15 @@ root partial datasource wesel_raw_tree_info extends tree_partition (
 )
 complete where city = 'DEWES' and dewes_source = 'WESEL_OPENDATA'
 file `./wesel_tree_info.py`;
+
+# The Kreis Wesel's road trees inside the town (shared/kreis_wesel_trees.py),
+# read from the staged register, never the WFS.
+root partial datasource wesel_kreis_wesel_tree_info extends tree_partition (
+    data_source: dewes_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'DEWES' and dewes_source = 'KREIS_WESEL_ROADS'
+file `./wesel_kreis_wesel_trees.py`;
 
 
 # Approved community submissions for this city. The shared ingest script emits
@@ -95,4 +113,5 @@ complete where city = 'DEWES'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dewes_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/dewes_tree_source_v{data_version}.parquet`
 freshness by dewes_published_data_updated_through
 assert @source_kept(tree_id, dewes_source, 'WESEL_OPENDATA', 0.75)
+assert @source_kept(tree_id, dewes_source, 'KREIS_WESEL_ROADS', 0.75)
 assert @source_kept(tree_id, dewes_source, 'OSM_DEWES', 0.75);
