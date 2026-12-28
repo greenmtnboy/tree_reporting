@@ -16,7 +16,7 @@ The polygon of the town (Gemeinde, admin_level 8) in the Kreis Wesel: OpenStreet
 this rectangle is its envelope.
 """
 territory = [[51.6133, 51.7552, 6.3549, 6.5176]]
-municipal_sources = ["XANTEN_OPENDATA"]
+municipal_sources = ["XANTEN_OPENDATA", "KREIS_WESEL_ROADS"]
 dedup_note = """
 Xanten: osm_dedup_validation.py --inventory-parquet: 2,013 OSM nodes against
 7,652 anchors. Mutual-NN 93.5% in 2-5 m, 56.7% in 5-10 m (n=60): a 5 m
@@ -24,14 +24,20 @@ guarantee caps it at 10. Marginal table: 8->10 removes 11 duplicates for 9
 hidden trees (1.22), 10->14 7 for 25 (0.28), so 10 m.
 """
 dedup_cell_metres = 10
-data_freshness = "probe"
+data_freshness = "model"
+data_freshness_comment = "derived in dexan/xanten_tree_info.preql from the town's register and the Kreis Wesel's road trees"
 
 [labels]
 XANTEN_OPENDATA = "Xanten Open Data"
+KREIS_WESEL_ROADS = "Kreis Wesel roads"
 
 [[tree_sources]]
 label = "Stadt Xanten - Xanten Baum, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
 url = "https://www.govdata.de/suche/daten/xanten-baum"
+
+[[tree_sources]]
+label = "Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&REQUEST=GetCapabilities"
 
 [[landmark_sources]]
 label = "OpenStreetMap contributors - named historic and heritage sites in Xanten (ODbL)"

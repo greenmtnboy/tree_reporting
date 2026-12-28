@@ -63,6 +63,7 @@ and properties as the portal wrote them. `shared/registers.py` reads it.
 | `erfgoed` | Flemish designations (Onroerend Erfgoed) | `shared/onroerend_erfgoed.py` |
 | `vicmap` | Victorian Heritage Register and council areas | `shared/vicmap.py` |
 | `merimee` | France's protected buildings (Ministry of Culture) | `shared/merimee.py` |
+| `kreiswesel` | The Kreis Wesel's road trees (KRZN tree WFS `gis:kwes_baum`), a tree source thirteen towns share | `shared/kreis_wesel_trees.py` |
 
 - **A city never calls these portals** (`tests/test_registers.py`). A field or
   layer a city needs and the copy lacks is added to
@@ -119,10 +120,10 @@ cd data && trilogy refresh raw/{code}/{slug}_landmarks.preql -f {slug}_landmark_
 Each city's landmark parquet has its own weekly `refresh-landmarks-{code}`
 job running exactly that command's model, staggered a minute or two apart on
 Sunday from 00:00 so a VM left idle by one city takes the next; `publish-landmarks`
-unions the published parquets at 14:00 (05:00 until the Dutch municipalities
+unions the published parquets at 15:00 (05:00 until the Dutch municipalities
 filled the night, then 12:00 until Luxembourg's communes filled the morning,
-then 13:00 until the December 2026 US batch filled that hour,
-Dec 2026). An outage fails one city's job, and a
+then 13:00 until the December 2026 US batch filled that hour, then
+14:00 until the Lower Rhine towns filled that one, Dec 2026). An outage fails one city's job, and a
 city whose source did not move exits "up to date" after its probe.
 `raw/tools/new_city.py` adds the job for a new city in the next free slot.
 

@@ -194,12 +194,16 @@ property <*>.cosab_data_updated_through datetime; # when Sabaneta data is throug
 property <*>.cosab_osm_data_updated_through datetime; # GCS publication time of Sabaneta's staged OSM parquet
 property <*>.czprg_data_updated_through datetime; # when Prague data is through
 property <*>.czprg_osm_data_updated_through datetime; # GCS publication time of Prague's staged OSM parquet
+property <*>.dealp_data_updated_through datetime; # when Alpen data is through
+property <*>.dealp_osm_data_updated_through datetime; # GCS publication time of Alpen's staged OSM parquet
 property <*>.debdh_data_updated_through datetime; # when Bedburg-Hau data is through
 property <*>.debdh_osm_data_updated_through datetime; # GCS publication time of Bedburg-Hau's staged OSM parquet
 property <*>.deber_data_updated_through datetime; # when Berlin data is through
 property <*>.deber_osm_data_updated_through datetime; # GCS publication time of Berlin's staged OSM parquet
 property <*>.decgn_data_updated_through datetime; # when Cologne data is through
 property <*>.decgn_osm_data_updated_through datetime; # GCS publication time of Cologne's staged OSM parquet
+property <*>.dedin_data_updated_through datetime; # when Dinslaken data is through
+property <*>.dedin_osm_data_updated_through datetime; # GCS publication time of Dinslaken's staged OSM parquet
 property <*>.dedtm_data_updated_through datetime; # when Dortmund data is through
 property <*>.dedtm_osm_data_updated_through datetime; # GCS publication time of Dortmund's staged OSM parquet
 property <*>.dedui_data_updated_through datetime; # when Duisburg data is through
@@ -210,33 +214,49 @@ property <*>.defra_data_updated_through datetime; # when Frankfurt data is throu
 property <*>.defra_osm_data_updated_through datetime; # GCS publication time of Frankfurt's staged OSM parquet
 property <*>.deham_data_updated_through datetime; # when Hamburg data is through
 property <*>.deham_osm_data_updated_through datetime; # GCS publication time of Hamburg's staged OSM parquet
+property <*>.dehmk_data_updated_through datetime; # when Hamminkeln data is through
+property <*>.dehmk_osm_data_updated_through datetime; # GCS publication time of Hamminkeln's staged OSM parquet
+property <*>.dehux_data_updated_through datetime; # when Hünxe data is through
+property <*>.dehux_osm_data_updated_through datetime; # GCS publication time of Hünxe's staged OSM parquet
 property <*>.deiss_data_updated_through datetime; # when Issum data is through
 property <*>.deiss_osm_data_updated_through datetime; # GCS publication time of Issum's staged OSM parquet
 property <*>.dekev_data_updated_through datetime; # when Kevelaer data is through
 property <*>.dekev_osm_data_updated_through datetime; # GCS publication time of Kevelaer's staged OSM parquet
 property <*>.dekle_data_updated_through datetime; # when Kleve data is through
 property <*>.dekle_osm_data_updated_through datetime; # GCS publication time of Kleve's staged OSM parquet
+property <*>.deklf_data_updated_through datetime; # when Kamp-Lintfort data is through
+property <*>.deklf_osm_data_updated_through datetime; # GCS publication time of Kamp-Lintfort's staged OSM parquet
 property <*>.dekre_data_updated_through datetime; # when Krefeld data is through
 property <*>.dekre_osm_data_updated_through datetime; # GCS publication time of Krefeld's staged OSM parquet
 property <*>.delej_data_updated_through datetime; # when Leipzig data is through
 property <*>.delej_osm_data_updated_through datetime; # GCS publication time of Leipzig's staged OSM parquet
-property <*>.demoe_data_updated_through datetime; # when Moers data is through
+# property <*>.demoe_data_updated_through datetime; # derived in demoe/moers_tree_info.preql from the town's register and the Kreis Wesel's road trees
 property <*>.demoe_osm_data_updated_through datetime; # GCS publication time of Moers's staged OSM parquet
 property <*>.demst_data_updated_through datetime; # when Münster data is through
 property <*>.demst_osm_data_updated_through datetime; # GCS publication time of Münster's staged OSM parquet
+property <*>.denkv_data_updated_through datetime; # when Neukirchen-Vluyn data is through
+property <*>.denkv_osm_data_updated_through datetime; # GCS publication time of Neukirchen-Vluyn's staged OSM parquet
 property <*>.denor_data_updated_through datetime; # when Norderstedt data is through
 property <*>.denor_osm_data_updated_through datetime; # GCS publication time of Norderstedt's staged OSM parquet
+property <*>.derhb_data_updated_through datetime; # when Rheinberg data is through
+property <*>.derhb_osm_data_updated_through datetime; # GCS publication time of Rheinberg's staged OSM parquet
 property <*>.deros_data_updated_through datetime; # when Rostock data is through
 property <*>.deros_osm_data_updated_through datetime; # GCS publication time of Rostock's staged OSM parquet
+property <*>.descb_data_updated_through datetime; # when Schermbeck data is through
+property <*>.descb_osm_data_updated_through datetime; # GCS publication time of Schermbeck's staged OSM parquet
+property <*>.desob_data_updated_through datetime; # when Sonsbeck data is through
+property <*>.desob_osm_data_updated_through datetime; # GCS publication time of Sonsbeck's staged OSM parquet
 property <*>.deswt_data_updated_through datetime; # when Schwalmtal data is through
 property <*>.deswt_osm_data_updated_through datetime; # GCS publication time of Schwalmtal's staged OSM parquet
 property <*>.devie_data_updated_through datetime; # when Viersen data is through
 property <*>.devie_osm_data_updated_through datetime; # GCS publication time of Viersen's staged OSM parquet
-property <*>.dewes_data_updated_through datetime; # when Wesel data is through
+property <*>.devoe_data_updated_through datetime; # when Voerde data is through
+property <*>.devoe_osm_data_updated_through datetime; # GCS publication time of Voerde's staged OSM parquet
+# property <*>.dewes_data_updated_through datetime; # derived in dewes/wesel_tree_info.preql from the town's register and the Kreis Wesel's road trees
 property <*>.dewes_osm_data_updated_through datetime; # GCS publication time of Wesel's staged OSM parquet
 property <*>.dewue_data_updated_through datetime; # when Würzburg data is through
 property <*>.dewue_osm_data_updated_through datetime; # GCS publication time of Würzburg's staged OSM parquet
-property <*>.dexan_data_updated_through datetime; # when Xanten data is through
+# property <*>.dexan_data_updated_through datetime; # derived in dexan/xanten_tree_info.preql from the town's register and the Kreis Wesel's road trees
 property <*>.dexan_osm_data_updated_through datetime; # GCS publication time of Xanten's staged OSM parquet
 property <*>.dkcph_data_updated_through datetime; # when Copenhagen data is through
 property <*>.dkcph_osm_data_updated_through datetime; # GCS publication time of Copenhagen's staged OSM parquet

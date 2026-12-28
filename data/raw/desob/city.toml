@@ -1,0 +1,63 @@
+# Sonsbeck's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "DESOB"
+name = "Sonsbeck"
+slug = "sonsbeck"
+center = [6.3786, 51.6083]
+ecoregion = 664
+ecoregion_name = "European Atlantic mixed forests"
+usda_zone = 8
+biome = "Temperate Broadleaf & Mixed Forests"
+realm = "palearctic"
+bounds = [51.55, 51.68, 6.28, 6.45]
+territory_note = """
+The polygon of the town (Stadt or Gemeinde, admin_level 8), in the Kreis Wesel: OpenStreetMap relation 58616
+(ODbL, boundaries/desob.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope.
+"""
+territory = [[51.5602, 51.6733, 6.2919, 6.4435]]
+municipal_sources = ["KREIS_WESEL_ROADS"]
+dedup_note = """
+NOT YET CALIBRATED: default; measure after the first build.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+KREIS_WESEL_ROADS = "Kreis Wesel roads"
+
+[[tree_sources]]
+label = "Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&REQUEST=GetCapabilities"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Sonsbeck (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 20 16 * * THU,SUN"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city DESOB`.
+"""
+
+[jobs.osm]
+schedule = "0 20 13 * * WED"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 15 14 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 15:00
+union (tests/test_cloud_jobs.py).
+"""

@@ -16,7 +16,7 @@ The polygon of the town (Gemeinde, admin_level 8) in Kreis Wesel: OpenStreetMap 
 this rectangle is its envelope.
 """
 territory = [[51.3907, 51.5238, 6.5583, 6.6788]]
-municipal_sources = ["MOERS_OPENDATA"]
+municipal_sources = ["MOERS_OPENDATA", "KREIS_WESEL_ROADS"]
 dedup_note = """
 Moers: osm_dedup_validation.py --inventory-parquet: 9,839 OSM nodes against
 31,362 anchors. Mutual-NN 76.1% in 2-5 m, 20.7% in 5-10 m (n=743): a 5 m
@@ -24,14 +24,20 @@ guarantee caps it at 10. Marginal table: 4->6 removes 186 duplicates for 119
 hidden trees (1.56), 6->8 108 for 187 (0.58), so 6 m.
 """
 dedup_cell_metres = 6
-data_freshness = "probe"
+data_freshness = "model"
+data_freshness_comment = "derived in demoe/moers_tree_info.preql from the town's register and the Kreis Wesel's road trees"
 
 [labels]
 MOERS_OPENDATA = "Moers Open Data"
+KREIS_WESEL_ROADS = "Kreis Wesel roads"
 
 [[tree_sources]]
 label = "ENNI Stadt & Service Niederrhein AöR - Bäume Moers, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0)"
 url = "https://www.govdata.de/suche/daten/baume-stadt-moers"
+
+[[tree_sources]]
+label = "Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0)"
+url = "https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&REQUEST=GetCapabilities"
 
 [[landmark_sources]]
 label = "OpenStreetMap contributors - named historic and heritage sites in Moers (ODbL)"

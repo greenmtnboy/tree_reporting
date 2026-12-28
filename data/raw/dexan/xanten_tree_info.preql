@@ -4,7 +4,11 @@ import ..tree_dedup;
 
 auto dexan_published_data_updated_through <- greatest(dexan_data_updated_through, dexan_community_data_updated_through, dexan_osm_data_updated_through);
 
-key dexan_source enum<string>['XANTEN_OPENDATA', 'COMMUNITY_DEXAN', 'OSM_DEXAN']; # originating dataset for the row
+property <*>.dexan_city_data_updated_through datetime; # when Xanten's own register is through
+property <*>.dexan_kreis_wesel_data_updated_through datetime; # the week the Kreis Wesel's road trees were staged
+auto dexan_data_updated_through <- greatest(dexan_city_data_updated_through, dexan_kreis_wesel_data_updated_through);
+
+key dexan_source enum<string>['XANTEN_OPENDATA', 'KREIS_WESEL_ROADS', 'COMMUNITY_DEXAN', 'OSM_DEXAN']; # originating dataset for the row
 
 # Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
 # by the label's prefix and records provenance from it.
@@ -12,9 +16,14 @@ auto dexan_source_label <- concat(dexan_source, '');
 merge dexan_source_label into source_label;
 
 root datasource xanten_update_time (
-    data_updated_through: dexan_data_updated_through
+    data_updated_through: dexan_city_data_updated_through
 )
 file `./xanten_update_time.py`;
+
+root datasource xanten_kreis_wesel_update_time (
+    data_updated_through: dexan_kreis_wesel_data_updated_through
+)
+file `./xanten_kreis_wesel_update_time.py`;
 
 # Only this city's column, so an approval elsewhere does not mark DEXAN's
 # Parquet stale. Trilogy probes this as MAX over the one column.
@@ -40,6 +49,15 @@ root partial datasource xanten_raw_tree_info extends tree_partition (
 )
 complete where city = 'DEXAN' and dexan_source = 'XANTEN_OPENDATA'
 file `./xanten_tree_info.py`;
+
+# The Kreis Wesel's road trees inside the town (shared/kreis_wesel_trees.py),
+# read from the staged register, never the WFS.
+root partial datasource xanten_kreis_wesel_tree_info extends tree_partition (
+    data_source: dexan_source,
+    height_m: ?raw_height_m,
+)
+complete where city = 'DEXAN' and dexan_source = 'KREIS_WESEL_ROADS'
+file `./xanten_kreis_wesel_trees.py`;
 
 
 # Approved community submissions for this city. The shared ingest script emits
@@ -95,4 +113,5 @@ complete where city = 'DEXAN'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/dexan_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/dexan_tree_source_v{data_version}.parquet`
 freshness by dexan_published_data_updated_through
 assert @source_kept(tree_id, dexan_source, 'XANTEN_OPENDATA', 0.75)
+assert @source_kept(tree_id, dexan_source, 'KREIS_WESEL_ROADS', 0.75)
 assert @source_kept(tree_id, dexan_source, 'OSM_DEXAN', 0.75);

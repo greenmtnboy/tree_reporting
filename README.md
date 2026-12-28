@@ -138,6 +138,16 @@ Currently has data from the following cities:
 - [Schwalmtal, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DESWT)
 - [Bedburg-Hau, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEBDH)
 - [Münster, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEMST)
+- [Alpen, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEALP)
+- [Dinslaken, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEDIN)
+- [Hamminkeln, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEHMK)
+- [Hünxe, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEHUX)
+- [Kamp-Lintfort, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEKLF)
+- [Neukirchen-Vluyn, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DENKV)
+- [Rheinberg, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DERHB)
+- [Schermbeck, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DESCB)
+- [Sonsbeck, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DESOB)
+- [Voerde, Germany](https://greenmtnboy.github.io/tree_reporting/#/?city=DEVOE)
 - [Wellington, New Zealand](https://greenmtnboy.github.io/tree_reporting/#/?city=NZWLG)
 - [Bordeaux, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRBOD)
 - [Strasbourg, France](https://greenmtnboy.github.io/tree_reporting/#/?city=FRSXB)
@@ -399,20 +409,33 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Dortmund | Stadt Dortmund - Baumkataster (Grünflächenamt, Datenlizenz Deutschland Zero 2.0) | https://open-data.dortmund.de/explore/dataset/baumkataster/ |
 | Duisburg | Stadt Duisburg, Wirtschaftsbetriebe Duisburg - Straßenbäume Duisburg (CC BY 3.0 DE) | https://opendata-duisburg.de/dataset/stra%C3%9Fenb%C3%A4ume-duisburg |
 | Wesel | Stadt Wesel - Baumkataster des ASG Wesel (Datenlizenz Deutschland Zero 2.0) | https://opendata.ruhr/dataset/05170048_0099 |
+| Wesel | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Norderstedt | Herausgeber: Stadtverwaltung Norderstedt - Baumkataster (WFS, Datenlizenz Deutschland Namensnennung 2.0) | https://gdk.gdi-de.org/geonetwork/srv/api/records/242f8b1a-0d2e-494e-a9a3-b802037bf5da |
 | Rostock | Hanse- und Universitätsstadt Rostock - Bäume (Baumkataster), OpenData.HRO (CC0 1.0) | https://www.opendata-hro.de/dataset/baeume |
 | Würzburg | Stadt Würzburg, Fachabteilung Gartenamt - Baumkataster der Stadt Würzburg (Datenlizenz Deutschland Namensnennung 2.0) | https://wuerzburg.opendatasoft.com/explore/dataset/baumkataster_stadt_wuerzburg/ |
 | Krefeld | Stadt Krefeld - Bäume Krefeld, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-krefeld15cc6 |
 | Moers | ENNI Stadt & Service Niederrhein AöR - Bäume Moers, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-stadt-moers |
+| Moers | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Kleve | Stadt Kleve - Bäume, KRZN WFS Baum gis:skle_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Viersen | Kreis Viersen - Bäume Stadt Viersen, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-stadt-viersen |
 | Xanten | Stadt Xanten - Xanten Baum, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/xanten-baum |
+| Xanten | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Emmerich am Rhein | Stadt Emmerich am Rhein - Bäume, KRZN WFS Baum gis:emme_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Kevelaer | Stadt Kevelaer - Bäume, KRZN WFS Baum gis:keve_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Issum | Gemeinde Issum - Bäume, KRZN WFS Baum gis:issu_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Schwalmtal | Gemeinde Schwalmtal - Bäume Schwalmtal, KRZN WFS Baum (Datenlizenz Deutschland Zero 2.0) | https://www.govdata.de/suche/daten/baume-schwalmtal89aa5 |
 | Bedburg-Hau | Gemeinde Bedburg-Hau - Bäume, KRZN WFS Baum gis:bedh_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Münster | Stadt Münster - Digitales Baumkataster Münster (Datenlizenz Deutschland Namensnennung 2.0) | https://www.govdata.de/suche/daten/digitales-baumkataster-munster |
+| Alpen | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Dinslaken | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Hamminkeln | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Hünxe | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Kamp-Lintfort | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Neukirchen-Vluyn | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Rheinberg | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Schermbeck | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Sonsbeck | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
+| Voerde | Kreis Wesel - road trees (Straßenwesen), KRZN WFS Baum gis:kwes_baum (Datenlizenz Deutschland Zero 2.0, the service's stated terms) | https://geoservices.krzn.de/security-proxy/services/wfs_verb_baum?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities |
 | Wellington | Wellington City Council - WCC Trees (CC BY 4.0) | https://data-wcc.opendata.arcgis.com/datasets/93ca9097fd4b487e9fcf55ad75941136_53 |
 | Bordeaux | Bordeaux Métropole - Patrimoine arboré (Licence Ouverte) | https://opendata.bordeaux-metropole.fr/explore/dataset/ec_arbre_p/ |
 | Strasbourg | Ville et Eurométropole de Strasbourg - Patrimoine arboré (Licence Ouverte v2.0) | https://data.strasbourg.eu/explore/dataset/patrimoine_arbore/ |
@@ -660,6 +683,16 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Schwalmtal | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Bedburg-Hau | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Münster | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Alpen | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Dinslaken | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Hamminkeln | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Hünxe | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Kamp-Lintfort | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Neukirchen-Vluyn | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Rheinberg | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Schermbeck | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Sonsbeck | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
+| Voerde | OpenStreetMap contributors - named historic and heritage sites (ODbL) | https://www.openstreetmap.org/copyright |
 | Wellington | Wellington City Council - 2024 District Plan heritage schedules SCHED1-3 (CC BY 4.0) | https://data-wcc.opendata.arcgis.com/datasets/WCC::heritage-buildings-sched1-2024-district-plan/about |
 | Bordeaux | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |
 | Strasbourg | Ministère de la Culture - Immeubles protégés au titre des Monuments Historiques (Licence Ouverte) | https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2 |
