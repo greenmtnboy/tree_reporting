@@ -71,6 +71,7 @@ which still separates a sum (1.4x and up) from the rest.
 | Michigan City | `STEMS` | 1.13 / 1.16 / 2.03 / 2.06 | sum | sum / sqrt(n) |
 | Oak Park | `STEMS` | – / 1.16 / – / 1.68 | sum | sum / sqrt(n) |
 | Oakland | `Stems` | 0.74 / 0.64 / 0.41 / – | largest stem | largest × factor |
+| Palo Alto | `TRUNKCOUNT` (2010 survey rows only) | 0.71 / 0.66 / 0.64 / 0.61 | largest stem | largest × factor |
 | Baton Rouge (and East Baton Rouge, Central, St. George) | `STEM1`..`STEM6`, `NumbStems` | measured | mostly combined, rounded | combined of the stems |
 | Arlington County | `DBHStem1`..`5`, `MultiStem` | measured | mostly the largest | combined of the stems |
 | Marysville | `dbh_stem_1`..`4`, `MultiStemmed` | measured | no one rule | combined of the stems |

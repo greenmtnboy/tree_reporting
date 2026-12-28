@@ -804,6 +804,7 @@ file [
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usopk_tree_predictions_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usosw_tree_predictions_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usoxr_tree_predictions_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspao_tree_predictions_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspas_tree_predictions_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspcf_tree_predictions_v{data_version}.parquet`,
     f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspea_tree_predictions_v{data_version}.parquet`,

@@ -1175,6 +1175,8 @@ property <*>.usopk_osm_data_updated_through datetime; # GCS publication time of 
 property <*>.usosw_osm_data_updated_through datetime; # GCS publication time of Oswego, IL's staged OSM parquet
 property <*>.usoxr_data_updated_through datetime; # when Oxnard data is through
 property <*>.usoxr_osm_data_updated_through datetime; # GCS publication time of Oxnard's staged OSM parquet
+property <*>.uspao_data_updated_through datetime; # when Palo Alto data is through
+property <*>.uspao_osm_data_updated_through datetime; # GCS publication time of Palo Alto's staged OSM parquet
 property <*>.uspas_data_updated_through datetime; # when Pasadena data is through
 property <*>.uspas_osm_data_updated_through datetime; # GCS publication time of Pasadena's staged OSM parquet
 property <*>.uspcf_osm_data_updated_through datetime; # GCS publication time of Pacifica's staged OSM parquet

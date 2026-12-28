@@ -9022,6 +9022,17 @@ timeout_seconds = 900
 memory_mb = 2048
 
 [[cloud.job]]
+key = "refresh-landmarks-uspao"
+name = "urban-tree-landmarks-refresh-uspao"
+entrypoint = "raw/uspao/palo_alto_landmarks.preql"
+operation = "refresh"
+# The next free Sunday slot; every one must land before the 15:00
+# union (tests/test_cloud_jobs.py).
+schedule = "0 19 14 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+
+[[cloud.job]]
 key = "refresh-landmarks-uspas"
 name = "urban-tree-landmarks-refresh-uspas"
 entrypoint = "raw/uspas/pasadena_landmarks.preql"
@@ -27833,6 +27844,29 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 [[cloud.job]]
+key = "source-uspao"
+name = "urban-tree-source-uspao"
+entrypoint = "raw/uspao/palo_alto_tree_info.preql"
+operation = "refresh"
+# Starts in the twice-weekly tier, placed the day after this city's OSM
+# extract. Measure before moving it: `portal_cadence.py --record --city USPAO`.
+schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "city-uspao"
+name = "urban-tree-city-uspao"
+entrypoint = "raw/uspao/palo_alto_tree_city.preql"
+operation = "refresh"
+#
+# Read back from the world tiles, so on their daily tick (tools/sync_tiles.py);
+# its source job keeps the city's own cron.
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
 key = "source-uspas"
 name = "urban-tree-source-uspas"
 entrypoint = "raw/uspas/pasadena_tree_info.preql"
@@ -39076,6 +39110,18 @@ timeout_seconds = 1800
 memory_mb = 1024
 
 [[cloud.job]]
+key = "osm-uspao"
+name = "urban-tree-osm-uspao"
+entrypoint = "osm_staging/uspao_osm_staging.preql"
+operation = "refresh"
+# Overpass allows two slots per client IP and answers an over-budget request
+# with HTTP 200 carrying an error remark, so a collision looks like a city with
+# no trees in OSM. This minute must be used by no other extract job.
+schedule = "0 5 6 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+
+[[cloud.job]]
 key = "osm-uspas"
 name = "urban-tree-osm-uspas"
 entrypoint = "osm_staging/uspas_osm_staging.preql"
@@ -47396,6 +47442,15 @@ memory_mb = 2048
 key = "derived-usoxr"
 name = "urban-tree-derived-usoxr"
 entrypoint = "raw/usoxr/oxnard_tree_derived.preql"
+operation = "refresh"
+schedule = "0 0 1 * * *"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "derived-uspao"
+name = "urban-tree-derived-uspao"
+entrypoint = "raw/uspao/palo_alto_tree_derived.preql"
 operation = "refresh"
 schedule = "0 0 1 * * *"
 timeout_seconds = 1800
