@@ -803,6 +803,49 @@ def test_predict_works_a_planned_block_at_a_time(tmp_path, monkeypatch):
     assert fetches == [("fetched", tuple(sorted(first))), None]
 
 
+@pytest.mark.parametrize("fails", ["fetch", "predict", None])
+def test_workers_overlap_blocks_and_try_a_failed_one_again(tmp_path, monkeypatch, fails):
+    """Three blocks are in hand at once, every tile is written, and a block
+    that failed on its worker is fetched and predicted again."""
+    import threading
+
+    from tree_predictions import point_predict
+
+    tiles = [{"i": i, "j": j, "lat": 42.0 + j, "lon": -71.0 + i} for i in range(12) for j in range(3)]
+    (tmp_path / "plan.json").write_text(json.dumps({
+        "city": "USBOS", "run": "run", "epsg": 26919, "tileM": 153.6, "runThreshold": 0.35,
+        "contextMarginPx": 64, "blockTiles": 3, "tiles": tiles,
+    }))
+    predictor = type("P", (), {"config": {"imagery": {}}, "chip_pixels": 512})
+    monkeypatch.setattr(point_predict, "Predictor", lambda *a, **k: predictor())
+    monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({}, {}))
+    together = threading.Barrier(3, timeout=20)
+    first = threading.Lock()
+    started = []
+
+    def fetch_block(predictor, wanted, **kwargs):
+        if fails == "fetch" and min(lon for _, lon in wanted.values()) == -68.0:
+            raise OSError("bad read")
+        return "fetched"
+
+    def predict_block(predictor, wanted, *, fetched=None, **kwargs):
+        with first:
+            started.append(fetched)
+            n = len(started)
+        if fails is None and n <= 3:
+            together.wait()  # breaks unless three blocks run side by side
+        if fails == "predict" and fetched is not None and min(lon for _, lon in wanted.values()) == -68.0:
+            raise ValueError("bad block")
+        return {position: {"bundle": bundle()} for position in wanted}
+
+    monkeypatch.setattr(point_predict, "fetch_block", fetch_block)
+    monkeypatch.setattr(point_predict, "predict_block", predict_block)
+    assert bulk_predict.main(["predict", "--out", str(tmp_path), "--workers", "3"]) == 0
+    records = [json.loads(p.read_text()) for p in (tmp_path / "tiles").glob("*.json")]
+    assert len(records) == len(tiles) and {r["status"] for r in records} == {"ok"}
+    assert started.count(None) == (0 if fails is None else 1)
+
+
 def test_predict_without_prefetch_fetches_in_predict_block(tmp_path, monkeypatch):
     from tree_predictions import point_predict
 

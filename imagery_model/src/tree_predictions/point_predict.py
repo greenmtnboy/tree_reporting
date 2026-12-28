@@ -48,6 +48,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 import sys
+import threading
 from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -734,6 +735,18 @@ def read_pool():
 #: GDAL releases the interpreter for both, so this is network concurrency.
 READ_THREADS = 8
 _FETCH_POOL = None
+_PREDICT_POOL = None
+
+
+def predict_pool(workers: int):
+    """Threads that predict whole blocks side by side (bulk_predict's
+    --workers); one pool for the process, for read_pool's reason."""
+    global _PREDICT_POOL
+    if _PREDICT_POOL is None or _PREDICT_POOL._max_workers < workers:
+        from concurrent.futures import ThreadPoolExecutor
+
+        _PREDICT_POOL = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="block-predict")
+    return _PREDICT_POOL
 
 
 def fetch_pool(workers: int):
@@ -894,6 +907,9 @@ class OnnxNetwork:
         self.digest = digest[:12]
         self.providers = providers or [("DmlExecutionProvider", {"device_id": adapter}), "CPUExecutionProvider"]
         self.sessions: dict[tuple[Any, int], tuple[Any, list[str]]] = {}
+        # Blocks are predicted on several threads (bulk_predict's --workers);
+        # a DirectML session takes one run at a time.
+        self.lock = threading.Lock()
 
     def _export(self, path: Path, region: tuple[int, int] | None, sample) -> None:
         import torch
@@ -943,8 +959,10 @@ class OnnxNetwork:
     def __call__(self, tensor, region: tuple[int, int] | None = None) -> dict[str, Any]:
         import torch
 
-        session, keys = self._session(region, tensor)
-        outputs = session.run(keys, {"image": tensor.contiguous().numpy()})
+        array = tensor.contiguous().numpy()
+        with self.lock:
+            session, keys = self._session(region, tensor)
+            outputs = session.run(keys, {"image": array})
         return {key: torch.from_numpy(value) for key, value in zip(keys, outputs)}
 
 
