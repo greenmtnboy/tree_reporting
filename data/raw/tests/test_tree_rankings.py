@@ -3,40 +3,21 @@ import re
 import tomllib
 from pathlib import Path
 
-import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
+from refresh_plan import build_offline, declared_targets, refresh_sql
 from shared.ingest import SPECIES_SENTINELS
 
 RAW = Path(__file__).resolve().parents[1]
-STAGES = {
-    "tree_ranking_lookups.preql": (
-        "ranking_cities", "ranking_city_species", "ranking_trunk_sizes", "ranking_canopy_sizes",
-    ),
-    "tree_rankings.preql": ("tree_rankings",),
-}
+STAGES = ("tree_ranking_lookups.preql", "tree_rankings.preql")
 
 
 @pytest.fixture(scope="module")
-def refresh_sql() -> dict[str, str]:
-    """Each target's build, planned as `trilogy refresh` plans it: the targets
-    already built stay in scope, the ones still to come are hidden."""
-    from trilogy import Dialects, Environment
-    from trilogy.dialect.config import DuckDBConfig
-    from trilogy.execution.state.isolation import hidden_datasources
-
-    out = {}
-    for stage, targets in STAGES.items():
-        env = Environment(working_path=RAW)
-        env.parse((RAW / stage).read_text(encoding="utf-8"))
-        executor = Dialects.DUCK_DB.default_executor(
-            environment=env, conf=DuckDBConfig(enable_python_datasources=True))
-        for i, name in enumerate(targets):
-            with hidden_datasources(env, set(targets[i + 1:])):
-                out[name] = executor.update_datasource(env.datasources[name], dry_run=True)
-    return out
+def rankings_sql() -> dict[str, str]:
+    """Each target's build, both stages, in the order the refreshes run them."""
+    return {name: sql for stage in STAGES for name, sql in refresh_sql(RAW / stage).items()}
 
 
 def tree(tree_id, city="A", species="Unknown", dbh=None, crown=None, source="CITY"):
@@ -61,20 +42,14 @@ def fixture_trees() -> list[dict]:
 
 
 @pytest.fixture(scope="module")
-def ranked(refresh_sql, tmp_path_factory) -> dict[str, dict]:
+def ranked(rankings_sql, tmp_path_factory) -> dict[str, dict]:
     files = tmp_path_factory.mktemp("rankings")
     # `Never planted` is a species no tree has: it must not become a row.
     enrichment = [{"species": "Rare species", "tree_form": "conifer"},
                   {"species": "Never planted", "tree_form": "palm"}]
     pq.write_table(pa.Table.from_pylist(fixture_trees()), files / "full_tree_info_v2.parquet")
     pq.write_table(pa.Table.from_pylist(enrichment), files / "tree_enrichment_v2.parquet")
-    with duckdb.connect() as con:
-        for name, sql in refresh_sql.items():
-            select = sql[sql.index("WITH"):].strip().rstrip(";")
-            select = re.sub(r"read_parquet\('https[^']*/(\w+)\.parquet'\)",
-                            lambda m: f"read_parquet('{(files / m[1]).as_posix()}.parquet')", select)
-            select = re.sub(r"uv_run\([^)]*\)", "(SELECT TIMESTAMP '2026-12-21' AS data_updated_through)", select)
-            con.execute(f"COPY ({select}) TO '{(files / name).as_posix()}_v2.parquet' (FORMAT parquet)")
+    build_offline(rankings_sql, files)
     rows = pq.read_table(files / "tree_rankings_v2.parquet").to_pylist()
     assert len({r["tree_id"] for r in rows}) == len(rows)
     return {r["tree_id"]: r for r in rows}
@@ -121,9 +96,9 @@ def test_every_other_tree_is_published(ranked):
     assert set(ranked) == {t["tree_id"] for t in fixture_trees()} - {"c-narrow"}
 
 
-def test_the_trees_are_read_once_and_never_joined_to_themselves(refresh_sql):
+def test_the_trees_are_read_once_and_never_joined_to_themselves(rankings_sql):
     """Either one, over 107M rows, fills the worker's disk (December 2026)."""
-    for name, sql in refresh_sql.items():
+    for name, sql in rankings_sql.items():
         assert sql.count("full_tree_info_v2.parquet") == 1, name
         assert not re.search(r'JOIN[^\n]*"tree_id" [^\n]*"tree_id"', sql), name
         assert "tree_id" not in "".join(re.findall(r" JOIN [^\n]*", sql)), name
@@ -137,7 +112,7 @@ def test_rankings_jobs_and_input_edges():
     # The platform orders the stages by datasource name: what the first writes
     # the second must read as a root.
     second = (RAW / "tree_rankings.preql").read_text(encoding="utf-8")
-    for name in STAGES["tree_ranking_lookups.preql"]:
+    for name in declared_targets(RAW / STAGES[0]):
         assert f"root datasource {name} (" in second, name
 
 

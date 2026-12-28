@@ -23,6 +23,7 @@ sys.path.insert(0, str(RAW_DIR / "tools"))
 
 from shared.ingest import MUNICIPAL_DATA_SOURCES  # noqa: E402
 import sync_city_derived  # noqa: E402
+from refresh_plan import refresh_sql as refresh_plan_sql, select_of  # noqa: E402
 
 CODES = sorted(MUNICIPAL_DATA_SOURCES)
 
@@ -43,24 +44,9 @@ def derived_model(code: str) -> Path:
 
 
 def refresh_sql(code: str, target: str) -> str:
-    """A target's update SQL as the refresh plans it: the targets after it
-    hidden, the ones before it in scope (test_tree_predictions.py does the same)."""
-    from trilogy import Dialects, Environment
-    from trilogy.dialect.config import DuckDBConfig
-    from trilogy.execution.state.isolation import hidden_datasources
-
-    path = derived_model(code)
-    env = Environment(working_path=path.parent)
-    env.parse(path.read_text(encoding="utf-8"))
-    lc = code.lower()
-    order = [f"{lc}_tree_predictions", f"{lc}_tree_browser", f"{lc}_tree_vocab", f"{lc}_tree_review"]
-    pending = set(order[order.index(f"{lc}_{target}"):])
-    executor = Dialects.DUCK_DB.default_executor(environment=env, conf=DuckDBConfig(enable_python_datasources=True))
-    datasource = env.datasources[f"{lc}_{target}"]
-    with hidden_datasources(env, pending):
-        statement = datasource.create_update_statement(env, None, line_no=None)
-        return "\n".join(executor.generator.compile_statement(q)
-                         for q in executor.generator.generate_queries(env, [statement]))
+    """A target's update SQL as a full refresh of the city's derived file plans it."""
+    name = f"{code.lower()}_{target}"
+    return select_of(refresh_plan_sql(derived_model(code), only=name)[name])
 
 
 def test_the_generator_has_nothing_to_write():
@@ -256,6 +242,10 @@ def test_the_review_file_always_has_a_watermark(tmp_path: Path, diameters: list[
         conn.execute("CREATE MACRO uv_run(a, b := '') AS TABLE SELECT 'USSFO' AS city, "
                      "TIMESTAMPTZ '2026-12-21 00:00:00+00' AS data_updated_through")
         select = re.sub(r"'https://[^']*ussfo_tree_info_v\d+\.parquet'", f"'{trees.as_posix()}'", sql)
+        # The watermark comes from the projection the same job wrote just before.
+        select = re.sub(r"read_parquet\('https://[^']*ussfo_tree_browser_v\d+\.parquet'\)",
+                        "(SELECT TIMESTAMPTZ '2026-12-21 00:00:00+00' AS prediction_inputs_published_through)", select)
+        assert "https://" not in select
         select = select.replace(":review_dbh_min_inches", "30.0").replace(":review_dbh_species_multiple", "3.0")
         rows = conn.execute(select).fetchall()
         names = [c[0] for c in conn.description]

@@ -35,6 +35,7 @@ sys.path.insert(0, str(RAW_DIR))
 sys.path.insert(0, str(RAW_DIR / "tools"))
 
 import crown_allometry_fit as fit  # noqa: E402
+from refresh_plan import refresh_sql  # noqa: E402
 
 MODEL = RAW_DIR / "tree_predictions.preql"
 INPUTS = RAW_DIR / "tree_allometry_inputs.preql"
@@ -1059,14 +1060,6 @@ def test_the_height_sample_is_the_unshaded_measured_trees(fit_files, reference):
 def test_the_class_fits_do_not_join_the_trees_to_themselves():
     """Over 107M rows that join filled the worker's disk (December 2026). It
     comes back if what the class fits average tests the class they group by."""
-    from trilogy import Dialects, Environment
-    from trilogy.dialect.config import DuckDBConfig
-    from trilogy.execution.state.isolation import hidden_datasources
-
-    env = Environment(working_path=RAW_DIR)
-    env.parse((RAW_DIR / "allometry_fits.preql").read_text(encoding="utf-8"))
-    executor = Dialects.DUCK_DB.default_executor(environment=env, conf=DuckDBConfig(enable_python_datasources=True))
-    with hidden_datasources(env, {"height_fit_sample"}):
-        sql = executor.update_datasource(env.datasources["age_class_fits"], dry_run=True)
+    sql = refresh_sql(RAW_DIR / "allometry_fits.preql", only="age_class_fits")["age_class_fits"]
     assert "GROUP BY" in sql
     assert not re.search(r'JOIN[^\n]*"tree_id" = [^\n]*"tree_id"', sql)
