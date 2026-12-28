@@ -272,7 +272,7 @@ class TestPaging:
         fake = portal(FakePortal(pages=[lower, {"features": []}]))
         list(iter_features(LAYER, keyset=True))
         query_calls = [c["params"] for c in fake.calls if c["url"].endswith("/query")]
-        assert query_calls[-1]["where"] == "(1=1) AND OBJECTID > 2"
+        assert query_calls[-1]["where"] == "OBJECTID > 2"  # no `1=1 AND`: NPS answers it 403
 
     def test_keyset_refuses_a_page_without_its_key(self, portal):
         portal(FakePortal(pages=[{"features": [{"attributes": {}}], "exceededTransferLimit": True}]))
