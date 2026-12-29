@@ -3,7 +3,7 @@ tiles, which give each row to the city whose territory holds it as
 ``PREDICTED_{code}`` (data/raw/shared/tile_build.py, docs/WORLD_TILES.md).
 
 Three steps, each a subcommand, each writing its own output so a run that
-dies loses at most the tile it was on:
+dies loses at most the last few minutes:
 
 ``plan``
     Which tiles.  Every published tree of the city (any source but an earlier
@@ -27,7 +27,8 @@ dies loses at most the tile it was on:
 ``predict``
     Runs planned tiles through ``point_predict.predict_tile`` -- the
     reviewer's own fetch, decode and bundle path -- inside a time budget, and
-    writes one small JSON per tile under ``<out>/tiles``.  Tiles are
+    writes the tile records under ``<out>/tiles`` as parquet parts of about a
+    thousand tiles (``tile_store``).  Tiles are
     predicted in context: from chip-sized windows that each discard a margin
     at every edge, so no detection comes from near a window's edge.  A tile
     predicted alone piles low-score detections on its border (Boston's v13
@@ -59,8 +60,8 @@ dies loses at most the tile it was on:
     blank strips. For a scoped repair, ``--tile-list selection.json`` accepts
     a JSON array of plan record stems, e.g. ["2084_30525", "2074_30515"]. Include
     neighbouring prediction tiles when their context windows used damaged
-    imagery. Old image caches remain intact; rebuilding predictions replaces
-    selected records, so back up tiles/ first if retaining old outputs matters.
+    imagery. Old image caches remain intact; a rebuilt tile's new record is
+    read instead of its old one.
     Neither option assembles, uploads, or publishes anything. Deploy this code
     to the prediction host first: run-bundle transfers model files, not code.
 
@@ -108,6 +109,14 @@ Masks (``prediction_masks/*.geojson``, ``--masks DIR``)
     tile's footprint and state, every detection (score, genus, and whether a
     published tree would absorb it in the merge), and the city's published
     trees.  Cheap; rerun it after each ``predict`` batch.
+
+``compact``
+    Rewrites the one-JSON-per-tile records of a run started before parquet
+    parts, ~30x smaller; ``--delete`` then removes the JSON.  Every step reads
+    either, so this only saves disk.  Not while ``predict`` runs on it.
+    Positions round to 1 cm, so assembling again after it gives about one
+    detection in twenty a new id: leave a published run alone unless its
+    tiles are to be uploaded again.
 
 ``sync`` and ``run-bundle``
     Carry a run between machines through a private bucket (default
@@ -172,6 +181,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Iterable
 
+from tree_predictions import tile_store
 from tree_predictions.point_predict import (
     DEFAULT_MARGIN_PX,
     IMAGERY_CACHE_VERSION,
@@ -184,6 +194,7 @@ from tree_predictions.point_predict import (
 )
 
 from tree_predictions.run_inventory import INVENTORY_NAME, inventory_object_name, write_inventory
+from tree_predictions.tile_store import PartWriter, TileStore
 
 ID_PREFIX = "pred-"
 MODEL_CROWN_METHOD = "model_crown_head"
@@ -1090,19 +1101,16 @@ def in_shard(tile: dict[str, Any], shard: tuple[int, int] | None, block: int = 1
     return (tile["i"] // side + tile["j"] // side) % n == k - 1
 
 
-def tile_path(out: Path, tile: dict[str, Any]) -> Path:
-    return out / "tiles" / f"{tile['i']}_{tile['j']}.json"
-
-
-def prediction_pending(path: Path, *, retry_errors: bool = False, refresh_imagery: bool = False) -> bool:
-    if not path.exists():
+def prediction_pending(store: TileStore, key: tuple[int, int], *, retry_errors: bool = False,
+                       refresh_imagery: bool = False) -> bool:
+    if key not in store:
         return True
     if not (retry_errors or refresh_imagery):
-        return False  # a batch over a large plan would read gigabytes to learn nothing
-    record = json.loads(path.read_text(encoding="utf-8"))
-    if refresh_imagery and record.get("imageryCacheVersion") != IMAGERY_CACHE_VERSION:
+        return False  # a batch over a large plan would read gigabytes of JSON records to learn nothing
+    state = store.state(key)
+    if refresh_imagery and state.imagery_cache_version != IMAGERY_CACHE_VERSION:
         return True
-    return retry_errors and record.get("status") == "error"
+    return retry_errors and state.status == "error"
 
 
 def selected_tiles(tiles: list[dict[str, Any]], tile_list: str | None) -> list[dict[str, Any]]:
@@ -1178,7 +1186,7 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
                if k in bundle["predictionLayer"]},
             "predictions": [
                 {k: p.get(k) for k in (
-                    "predictionId", "latitude", "longitude", "genus", "species",
+                    "latitude", "longitude", "genus", "species",
                     "speciesConfidence", "genusConfidence", "speciesTop", "speciesTopConfidence",
                     "centerConfidence", "modelCrownWidthM", "modelCrownWidthMethod",
                 )}
@@ -1207,8 +1215,10 @@ def predict(args: argparse.Namespace) -> int:
     (out / "tiles").mkdir(parents=True, exist_ok=True)
     margin, block = (0, 1) if args.no_context else plan_blocks(manifest)
 
+    store = TileStore(out / "tiles")
+
     def pending(tile: dict[str, Any]) -> bool:
-        return prediction_pending(tile_path(out, tile), retry_errors=args.retry_errors,
+        return prediction_pending(store, (tile["i"], tile["j"]), retry_errors=args.retry_errors,
                                   refresh_imagery=getattr(args, "refresh_imagery", False))
 
     shard = getattr(args, "shard", None)
@@ -1296,47 +1306,48 @@ def predict(args: argparse.Namespace) -> int:
     deadline = time.monotonic() + args.max_minutes * 60
     done = 0
     offline = False
-    for index, unit in enumerate(units):
-        if offline or (time.monotonic() > deadline and index not in running):
-            break
-        fetched = None
-        if ahead:
-            top_up(index)
-        written = None
-        if workers > 1:
-            run_ahead(index)
-            try:
-                written = running.pop(index).result()
-            except Exception:
-                written = None  # fetched and predicted again below, as a failed fetch is
-        elif ahead:
-            try:
-                fetched = inflight.pop(index).result()
-            except Exception:
-                fetched = None
-        paths = [tile_path(out, tile) for tile in unit]
-        name = paths[0].name if len(paths) == 1 else f"{paths[0].name} and {len(paths) - 1} more of its block"
-        for attempt in itertools.count():
-            try:
-                if written is None:
-                    written = records(unit, fetched)
-            except Exception as error:  # one bad tile must not end the batch
-                fetched = None
-                if network_failure(error):
-                    # Not the tile's fault (a machine just woken from sleep has no DNS
-                    # for a minute): wait and try the same tile, never record it.
-                    print(f"{name}: network unavailable ({error.__class__.__name__}); waiting", file=sys.stderr)
-                    if wait_for_network(attempt, deadline):
-                        continue
-                    offline = True
-                    break
-                record = {"status": "error", "error": f"{error.__class__.__name__}: {error}"}
-                print(f"{name}: {record['error']}", file=sys.stderr)
-                written = [record] * len(unit)
-            for path, record in zip(paths, written):
-                path.write_text(json.dumps(record) + "\n", encoding="utf-8")
-            done += len(unit)
-            break
+    with PartWriter(out / "tiles") as parts:
+        for index, unit in enumerate(units):
+            if offline or (time.monotonic() > deadline and index not in running):
+                break
+            fetched = None
+            if ahead:
+                top_up(index)
+            written = None
+            if workers > 1:
+                run_ahead(index)
+                try:
+                    written = running.pop(index).result()
+                except Exception:
+                    written = None  # fetched and predicted again below, as a failed fetch is
+            elif ahead:
+                try:
+                    fetched = inflight.pop(index).result()
+                except Exception:
+                    fetched = None
+            name = f"{unit[0]['i']}_{unit[0]['j']}" + (f" and {len(unit) - 1} more of its block" if len(unit) > 1 else "")
+            for attempt in itertools.count():
+                try:
+                    if written is None:
+                        written = records(unit, fetched)
+                except Exception as error:  # one bad tile must not end the batch
+                    fetched = None
+                    if network_failure(error):
+                        # Not the tile's fault (a machine just woken from sleep has no DNS
+                        # for a minute): wait and try the same tile, never record it.
+                        print(f"{name}: network unavailable ({error.__class__.__name__}); waiting", file=sys.stderr)
+                        if wait_for_network(attempt, deadline):
+                            continue
+                        offline = True
+                        break
+                    record = {"status": "error", "error": f"{error.__class__.__name__}: {error}"}
+                    print(f"{name}: {record['error']}", file=sys.stderr)
+                    written = [record] * len(unit)
+                for tile, record in zip(unit, written):
+                    parts.add((tile["i"], tile["j"]), record)
+                parts.flush_if_due()
+                done += len(unit)
+                break
     for future in (*running.values(), *inflight.values()):
         future.cancel()  # not started yet; one already reading finishes into the cache
     remaining = len(todo) - done
@@ -1357,13 +1368,10 @@ def assemble(args: argparse.Namespace) -> int:
         bundles = [json.loads(p.read_text(encoding="utf-8")) for p in sources]
         bundles = [b for b in bundles if isinstance(b, dict) and "predictionLayer" in b]
     else:
-        bundles = []
-        for path in sorted((out / "tiles").glob("*.json")):
-            record = json.loads(path.read_text(encoding="utf-8"))
-            if record.get("status") == "ok":
-                # The plan tile the record is, from its name (tile_path): the ground upload replaces.
-                i, _, j = path.stem.partition("_")
-                bundles.append({**record, "_tile_index": (int(i), int(j)) if j else None})
+        # The plan tile of each record: the ground upload replaces.
+        bundles = [{**record, "_tile_index": key}
+                   for key, record in TileStore(out / "tiles").records(min_score=args.threshold)
+                   if record.get("status") == "ok"]
     city = (args.city or (bundles[0]["city"] if bundles else "")).upper()
     runs = {b["predictionLayer"]["runId"] for b in bundles}
     if len(runs) > 1:
@@ -1403,6 +1411,13 @@ def assemble(args: argparse.Namespace) -> int:
             "tiles": covered,
         }) + "\n", encoding="utf-8")
     print(f"-> {target}", file=sys.stderr)
+    return 0
+
+
+def compact(args: argparse.Namespace) -> int:
+    tiles, before, after = tile_store.compact(Path(args.out) / "tiles", delete=args.delete)
+    print(f"{tiles} JSON tile records rewritten as parquet: {before / 1e6:.1f} MB -> {after / 1e6:.1f} MB"
+          + ("; the JSON files are deleted" if args.delete else ""), file=sys.stderr)
     return 0
 
 
@@ -1466,13 +1481,13 @@ def overview(args: argparse.Namespace) -> int:
     back = Transformer.from_crs(f"EPSG:{manifest['epsg']}", "EPSG:4326", always_xy=True)
 
     tiles, detections = [], []
+    records = dict(TileStore(out / "tiles").records())
     for k, tile in enumerate(manifest["tiles"]):
         i, j = tile["i"], tile["j"]
         xs = [i * tile_m, (i + 1) * tile_m, (i + 1) * tile_m, i * tile_m]
         ys = [(j + 1) * tile_m, (j + 1) * tile_m, j * tile_m, j * tile_m]
         lons, lats = back.transform(xs, ys)
-        path = tile_path(out, tile)
-        record = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"status": "pending"}
+        record = records.get((i, j)) or {"status": "pending"}
         tiles.append({
             "key": f"{i}_{j}", "lat": round(tile["lat"], 6), "lon": round(tile["lon"], 6),
             # NW, NE, SE, SW: the corner order MapLibre's image sources use.
@@ -1588,8 +1603,9 @@ def sync(args: argparse.Namespace) -> int:
     out = Path(args.out)
     remote = f"{args.remote.rstrip('/')}/{out.name}"
     (out / "tiles").mkdir(parents=True, exist_ok=True)
-    # -u never replaces a newer file: a tile retried on one machine is not
-    # overwritten by the other's older error record.
+    # Parts are never rewritten and their names order them, so the union of two
+    # machines' is right.  -u is for the JSON records of older runs: a tile
+    # retried on one machine is not overwritten by the other's error record.
     if args.direction in ("pull", "both"):
         _gcloud("rsync", "-u", f"{remote}/tiles", str(out / "tiles"))
         _gcloud("rsync", "-u", "--exclude", r"^(?!plan\.json$).*", remote, str(out))
@@ -1859,6 +1875,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("overview", help="write overview.json for the reviewer's map")
     p.add_argument("--out", required=True)
 
+    p = sub.add_parser("compact", help="rewrite a run's per-tile JSON records as parquet parts")
+    p.add_argument("--out", required=True)
+    p.add_argument("--delete", action="store_true",
+                   help="delete each JSON file once its part is written and checked (the parts round the values)")
+
     p = sub.add_parser("sync", help="merge plan.json and tiles/ with the remote copy")
     p.add_argument("--out", required=True)
     p.add_argument("--remote", default=DEFAULT_REMOTE)
@@ -1881,7 +1902,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     return {
         "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "remint": remint, "retile": retile,
-        "overview": overview, "inventory": inventory,
+        "overview": overview, "inventory": inventory, "compact": compact,
         "sync": sync, "run-bundle": run_bundle, "upload": upload,
     }[args.step](args)
 
