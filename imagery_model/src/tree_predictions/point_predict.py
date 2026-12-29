@@ -148,18 +148,22 @@ def block_tiles(pixels: int, margin: int) -> int:
     return core // math.gcd(pixels, core)
 
 
-def context_windows(image, pixels: int, margin: int | None = None):
+def context_windows(
+    image, pixels: int, margin: int | None = None, *, indices: list[int] | None = None,
+):
     """The windows of a block's image (the block and *margin* pixels around it,
     ``context_image`` or ``block_image``), row by row: [n * n, bands, pixels,
-    pixels].  *margin* defaults to a quarter tile, the single-tile block."""
+    pixels].  *margin* defaults to a quarter tile, the single-tile block.
+    With *indices*, materialize just those windows, in the order requested."""
     import numpy as np
 
     margin = pixels // 4 if margin is None else margin
     core = pixels - 2 * margin
     n = (image.shape[-1] - 2 * margin) // core
+    positions = (divmod(k, n) for k in (range(n * n) if indices is None else indices))
     return np.stack([
         image[:, r * core:r * core + pixels, c * core:c * core + pixels]
-        for r in range(n) for c in range(n)
+        for r, c in positions
     ])
 
 
@@ -176,9 +180,21 @@ def stitch_cores(output: dict[str, Any], cells: int, ring: int = 0, origin: int 
     count = next(iter(output.values())).shape[0]
     n = math.isqrt(count)
     core = cells // n if n else 0
-    if n * n != count or cells % n or (margin is None and core % 2):
+    if not n or n * n != count or cells % n or (margin is None and core % 2):
         raise ValueError(f"a block of {cells} output cells does not split into {count} window cores")
     margin = core // 2 if margin is None else margin
+    return _stitch_batches([(range(count), output)], n, cells, ring, origin, margin, complete=True)
+
+
+def _stitch_batches(
+    batches, n: int, cells: int, ring: int, origin: int, margin: int, *, complete: bool,
+) -> dict[str, Any]:
+    """Place each batch's (window indices, maps) directly in the final block.
+
+    The ring only extends the outermost cores. Skipped windows must never
+    produce a peak, even when their neighbours have negative logits.
+    """
+    core = cells // n
     if ring > margin:
         raise ValueError(f"a ring of {ring} cells reaches past the windows")
 
@@ -188,14 +204,20 @@ def stitch_cores(output: dict[str, Any], cells: int, ring: int = 0, origin: int 
                 margin + core + (ring if k == n - 1 else 0) - origin)
 
     stitched = {}
-    for key, value in output.items():
-        block = value.new_empty((1, *value.shape[1:-2], cells + 2 * ring, cells + 2 * ring))
-        for k in range(count):
-            r, c = divmod(k, n)
-            (r0, r1), (c0, c1) = span(r), span(c)
-            row, col = r * core + (ring if r else 0), c * core + (ring if c else 0)
-            block[0, ..., row:row + r1 - r0, col:col + c1 - c0] = value[k, ..., r0:r1, c0:c1]
-        stitched[key] = block
+    for indices, output in batches:
+        for key, value in output.items():
+            if key not in stitched:
+                shape = (1, *value.shape[1:-2], cells + 2 * ring, cells + 2 * ring)
+                block = value.new_empty(shape)
+                if not complete:
+                    block.fill_(float("-inf") if key == "center_logits" else 0.0)
+                stitched[key] = block
+            block = stitched[key]
+            for i, k in enumerate(indices):
+                r, c = divmod(k, n)
+                (r0, r1), (c0, c1) = span(r), span(c)
+                row, col = r * core + (ring if r else 0), c * core + (ring if c else 0)
+                block[0, ..., row:row + r1 - r0, col:col + c1 - c0] = value[i, ..., r0:r1, c0:c1]
     return stitched
 
 
@@ -526,6 +548,11 @@ def read_tile(
                 data = warped.read(bands)
                 mask = (warped.read(alpha or warped.count) > 0)
                 mask &= np.all(warped.read_masks(bands) > 0, axis=0)
+        # Most local windows sit wholly inside one sheet. Avoid gathering
+        # and scattering all four bands through a boolean index in that case.
+        if not used and mask.all():
+            image[:] = data
+            return image, mask, [item.id]
         fill = mask & ~valid
         if fill.any():
             image[:, fill] = data[:, fill]
@@ -915,34 +942,53 @@ def ranked_maps(output: dict[str, Any]) -> dict[str, Any]:
             "species_confidence": values, "species_id": ids.float()}
 
 
+def _local_maxima(center, radius: int):
+    """Square max pool on a CPU score map, in two one-dimensional passes."""
+    import numpy as np
+
+    pooled = center
+    for axis in (0, 1):
+        # Compare shifted views, clipping to the image like -inf padding.
+        source = pooled.swapaxes(0, axis)
+        pooled = pooled.copy()
+        target = pooled.swapaxes(0, axis)
+        for shift in range(1, radius + 1):
+            np.maximum(target[shift:], source[:-shift], out=target[shift:])
+            np.maximum(target[:-shift], source[shift:], out=target[:-shift])
+    return center == pooled
+
+
 def decode_ranked(maps: dict[str, Any], *, limit: int, nms_kernel: int, min_score: float) -> list[dict[str, Any]]:
     """``evaluation._decode_batch`` for one block of ``ranked_maps``: the same
     peaks, order and record fields."""
     import numpy as np
-    import torch
-    from torch.nn import functional
-
     from urban_tree_ml.evaluation import _select_peak_indices
 
-    center = maps["center_logits"].sigmoid()
-    pooled = functional.max_pool2d(center[:, None], kernel_size=nms_kernel, stride=1, padding=nms_kernel // 2)[:, 0]
-    locations = torch.nonzero((center.eq(pooled) & (center >= min_score))[0], as_tuple=False)
-    scores = center[0, locations[:, 0], locations[:, 1]]
-    keep = torch.as_tensor(_select_peak_indices(
-        locations.numpy(), scores.numpy(), shape=tuple(center.shape[-2:]), nms_kernel=nms_kernel, limit=limit,
-    ))
-    ys, xs = locations[keep].unbind(1)
-    at = {key: value[0][..., ys, xs].numpy() for key, value in maps.items() if key != "center_logits"}
+    center = maps["center_logits"].sigmoid()[0].numpy()
+    locations = np.argwhere(_local_maxima(center, nms_kernel // 2) & (center >= min_score))
+    scores = center[locations[:, 0], locations[:, 1]]
+    keep = _select_peak_indices(
+        locations, scores, shape=center.shape, nms_kernel=nms_kernel, limit=limit,
+    )
+    ys, xs = locations[keep].T
+    at = {
+        key: value[0].numpy()[..., ys, xs] for key, value in maps.items() if key != "center_logits"
+    }
     crown = at.get("crown_log1p")
+    radii = np.expm1(np.clip(crown, 0, 6.22)).tolist() if crown is not None else [None] * len(keep)
+    # Evaluation converts DBH to a Python float before expm1, but keeps crown in float32.
+    dbhs = at["dbh_log1p"].astype(np.float64)
+    inches = np.expm1(np.clip(dbhs, -10.0, 10.0)).tolist()
+    species_ids = at["species_id"].T.astype(np.int64).tolist()
+    species_scores = at["species_confidence"].T.tolist()
     records = []
-    for k, (y, x, score) in enumerate(zip(ys.tolist(), xs.tolist(), scores[keep].tolist())):
-        radius = None if crown is None else float(np.expm1(np.clip(crown[k], 0, 6.22)))
-        dbh = float(at["dbh_log1p"][k])
-        species = [int(value) for value in at["species_id"][:, k]]
-        confidences = [float(value) for value in at["species_confidence"][:, k]]
+    peaks = zip(ys.tolist(), xs.tolist(), scores[keep].tolist(), strict=True)
+    for k, (y, x, score) in enumerate(peaks):
+        radius = radii[k]
+        species, confidences = species_ids[k], species_scores[k]
         records.append({
             "chip_id": "", "output_x": x, "output_y": y, "score": score,
-            "dbh_log1p": dbh, "dbh_in": float(np.expm1(np.clip(dbh, -10.0, 10.0))),
+            "dbh_log1p": float(dbhs[k]), "dbh_in": inches[k],
             "crown_radius_m": radius, "crown_diameter_m": None if radius is None else 2 * radius,
             "genus_id": int(at["genus_id"][k]), "genus_confidence": float(at["genus_confidence"][k]),
             "species_id": species[0], "species_confidence": confidences[0],
@@ -1086,8 +1132,9 @@ class Predictor:
         *ranked* (DirectML only), ``ranked_maps`` of them."""
         import torch
 
-        tensor = torch.from_numpy(images.astype("float32") * self.input_scale)
-        tensor = ((tensor - self.mean) / self.std).to(self.device)
+        scaled = images.astype("float32")
+        scaled *= self.input_scale
+        tensor = torch.from_numpy(scaled).sub_(self.mean).div_(self.std).to(self.device)
         if self.onnx is not None:
             return self.onnx(tensor, region, ranked=True) if ranked else self.onnx(tensor, region)
         with torch.inference_mode():
@@ -1133,8 +1180,6 @@ class Predictor:
         ((column, row) in the block -> chip id), highest first, from a block's
         image (``block_image``).  Windows whose core no asked-for tile needs are
         not run."""
-        import torch
-
         pixels, stride = self.chip_pixels, self.stride
         cells, ring = pixels // stride, int(self.config["evaluation"]["nms_kernel"]) // 2
         core = pixels - 2 * margin
@@ -1143,22 +1188,18 @@ class Predictor:
         n = (image.shape[-1] - 2 * margin) // core
         block_cells = n * core // stride
         needed = windows_needed(n, core, pixels, list(chip_ids), ring * stride)
-        windows = context_windows(image, pixels, margin)
         region = core_region(cells, ring, margin // stride)
         ranked = getattr(self, "ranks_on_gpu", False) and getattr(self, "onnx", None) is not None
         options = {"ranked": True} if ranked else {}
-        parts = [
-            self._forward(windows[needed[k:k + WINDOW_BATCH]], region, **options)
-            for k in range(0, len(needed), WINDOW_BATCH)
-        ]
-        output = {}
-        for key in parts[0]:
-            done = torch.cat([part[key] for part in parts])
-            # A window not run has no peaks: its centre is certain background.
-            full = done.new_full((n * n, *done.shape[1:]), float("-inf") if key == "center_logits" else 0.0)
-            full[needed] = done
-            output[key] = full
-        stitched = stitch_cores(output, block_cells, ring, origin=region[0], margin=margin // stride)
+
+        def batches():
+            for k in range(0, len(needed), WINDOW_BATCH):
+                indices = needed[k:k + WINDOW_BATCH]
+                windows = context_windows(image, pixels, margin, indices=indices)
+                yield indices, self._forward(windows, region, **options)
+
+        stitched = _stitch_batches(batches(), n, block_cells, ring, region[0], margin // stride,
+                                   complete=len(needed) == n * n)
         side = block_cells + 2 * ring
         cap = int(self.config["evaluation"]["max_detections_per_chip"])
         records: dict[tuple[int, int], list[dict[str, Any]]] = {position: [] for position in chip_ids}
@@ -1260,6 +1301,13 @@ class TileImagery:
     cache_dir: Path  # the window cache of the tile's acquisition year
 
 
+@lru_cache(maxsize=8)
+def _from_wgs84(crs: str):
+    from pyproj import Transformer
+
+    return Transformer.from_crs("EPSG:4326", crs, always_xy=True)
+
+
 def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path, year: int | None,
               stac_url: str, epsg_hint: int | None = None, lookup: BlockItems | None = None) -> TileImagery:
     """The grid tile nearest a point: from the window cache, else read from NAIP
@@ -1268,10 +1316,8 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
     if lookup is not None and lookup.year != year:
         lookup = None
     def locate(epsg: int) -> tuple[str, str, float, float]:
-        from pyproj import Transformer
-
         crs = f"EPSG:{epsg}"
-        x, y = Transformer.from_crs("EPSG:4326", crs, always_xy=True).transform(lon, lat)
+        x, y = _from_wgs84(crs).transform(lon, lat)
         west, north = grid_tile_origin(x, y, tile_m)
         return crs, point_chip_id(epsg, west, north), west, north
 
