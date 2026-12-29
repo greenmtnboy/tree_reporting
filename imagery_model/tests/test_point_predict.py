@@ -574,6 +574,48 @@ def test_the_onnx_network_is_the_torch_network(tmp_path, backbone):
     ]
 
 
+@pytest.mark.parametrize("crown, classes", [(True, 7), (False, 3)])
+def test_ranked_maps_decode_to_the_records_of_the_full_maps(crown, classes):
+    """The classes ranked beside the network, or by evaluation's decoder from
+    every class score: the same trees with the same species."""
+    import torch
+
+    from urban_tree_ml.evaluation import _decode_batch
+
+    torch.manual_seed(1)
+    output = {
+        "center_logits": torch.randn(1, 40, 40), "dbh_log1p": torch.randn(1, 40, 40),
+        "genus_logits": torch.randn(1, 4, 40, 40), "species_logits": torch.randn(1, classes, 40, 40),
+    }
+    if crown:
+        output["crown_log1p"] = torch.randn(1, 40, 40)
+    output["center_logits"][0, 5, 5:7] = 9.0  # a plateau: one tree
+    expected = _decode_batch(output, [""], max_detections_per_chip=30, nms_kernel=3, min_score=0.4)
+    got = point_predict.decode_ranked(point_predict.ranked_maps(output), limit=30, nms_kernel=3, min_score=0.4)
+    assert got == expected and len(got) == 30
+
+
+def test_the_exported_network_ranks_its_classes(tmp_path):
+    pytest.importorskip("onnx")
+    pytest.importorskip("onnxruntime")
+    import torch
+
+    from urban_tree_ml.model import RawImageryTreeModel
+
+    torch.manual_seed(0)
+    model = RawImageryTreeModel(input_channels=4, feature_channels=16, genus_classes=3, species_classes=9,
+                                pretrained=False, backbone="resnet34", crown_head=True).eval()
+    onnx = point_predict.OnnxNetwork(model, tmp_path, "abcdef0123456789", providers=["CPUExecutionProvider"])
+    image = torch.randn(2, 4, 128, 128)
+    with torch.inference_mode():
+        expected = point_predict.ranked_maps(model.forward_region(image, 14, 36))
+    got = onnx(image, (14, 36), ranked=True)
+    assert set(got) == set(expected) and got["species_id"].shape == (2, 5, 36, 36)
+    for key, value in expected.items():
+        assert torch.allclose(got[key], value, atol=1e-4), key
+    assert [p.name for p in tmp_path.iterdir()] == ["abcdef012345-128px-r14x36-top5.onnx"]
+
+
 def test_a_point_inside_a_members_polygon_is_the_familys_whatever_rectangle_holds_it():
     from tree_predictions.point_predict import family_ground
 

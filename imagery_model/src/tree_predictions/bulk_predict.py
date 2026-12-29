@@ -1097,6 +1097,8 @@ def tile_path(out: Path, tile: dict[str, Any]) -> Path:
 def prediction_pending(path: Path, *, retry_errors: bool = False, refresh_imagery: bool = False) -> bool:
     if not path.exists():
         return True
+    if not (retry_errors or refresh_imagery):
+        return False  # a batch over a large plan would read gigabytes to learn nothing
     record = json.loads(path.read_text(encoding="utf-8"))
     if refresh_imagery and record.get("imageryCacheVersion") != IMAGERY_CACHE_VERSION:
         return True
@@ -1270,10 +1272,23 @@ def predict(args: argparse.Namespace) -> int:
     fetch_args = {k: shared[k] for k in ("artifacts", "year", "stac_url", "city", "envelopes", "territory",
                                          "epsg_hint")}
     inflight: dict[int, Any] = {}
+    # On DirectML about half a block's time is the CPU's (normalizing windows,
+    # stitching, decoding), so blocks overlap: while one is on the GPU, others
+    # are before or after it.  Results are taken in order.
+    workers = getattr(args, "workers", None) or (3 if getattr(predictor, "onnx", None) is not None else 1)
+    workers = workers if ahead else 1
+    running: dict[int, Any] = {}
+
+    def run_ahead(index: int) -> None:
+        for k in range(index, min(index + workers, len(units))):
+            if k not in running and k in inflight and time.monotonic() < deadline:
+                running[k] = point_predict.predict_pool(workers).submit(
+                    lambda unit, fetched: records(unit, fetched.result()), units[k], inflight.pop(k),
+                )
 
     def top_up(index: int) -> None:
-        for k in range(index, min(index + 1 + ahead, len(units))):
-            if k not in inflight and time.monotonic() < deadline:
+        for k in range(index, min(index + workers + ahead, len(units))):
+            if k not in inflight and k not in running and time.monotonic() < deadline:
                 inflight[k] = point_predict.fetch_pool(ahead).submit(
                     point_predict.fetch_block, predictor, wanted(units[k]), tiles=block, margin=margin, **fetch_args,
                 )
@@ -1282,11 +1297,19 @@ def predict(args: argparse.Namespace) -> int:
     done = 0
     offline = False
     for index, unit in enumerate(units):
-        if offline or time.monotonic() > deadline:
+        if offline or (time.monotonic() > deadline and index not in running):
             break
         fetched = None
         if ahead:
             top_up(index)
+        written = None
+        if workers > 1:
+            run_ahead(index)
+            try:
+                written = running.pop(index).result()
+            except Exception:
+                written = None  # fetched and predicted again below, as a failed fetch is
+        elif ahead:
             try:
                 fetched = inflight.pop(index).result()
             except Exception:
@@ -1295,7 +1318,8 @@ def predict(args: argparse.Namespace) -> int:
         name = paths[0].name if len(paths) == 1 else f"{paths[0].name} and {len(paths) - 1} more of its block"
         for attempt in itertools.count():
             try:
-                written = records(unit, fetched)
+                if written is None:
+                    written = records(unit, fetched)
             except Exception as error:  # one bad tile must not end the batch
                 fetched = None
                 if network_failure(error):
@@ -1313,7 +1337,7 @@ def predict(args: argparse.Namespace) -> int:
                 path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             done += len(unit)
             break
-    for future in inflight.values():
+    for future in (*running.values(), *inflight.values()):
         future.cancel()  # not started yet; one already reading finishes into the cache
     remaining = len(todo) - done
     if args.sync:
@@ -1785,6 +1809,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prefetch", type=int, default=4, metavar="N",
                    help="blocks whose imagery is read ahead while the model runs (default 4; 0 reads each "
                         "block only when it is predicted)")
+    p.add_argument("--workers", type=int, default=None, metavar="N",
+                   help="blocks predicted side by side, taking turns on the GPU (default 3 with --device dml, "
+                        "else 1; needs --prefetch)")
 
     p = sub.add_parser("assemble", help="threshold, seam dedup and write the staged parquet")
     p.add_argument("--out", required=True)
