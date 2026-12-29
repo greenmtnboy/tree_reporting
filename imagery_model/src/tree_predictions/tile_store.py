@@ -83,24 +83,68 @@ def _schemas():
     return detections, tiles
 
 
-def _decimals(values: list[float | None], field_type, *, down: bool = False):
-    """*values* rounded to the column's scale; *down* never rounds up, so a score
+def _decimals(column, field_type, *, down: bool = False):
+    """*column* (doubles) rounded to the column's scale; *down* never rounds up, so a score
     just under a threshold stays under it."""
     import pyarrow as pa
 
-    floats = np.array([np.nan if v is None else float(v) for v in values], dtype=np.float64)
+    floats = column.to_numpy(zero_copy_only=False)
     scale = 10 ** field_type.scale
     # The inner round absorbs the product's own error (0.29 * 100 is 28.999...).
     scaled = np.floor(np.round(floats * scale, 6)) if down else np.round(floats * scale)
     return pa.array(scaled / scale, pa.float64(), from_pandas=True).cast(field_type)
 
 
-def _floats(column, scale: int) -> list[float | None]:
-    """A decimal column as the nearest doubles (arrow's own cast is an ulp off)."""
+def _doubles(column, scale: int) -> np.ndarray:
+    """A decimal column as the nearest doubles, null as NaN (arrow's own cast is an ulp off)."""
     import pyarrow as pa
 
-    values = np.round(column.cast(pa.float64()).to_numpy(zero_copy_only=False), scale)
-    return [None if v != v else v for v in values.tolist()]
+    return np.round(column.cast(pa.float64()).to_numpy(zero_copy_only=False), scale)
+
+
+def _as_doubles(table):
+    import pyarrow as pa
+
+    for k, field in enumerate(table.schema):
+        if pa.types.is_decimal(field.type):
+            values = pa.array(_doubles(table[field.name], field.type.scale), pa.float64(), from_pandas=True)
+            table = table.set_column(k, field.name, values)
+    return table
+
+
+def detection_table(tiles: Iterable[tuple[Key, list[dict[str, Any]]]]):
+    """Detections as ``predict`` records them, in a part's columns with plain doubles for numbers."""
+    import pyarrow as pa
+
+    keys: list[Key] = []
+    found: list[dict[str, Any]] = []
+    for key, predictions in tiles:
+        if any(len(p.get("speciesTop") or []) > CANDIDATES for p in predictions):
+            raise ValueError(f"tile {key} has detections with more than {CANDIDATES} species candidates")
+        keys += [key] * len(predictions)
+        found += predictions
+
+    def candidate(prediction: dict[str, Any], field: str, k: int) -> Any:
+        names, values = prediction.get("speciesTop") or [], prediction.get(field) or []
+        return values[k] if len(values) == len(names) > k else None
+
+    values: dict[str, list[Any]] = {
+        "i": [i for i, _ in keys], "j": [j for _, j in keys],
+        "latitude": [p["latitude"] for p in found], "longitude": [p["longitude"] for p in found],
+        "score": [p["centerConfidence"] for p in found],
+        "genus": [p.get("genus") for p in found], "genus_confidence": [p.get("genusConfidence") for p in found],
+        "species": [p.get("species") for p in found],
+        "species_confidence": [p.get("speciesConfidence") for p in found],
+        "crown_width_m": [p.get("modelCrownWidthM") for p in found],
+        "crown_width_method": [p.get("modelCrownWidthMethod") for p in found],
+    }
+    for k in range(CANDIDATES):
+        values[f"candidate_{k + 1}"] = [candidate(p, "speciesTop", k) for p in found]
+        values[f"candidate_{k + 1}_confidence"] = [candidate(p, "speciesTopConfidence", k) for p in found]
+    return pa.table({
+        f.name: pa.array(values[f.name], pa.float64() if pa.types.is_decimal(f.type) else f.type)
+        for f in _schemas()[0]
+    })
 
 
 def _write(table, target: Path) -> None:
@@ -128,50 +172,27 @@ def write_part(directory: Path, records: dict[Key, dict[str, Any]], stamp_ns: in
     import pyarrow as pa
 
     detection_schema, tile_schema = _schemas()
-    keys: list[Key] = []
-    found: list[dict[str, Any]] = []
-    tiles = []
+    sorted_tiles, tiles = [], []
     for key in sorted(records):
         record = dict(records[key])
         layer = record.get("predictionLayer")
         predictions = sorted((layer or {}).get("predictions") or [], key=_sort_key)
         if layer is not None:
             record["predictionLayer"] = {k: v for k, v in layer.items() if k != "predictions"}
-        if any(len(p.get("speciesTop") or []) > CANDIDATES for p in predictions):
-            raise ValueError(f"tile {key} has detections with more than {CANDIDATES} species candidates")
-        keys += [key] * len(predictions)
-        found += predictions
+        sorted_tiles.append((key, predictions))
         tiles.append({
             "i": key[0], "j": key[1], "status": record["status"],
             "imagery_cache_version": record.get("imageryCacheVersion"), "detections": len(predictions),
             "record": json.dumps(record, separators=(",", ":")),
         })
-
-    def candidate(prediction: dict[str, Any], field: str, k: int) -> Any:
-        values = prediction.get(field) or []
-        return values[k] if k < len(values) else None
-
-    values: dict[str, list[Any]] = {
-        "i": [i for i, _ in keys], "j": [j for _, j in keys],
-        "latitude": [p["latitude"] for p in found], "longitude": [p["longitude"] for p in found],
-        "score": [p["centerConfidence"] for p in found],
-        "genus": [p.get("genus") for p in found], "genus_confidence": [p.get("genusConfidence") for p in found],
-        "species": [p.get("species") for p in found],
-        "species_confidence": [p.get("speciesConfidence") for p in found],
-        "crown_width_m": [p.get("modelCrownWidthM") for p in found],
-        "crown_width_method": [p.get("modelCrownWidthMethod") for p in found],
-    }
-    for k in range(CANDIDATES):
-        values[f"candidate_{k + 1}"] = [candidate(p, "speciesTop", k) for p in found]
-        values[f"candidate_{k + 1}_confidence"] = [candidate(p, "speciesTopConfidence", k) for p in found]
+    doubles = detection_table(sorted_tiles).combine_chunks()
     arrays = [
-        _decimals(values[f.name], f.type, down=f.name == "score") if pa.types.is_decimal(f.type)
-        else pa.array(values[f.name], f.type)
+        _decimals(doubles[f.name], f.type, down=f.name == "score") if pa.types.is_decimal(f.type) else doubles[f.name]
         for f in detection_schema
     ]
     directory.mkdir(parents=True, exist_ok=True)
     part = f"{stamp_ns if stamp_ns is not None else time.time_ns():020d}-{uuid.uuid4().hex[:8]}"
-    _write(pa.Table.from_arrays(arrays, schema=detection_schema), directory / f"{part}{DETECTIONS}")
+    _write(pa.table(arrays, schema=detection_schema), directory / f"{part}{DETECTIONS}")
     _write(pa.Table.from_pylist(tiles, schema=tile_schema), directory / f"{part}{TILES}")
     return part
 
@@ -245,8 +266,6 @@ class TileStore:
                 ) -> Iterator[tuple[Key | None, dict[str, Any]]]:
         """Every tile's record, one part in memory at a time. *detections* False
         leaves them out; *min_score* keeps those at or above it."""
-        import pyarrow.parquet as pq
-
         for key, path in self.legacy:
             record = json.loads(path.read_text(encoding="utf-8"))
             layer = record.get("predictionLayer") or {}
@@ -256,11 +275,7 @@ class TileStore:
                 layer["predictions"] = [p for p in layer["predictions"] if float(p["centerConfidence"]) >= min_score]
             yield key, record
         for part in self.parts:
-            tiles = pq.read_table(self.directory / f"{part}{TILES}", columns=["i", "j", "record"])
-            current = {
-                (i, j): json.loads(record) for i, j, record in zip(*(c.to_pylist() for c in tiles.columns))
-                if self._part_of[(i, j)] == part
-            }
+            current = self._part_records(part)
             if detections and current:
                 for record in current.values():
                     if "predictionLayer" in record:
@@ -270,17 +285,57 @@ class TileStore:
                         current[key]["predictionLayer"]["predictions"].append(prediction)
             yield from current.items()
 
-    def _predictions(self, part: str, min_score: float | None) -> Iterable[tuple[Key, dict[str, Any]]]:
+    def tables(self, *, min_score: float | None = None) -> Iterator[tuple[list[tuple[Key | None, dict[str, Any]]], Any]]:
+        """The detections as tables, a part (or a thousand JSON records) at a time:
+        (the tiles' keys and records without detections, their detections in
+        ``detection_table``'s columns plus ``tile``, the row's place in that list)."""
+        import pyarrow as pa
+
+        for start in range(0, len(self.legacy), PART_TILES):
+            tiles, found = [], []
+            for key, path in self.legacy[start:start + PART_TILES]:
+                record = json.loads(path.read_text(encoding="utf-8"))
+                predictions = (record.get("predictionLayer") or {}).pop("predictions", None) or []
+                found.append(((len(tiles), 0), [
+                    p for p in predictions if min_score is None or float(p["centerConfidence"]) >= min_score]))
+                tiles.append((key, record))
+            table = detection_table(found)
+            yield tiles, table.append_column("tile", table["i"])
+        for part in self.parts:
+            tiles = [(key, record) for key, record in self._part_records(part).items()]
+            if not tiles:
+                continue
+            table = self._detections(part, min_score)
+            code = lambda i, j: (np.asarray(i, dtype=np.int64) << 32) + np.asarray(j, dtype=np.int64)  # noqa: E731
+            known = code(*zip(*(key for key, _ in tiles)))
+            order = np.argsort(known)
+            rows = code(table["i"].to_numpy(), table["j"].to_numpy())
+            place = np.minimum(np.searchsorted(known[order], rows), len(known) - 1)
+            table = table.append_column("tile", pa.array(order[place], pa.int32()))
+            yield tiles, table.filter(pa.array(known[order][place] == rows))  # a later part has the other tiles
+
+    def _part_records(self, part: str) -> dict[Key, dict[str, Any]]:
+        """The records of the tiles this part is the last to hold."""
+        import pyarrow.parquet as pq
+
+        tiles = pq.read_table(self.directory / f"{part}{TILES}", columns=["i", "j", "record"])
+        return {
+            (i, j): json.loads(record) for i, j, record in zip(*(c.to_pylist() for c in tiles.columns))
+            if self._part_of[(i, j)] == part
+        }
+
+    def _detections(self, part: str, min_score: float | None):
         import pyarrow as pa
         import pyarrow.parquet as pq
 
-        table = pq.read_table(self.directory / f"{part}{DETECTIONS}")
+        table = _as_doubles(pq.read_table(self.directory / f"{part}{DETECTIONS}"))
         if min_score is not None:
-            table = table.filter(pa.array(np.array(_floats(table["score"], SHARE_DECIMALS), dtype=float) >= min_score))
-        c = {
-            f.name: _floats(table[f.name], f.type.scale) if pa.types.is_decimal(f.type) else table[f.name].to_pylist()
-            for f in table.schema
-        }
+            table = table.filter(pa.array(table["score"].to_numpy() >= min_score))
+        return table
+
+    def _predictions(self, part: str, min_score: float | None) -> Iterable[tuple[Key, dict[str, Any]]]:
+        table = self._detections(part, min_score)
+        c = {name: table[name].to_pylist() for name in table.column_names}
         names = [c[f"candidate_{k}"] for k in range(1, CANDIDATES + 1)]
         shares = [c[f"candidate_{k}_confidence"] for k in range(1, CANDIDATES + 1)]
         for n in range(table.num_rows):

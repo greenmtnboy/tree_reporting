@@ -119,3 +119,21 @@ def test_compact_rewrites_json_and_deletes_it_only_when_asked(tmp_path, capsys):
     assert {k: r["status"] for k, r in after.items()} == before
     assert [p["centerConfidence"] for p in after[(0, 2)]["predictionLayer"]["predictions"]] == [0.9]
     assert len(after[(0, 0)]["predictionLayer"]["predictions"]) == 2
+
+
+def test_tables_hold_what_records_do(tmp_path):
+    """The columnar read: JSON and parts alike, each tile once, from its last part."""
+    (tmp_path / "0_1.json").write_text(json.dumps(record(detection(0.3), detection(0.1))))
+    (tmp_path / "0_5.json").write_text(json.dumps({"status": "skipped"}))
+    write_part(tmp_path, {(0, 0): record(detection(0.4)), (-1, 2): record(detection(0.6))}, stamp_ns=1)
+    write_part(tmp_path, {(0, 0): record(detection(0.7), detection(0.8))}, stamp_ns=2)
+    store = TileStore(tmp_path)
+    found = {}
+    for tiles, table in store.tables(min_score=0.2):
+        for key, _ in tiles:
+            assert key not in found
+            found[key] = []
+        for tile, score in zip(table["tile"].to_pylist(), table["score"].to_pylist()):
+            found[tiles[tile][0]].append(score)
+    assert {k: sorted(v) for k, v in found.items()} == {
+        (0, 1): [0.3], (0, 5): [], (-1, 2): [0.6], (0, 0): [0.7, 0.8]}
