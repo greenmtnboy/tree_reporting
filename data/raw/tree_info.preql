@@ -5248,6 +5248,12 @@ root partial datasource oxnard_tree_info extends app_city_trees (
 complete where city = 'USOXR'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usoxr_tree_info_v{data_version}.parquet`;
 
+root partial datasource palo_alto_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'USPAO'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uspao_tree_info_v{data_version}.parquet`;
+
 root partial datasource pasadena_tree_info extends app_city_trees (
     height_m: ?height_m,
 )

@@ -793,6 +793,7 @@ select * from (values
     ('USOPK', 'US'),
     ('USOSW', 'US'),
     ('USOXR', 'US'),
+    ('USPAO', 'US'),
     ('USPAS', 'US'),
     ('USPCF', 'US'),
     ('USPEA', 'US'),

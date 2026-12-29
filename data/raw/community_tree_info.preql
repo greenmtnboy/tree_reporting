@@ -783,6 +783,7 @@ property <*>.usont_community_data_updated_through datetime; # when approved comm
 property <*>.usopk_community_data_updated_through datetime; # when approved community submissions for USOPK are through
 property <*>.usosw_community_data_updated_through datetime; # when approved community submissions for USOSW are through
 property <*>.usoxr_community_data_updated_through datetime; # when approved community submissions for USOXR are through
+property <*>.uspao_community_data_updated_through datetime; # when approved community submissions for USPAO are through
 property <*>.uspas_community_data_updated_through datetime; # when approved community submissions for USPAS are through
 property <*>.uspcf_community_data_updated_through datetime; # when approved community submissions for USPCF are through
 property <*>.uspea_community_data_updated_through datetime; # when approved community submissions for USPEA are through

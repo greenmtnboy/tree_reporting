@@ -952,6 +952,7 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Fraxsinus pennsyvanica": "Fraxinus pennsylvanica",  # Kleve
     "Corylus avelana": "Corylus avellana",  # Xanten
     "Crategus laevigata": "Crataegus laevigata",  # Xanten
+    "Crategus phaenopyrum": "Crataegus phaenopyrum",  # Palo Alto
     "Taxus baccatus": "Taxus baccata",  # Xanten
     # --- Emmerich, Kevelaer, Issum, Schwalmtal, Bedburg-Hau, Münster ---
     "Anus spaethii": "Alnus x spaethii",  # Schwalmtal

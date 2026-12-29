@@ -4653,6 +4653,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'nearctic',
   },
+  USPAO: {
+    ecoregionId: 423, // California interior chaparral and woodlands
+    usdaZone: 10,
+    biome: 'Mediterranean Forests, Woodlands & Scrub',
+    realm: 'nearctic',
+  },
   USPAS: {
     ecoregionId: 422, // California coastal sage and chaparral
     usdaZone: 10,

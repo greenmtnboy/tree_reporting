@@ -771,6 +771,7 @@
   "USOPK": { "name": "Orland Park", "center": [-87.8539, 41.6303] },
   "USOSW": { "name": "Oswego, IL", "center": [-88.3515, 41.6828] },
   "USOXR": { "name": "Oxnard", "center": [-119.1771, 34.1975] },
+  "USPAO": { "name": "Palo Alto", "center": [-122.143, 37.4419] },
   "USPAS": { "name": "Pasadena", "center": [-118.1445, 34.1478] },
   "USPCF": { "name": "Pacifica", "center": [-122.4869, 37.6138] },
   "USPEA": { "name": "Peabody", "center": [-70.9287, 42.5279] },

@@ -369,6 +369,7 @@ export const DATA_SOURCE_LABELS: Record<string, string> = {
   ONTARIO_CA_OPENDATA: 'Ontario, CA Open Data',
   ORLAND_PARK_OPENDATA: 'Orland Park Open Data',
   OXNARD_OPENDATA: 'Oxnard Open Data',
+  PALO_ALTO_OPENDATA: 'Palo Alto Open Data',
   PASADENA_OPENDATA: 'Pasadena Open Data',
   PHILADELPHIA_OPENDATA: 'Philadelphia Open Data',
   PITTSBURGH_OPENDATA: 'Pittsburgh Open Data',

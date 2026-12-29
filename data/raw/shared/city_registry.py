@@ -1691,6 +1691,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USOPK": ("ORLAND_PARK_OPENDATA",),
     "USOSW": (),
     "USOXR": ("OXNARD_OPENDATA",),
+    "USPAO": ("PALO_ALTO_OPENDATA",),
     "USPAS": ("PASADENA_OPENDATA",),
     "USPCF": (),
     "USPEA": (),
@@ -2551,6 +2552,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USOPK": "OSM_USOPK",
     "USOSW": "OSM_USOSW",
     "USOXR": "OSM_USOXR",
+    "USPAO": "OSM_USPAO",
     "USPAS": "OSM_USPAS",
     "USPCF": "OSM_USPCF",
     "USPEA": "OSM_USPEA",
@@ -3422,6 +3424,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USOPK": (41.54, 41.67, -87.93, -87.77),
     "USOSW": (41.6372, 41.7194, -88.4185, -88.2602),
     "USOXR": (34.1179, 34.27, -119.336, -119.11),
+    "USPAO": (37.27, 37.49, -122.22, -122.05),
     "USPAS": (34.1, 34.26, -118.21, -118.05),
     "USPCF": (37.5663, 37.6668, -122.5154, -122.4439),
     "USPEA": (42.4947, 42.5704, -71.0349, -70.9127),
@@ -6195,6 +6198,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USOPK": ((41.5521, 41.6526, -87.9117, -87.7897),),
     "USOSW": ((41.6372, 41.7194, -88.4185, -88.2602),),
     "USOXR": ((34.1179, 34.261, -119.336, -119.1195),),
+    # The Census incorporated place (boundaries/uspao.json), foothills and baylands
+    # included.  Stanford is a census-designated place outside it.  Its neighbours on
+    # the map (Mountain View, East Palo Alto, Menlo Park, San Mateo County) are
+    # polygons from the same layer.
+    "USPAO": ((37.2882, 37.4779, -122.2027, -122.0688),),
     "USPAS": ((34.1172, 34.2516, -118.1983, -118.0656),),
     # Pacifica's own line (boundaries/uspcf.json), the Census incorporated place,
     # carved out of San Mateo County (USSMT), which published its ground until
@@ -9183,6 +9191,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-23 (osm_dedup_validation): 8m flags 336, 2.7% false;
     # marginal 5.2 true per false at 8m, 0.8 at 10m.
     "USOXR": 8,
+    # Calibrated 2026-12-28 before the first build (osm_dedup_validation.py on a
+    # local ingest run): 1,440 staged OSM nodes against 31,837 anchors.  Marginal
+    # table: 8->10 m removes 12 duplicates for 7 hidden trees (1.71), 14->20 m
+    # removes 26 for 45 (0.58), so 10 m.
+    "USPAO": 10,
     # Calibrated 2026-11-30 (osm_dedup_validation): 10m flags 3,334, 3.7% false;
     # 14m adds 152 true for 79 false (1.92) and reaches 5.7% false.
     "USPAS": 10,
@@ -10230,6 +10243,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USOPK": "Orland Park",
     "USOSW": "Oswego, IL",
     "USOXR": "Oxnard",
+    "USPAO": "Palo Alto",
     "USPAS": "Pasadena",
     "USPCF": "Pacifica",
     "USPEA": "Peabody",
