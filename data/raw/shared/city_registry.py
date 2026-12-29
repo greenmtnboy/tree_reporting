@@ -1586,9 +1586,11 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USCMR": (),
     "USCNL": ("BATON_ROUGE_OPENDATA",),
     "USCOL": ("COLUMBUS_OPENDATA",),
+    "USCPB": (),
     "USCPK": (),
     "USCRS": ("CORAL_SPRINGS_OPENDATA",),
     "USCTC": (),
+    "USCUP": ("CUPERTINO_OPENDATA",),
     "USCVL": (),
     "USDAN": (),
     "USDED": ("DEDHAM",),
@@ -1619,6 +1621,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USGBT": (),
     "USGEC": (),
     "USGEG": ("SPOKANE_OPENDATA",),
+    "USGIL": (),
     "USGJT": ("GRAND_JUNCTION_OPENDATA",),
     "USGLD": (),
     "USGPK": (),
@@ -1637,10 +1640,13 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USIND": ("PINELLAS_COUNTY_OPENDATA",),
     "USKNC": ("PINELLAS_COUNTY_OPENDATA",),
     "USKNS": (),
+    "USLAH": (),
+    "USLAL": (),
     "USLAN": ("LANSING_OPENDATA",),
     "USLAR": ("PINELLAS_COUNTY_OPENDATA",),
     "USLAS": ("LAS_VEGAS_OPENDATA",),
     "USLAX": ("LOSANGELES_OPENDATA",),
+    "USLGT": (),
     "USLKS": (),
     "USLOU": ("LOUISVILLE_OPENDATA",),
     "USLRL": (),
@@ -1657,16 +1663,19 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USMED": (),
     "USMES": ("MESA_OPENDATA",),
     "USMGC": (),
+    "USMGH": (),
     "USMHD": ("MOORHEAD_OPENDATA",),
     "USMIL": (),
     "USMLB": (),
     "USMLD": (),
     "USMNP": (),
+    "USMPT": ("MILPITAS_OPENDATA",),
     "USMRN": (),
     "USMRS": (),
     "USMSD": (),
     "USMSN": ("MADISON_OPENDATA",),
     "USMSO": ("MISSOULA_OPENDATA",),
+    "USMSR": (),
     "USMTR": (),
     "USMTV": ("MOUNTAIN_VIEW_OPENDATA",),
     "USMVL": (),
@@ -1726,6 +1735,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USSAN": ("SANDIEGO_OPENDATA",),
     "USSAU": (),
     "USSBR": (),
+    "USSCL": (),
     "USSCR": (),
     "USSEA": ("SEATTLE_OPENDATA",),
     "USSEM": ("PINELLAS_COUNTY_OPENDATA",),
@@ -1740,6 +1750,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USSMS": (),
     "USSMT": (),
     "USSNA": (),
+    "USSNV": (),
     "USSOM": ("SOMERVILLE",),
     "USSOU": ("PINELLAS_COUNTY_OPENDATA",),
     "USSPB": ("PINELLAS_COUNTY_OPENDATA",),
@@ -1749,6 +1760,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "USSRF": (),
     "USSRQ": ("SARASOTA_COUNTY_OPENDATA",),
     "USSRS": ("SARASOTA_COUNTY_OPENDATA",),
+    "USSRT": (),
     "USSSF": (),
     "USSTO": ("STOUGHTON_OPENDATA",),
     "USSWA": (),
@@ -2447,9 +2459,11 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USCMR": "OSM_USCMR",
     "USCNL": "OSM_USCNL",
     "USCOL": "OSM_USCOL",
+    "USCPB": "OSM_USCPB",
     "USCPK": "OSM_USCPK",
     "USCRS": "OSM_USCRS",
     "USCTC": "OSM_USCTC",
+    "USCUP": "OSM_USCUP",
     "USCVL": "OSM_USCVL",
     "USDAN": "OSM_USDAN",
     "USDED": "OSM_USDED",
@@ -2480,6 +2494,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USGBT": "OSM_USGBT",
     "USGEC": "OSM_USGEC",
     "USGEG": "OSM_USGEG",
+    "USGIL": "OSM_USGIL",
     "USGJT": "OSM_USGJT",
     "USGLD": "OSM_USGLD",
     "USGPK": "OSM_USGPK",
@@ -2498,10 +2513,13 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USIND": "OSM_USIND",
     "USKNC": "OSM_USKNC",
     "USKNS": "OSM_USKNS",
+    "USLAH": "OSM_USLAH",
+    "USLAL": "OSM_USLAL",
     "USLAN": "OSM_USLAN",
     "USLAR": "OSM_USLAR",
     "USLAS": "OSM_USLAS",
     "USLAX": "OSM_USLAX",
+    "USLGT": "OSM_USLGT",
     "USLKS": "OSM_USLKS",
     "USLOU": "OSM_USLOU",
     "USLRL": "OSM_USLRL",
@@ -2518,16 +2536,19 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USMED": "OSM_USMED",
     "USMES": "OSM_USMES",
     "USMGC": "OSM_USMGC",
+    "USMGH": "OSM_USMGH",
     "USMHD": "OSM_USMHD",
     "USMIL": "OSM_USMIL",
     "USMLB": "OSM_USMLB",
     "USMLD": "OSM_USMLD",
     "USMNP": "OSM_USMNP",
+    "USMPT": "OSM_USMPT",
     "USMRN": "OSM_USMRN",
     "USMRS": "OSM_USMRS",
     "USMSD": "OSM_USMSD",
     "USMSN": "OSM_USMSN",
     "USMSO": "OSM_USMSO",
+    "USMSR": "OSM_USMSR",
     "USMTR": "OSM_USMTR",
     "USMTV": "OSM_USMTV",
     "USMVL": "OSM_USMVL",
@@ -2587,6 +2608,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USSAN": "OSM_USSAN",
     "USSAU": "OSM_USSAU",
     "USSBR": "OSM_USSBR",
+    "USSCL": "OSM_USSCL",
     "USSCR": "OSM_USSCR",
     "USSEA": "OSM_USSEA",
     "USSEM": "OSM_USSEM",
@@ -2601,6 +2623,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USSMS": "OSM_USSMS",
     "USSMT": "OSM_USSMT",
     "USSNA": "OSM_USSNA",
+    "USSNV": "OSM_USSNV",
     "USSOM": "OSM_USSOM",
     "USSOU": "OSM_USSOU",
     "USSPB": "OSM_USSPB",
@@ -2610,6 +2633,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "USSRF": "OSM_USSRF",
     "USSRQ": "OSM_USSRQ",
     "USSRS": "OSM_USSRS",
+    "USSRT": "OSM_USSRT",
     "USSSF": "OSM_USSSF",
     "USSTO": "OSM_USSTO",
     "USSWA": "OSM_USSWA",
@@ -3312,9 +3336,11 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USCMR": (38.9182, 38.9383, -76.953, -76.9359),
     "USCNL": (30.4658, 30.6491, -91.1026, -90.9678),
     "USCOL": (39.8, 40.16, -83.2108, -82.77),
+    "USCPB": (37.23, 37.33, -122.01, -121.9),
     "USCPK": (38.9706, 39.025, -76.9654, -76.909),
     "USCRS": (26.22, 26.32, -80.31, -80.19),
     "USCTC": (38.9306, 38.9449, -76.9589, -76.9418),
+    "USCUP": (37.26, 37.36, -122.11, -121.98),
     "USCVL": (38.9625, 38.9767, -77.0889, -77.0692),
     "USDAN": (42.5403, 42.6133, -71.0029, -70.9079),
     "USDED": (42.2092, 42.2805, -71.2318, -71.1307),
@@ -3352,6 +3378,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USGBT": (38.9719, 39.0148, -76.9196, -76.86),
     "USGEC": (38.9638, 38.9729, -77.1484, -77.1361),
     "USGEG": (47.58, 47.76, -117.6041, -117.3),
+    "USGIL": (36.95, 37.07, -121.66, -121.5),
     "USGJT": (39.01, 39.16, -108.7, -108.45),
     "USGLD": (38.9171, 38.9403, -76.8769, -76.8412),
     "USGPK": (39.0304, 39.0442, -77.0996, -77.0854),
@@ -3370,10 +3397,13 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USIND": (27.8716, 27.9101, -82.854, -82.8335),
     "USKNC": (27.8082, 27.8264, -82.7307, -82.7081),
     "USKNS": (39.0188, 39.0353, -77.0814, -77.0679),
+    "USLAH": (37.32, 37.42, -122.19, -122.07),
+    "USLAL": (37.31, 37.43, -122.15, -122.04),
     "USLAN": (42.63, 42.8, -84.7013, -84.4176),
     "USLAR": (27.8751, 27.9434, -82.8456, -82.6932),
     "USLAS": (36.1, 36.4015, -115.42, -115.05),
     "USLAX": (33.7, 34.35, -118.7, -118.1),
+    "USLGT": (37.18, 37.29, -122.02, -121.89),
     "USLKS": (37.9216, 37.9589, -122.5533, -122.5013),
     "USLOU": (37.99, 38.3803, -85.95, -85.4),
     "USLRL": (39.0762, 39.1146, -76.8936, -76.827),
@@ -3390,16 +3420,19 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USMED": (42.3962, 42.4535, -71.1499, -71.0712),
     "USMES": (33.26, 33.52, -111.91, -111.57),
     "USMGC": (38.929, 39.359, -77.533, -76.883),
+    "USMGH": (37.07, 37.19, -121.72, -121.56),
     "USMHD": (46.8, 46.96, -96.82, -96.6477),
     "USMIL": (42.2007, 42.2781, -71.1308, -71.0313),
     "USMLB": (37.5816, 37.615, -122.425, -122.3725),
     "USMLD": (42.4125, 42.4448, -71.0895, -71.0203),
     "USMNP": (37.4168, 37.5344, -122.2293, -122.0814),
+    "USMPT": (37.38, 37.49, -121.95, -121.82),
     "USMRN": (37.81, 38.326, -123.14, -122.342),
     "USMRS": (42.4388, 42.476, -71.083, -71.0258),
     "USMSD": (38.8116, 38.8354, -76.9028, -76.8738),
     "USMSN": (42.98, 43.2, -89.58, -89.2318),
     "USMSO": (46.78, 46.97, -114.15, -113.89),
+    "USMSR": (37.21, 37.27, -122.03, -121.95),
     "USMTR": (38.9315, 38.9541, -76.9745, -76.9555),
     "USMTV": (37.35, 37.47, -122.13, -122.03),
     "USMVL": (37.8863, 37.9295, -122.5771, -122.5139),
@@ -3459,6 +3492,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USSAN": (32.53, 33.12, -117.31, -116.5456),
     "USSAU": (42.4308, 42.5052, -71.0543, -70.9685),
     "USSBR": (37.6046, 37.6424, -122.4728, -122.3999),
+    "USSCL": (37.3, 37.44, -122.02, -121.91),
     "USSCR": (37.4747, 37.5213, -122.3026, -122.2381),
     "USSEA": (47.48, 47.74, -122.46, -122.2198),
     "USSEM": (27.808, 27.8757, -82.8201, -82.7538),
@@ -3473,6 +3507,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USSMS": (38.962, 38.9706, -77.102, -77.0886),
     "USSMT": (37.049, 37.714, -122.593, -122.076),
     "USSNA": (37.9674, 37.9995, -122.5868, -122.5502),
+    "USSNV": (37.31, 37.48, -122.09, -121.96),
     "USSOM": (42.36, 42.43, -71.15, -71.06),
     "USSOU": (27.7381, 27.7637, -82.7516, -82.7314),
     "USSPB": (27.6447, 27.9208, -82.7716, -82.5613),
@@ -3482,6 +3517,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "USSRF": (37.9368, 38.0291, -122.5898, -122.4349),
     "USSRQ": (26.93, 27.4, -82.86, -82.05),
     "USSRS": (27.2931, 27.3892, -82.5908, -82.4787),
+    "USSRT": (37.22, 37.32, -122.09, -121.97),
     "USSSF": (37.6339, 37.6734, -122.4719, -122.2205),
     "USSTO": (42.85, 42.97, -89.3, -89.11),
     "USSWA": (42.4495, 42.4909, -70.9342, -70.8386),
@@ -5867,6 +5903,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 14 rows of East Baton Rouge Parish's inventory then.
     "USCNL": ((30.4658, 30.6491, -91.1026, -90.9678),),
     "USCOL": ((39.8086, 40.1574, -83.2108, -82.7713),),
+    "USCPB": ((37.2544, 37.307, -121.9921, -121.918),),
     # College Park's own line (boundaries/uscpk.json), the Census incorporated place,
     # carved out of Prince George's County (USPGC), which published its ground until
     # 2026-12: 103,050 rows then, 103,009 of them the Washington, DC imagery run's
@@ -5878,6 +5915,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 5,008 rows then, 5,008 of them the Washington, DC imagery run's
     # predictions.
     "USCTC": ((38.9306, 38.9449, -76.9589, -76.9418),),
+    "USCUP": ((37.2789, 37.3407, -122.0924, -121.9957),),
     # Chevy Chase Village's own line (boundaries/uscvl.json), the Census incorporated place,
     # carved out of Montgomery County (USMGC), which published its ground until
     # 2026-12: 9,766 rows then, 9,764 of them the Washington, DC imagery run's
@@ -5984,6 +6022,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # predictions.
     "USGEC": ((38.9638, 38.9729, -77.1484, -77.1361),),
     "USGEG": ((47.5867, 47.7588, -117.6041, -117.3038),),
+    "USGIL": ((36.9723, 37.0483, -121.6436, -121.5186),),
     "USGJT": ((39.0194, 39.1534, -108.6759, -108.4595),),
     # Glenarden's own line (boundaries/usgld.json), the Census incorporated place,
     # carved out of Prince George's County (USPGC), which published its ground until
@@ -6054,6 +6093,8 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 9,651 rows then, 9,499 of them the Washington, DC imagery run's
     # predictions.
     "USKNS": ((39.0188, 39.0353, -77.0814, -77.0679),),
+    "USLAH": ((37.3366, 37.3993, -122.1719, -122.0945),),
+    "USLAL": ((37.3297, 37.4065, -122.1297, -122.0617),),
     "USLAN": ((42.6474, 42.7949, -84.7013, -84.4176),),
     # Largo's own line (boundaries/uslar.json), the Census incorporated place,
     # carved out of Pinellas County (USPIE), which published its ground until
@@ -6066,6 +6107,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # its edges) and ~59% of OSM (Inglewood, Pasadena, Palos Verdes and the
     # other cities in the box).
     "USLAX": ((33.7036, 34.3374, -118.6682, -118.1552),),
+    "USLGT": ((37.1992, 37.2653, -121.9971, -121.9055),),
     # Larkspur's own line (boundaries/uslks.json), the Census incorporated place,
     # carved out of Marin County (USMRN), which published its ground until
     # 2026-12: 69,203 rows then, 69,201 of them the San Francisco imagery run's
@@ -6113,6 +6155,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # incorporated place covers, so the DC-metro cities are counties and their
     # towns stay inside them.
     "USMGC": ((38.9343, 39.3536, -77.5277, -76.8885),),
+    "USMGH": ((37.0888, 37.1698, -121.6981, -121.5832),),
     "USMHD": ((46.811, 46.9487, -96.8002, -96.6477),),
     "USMIL": ((42.2007, 42.2781, -71.1308, -71.0313),),
     # Millbrae's own line (boundaries/usmlb.json), the Census incorporated place,
@@ -6126,6 +6169,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 93,124 rows then, 63,644 of them the San Francisco imagery run's
     # predictions.
     "USMNP": ((37.4168, 37.5344, -122.2293, -122.0814),),
+    "USMPT": ((37.3961, 37.4667, -121.9311, -121.8376),),
     # Marin County's own line (boundaries/usmrn.json), the Census county layer
     # (GEOID 06041). San Francisco's bulk prediction run covers a poster circle that
     # reaches the Headlands, Sausalito and Tiburon, and much of that ground is in no
@@ -6139,6 +6183,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     "USMSD": ((38.8116, 38.8354, -76.9028, -76.8738),),
     "USMSN": ((42.9982, 43.1721, -89.5717, -89.2318),),
     "USMSO": ((46.7915, 46.95, -114.1273, -113.9104),),
+    "USMSR": ((37.2265, 37.2525, -122.0052, -121.9691),),
     # Mount Rainier's own line (boundaries/usmtr.json), the Census incorporated place,
     # carved out of Prince George's County (USPGC), which published its ground until
     # 2026-12: 12,245 rows then, 12,208 of them the Washington, DC imagery run's
@@ -6288,6 +6333,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 69,036 rows then, 68,793 of them the San Francisco imagery run's
     # predictions.
     "USSBR": ((37.6046, 37.6424, -122.4728, -122.3999),),
+    "USSCL": ((37.323, 37.4191, -122.0048, -121.9296),),
     # San Carlos's own line (boundaries/usscr.json), the Census incorporated place,
     # carved out of San Mateo County (USSMT), which published its ground until
     # 2026-12: 79,935 rows then, 79,855 of them the San Francisco imagery run's
@@ -6336,6 +6382,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # 2026-12: 72,936 rows then, 72,935 of them the San Francisco imagery run's
     # predictions.
     "USSNA": ((37.9674, 37.9995, -122.5868, -122.5502),),
+    "USSNV": ((37.3302, 37.4641, -122.0652, -121.9824),),
     "USSOM": ((42.3725, 42.4182, -71.1347, -71.0726),),
     # South Pasadena's own line (boundaries/ussou.json), the Census incorporated place,
     # carved out of Pinellas County (USPIE), which published its ground until
@@ -6368,6 +6415,7 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # carved out of Sarasota County (USSRQ), which published its ground until
     # 2026-12: 1,779 rows of Sarasota County's inventory then.
     "USSRS": ((27.2931, 27.3892, -82.5908, -82.4787),),
+    "USSRT": ((37.2372, 37.2965, -122.0687, -121.9894),),
     # South San Francisco's own line (boundaries/usssf.json), the Census incorporated place,
     # carved out of San Mateo County (USSMT), which published its ground until
     # 2026-12: 79,990 rows then, 79,434 of them the San Francisco imagery run's
@@ -8853,6 +8901,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 4->6 removes 261 duplicates for 126 hidden trees (2.07),
     # 6->8 removes 83 for 167 (0.50), so 6 m.
     "USCOL": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USCPB": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -8864,6 +8914,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USCTC": 10,
+    # osm_dedup_validation: mutual-NN is 87% at 2-5 m and 39% at 5-10 m; the
+    # 8->10 m step still adds more true pairs than false (1.31), 10->14 does not
+    # (0.20).
+    "USCUP": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -8968,6 +9022,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-11-20: 6 m keeps 4.5 true per false at the margin; 8 m
     # adds 26 duplicates for 23 false matches (1.13).
     "USGEG": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USGIL": 10,
     # osm_dedup_validation (2026-11-23): 6 m flags 1,594, 41 false (2.6%), recall 84%;
     # 8 m adds 103 true for 35 false.
     "USGJT": 6,
@@ -9034,6 +9090,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USKNS": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USLAH": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USLAL": 10,
     # osm_dedup_validation (2026-11-23): 4 m flags 18, 0 false; OSM barely overlaps
     # the inventory (3,816 OSM trees, 104 near one); 6 m is 13% false.
     "USLAN": 4,
@@ -9047,6 +9107,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 5 m break.  The old 20 m cell (67.2% over n=296) was measured against the
     # 1990s Socrata inventory, whose coordinates were truncated to ~90 m.
     "USLAX": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USLGT": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -9087,6 +9149,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Calibrated 2026-12-18 (osm_dedup_validation): 4m adds 284 true for 34 false, 6m 65 for 8, 8m 18 for 19 (the trade turns).
     "USMES": 6,
     "USMGC": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USMGH": 10,
     # Calibrated 2026-11-24 (osm_dedup_validation): 4m flags 1059, 2.8% false;
     # 6m adds 73 true for 32 false (5.3% false).
     "USMHD": 4,
@@ -9100,6 +9164,9 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USMNP": 10,
+    # osm_dedup_validation: few pairs to judge by (51 within 20 m); the 8->10 m
+    # step breaks even and 10->14 costs more than it finds (0.50).
+    "USMPT": 10,
     "USMRN": 10,
     "USMRS": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
@@ -9112,6 +9179,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # osm_dedup_validation (2026-11-23): 6 m flags 180, 9 false (5.0%), recall 62%;
     # 8 m adds 22 true for 8 false.
     "USMSO": 6,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USMSR": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -9312,6 +9381,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USSBR": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USSCL": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -9363,6 +9434,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
     "USSNA": 10,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USSNV": 10,
     # Boston's cell, not a copy of it: these five towns' inventories were
     # partitions of Boston's model when its cell was grounded at the 5 m
     # break, so that measurement was taken over these rows.  Re-measure a
@@ -9393,6 +9466,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Sarasota County's calibration (USSRQ): the same inventory, whose rows here were
     # part of what it measured, and the same OSM mappers.
     "USSRS": 8,
+    # Not calibrated: the default.  There is no inventory to measure OSM against.
+    "USSRT": 10,
     # Not calibrated: the default.  There is no inventory to measure OSM against,
     # and the only bulk source beside it is the imagery run, which the merge
     # absorbs into any other source's tree.
@@ -10138,9 +10213,11 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USCMR": "Colmar Manor",
     "USCNL": "Central, LA",
     "USCOL": "Columbus",
+    "USCPB": "Campbell",
     "USCPK": "College Park",
     "USCRS": "Coral Springs",
     "USCTC": "Cottage City",
+    "USCUP": "Cupertino",
     "USCVL": "Chevy Chase Village",
     "USDAN": "Danvers",
     "USDED": "Dedham",
@@ -10171,6 +10248,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USGBT": "Greenbelt",
     "USGEC": "Glen Echo",
     "USGEG": "Spokane",
+    "USGIL": "Gilroy",
     "USGJT": "Grand Junction",
     "USGLD": "Glenarden",
     "USGPK": "Garrett Park",
@@ -10189,10 +10267,13 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USIND": "Indian Rocks Beach",
     "USKNC": "Kenneth City",
     "USKNS": "Kensington, MD",
+    "USLAH": "Los Altos Hills",
+    "USLAL": "Los Altos",
     "USLAN": "Lansing",
     "USLAR": "Largo",
     "USLAS": "Las Vegas",
     "USLAX": "Los Angeles",
+    "USLGT": "Los Gatos",
     "USLKS": "Larkspur",
     "USLOU": "Louisville",
     "USLRL": "Laurel, MD",
@@ -10209,16 +10290,19 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USMED": "Medford",
     "USMES": "Mesa",
     "USMGC": "Montgomery County",
+    "USMGH": "Morgan Hill",
     "USMHD": "Moorhead",
     "USMIL": "Milton",
     "USMLB": "Millbrae",
     "USMLD": "Malden",
     "USMNP": "Menlo Park",
+    "USMPT": "Milpitas",
     "USMRN": "Marin County",
     "USMRS": "Melrose",
     "USMSD": "Morningside, MD",
     "USMSN": "Madison",
     "USMSO": "Missoula",
+    "USMSR": "Monte Sereno",
     "USMTR": "Mount Rainier",
     "USMTV": "Mountain View",
     "USMVL": "Mill Valley",
@@ -10278,6 +10362,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USSAN": "San Diego",
     "USSAU": "Saugus",
     "USSBR": "San Bruno",
+    "USSCL": "Santa Clara",
     "USSCR": "San Carlos",
     "USSEA": "Seattle",
     "USSEM": "Seminole",
@@ -10292,6 +10377,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USSMS": "Somerset, MD",
     "USSMT": "San Mateo County",
     "USSNA": "San Anselmo",
+    "USSNV": "Sunnyvale",
     "USSOM": "Somerville",
     "USSOU": "South Pasadena",
     "USSPB": "St. Petersburg",
@@ -10301,6 +10387,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "USSRF": "San Rafael",
     "USSRQ": "Sarasota County",
     "USSRS": "Sarasota",
+    "USSRT": "Saratoga",
     "USSSF": "South San Francisco",
     "USSTO": "Stoughton, WI",
     "USSWA": "Swampscott",

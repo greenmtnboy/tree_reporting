@@ -1,0 +1,59 @@
+# Milpitas's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "USMPT"
+name = "Milpitas"
+slug = "milpitas"
+center = [-121.8996, 37.4323]
+ecoregion = 423
+ecoregion_name = "California interior chaparral and woodlands"
+usda_zone = 10
+biome = "Mediterranean Forests, Woodlands & Scrub"
+realm = "nearctic"
+bounds = [37.38, 37.49, -121.95, -121.82]
+territory = [[37.3961, 37.4667, -121.9311, -121.8376]]
+municipal_sources = ["MILPITAS_OPENDATA"]
+dedup_note = """
+osm_dedup_validation: few pairs to judge by (51 within 20 m); the 8->10 m
+step breaks even and 10->14 costs more than it finds (0.50).
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+MILPITAS_OPENDATA = "Milpitas Open Data"
+
+[[tree_sources]]
+label = "City of Milpitas GIS - Trees and Trees West Coast Arborist (no licence stated; displayed with attribution only, not licensed for reuse)"
+url = "https://services8.arcgis.com/OPmRdssd8jj0bT5H/arcgis/rest/services/Trees%20West%20Coast%20Arborist/FeatureServer"
+
+[[landmark_sources]]
+label = "National Park Service - National Register of Historic Places"
+url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
+
+[jobs.city]
+schedule = "0 0 12 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city USMPT`.
+"""
+
+[jobs.osm]
+schedule = "0 15 6 * * TUE"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 23 14 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 15:00
+union (tests/test_cloud_jobs.py).
+"""

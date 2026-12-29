@@ -274,6 +274,18 @@ Currently has data from the following cities:
 - [Berkeley, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USBRK)
 - [Mountain View, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USMTV)
 - [Palo Alto, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USPAO)
+- [Campbell, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USCPB)
+- [Cupertino, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USCUP)
+- [Gilroy, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USGIL)
+- [Los Altos, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USLAL)
+- [Los Altos Hills, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USLAH)
+- [Los Gatos, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USLGT)
+- [Milpitas, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USMPT)
+- [Monte Sereno, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USMSR)
+- [Morgan Hill, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USMGH)
+- [Santa Clara, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USSCL)
+- [Saratoga, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USSRT)
+- [Sunnyvale, California](https://greenmtnboy.github.io/tree_reporting/#/?city=USSNV)
 - [Geelong, Australia](https://greenmtnboy.github.io/tree_reporting/#/?city=AUGEE)
 - [Rotterdam, Netherlands](https://greenmtnboy.github.io/tree_reporting/#/?city=NLRTM)
 - [London, Ontario, Canada](https://greenmtnboy.github.io/tree_reporting/#/?city=CALDN)
@@ -577,6 +589,8 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Berkeley | City of Berkeley Parks, Recreation & Waterfront - City Trees Inventory (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.cityofberkeley.info/arcgis3/rest/services/Parks/Trees/MapServer/0 |
 | Mountain View | City of Mountain View GIS - Trees (provided as is; the City permits viewing, copying and distributing at the user's own risk) | https://www.arcgis.com/home/item.html?id=72667718eb9b427d95b6eb55e25c36a7 |
 | Palo Alto | City of Palo Alto Open GIS Data - Tree Data, surveyed 1989-2011 (no named licence; the City's open data terms permit access and use) | https://opengis.cityofpaloalto.org/ |
+| Cupertino | City of Cupertino GIS - Trees (no licence stated; displayed with attribution only, not licensed for reuse) | https://gis.cupertino.org/cupgis/rest/services/Public/Trees/MapServer/29 |
+| Milpitas | City of Milpitas GIS - Trees and Trees West Coast Arborist (no licence stated; displayed with attribution only, not licensed for reuse) | https://services8.arcgis.com/OPmRdssd8jj0bT5H/arcgis/rest/services/Trees%20West%20Coast%20Arborist/FeatureServer |
 | Geelong | City of Greater Geelong - Trees, Geelong Data Exchange (CC BY 3.0 AU) | https://www.geelongdataexchange.com.au/explore/dataset/plaprodplacestreepoints_prod/information/ |
 | Rotterdam | Gemeente Rotterdam - Bomen (Public Domain Mark 1.0) | https://data.overheid.nl/dataset/6098-bomen-rotterdam |
 | London, ON | City of London (Ontario) - Forestry (City of London Open Data Terms of Use) | https://opendata.london.ca/datasets/005a0ce264154ff884c34eaf5472cd90 |
@@ -829,6 +843,20 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Berkeley | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
 | Mountain View | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
 | Palo Alto | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Campbell | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Cupertino | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Gilroy | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Los Altos | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Los Altos Hills | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Los Gatos | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Milpitas | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Monte Sereno | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Monte Sereno | OpenStreetMap contributors (historic=* sites, ODbL) | https://www.openstreetmap.org/copyright |
+| Morgan Hill | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Santa Clara | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Saratoga | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Sunnyvale | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
+| Sunnyvale | OpenStreetMap contributors (historic=* sites, ODbL) | https://www.openstreetmap.org/copyright |
 | Geelong | Victorian Heritage Register (Vicmap, Department of Transport and Planning, CC BY 4.0), clipped to the LGA boundary | https://discover.data.vic.gov.au/dataset/victorian-heritage-register |
 | Rotterdam | Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC BY 4.0), clipped to the municipality | https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS |
 | London, ON | City of London (Ontario) - Heritage Parcels, named properties (City of London Open Data Terms of Use) | https://opendata.london.ca/ |

@@ -1,0 +1,61 @@
+# Campbell's published parquet: its trees in the 2 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit campbell_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.uscpb_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource uscpb_tile_files (
+    data_updated_through: uscpb_tiles_published_through
+)
+file `../tile_probe.py`('USCPB:z11_330_794,z11_330_795');
+
+root datasource uscpb_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_794_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_795_v{data_version}.parquet`
+];
+
+key uscpb_z11_330_794_row string;
+root datasource z11_330_794 (
+    tree_id: uscpb_z11_330_794_row,
+)
+grain (uscpb_z11_330_794_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_794_v{data_version}.parquet`;
+
+key uscpb_z11_330_795_row string;
+root datasource z11_330_795 (
+    tree_id: uscpb_z11_330_795_row,
+)
+grain (uscpb_z11_330_795_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_330_795_v{data_version}.parquet`;
+
+partial datasource campbell_tree_info (
+    tree_id,
+    city,
+    ?species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    uscpb_published_data_updated_through: uscpb_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'USCPB'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uscpb_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uscpb_tree_info_v{data_version}.parquet`
+where city = 'USCPB'
+freshness by uscpb_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);
