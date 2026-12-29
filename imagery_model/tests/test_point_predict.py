@@ -466,6 +466,22 @@ def test_a_block_is_decoded_once_and_its_peaks_go_to_their_tiles():
     assert [(r["output_x"], r["output_y"]) for r in one[(2, 1)]] == [(5, 2)]
 
 
+def test_partial_block_stitches_nonconsecutive_windows_across_batches(monkeypatch):
+    monkeypatch.setattr(point_predict, "WINDOW_BATCH", 3)
+    seen = []
+    predictor = _block_predictor(seen)
+    image = np.zeros((4, 52, 52), dtype=np.uint8)
+    # Opposite corners of a three-tile block, plus a peak in a skipped tile.
+    image[:, 8, 8] = image[:, 42, 44] = image[:, 10, 42] = 100
+    chips = {(0, 0): "nw", (2, 2): "se"}
+    records = point_predict.Predictor.predict_block(predictor, image, 2, chips, 0.1)
+    assert seen == [3, 3, 2]
+    found = [
+        (r["chip_id"], r["output_x"], r["output_y"]) for rows in records.values() for r in rows
+    ]
+    assert found == [("nw", 3, 3), ("se", 5, 4)]
+
+
 def test_a_block_predicts_its_wanted_tiles_from_shared_windows(tmp_path):
     asked = {}
 
@@ -593,6 +609,41 @@ def test_ranked_maps_decode_to_the_records_of_the_full_maps(crown, classes):
     expected = _decode_batch(output, [""], max_detections_per_chip=30, nms_kernel=3, min_score=0.4)
     got = point_predict.decode_ranked(point_predict.ranked_maps(output), limit=30, nms_kernel=3, min_score=0.4)
     assert got == expected and len(got) == 30
+
+
+@pytest.mark.parametrize("kernel", [1, 3, 5, 7])
+def test_ranked_peak_mask_matches_square_pooling_at_edges_and_ties(kernel):
+    import torch
+    from torch.nn import functional
+
+    # A non-square map, including a plateau that spans a corner, a diagonal
+    # competitor and an uncomputed window (zero after the sigmoid).
+    scores = np.random.default_rng(27).random((17, 23), dtype=np.float32)
+    scores[:2, :3] = 1
+    scores[2, 3] = 0.99
+    scores[9:, 12:] = 0
+    center = torch.from_numpy(scores)[None, None]
+    pooled = functional.max_pool2d(center, kernel, stride=1, padding=kernel // 2)
+    expected = center.eq(pooled)[0, 0].numpy()
+    np.testing.assert_array_equal(point_predict._local_maxima(scores, kernel // 2), expected)
+
+
+def test_ranked_decode_keeps_threshold_and_size_precision():
+    import torch
+    from urban_tree_ml.evaluation import _decode_batch
+
+    center = torch.full((1, 9, 9), -100.0)
+    center[0, 0, 0] = center[0, 4, 4] = center[0, 8, 8] = 0
+    sizes = torch.linspace(-12, 12, 81).view_as(center)
+    output = {
+        "center_logits": center, "dbh_log1p": sizes, "crown_log1p": sizes + 1.2,
+        "genus_logits": torch.zeros(1, 1, 9, 9), "species_logits": torch.zeros(1, 1, 9, 9),
+    }
+    ranked = point_predict.ranked_maps(output)
+    expected = _decode_batch(output, [""], max_detections_per_chip=10, nms_kernel=5, min_score=0.5)
+    assert len(expected) == 3
+    assert point_predict.decode_ranked(ranked, limit=10, nms_kernel=5, min_score=0.5) == expected
+    assert point_predict.decode_ranked(ranked, limit=10, nms_kernel=5, min_score=0.51) == []
 
 
 def test_the_exported_network_ranks_its_classes(tmp_path):
