@@ -181,7 +181,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Iterable
 
-from tree_predictions import tile_store
+from tree_predictions import settle, tile_store
 from tree_predictions.point_predict import (
     DEFAULT_MARGIN_PX,
     IMAGERY_CACHE_VERSION,
@@ -189,6 +189,7 @@ from tree_predictions.point_predict import (
     PARQUET_URL,
     block_tiles,
     city_boxes,
+    family_boundaries,
     family_ground,
     predicted_cities,
 )
@@ -405,17 +406,22 @@ class DuplicatePredictionIds(ValueError):
     pass
 
 
+MINT_ROWS = 500_000  # as Python strings at a time
+
+
 def mint_ids(table):
     """*table* (staged) with every tree_id minted from its own row, refusing two
     rows that share one."""
     import pyarrow as pa
     import pyarrow.compute as pc
 
-    ids = pa.array(prediction_ids(
-        table.column("run_id").to_pylist(), table.column("imagery_version").to_pylist(),
-        table.column("latitude").to_numpy(zero_copy_only=False),
-        table.column("longitude").to_numpy(zero_copy_only=False),
-    ), type=pa.string())
+    ids = pa.chunked_array([
+        pa.array(prediction_ids(
+            piece.column("run_id").to_pylist(), piece.column("imagery_version").to_pylist(),
+            piece.column("latitude").to_numpy(), piece.column("longitude").to_numpy(),
+        ), type=pa.string())
+        for piece in (table.slice(k, MINT_ROWS) for k in range(0, len(table), MINT_ROWS))
+    ], type=pa.string())
     counts = pc.value_counts(ids)
     repeated = counts.filter(pc.greater(counts.field("counts"), 1))
     if len(repeated):
@@ -426,41 +432,27 @@ def mint_ids(table):
     return table.set_column(table.schema.get_field_index("tree_id"), "tree_id", ids)
 
 
-def rows_from_bundle(bundle: dict[str, Any]) -> list[dict[str, Any]]:
-    """Every detection of one tile bundle, as staged-file rows plus the tile it came from."""
-    layer = bundle["predictionLayer"]
-    run_id, version, chip = str(layer["runId"]), str(bundle["imageryVersion"]), str(bundle["chipId"])
-    rows = []
-    for p in layer.get("predictions") or []:
-        crown = p.get("modelCrownWidthM") if p.get("modelCrownWidthMethod") == MODEL_CROWN_METHOD else None
-        rows.append({
-            "tree_id": prediction_id(run_id, version, float(p["latitude"]), float(p["longitude"])),
-            "city": str(bundle["city"]).upper(),
-            "latitude": float(p["latitude"]),
-            "longitude": float(p["longitude"]),
-            "genus": p.get("genus"),
-            "species": p.get("species"),
-            "score": float(p["centerConfidence"]),
-            "crown_width_m": float(crown) if crown else None,
-            "species_confidence": _float_or_none(p.get("speciesConfidence")),
-            "genus_confidence": _float_or_none(p.get("genusConfidence")),
-            "run_id": run_id,
-            "imagery_version": version,
-            "leaf_habit": None,
-            "_candidates": candidates(p),
-            "_tile": str(bundle["tileId"]),
-        })
-    return rows
+def staged_detections(tiles: list[tuple[Any, dict[str, Any]]], table):
+    """One batch of ``TileStore.tables`` as staged columns (no id yet), ``tile`` kept."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
-
-def candidates(prediction: dict[str, Any]) -> list[tuple[str, float]]:
-    """(species, probability) for each top candidate a prediction recorded.  A
-    record without probabilities weighs its candidates equally."""
-    names = prediction.get("speciesTop") or []
-    weights = prediction.get("speciesTopConfidence") or []
-    if len(weights) != len(names):
-        weights = [1.0] * len(names)
-    return [(str(n), float(w)) for n, w in zip(names, weights) if n and w is not None]
+    of_tile = {
+        "city": [str(r["city"]).upper() for _, r in tiles],
+        "run_id": [str(r["predictionLayer"]["runId"]) for _, r in tiles],
+        "imagery_version": [str(r["imageryVersion"]) for _, r in tiles],
+    }
+    rows = table["tile"].combine_chunks()
+    # Only the model's own crown head is a width; a null or zero one is none.
+    crown = pc.if_else(
+        pc.and_(pc.equal(table["crown_width_method"], MODEL_CROWN_METHOD), pc.not_equal(table["crown_width_m"], 0.0)),
+        table["crown_width_m"], pa.scalar(None, pa.float64()))
+    nulls = pa.nulls(len(table), pa.string())
+    columns = {
+        "tree_id": nulls, "crown_width_m": crown, "leaf_habit": nulls,
+        **{name: pa.array(values, pa.string()).take(rows) for name, values in of_tile.items()},
+    }
+    return pa.table({**{c: columns[c] if c in columns else table[c] for c in STAGED_COLUMNS}, "tile": rows})
 
 
 # ---------------------------------------------------------------------------
@@ -514,75 +506,21 @@ def name_habit(name: str | None, species: dict[str, str], genera: dict[str, str]
 DEFAULT_HABIT_SHARE = 0.7
 
 
-def leaf_habit(candidates: list[tuple[str, float]], species: dict[str, str], genera: dict[str, str],
-               min_share: float = DEFAULT_HABIT_SHARE) -> str | None:
-    """The habit holding at least *min_share* of the top candidates'
-    probability, else None.
+def leaf_habits(table, species: dict[str, str], genera: dict[str, str], min_share: float = DEFAULT_HABIT_SHARE):
+    """Each detection's leaf habit from its top candidates (``settle.leaf_habits``).
 
-    A share is over every candidate's probability, so one the table cannot
-    place (a vegetation class, a species it lacks) counts against every habit.
-    Conifers are evergreens too: candidates that are evergreen together but
-    not conifer enough on their own are ``evergreen``.  The North Shore
-    corridor (v19, 2026-11) at 0.7: 92% deciduous, 2.5% conifer, 0.1%
-    evergreen, 6% no call; requiring every candidate to agree called no
-    conifer at all, since a white pine's top five nearly always hold a
-    broadleaf.
+    The North Shore corridor (v19, 2026-11) at 0.7: 92% deciduous, 2.5%
+    conifer, 0.1% evergreen, 6% no call; requiring every candidate to agree
+    called no conifer at all, since a white pine's top five nearly always hold
+    a broadleaf.
     """
-    total = sum(w for _, w in candidates)
-    if total <= 0:
-        return None
-    mass: dict[str | None, float] = {}
-    for name, weight in candidates:
-        habit = name_habit(name, species, genera)
-        mass[habit] = mass.get(habit, 0.0) + weight
-    floor = min_share * total - 1e-9
-    if mass.get(CONIFER, 0.0) >= floor:
-        return CONIFER
-    if mass.get(DECIDUOUS, 0.0) >= floor:
-        return DECIDUOUS
-    if mass.get(CONIFER, 0.0) + mass.get(EVERGREEN, 0.0) >= floor:
-        return EVERGREEN
-    return None
-
-
-def _float_or_none(value: Any) -> float | None:
-    return None if value is None else float(value)
-
-
-def drop_seam_duplicates(rows: list[dict[str, Any]], radius_m: float) -> list[dict[str, Any]]:
-    """Keep the higher-scoring of two detections from different tiles within *radius_m*.
-
-    Detections of one tile were already peak-suppressed by the model and are
-    left alone; only pairs across a tile boundary are compared.
-    """
-    if not rows:
-        return []
-    lat0 = sum(r["latitude"] for r in rows) / len(rows)
-    m_lat, m_lon = 111_320.0, 111_320.0 * math.cos(math.radians(lat0))
-    cells: dict[tuple[int, int], list[int]] = {}
-    kept: list[dict[str, Any]] = []
-    for row in sorted(rows, key=lambda r: -r["score"]):
-        x, y = row["longitude"] * m_lon, row["latitude"] * m_lat
-        ci, cj = int(math.floor(x / radius_m)), int(math.floor(y / radius_m))
-        clash = False
-        for di in (-1, 0, 1):
-            for dj in (-1, 0, 1):
-                for k in cells.get((ci + di, cj + dj), ()):
-                    other = kept[k]
-                    if other["_tile"] == row["_tile"]:
-                        continue
-                    ox, oy = other["longitude"] * m_lon, other["latitude"] * m_lat
-                    if math.hypot(x - ox, y - oy) <= radius_m:
-                        clash = True
-                        break
-                if clash:
-                    break
-            if clash:
-                break
-        if not clash:
-            cells.setdefault((ci, cj), []).append(len(kept))
-            kept.append(row)
-    return kept
+    ranks = range(1, tile_store.CANDIDATES + 1)
+    return settle.leaf_habits(
+        [table[f"candidate_{k}"] for k in ranks],
+        [table[f"candidate_{k}_confidence"].to_numpy() for k in ranks],
+        lambda name: name_habit(name, species, genera), min_share,
+        conifer=CONIFER, deciduous=DECIDUOUS, evergreen=EVERGREEN,
+    )
 
 
 def dedup_cells(lat: float, lon: float, cell_lat_deg: float, cell_lon_deg: float) -> list[tuple[str, int, int]]:
@@ -757,10 +695,19 @@ def tile_codes(i: Any, j: Any):
     return (np.asarray(i, dtype=np.int64) << 32) + (np.asarray(j, dtype=np.int64) & 0xFFFFFFFF)
 
 
-def patch_onto(base, new_rows: list[dict[str, Any]], covered: set[tuple[int, int]],
-               epsg: int, tile_m: float, seam_radius_m: float):
-    """*base* (a staged table) with every row in a *covered* tile replaced by
-    *new_rows* (already thresholded and seam-deduped among themselves).
+def covered_codes(covered: set[tuple[int, int]]):
+    """The codes (tile_codes) of the covered tiles, and of the ring of tiles around them."""
+    import numpy as np
+
+    empty = np.array([], dtype=np.int64)
+    ring = dilate(covered, 1) - covered
+    return (tile_codes(*zip(*covered)) if covered else empty), (tile_codes(*zip(*ring)) if ring else empty)
+
+
+def patch_onto(base, new, ground, epsg: int, tile_m: float, seam_radius_m: float):
+    """*base* (a staged table) with every row on the covered *ground*
+    (``covered_codes``) replaced by *new*, a staged table already thresholded
+    and seam-deduped among itself.
 
     Tiles are this run's grid (*epsg*, *tile_m*), so *base* may come from any
     earlier run or plan.  Base rows in the ring of tiles around the patch are
@@ -771,30 +718,24 @@ def patch_onto(base, new_rows: list[dict[str, Any]], covered: set[tuple[int, int
     import pyarrow as pa
     from pyproj import Transformer
 
-    base = conform_staged(base)
+    base, new = conform_staged(base), conform_staged(new)
     forward = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True)
     xs, ys = forward.transform(base.column("longitude").to_numpy(), base.column("latitude").to_numpy())
     codes = tile_codes(np.floor(np.asarray(xs) / tile_m), np.floor(np.asarray(ys) / tile_m))
-    empty = np.array([], dtype=np.int64)
-    covered_codes = tile_codes(*zip(*covered)) if covered else empty
-    ring = dilate(covered, 1) - covered
-    ring_codes = tile_codes(*zip(*ring)) if ring else empty
-    inside = np.isin(codes, covered_codes)
-    edge = np.isin(codes, ring_codes)
+    inside, edge = (np.isin(codes, part) for part in ground)
 
-    edge_rows = base.filter(pa.array(edge)).to_pylist()
-    for row in edge_rows:
-        row["_tile"] = "__base__"  # base rows never clash with each other
-    contest = drop_seam_duplicates(list(new_rows) + edge_rows, seam_radius_m)
-    kept_new = [r for r in contest if r["_tile"] != "__base__"]
-    kept_edge = [r for r in contest if r["_tile"] == "__base__"]
-    untouched = base.filter(pa.array(~inside & ~edge))
-    table = pa.concat_tables([untouched, staged_table(kept_edge), staged_table(kept_new)])
+    contest = pa.concat_tables([new, base.filter(pa.array(edge))])
+    is_new = np.arange(len(contest)) < len(new)  # base rows never clash with each other, nor new ones
+    keep = settle.seam_survivors(
+        contest.column("latitude").to_numpy(), contest.column("longitude").to_numpy(),
+        contest.column("score").to_numpy(), is_new, seam_radius_m)
+    table = pa.concat_tables([base.filter(pa.array(~inside & ~edge)), contest.filter(pa.array(keep))])
+    kept_new = int((keep & is_new).sum())
     stats = {
         "base": len(base), "replaced": int(inside.sum()),
-        "edgeBaseDropped": len(edge_rows) - len(kept_edge),
-        "newDroppedAtEdge": len(new_rows) - len(kept_new),
-        "new": len(kept_new), "rows": len(table),
+        "edgeBaseDropped": int((~keep & ~is_new).sum()),
+        "newDroppedAtEdge": len(new) - kept_new,
+        "new": kept_new, "rows": len(table),
     }
     return table, stats
 
@@ -1358,57 +1299,94 @@ def predict(args: argparse.Namespace) -> int:
     return 0
 
 
+def bundle_tables(directory: Path, min_score: float):
+    """Reviewer tile bundles, as ``TileStore.tables`` gives a run's own records."""
+    tiles, found = [], []
+    for path in sorted(directory.rglob("*.json")):
+        bundle = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(bundle, dict) and "predictionLayer" in bundle:
+            predictions = bundle["predictionLayer"].pop("predictions", None) or []
+            found.append(((len(tiles), 0), [p for p in predictions if float(p["centerConfidence"]) >= min_score]))
+            tiles.append((None, bundle))
+    if tiles:
+        table = tile_store.detection_table(found)
+        yield tiles, table.append_column("tile", table["i"])
+
+
 def assemble(args: argparse.Namespace) -> int:
-    import pyarrow.parquet as pq
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     if args.from_bundles:
-        sources = sorted(Path(args.from_bundles).rglob("*.json"))
-        bundles = [json.loads(p.read_text(encoding="utf-8")) for p in sources]
-        bundles = [b for b in bundles if isinstance(b, dict) and "predictionLayer" in b]
+        batches = bundle_tables(Path(args.from_bundles), args.threshold)
     else:
-        # The plan tile of each record: the ground upload replaces.
-        bundles = [{**record, "_tile_index": key}
-                   for key, record in TileStore(out / "tiles").records(min_score=args.threshold)
-                   if record.get("status") == "ok"]
-    city = (args.city or (bundles[0]["city"] if bundles else "")).upper()
-    runs = {b["predictionLayer"]["runId"] for b in bundles}
-    if len(runs) > 1:
-        raise SystemExit(f"bundles from {len(runs)} runs ({', '.join(sorted(runs))}); assemble one run at a time")
-    if len({bool(b.get("context")) for b in bundles}) > 1:
-        raise SystemExit("tiles predicted both in context and alone; predict the rest again into a fresh --out")
+        batches = TileStore(out / "tiles").tables(min_score=args.threshold)
     envelopes, territory = city_boxes()
-    rows = [
-        r for b in bundles if str(b["city"]).upper() == city for r in rows_from_bundle(b)
-        if r["score"] >= args.threshold
-    ]
     # A run covers ground: rows on any predicting city stay (Boston's covers its
     # towns), and each world tile gives every row to the city that holds it.
-    ours = family_ground(predicted_cities(), envelopes, territory)
-    rows = [r for r in rows if ours(r["latitude"], r["longitude"])]
-    kept = drop_seam_duplicates(rows, args.seam_radius_m)
-    if args.habits != "none" and any(row["_candidates"] for row in kept):
-        species_habits, genus_habits = load_habits(args.habits)
-        for row in kept:
-            row["leaf_habit"] = leaf_habit(row["_candidates"], species_habits, genus_habits, args.habit_share)
-    habits: dict[str, int] = {}
-    for row in kept:
-        habits[str(row["leaf_habit"])] = habits.get(str(row["leaf_habit"]), 0) + 1
+    boundaries, elsewhere = family_boundaries(predicted_cities(), envelopes, territory)
+    city = (args.city or "").upper()
+    runs: set[str] = set()
+    contexts: set[bool] = set()
+    covered: list[tuple[int, int]] = []
+    habit_tables = None
+    parts, tiles_seen, detections = [], 0, 0
+    for tiles, table in batches:
+        # A skipped or failed tile has no detections and covers no ground.
+        done = [record.get("status", "ok") == "ok" and "predictionLayer" in record for _, record in tiles]
+        for (key, record), ok in zip(tiles, done):
+            if not ok:
+                continue
+            tile_city = str(record["city"]).upper()
+            city = city or tile_city
+            runs.add(record["predictionLayer"]["runId"])
+            contexts.add(bool(record.get("context")))
+            if tile_city == city and key is not None:
+                covered.append(key)
+        place = np.cumsum(done) - 1
+        kept_tiles = [tile for tile, ok in zip(tiles, done) if ok]
+        table = table.set_column(table.schema.get_field_index("tile"), "tile",
+                                 pa.array(place[table["tile"].to_numpy()], pa.int64())) if kept_tiles else table.slice(0, 0)
+        rows = staged_detections(kept_tiles, table)
+        if args.habits != "none" and any(table[f"candidate_{k}"].null_count < len(table)
+                                         for k in range(1, tile_store.CANDIDATES + 1)):
+            habit_tables = habit_tables or load_habits(args.habits)
+            rows = rows.set_column(rows.schema.get_field_index("leaf_habit"), "leaf_habit",
+                                   leaf_habits(table, *habit_tables, args.habit_share))
+        rows = rows.set_column(rows.schema.get_field_index("tile"), "tile",
+                               pc.add(rows["tile"], pa.scalar(tiles_seen, pa.int64())))
+        rows = rows.filter(pc.equal(rows["city"], city))
+        rows = rows.filter(pa.array(settle.on_ground(
+            boundaries, elsewhere, rows["latitude"].to_numpy(), rows["longitude"].to_numpy())))
+        tiles_seen += len(kept_tiles)
+        detections += len(rows)
+        parts.append(rows)
+    if len(runs) > 1:
+        raise SystemExit(f"bundles from {len(runs)} runs ({', '.join(sorted(runs))}); assemble one run at a time")
+    if len(contexts) > 1:
+        raise SystemExit("tiles predicted both in context and alone; predict the rest again into a fresh --out")
+    rows = pa.concat_tables(parts) if parts else staged_table([]).append_column("tile", pa.array([], pa.int64()))
+    del parts
+    kept = rows.filter(pa.array(settle.seam_survivors(
+        *(rows[c].to_numpy() for c in ("latitude", "longitude", "score", "tile")), args.seam_radius_m)))
+    del rows
+    habits = {str(v["values"]): v["counts"] for v in pc.value_counts(kept["leaf_habit"]).to_pylist()}
     target = out / f"{city.lower()}_predicted_staging.parquet"
-    print(f"{city}: {len(bundles)} tiles, {len(rows)} detections >= {args.threshold}, "
-          f"{len(rows) - len(kept)} seam duplicates dropped, {len(kept)} rows; leaf habit "
+    print(f"{city}: {tiles_seen} tiles, {detections} detections >= {args.threshold}, "
+          f"{detections - len(kept)} seam duplicates dropped, {len(kept)} rows; leaf habit "
           + ", ".join(f"{k} {v}" for k, v in sorted(habits.items())), file=sys.stderr)
     masks = load_masks(args.masks)
-    write_masked(staged_table(kept), target, masks, out)
+    write_masked(conform_staged(kept), target, masks, out)
     if not args.from_bundles:
         # The ground this run covered: upload replaces the published rows
         # there, and keeps every other row of the tiles it touches.
-        covered = sorted({b["_tile_index"] for b in bundles if str(b["city"]).upper() == city} - {None})
         manifest = json.loads((out / "plan.json").read_text(encoding="utf-8"))
         (out / "coverage.json").write_text(json.dumps({
             "epsg": int(manifest["epsg"]), "tileM": float(manifest["tileM"]), "seamRadiusM": args.seam_radius_m,
-            "tiles": covered,
+            "tiles": sorted(set(covered)),
         }) + "\n", encoding="utf-8")
     print(f"-> {target}", file=sys.stderr)
     return 0
@@ -1549,6 +1527,8 @@ def overview(args: argparse.Namespace) -> int:
 DEFAULT_REMOTE = "gs://arborary-world-curation-archive/bulk"
 # A gcloud rsync hung for three days on Windows and froze the batch loop with it.
 GCLOUD_TIMEOUT_SECONDS = 900
+# gcloud is a .cmd file on Windows, whose command line stops at 8,191 characters.
+GCLOUD_FILES = 25
 
 
 def _gcloud(*args: str) -> None:
@@ -1637,7 +1617,8 @@ def world_tiles(latitudes, longitudes):
     lat = np.radians(np.clip(np.asarray(latitudes, dtype=float), -_MERCATOR_MAX_LAT, _MERCATOR_MAX_LAT))
     x = np.clip(np.floor((np.asarray(longitudes, dtype=float) + 180.0) / 360.0 * n), 0, n - 1).astype(np.int64)
     y = np.clip(np.floor((1.0 - np.arcsinh(np.tan(lat)) / np.pi) / 2.0 * n), 0, n - 1).astype(np.int64)
-    return np.char.add(np.char.add(np.char.add("z11_", x.astype(str)), "_"), y.astype(str))
+    codes, place = np.unique(x * n + y, return_inverse=True)
+    return np.array([f"z{WORLD_TILE_ZOOM}_{c // n}_{c % n}" for c in codes.tolist()], dtype=str)[place]
 
 
 def run_coverage(out: Path) -> dict[str, Any]:
@@ -1711,13 +1692,11 @@ def stage_world_tiles(staged, coverage: dict[str, Any], masks: list[dict[str, An
     names = world_tiles(run.column("latitude").to_numpy(), run.column("longitude").to_numpy())
     touched = set(names.tolist()) | covered_world_tiles(covered, epsg, tile_m)
     work.mkdir(parents=True, exist_ok=True)
+    ground = covered_codes(covered)
     counts: dict[str, dict[str, int]] = {}
     for name in sorted(touched):
-        new_rows = run.filter(pa.array(names == name)).to_pylist()
-        for row in new_rows:
-            row["_tile"] = "__run__"
         published = base(name, work)
-        table, stats = patch_onto(published, new_rows, covered, epsg, tile_m, float(coverage.get("seamRadiusM", 2.0)))
+        table, stats = patch_onto(published, run.filter(pa.array(names == name)), ground, epsg, tile_m, float(coverage.get("seamRadiusM", 2.0)))
         rows = write_masked(table, work / f"{name}_predicted_staging.parquet", masks, work)
         counts[name] = {"published": stats["base"], "replaced": stats["replaced"], "new": stats["new"], "rows": rows}
     return counts
@@ -1765,7 +1744,8 @@ def upload(args: argparse.Namespace) -> int:
     # The inventory first: a staged row is never published without the scenes it was read from.
     _gcloud("cp", str(inventory), f"{args.staging.rstrip('/')}/{inventory_object_name(out)}")
     files = [str(work / f"{name}_predicted_staging.parquet") for name in sorted(counts)]
-    _gcloud("cp", *files, f"{args.staging.rstrip('/')}/")
+    for k in range(0, len(files), GCLOUD_FILES):
+        _gcloud("cp", *files[k:k + GCLOUD_FILES], f"{args.staging.rstrip('/')}/")
     return 0
 
 

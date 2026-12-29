@@ -269,10 +269,11 @@ def boundary_module(path: Path = BOUNDARY_MODULE_PATH):
     return module
 
 
-def family_ground(
+def family_boundaries(
     family: Iterable[str], envelopes: dict[str, Box], territory: dict[str, tuple[Box, ...]],
-) -> Callable[[float, float], bool]:
-    """Whether a point is ground one of *family* publishes.
+) -> tuple[list[Any], Callable[[float, float], bool]]:
+    """The polygons of *family*'s cities, and whether a point in none of them is
+    still ground one of them publishes.
 
     A city with a boundary file is that polygon, and its rectangle is only an
     envelope that reaches over its neighbours.  So a point inside a member's
@@ -281,10 +282,18 @@ def family_ground(
     family = frozenset(family)
     boundaries = boundary_module()
     polygons = [polygon for code in sorted(family) if (polygon := boundaries.city_boundary(code)) is not None]
+    return polygons, lambda lat, lon: owning_city(lat, lon, envelopes, territory) in family
+
+
+def family_ground(
+    family: Iterable[str], envelopes: dict[str, Box], territory: dict[str, tuple[Box, ...]],
+) -> Callable[[float, float], bool]:
+    """Whether a point is ground one of *family* publishes (``family_boundaries``)."""
+    polygons, elsewhere = family_boundaries(family, envelopes, territory)
 
     def holds(lat: float, lon: float) -> bool:
         # The polygons first: owning_city reads every city's rectangles, a millisecond a point.
-        return any(p.contains(lat, lon) for p in polygons) or owning_city(lat, lon, envelopes, territory) in family
+        return any(p.contains(lat, lon) for p in polygons) or elsewhere(lat, lon)
 
     return holds
 

@@ -9,15 +9,13 @@ from tree_predictions import bulk_predict
 from tree_predictions.bulk_predict import (
     STAGED_COLUMNS,
     dilate,
-    drop_seam_duplicates,
     prediction_id,
-    rows_from_bundle,
     tile_centre,
     tile_index,
     utm_epsg,
 )
 from tree_predictions.point_predict import grid_tile_origin
-from tree_predictions.tile_store import TileStore, write_part
+from tree_predictions.tile_store import TileStore, detection_table, write_part
 
 
 def tile_records(out: Path) -> dict:
@@ -240,36 +238,17 @@ def test_a_staged_write_refuses_two_rows_with_one_id(tmp_path):
 
 
 def test_rows_carry_only_a_model_crown_head_width():
-    rows = rows_from_bundle(bundle(predictions=[
+    tiles = [(None, bundle())]
+    table = detection_table([((0, 0), [
         prediction("a", 42.3, -71.1, 0.5),
         prediction("b", 42.31, -71.1, 0.4, method="tallo_genus"),
-    ]))
-    assert [r["crown_width_m"] for r in rows] == [5.0, None]
+        prediction("c", 42.32, -71.1, 0.4, crown=None, method=None),
+    ])])
+    rows = bulk_predict.staged_detections(tiles, table.append_column("tile", table["i"])).to_pylist()
+    assert [r["crown_width_m"] for r in rows] == [5.0, None, None]
     assert rows[0]["genus"] == "Acer" and rows[0]["score"] == 0.5
     assert rows[0]["species_confidence"] == 0.9 and rows[0]["genus_confidence"] == 0.95
-    assert {"run_id", "imagery_version", "_tile"} <= set(rows[0])
-
-
-def test_seam_duplicates_across_tiles_keep_the_higher_score():
-    nudge = 0.000009  # ~1 m of latitude
-    rows = rows_from_bundle(bundle(tile="t1", predictions=[prediction("a", 42.3, -71.1, 0.4)]))
-    rows += rows_from_bundle(bundle(tile="t2", predictions=[prediction("b", 42.3 + nudge, -71.1, 0.6)]))
-    kept = drop_seam_duplicates(rows, radius_m=2.0)
-    assert [r["_tile"] for r in kept] == ["t2"]
-
-
-def test_two_detections_of_one_tile_are_left_alone():
-    nudge = 0.000009
-    rows = rows_from_bundle(bundle(tile="t1", predictions=[
-        prediction("a", 42.3, -71.1, 0.4), prediction("b", 42.3 + nudge, -71.1, 0.6),
-    ]))
-    assert len(drop_seam_duplicates(rows, radius_m=2.0)) == 2
-
-
-def test_far_apart_detections_in_different_tiles_both_stay():
-    rows = rows_from_bundle(bundle(tile="t1", predictions=[prediction("a", 42.3, -71.1, 0.4)]))
-    rows += rows_from_bundle(bundle(tile="t2", predictions=[prediction("b", 42.3001, -71.1, 0.6)]))
-    assert len(drop_seam_duplicates(rows, radius_m=2.0)) == 2
+    assert (rows[0]["city"], rows[0]["run_id"], rows[0]["imagery_version"]) == ("USBOS", "run-v13", "naip2023-abc")
 
 
 def test_assemble_from_bundles_writes_the_staged_contract(tmp_path):
@@ -519,20 +498,31 @@ def test_a_genus_has_a_habit_only_when_its_species_agree():
     ([], None),  # a tile predicted before candidates were recorded
 ])
 def test_leaf_habit_is_the_habit_holding_most_of_the_probability(candidates, expected):
-    assert bulk_predict.leaf_habit(candidates, *habits()) == expected
+    assert habit_of([candidates]) == [expected]
+
+
+def habit_of(rows, **kwargs):
+    table = detection_table([((0, 0), [
+        {**prediction("p", 42.3, -71.1, 0.5), "speciesTop": [n for n, _ in row],
+         "speciesTopConfidence": [w for _, w in row]} for row in rows])])
+    return bulk_predict.leaf_habits(table, *habits(), **kwargs).to_pylist()
 
 
 def test_the_habit_share_is_a_threshold():
     mostly = [("Acer rubrum", .6), ("Pinus strobus", .4)]
-    assert bulk_predict.leaf_habit(mostly, *habits(), min_share=0.6) == "deciduous"
-    assert bulk_predict.leaf_habit(mostly, *habits(), min_share=0.7) is None
+    assert habit_of([mostly], min_share=0.6) == ["deciduous"]
+    assert habit_of([mostly], min_share=0.7) == [None]
 
 
 def test_candidates_pair_names_with_probabilities():
-    assert bulk_predict.candidates({"speciesTop": ["Acer rubrum", None, "Pinus strobus"],
-                                    "speciesTopConfidence": [.5, .2, .1]}) == [("Acer rubrum", .5), ("Pinus strobus", .1)]
-    # an older record without probabilities weighs its candidates equally
-    assert bulk_predict.candidates({"speciesTop": ["Acer rubrum"]}) == [("Acer rubrum", 1.0)]
+    # A rank without a name is no candidate, and its probability is nobody's.
+    assert habit_of([[("Acer rubrum", .3), (None, .5), ("Tilia cordata", .1)],
+                     [("Acer rubrum", .3), ("Pinus strobus", .5)]]) == ["deciduous", None]
+    # An older record without probabilities weighs its candidates equally.
+    old = {**prediction("p", 42.3, -71.1, 0.5), "speciesTop": ["Pinus strobus", "Picea abies", "Acer rubrum"]}
+    table = detection_table([((0, 0), [old])])
+    assert bulk_predict.leaf_habits(table, *habits(), min_share=0.6).to_pylist() == ["conifer"]
+    assert bulk_predict.leaf_habits(table, *habits(), min_share=0.7).to_pylist() == [None]
 
 
 def test_assemble_stages_the_leaf_habit(tmp_path, monkeypatch):
@@ -590,15 +580,15 @@ def base_table(rows, *, with_habit=False):
 
 
 I0, J0 = 2140, 30560  # a tile in Boston's UTM grid
+GROUND = bulk_predict.covered_codes({(I0, J0)})
 
 
 def test_a_patch_replaces_only_rows_inside_its_tiles():
     inside = base_row("pred-in", *tile_lonlat(I0, J0))
     beside = base_row("pred-beside", *tile_lonlat(I0 + 1, J0))  # the ring, far from any new row
     far = base_row("pred-far", *tile_lonlat(I0 + 5, J0))
-    new = {**base_row("pred-new", *tile_lonlat(I0, J0, 0.3, 0.3)), "run_id": "new", "leaf_habit": "conifer",
-           "_tile": "t"}
-    table, stats = bulk_predict.patch_onto(base_table([inside, beside, far]), [new], {(I0, J0)}, EPSG, TILE_M, 2.0)
+    new = {**base_row("pred-new", *tile_lonlat(I0, J0, 0.3, 0.3)), "run_id": "new", "leaf_habit": "conifer"}
+    table, stats = bulk_predict.patch_onto(base_table([inside, beside, far]), base_table([new], with_habit=True), GROUND, EPSG, TILE_M, 2.0)
     rows = {r["tree_id"]: r for r in table.to_pylist()}
     assert set(rows) == {"pred-beside", "pred-far", "pred-new"}
     assert rows["pred-far"]["run_id"] == "old" and rows["pred-far"]["leaf_habit"] is None
@@ -610,13 +600,13 @@ def test_a_patch_replaces_only_rows_inside_its_tiles():
 def test_a_crown_on_the_patch_edge_is_kept_once_with_the_higher_score():
     # Two detections of one crown, 0.6 m apart either side of the tile edge.
     old = base_row("pred-old", *tile_lonlat(I0 + 1, J0, 0.002, 0.5), score=0.6)
-    new = {**base_row("pred-new", *tile_lonlat(I0, J0, 0.998, 0.5), score=0.3), "_tile": "t"}
-    table, stats = bulk_predict.patch_onto(base_table([old]), [new], {(I0, J0)}, EPSG, TILE_M, 2.0)
+    new = {**base_row("pred-new", *tile_lonlat(I0, J0, 0.998, 0.5), score=0.3)}
+    table, stats = bulk_predict.patch_onto(base_table([old]), base_table([new]), GROUND, EPSG, TILE_M, 2.0)
     assert [r["tree_id"] for r in table.to_pylist()] == ["pred-old"]
     assert stats["newDroppedAtEdge"] == 1
 
     better = {**new, "score": 0.9}
-    table, stats = bulk_predict.patch_onto(base_table([old]), [better], {(I0, J0)}, EPSG, TILE_M, 2.0)
+    table, stats = bulk_predict.patch_onto(base_table([old]), base_table([better]), GROUND, EPSG, TILE_M, 2.0)
     assert [r["tree_id"] for r in table.to_pylist()] == ["pred-new"]
     assert stats["edgeBaseDropped"] == 1
 
