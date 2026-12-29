@@ -887,6 +887,61 @@ def resolve_device(name: str = "auto"):
     return torch.device(name), None
 
 
+TOP_SPECIES = 5  # the species a record names, as evaluation's decoder keeps
+
+
+def ranked_maps(output: dict[str, Any]) -> dict[str, Any]:
+    """The network's maps with the class scores reduced to what a record keeps:
+    the best genus and the ``TOP_SPECIES`` best species of each cell, as
+    probabilities and (float) ids.
+
+    Run on the GPU, inside the exported graph.  Every class at every cell is
+    250 channels, 620 MB a block, and copying that back and normalizing it on
+    the CPU took longer than the model."""
+    maps = {key: value for key, value in output.items() if key not in ("genus_logits", "species_logits")}
+    genus, genus_ids = output["genus_logits"].softmax(dim=1).max(dim=1)
+    species = output["species_logits"].softmax(dim=1)
+    values, ids = species.topk(min(TOP_SPECIES, species.shape[1]), dim=1)
+    return {**maps, "genus_confidence": genus, "genus_id": genus_ids.float(),
+            "species_confidence": values, "species_id": ids.float()}
+
+
+def decode_ranked(maps: dict[str, Any], *, limit: int, nms_kernel: int, min_score: float) -> list[dict[str, Any]]:
+    """``evaluation._decode_batch`` for one block of ``ranked_maps``: the same
+    peaks, order and record fields."""
+    import numpy as np
+    import torch
+    from torch.nn import functional
+
+    from urban_tree_ml.evaluation import _select_peak_indices
+
+    center = maps["center_logits"].sigmoid()
+    pooled = functional.max_pool2d(center[:, None], kernel_size=nms_kernel, stride=1, padding=nms_kernel // 2)[:, 0]
+    locations = torch.nonzero((center.eq(pooled) & (center >= min_score))[0], as_tuple=False)
+    scores = center[0, locations[:, 0], locations[:, 1]]
+    keep = torch.as_tensor(_select_peak_indices(
+        locations.numpy(), scores.numpy(), shape=tuple(center.shape[-2:]), nms_kernel=nms_kernel, limit=limit,
+    ))
+    ys, xs = locations[keep].unbind(1)
+    at = {key: value[0][..., ys, xs].numpy() for key, value in maps.items() if key != "center_logits"}
+    crown = at.get("crown_log1p")
+    records = []
+    for k, (y, x, score) in enumerate(zip(ys.tolist(), xs.tolist(), scores[keep].tolist())):
+        radius = None if crown is None else float(np.expm1(np.clip(crown[k], 0, 6.22)))
+        dbh = float(at["dbh_log1p"][k])
+        species = [int(value) for value in at["species_id"][:, k]]
+        confidences = [float(value) for value in at["species_confidence"][:, k]]
+        records.append({
+            "chip_id": "", "output_x": x, "output_y": y, "score": score,
+            "dbh_log1p": dbh, "dbh_in": float(np.expm1(np.clip(dbh, -10.0, 10.0))),
+            "crown_radius_m": radius, "crown_diameter_m": None if radius is None else 2 * radius,
+            "genus_id": int(at["genus_id"][k]), "genus_confidence": float(at["genus_confidence"][k]),
+            "species_id": species[0], "species_confidence": confidences[0],
+            "species_top_ids": species, "species_top_confidences": confidences,
+        })
+    return records
+
+
 class OnnxNetwork:
     """The network's forward pass on ONNX Runtime, for a GPU torch cannot
     drive: an AMD or Intel card on Windows, through the DirectML provider.
@@ -906,12 +961,12 @@ class OnnxNetwork:
         self.cache_dir = Path(cache_dir)
         self.digest = digest[:12]
         self.providers = providers or [("DmlExecutionProvider", {"device_id": adapter}), "CPUExecutionProvider"]
-        self.sessions: dict[tuple[Any, int], tuple[Any, list[str]]] = {}
+        self.sessions: dict[tuple[Any, int, bool], tuple[Any, list[str]]] = {}
         # Blocks are predicted on several threads (bulk_predict's --workers);
         # a DirectML session takes one run at a time.
         self.lock = threading.Lock()
 
-    def _export(self, path: Path, region: tuple[int, int] | None, sample) -> None:
+    def _export(self, path: Path, region: tuple[int, int] | None, sample, ranked: bool = False) -> None:
         import torch
 
         network = self.network
@@ -923,10 +978,12 @@ class OnnxNetwork:
 
             def forward(self, image):
                 output = self.network(image) if region is None else self.network.forward_region(image, *region)
+                output = ranked_maps(output) if ranked else output
                 return tuple(output[key] for key in sorted(output))
 
         with torch.inference_mode():
             probe = network(sample[:1]) if region is None else network.forward_region(sample[:1], *region)
+            probe = ranked_maps(probe) if ranked else probe
         keys = sorted(probe)
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".partial")
@@ -936,37 +993,41 @@ class OnnxNetwork:
         )
         partial.replace(path)
 
-    def _session(self, region: tuple[int, int] | None, sample) -> tuple[Any, list[str]]:
+    def _session(self, region: tuple[int, int] | None, sample, ranked: bool = False) -> tuple[Any, list[str]]:
         side = int(sample.shape[-1])
-        if (region, side) not in self.sessions:
+        if (region, side, ranked) not in self.sessions:
             try:
                 import onnxruntime
             except ImportError as error:
                 raise SystemExit("--device dml needs onnxruntime-directml and onnx "
                                  "(uv sync --group directml)") from error
             name = "full" if region is None else f"r{region[0]}x{region[1]}"
+            name += f"-top{TOP_SPECIES}" if ranked else ""
             path = self.cache_dir / f"{self.digest}-{side}px-{name}.onnx"
             if not path.exists():
-                self._export(path, region, sample)
+                self._export(path, region, sample, ranked)
             options = onnxruntime.SessionOptions()
             # The DirectML provider needs both (onnxruntime's DirectML notes).
             options.enable_mem_pattern = False
             options.execution_mode = onnxruntime.ExecutionMode.ORT_SEQUENTIAL
             session = onnxruntime.InferenceSession(str(path), options, providers=self.providers)
-            self.sessions[(region, side)] = (session, [output.name for output in session.get_outputs()])
-        return self.sessions[(region, side)]
+            self.sessions[(region, side, ranked)] = (session, [output.name for output in session.get_outputs()])
+        return self.sessions[(region, side, ranked)]
 
-    def __call__(self, tensor, region: tuple[int, int] | None = None) -> dict[str, Any]:
+    def __call__(self, tensor, region: tuple[int, int] | None = None, *, ranked: bool = False) -> dict[str, Any]:
+        """The output maps; with *ranked*, ``ranked_maps`` of them."""
         import torch
 
         array = tensor.contiguous().numpy()
         with self.lock:
-            session, keys = self._session(region, tensor)
+            session, keys = self._session(region, tensor, ranked)
             outputs = session.run(keys, {"image": array})
         return {key: torch.from_numpy(value) for key, value in zip(keys, outputs)}
 
 
 class Predictor:
+    ranks_on_gpu = True  # an exported network also reduces its class scores (ranked_maps)
+
     def __init__(self, artifacts: Path, run: str, city_hint: str | None, device_name: str = "auto"):
         import torch
 
@@ -1010,15 +1071,16 @@ class Predictor:
             self.network, artifacts / "onnx" / run, self.checkpoint_sha256, adapter=adapter,
         )
 
-    def _forward(self, images, region: tuple[int, int] | None = None) -> dict[str, Any]:
+    def _forward(self, images, region: tuple[int, int] | None = None, *, ranked: bool = False) -> dict[str, Any]:
         """The network's output maps for a batch of chips, [n, bands, pixels, pixels];
-        with *region* (first cell, size), only those output cells on each axis."""
+        with *region* (first cell, size), only those output cells on each axis;
+        *ranked* (DirectML only), ``ranked_maps`` of them."""
         import torch
 
         tensor = torch.from_numpy(images.astype("float32") * self.input_scale)
         tensor = ((tensor - self.mean) / self.std).to(self.device)
         if self.onnx is not None:
-            return self.onnx(tensor, region)
+            return self.onnx(tensor, region, ranked=True) if ranked else self.onnx(tensor, region)
         with torch.inference_mode():
             if region is None:
                 return self.network(tensor)
@@ -1074,8 +1136,10 @@ class Predictor:
         needed = windows_needed(n, core, pixels, list(chip_ids), ring * stride)
         windows = context_windows(image, pixels, margin)
         region = core_region(cells, ring, margin // stride)
+        ranked = getattr(self, "ranks_on_gpu", False) and getattr(self, "onnx", None) is not None
+        options = {"ranked": True} if ranked else {}
         parts = [
-            self._forward(windows[needed[k:k + WINDOW_BATCH]], region)
+            self._forward(windows[needed[k:k + WINDOW_BATCH]], region, **options)
             for k in range(0, len(needed), WINDOW_BATCH)
         ]
         output = {}
@@ -1089,7 +1153,11 @@ class Predictor:
         side = block_cells + 2 * ring
         cap = int(self.config["evaluation"]["max_detections_per_chip"])
         records: dict[tuple[int, int], list[dict[str, Any]]] = {position: [] for position in chip_ids}
-        for record in self._decode(stitched, "", limit=side * side, min_score=max(min_score, 1e-6)):
+        floor = max(min_score, 1e-6)
+        decoded = (decode_ranked(stitched, limit=side * side, min_score=floor,
+                                 nms_kernel=int(self.config["evaluation"]["nms_kernel"]))
+                   if ranked else self._decode(stitched, "", limit=side * side, min_score=floor))
+        for record in decoded:
             x, y = int(record["output_x"]) - ring, int(record["output_y"]) - ring
             position = (x // cells, y // cells)
             if 0 <= x < block_cells and 0 <= y < block_cells and position in records and len(records[position]) < cap:
@@ -1127,6 +1195,8 @@ def release_config(release) -> dict[str, Any]:
 
 class ReleasePredictor(Predictor):
     """The reporting grid and stitching applied to a self-contained inference release."""
+
+    ranks_on_gpu = False  # the release's own runtime decodes the full maps
 
     def __init__(self, directory: Path, artifacts: Path, device_name: str):
         from urban_tree_ml.inference import Inference
