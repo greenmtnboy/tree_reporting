@@ -17,22 +17,32 @@ from tree_predictions.bulk_predict import (
     utm_epsg,
 )
 from tree_predictions.point_predict import grid_tile_origin
+from tree_predictions.tile_store import TileStore, write_part
+
+
+def tile_records(out: Path) -> dict:
+    """The run's records as every later step reads them, by plan tile."""
+    return dict(TileStore(out / "tiles").records())
 
 
 def test_refresh_imagery_is_explicit_and_resumable(tmp_path):
     from tree_predictions.point_predict import IMAGERY_CACHE_VERSION
 
-    path = tmp_path / "tile.json"
-    assert bulk_predict.prediction_pending(path)
-    path.write_text(json.dumps({"status": "ok"}))
-    assert not bulk_predict.prediction_pending(path, retry_errors=True)
-    assert bulk_predict.prediction_pending(path, refresh_imagery=True)
-    for status in ("ok", "skipped"):
-        path.write_text(json.dumps({"status": status, "imageryCacheVersion": IMAGERY_CACHE_VERSION}))
-        assert not bulk_predict.prediction_pending(path, refresh_imagery=True)
-    path.write_text(json.dumps({"status": "error"}))
-    assert bulk_predict.prediction_pending(path, retry_errors=True)
-    assert bulk_predict.prediction_pending(path, refresh_imagery=True)
+    pending = lambda **flags: bulk_predict.prediction_pending(TileStore(tmp_path), (1, 2), **flags)  # noqa: E731
+    as_json = lambda record: (tmp_path / "1_2.json").write_text(json.dumps(record))  # noqa: E731
+    as_part = lambda record: write_part(tmp_path, {(1, 2): record})  # noqa: E731
+    assert pending()
+    for write in (as_json, as_part):  # a JSON record of an older run, then parts, which win over it
+        write({"status": "ok"})
+        assert not pending(retry_errors=True)
+        assert pending(refresh_imagery=True)
+        for status in ("ok", "skipped"):
+            write({"status": status, "imageryCacheVersion": IMAGERY_CACHE_VERSION})
+            assert not pending(refresh_imagery=True)
+        write({"status": "error"})
+        assert not pending()
+        assert pending(retry_errors=True)
+        assert pending(refresh_imagery=True)
 
 
 def test_targeted_refresh_restricts_to_known_plan_tiles(tmp_path):
@@ -104,7 +114,7 @@ def test_predict_waits_out_a_network_failure_and_predicts_the_same_tile(tmp_path
     monkeypatch.setattr(bulk_predict.time, "sleep", sleeps.append)
     assert bulk_predict.main(["predict", "--out", str(tmp_path)]) == 0
     assert len(calls) == 2 and sleeps == [bulk_predict.NETWORK_RETRY_S]
-    record = json.loads((tmp_path / "tiles" / "0_1.json").read_text())
+    record = tile_records(tmp_path)[(0, 1)]
     assert record["status"] == "ok" and record["context"] is True
 
 
@@ -119,7 +129,7 @@ def test_predict_waits_out_a_throttled_imagery_service(tmp_path, monkeypatch, me
     monkeypatch.setattr(bulk_predict.time, "sleep", sleeps.append)
     assert bulk_predict.main(["predict", "--out", str(tmp_path)]) == 0
     assert len(calls) == 2 and sleeps == [bulk_predict.NETWORK_RETRY_S]
-    assert json.loads((tmp_path / "tiles" / "0_1.json").read_text())["status"] == "ok"
+    assert tile_records(tmp_path)[(0, 1)]["status"] == "ok"
 
 
 def test_predict_ends_the_batch_without_records_when_the_network_outlasts_it(tmp_path, monkeypatch):
@@ -134,7 +144,7 @@ def test_predict_records_a_tile_that_fails_on_its_own(tmp_path, monkeypatch):
     _plan(tmp_path, 1)
     _fake_predict(monkeypatch, [ValueError("bad chip")])
     assert bulk_predict.main(["predict", "--out", str(tmp_path)]) == 0
-    record = json.loads((tmp_path / "tiles" / "0_1.json").read_text())
+    record = tile_records(tmp_path)[(0, 1)]
     assert record == {"status": "error", "error": "ValueError: bad chip"}
 
 
@@ -723,7 +733,7 @@ def test_predict_takes_only_its_shards_tiles(tmp_path, monkeypatch):
         device="cpu", max_minutes=1.0, year=None, min_score=0.1, no_context=False, shard=(2, 2), threads=None,
     )
     assert bulk_predict.predict(args) == 0
-    assert sorted(p.stem for p in (tmp_path / "tiles").glob("*.json")) == ["4_0", "5_0", "6_0", "7_0"]
+    assert sorted(tile_records(tmp_path)) == [(4, 0), (5, 0), (6, 0), (7, 0)]
 
 
 def test_a_plan_without_a_margin_keeps_the_one_it_was_started_with():
@@ -793,11 +803,11 @@ def test_predict_works_a_planned_block_at_a_time(tmp_path, monkeypatch):
     assert len(first) == 8 and (1, 1) not in first           # the tile already written is not asked for
     assert first[(0, 2)] == (42.0, -71.0) and first[(2, 0)] == (44.0, -69.0)
     assert second == {(0, 2): (42.0, -68.0)}                 # the next block's only planned tile
-    read = lambda name: json.loads((tmp_path / "tiles" / name).read_text())  # noqa: E731
-    assert read("0_0.json")["status"] == "ok" and read("0_0.json")["contextMarginPx"] == 64
-    assert read("0_2.json")["status"] == "skipped"           # position (0, 0): no imagery
-    assert read("1_1.json") == {"status": "ok"}
-    assert read("3_0.json") == {"status": "error", "error": "ValueError: bad block"}
+    read = tile_records(tmp_path).__getitem__
+    assert read((0, 0))["status"] == "ok" and read((0, 0))["contextMarginPx"] == 64
+    assert read((0, 2))["status"] == "skipped"           # position (0, 0): no imagery
+    assert read((1, 1)) == {"status": "ok"}
+    assert read((3, 0)) == {"status": "error", "error": "ValueError: bad block"}
     # The first block's imagery was read ahead; the second's read failed and
     # predict_block was left to fetch it itself.
     assert fetches == [("fetched", tuple(sorted(first))), None]
@@ -841,7 +851,7 @@ def test_workers_overlap_blocks_and_try_a_failed_one_again(tmp_path, monkeypatch
     monkeypatch.setattr(point_predict, "fetch_block", fetch_block)
     monkeypatch.setattr(point_predict, "predict_block", predict_block)
     assert bulk_predict.main(["predict", "--out", str(tmp_path), "--workers", "3"]) == 0
-    records = [json.loads(p.read_text()) for p in (tmp_path / "tiles").glob("*.json")]
+    records = list(tile_records(tmp_path).values())
     assert len(records) == len(tiles) and {r["status"] for r in records} == {"ok"}
     assert started.count(None) == (0 if fails is None else 1)
 

@@ -33,6 +33,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from tree_predictions.tile_store import TileStore
+
 INVENTORY_NAME = "imagery_inventory.parquet"
 #: Under the staging prefix ``bulk_predict upload`` writes to; the coverage job lists it.
 INVENTORY_PREFIX = "imagery_inventory"
@@ -233,28 +235,16 @@ def run_versions(out: Path) -> tuple[dict[str, Any], dict[tuple[str, str], dict[
     if (out / "coverage.json").exists():
         tiles = json.loads((out / "coverage.json").read_text(encoding="utf-8")).get("tiles")
         covered = {tuple(t) for t in tiles} if tiles is not None else None
-    paths = []
-    for path in sorted((out / "tiles").glob("*.json")):
-        i, _, j = path.stem.partition("_")
-        if j and (covered is None or (int(i), int(j)) in covered):
-            paths.append(((int(i), int(j)), path))
-
-    def read(item: tuple[tuple[int, int], Path]) -> tuple[tuple[int, int], dict[str, Any]]:
-        record = json.loads(item[1].read_text(encoding="utf-8"))
-        record.get("predictionLayer", {}).pop("predictions", None)
-        return item[0], record
-
     versions: dict[tuple[str, str], dict[str, Any]] = {}
-    # Reading tens of thousands of records is file opens, not parsing: in parallel.
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        records = list(pool.map(read, paths))
-    for (i, j), record in records:
+    for key, record in TileStore(out / "tiles").records(detections=False):
+        if key is None or (covered is not None and key not in covered):
+            continue
         if record.get("status") != "ok" or not record.get("imageryVersion"):
             continue
-        key = (str(record["predictionLayer"]["runId"]), str(record["imageryVersion"]))
-        entry = versions.setdefault(key, {"tiles": [], "record": record, "city": str(record["city"]).upper(),
+        version = (str(record["predictionLayer"]["runId"]), str(record["imageryVersion"]))
+        entry = versions.setdefault(version, {"tiles": [], "record": record, "city": str(record["city"]).upper(),
                                           "release": record["predictionLayer"].get("modelReleaseSha256")})
-        entry["tiles"].append((i, j))
+        entry["tiles"].append(key)
         if record.get("imagery") and not entry["record"].get("imagery"):
             entry["record"] = record
     return plan, versions
