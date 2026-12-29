@@ -30,6 +30,10 @@ url = "https://services8.arcgis.com/OPmRdssd8jj0bT5H/arcgis/rest/services/Trees%
 label = "National Park Service - National Register of Historic Places"
 url = "https://www.nps.gov/subjects/nationalregister/data-downloads.htm"
 
+[[landmark_sources]]
+label = "OpenStreetMap contributors (historic=* sites, ODbL), where the National Register lists none"
+url = "https://www.openstreetmap.org/copyright"
+
 [jobs.city]
 schedule = "0 0 12 * * SUN,WED"
 timeout_seconds = 1800
