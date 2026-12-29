@@ -339,8 +339,16 @@ def iter_features(
     offset = 0
     last = None
     while True:
+        if last is None:
+            page_where = where
+        elif where.replace(" ", "") == "1=1":
+            # The range alone: the NPS server's firewall answers
+            # `(1=1) AND ...` with a 403, reading it as SQL injection.
+            page_where = f"{order_by} > {last}"
+        else:
+            page_where = f"({where}) AND {order_by} > {last}"
         params = {
-            "where": where if last is None else f"({where}) AND {order_by} > {last}",
+            "where": page_where,
             "outFields": out_fields,
             "returnGeometry": "true" if return_geometry else "false",
             "orderByFields": order_by,
