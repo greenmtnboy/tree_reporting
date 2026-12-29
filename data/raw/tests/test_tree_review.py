@@ -15,6 +15,8 @@ import pytest
 RAW_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAW_DIR))
 
+from refresh_plan import refresh_sql, select_of  # noqa: E402
+
 MODEL = RAW_DIR / "ussfo" / "sf_tree_derived.preql"
 
 # 30 measured Acer platanoides averaging ~11 in, so 3x the mean is ~33 in.
@@ -33,18 +35,7 @@ TREES = MAPLES + [
 
 
 def review_sql() -> str:
-    from trilogy import Dialects, Environment
-    from trilogy.dialect.config import DuckDBConfig
-    from trilogy.execution.state.isolation import hidden_datasources
-
-    env = Environment(working_path=MODEL.parent)
-    env.parse(MODEL.read_text(encoding="utf-8"))
-    executor = Dialects.DUCK_DB.default_executor(environment=env, conf=DuckDBConfig(enable_python_datasources=True))
-    datasource = env.datasources["ussfo_tree_review"]
-    with hidden_datasources(env, {"ussfo_tree_review"}):
-        statement = datasource.create_update_statement(env, None, line_no=None)
-        return "\n".join(executor.generator.compile_statement(q)
-                         for q in executor.generator.generate_queries(env, [statement]))
+    return select_of(refresh_sql(MODEL, only="ussfo_tree_review")["ussfo_tree_review"])
 
 
 @pytest.fixture(scope="module")
@@ -70,7 +61,6 @@ def flagged(tmp_path_factory) -> dict[str, dict]:
     conn.execute(f"COPY trees TO '{path.as_posix()}' (FORMAT PARQUET)")
 
     sql = review_sql()
-    sql = re.sub(r'^.*?INSERT INTO "[^"]*"\s*', "", sql, count=1, flags=re.S)
     read = set(re.findall(r"trees/([a-z_]+)_v\d+\.parquet", sql))
     # The trees from the city's parquet; the watermark from the projection the
     # same job wrote just before (the refresh's declared order).
