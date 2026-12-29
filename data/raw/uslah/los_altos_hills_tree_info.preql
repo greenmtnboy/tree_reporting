@@ -1,0 +1,74 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Los Altos Hills publishes no tree inventory that this project reads; it was added with
+# the other Santa Clara County towns around Palo Alto.  Its partitions are approved community submissions and the
+# staged OSM extract, and the watermark combines those two columns with no
+# municipal term.  Wire the town's register here when one is published.
+auto uslah_published_data_updated_through <- greatest(uslah_community_data_updated_through, uslah_osm_data_updated_through);
+
+key uslah_source enum<string>['COMMUNITY_USLAH', 'OSM_USLAH']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto uslah_source_label <- concat(uslah_source, '');
+merge uslah_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USLAH's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource uslah_community_update_time (
+    uslah_community_data_updated_through: uslah_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource uslah_osm_update_time (
+    data_updated_through: uslah_osm_data_updated_through
+)
+file `../osm_probe.py`('USLAH');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to USLAH and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource uslah_community_tree_info extends tree_partition (
+    data_source: uslah_source,
+    species: ?raw_species,
+)
+complete where city = 'USLAH' and uslah_source = 'COMMUNITY_USLAH'
+file `../community_tree_info.py`
+where city = 'USLAH';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource uslah_osm_tree_info extends tree_partition (
+    data_source: uslah_source,
+    species: ?raw_species,
+)
+complete where city = 'USLAH' and uslah_source = 'OSM_USLAH'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uslah_osm_staging.parquet`
+where (raw_latitude >= 37.3366 and raw_latitude < 37.3993 and raw_longitude >= -122.1719 and raw_longitude < -122.0945);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource los_altos_hills_tree_source extends published_tree_info (
+    data_source: uslah_source,
+    ?species,
+    published_data_updated_through: uslah_published_data_updated_through,
+)
+complete where city = 'USLAH'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslah_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/uslah_tree_source_v{data_version}.parquet`
+freshness by uslah_published_data_updated_through
+assert @source_kept(tree_id, uslah_source, 'OSM_USLAH', 0.75);

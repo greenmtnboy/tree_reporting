@@ -1,0 +1,74 @@
+import ..tree_common;
+import ..community_tree_info;
+import ..tree_dedup;
+
+# Gilroy publishes no tree inventory that this project reads; it was added with
+# the other Santa Clara County towns around Palo Alto.  Its partitions are approved community submissions and the
+# staged OSM extract, and the watermark combines those two columns with no
+# municipal term.  Wire the town's register here when one is published.
+auto usgil_published_data_updated_through <- greatest(usgil_community_data_updated_through, usgil_osm_data_updated_through);
+
+key usgil_source enum<string>['COMMUNITY_USGIL', 'OSM_USGIL']; # originating dataset for the row
+
+# Feed the shared cross-source merge (../tree_dedup.preql): it classifies rows
+# by the label's prefix and records provenance from it.
+auto usgil_source_label <- concat(usgil_source, '');
+merge usgil_source_label into source_label;
+
+# Only this city's column, so an approval elsewhere does not mark USGIL's
+# Parquet stale. Trilogy probes this as MAX over the one column.
+root datasource usgil_community_update_time (
+    usgil_community_data_updated_through: usgil_community_data_updated_through
+)
+file `../community_update_time.py`;
+
+# GCS publication time of the staged OSM parquet; it only moves when an
+# extraction is re-run and uploaded.
+root datasource usgil_osm_update_time (
+    data_updated_through: usgil_osm_data_updated_through
+)
+file `../osm_probe.py`('USGIL');
+
+# Approved community submissions for this city. The shared ingest script emits
+# every city's rows; the `where` clause narrows it to USGIL and the
+# `complete where` makes it a disjoint partition alongside the OSM staging.
+root partial datasource usgil_community_tree_info extends tree_partition (
+    data_source: usgil_source,
+    species: ?raw_species,
+)
+complete where city = 'USGIL' and usgil_source = 'COMMUNITY_USGIL'
+file `../community_tree_info.py`
+where city = 'USGIL';
+
+# OpenStreetMap trees, read from the staged parquet in GCS rather than Overpass.
+# The `where` is the city's CITY_TERRITORY (tools/sync_osm_territory.py keeps
+# it so).
+root partial datasource usgil_osm_tree_info extends tree_partition (
+    data_source: usgil_source,
+    species: ?raw_species,
+)
+complete where city = 'USGIL' and usgil_source = 'OSM_USGIL'
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/usgil_osm_staging.parquet`
+where (raw_latitude >= 36.9723 and raw_latitude < 37.0483 and raw_longitude >= -121.6436 and raw_longitude < -121.5186);
+
+
+# --- Cross-source dedup and attribute merge --------------------------------
+#
+# Shared: ../tree_dedup.preql; this city's grid cell size lives in its
+# manifest.  Position: the survivor's own point.
+merge merged_dbh into diameter_at_breast_height;
+merge merged_latitude into latitude;
+merge merged_longitude into longitude;
+
+
+# The published target: the canonical columns, the prune, and the guard that
+# refuses a build which lost a quarter of the city's OSM rows.
+partial datasource gilroy_tree_source extends published_tree_info (
+    data_source: usgil_source,
+    ?species,
+    published_data_updated_through: usgil_published_data_updated_through,
+)
+complete where city = 'USGIL'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/usgil_tree_source_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/usgil_tree_source_v{data_version}.parquet`
+freshness by usgil_published_data_updated_through
+assert @source_kept(tree_id, usgil_source, 'OSM_USGIL', 0.75);

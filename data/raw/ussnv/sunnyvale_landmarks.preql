@@ -1,0 +1,33 @@
+import ..landmark_common;
+
+# Freshness probe for Sunnyvale, California's landmarks: the newest `EDIT_DATE`
+# over the NPS National Register rows inside `CITY_BOUNDS["USSNV"]`, so the
+# weekly landmark lane only rebuilds the parquet when the register changed.
+root datasource sunnyvale_landmarks_update_time (
+    data_updated_through: ussnv_landmark_data_updated_through
+)
+file `../landmarks_probe.py#nrhp_osm`('USSNV');
+
+# Sunnyvale's National Register listings (the National Park Service's
+# nrhp_locations MapServer cut to the town's line), read from its
+# staged copy.  `lm_type`
+# names the register and `register_number` the NRIS reference number.
+root partial datasource raw_sunnyvale_landmark_info extends landmark_partition (
+    address: ?address,
+    lm_type: ?lm_type,
+    register_number: ?register_number,
+    year_designated: ?year_designated,
+)
+complete where city = 'USSNV'
+file `./sunnyvale_landmarks.py`;
+
+partial datasource sunnyvale_landmark_info extends published_landmark_info (
+    ?address,
+    ?lm_type,
+    ?register_number,
+    ?year_designated,
+    ussnv_landmark_data_updated_through,
+)
+complete where city = 'USSNV'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/landmarks/ussnv_landmark_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/landmarks/ussnv_landmark_info_v{data_version}.parquet`
+freshness by ussnv_landmark_data_updated_through;
