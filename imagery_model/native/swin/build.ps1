@@ -34,6 +34,9 @@ try {
     & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E attention -O3 `
         -Fo "$Out/attention.dxil" "$PSScriptRoot/attention.hlsl"
     if ($LASTEXITCODE) { throw "DXC failed" }
+    & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E attention -O3 -DGRID=1 `
+        -Fo "$Out/grid.dxil" "$PSScriptRoot/attention.hlsl"
+    if ($LASTEXITCODE) { throw "Grid shader compilation failed" }
     foreach ($pass in 0, 1) {
         & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 "-DEXPAND=$pass" `
             -Fo "$Out/mlp$pass.dxil" "$PSScriptRoot/mlp.hlsl"

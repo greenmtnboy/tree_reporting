@@ -44,6 +44,7 @@ struct Runner {
     ComPtr<ID3D12Device> device;
     ComPtr<ID3D12RootSignature> root;
     ComPtr<ID3D12PipelineState> pipeline;
+    bool gridAttention = false;
     ComPtr<ID3D12CommandAllocator> commands;
     std::vector<ComPtr<ID3D12GraphicsCommandList>> lists;
     ComPtr<ID3D12PipelineState> expand, contract;
@@ -105,7 +106,7 @@ struct Runner {
             state.CS = {shader.data(), shader.size()};
             check(device->CreateComputePipelineState(&state, IID_PPV_ARGS(&target)));
         };
-        load("attention.dxil", pipeline);
+        load(gridAttention ? "grid.dxil" : "attention.dxil", pipeline);
         if (mlp) {
             load("mlp1.dxil", expand);
             load("mlp0.dxil", contract);
@@ -132,10 +133,16 @@ struct Runner {
 
     void record(int i, const Bytes &data, Ort::Value &qkv, Ort::Value &out) {
         auto shape = qkv.GetTensorTypeAndShapeInfo().GetShape();
-        UINT heads = UINT(shape.at(2) / 96);
-        UINT grid = UINT(std::sqrt(shape[0] / batch));
-        if (heads == 0 || grid == 0 || shape != Shape{batch * grid * grid, 49, 96 * heads} ||
-            data.size() != heads * 49 * 49 * sizeof(float))
+        if (shape.size() != (gridAttention ? 4 : 3))
+            throw std::runtime_error("Unexpected QKV rank");
+        UINT heads = UINT(shape.back() / 96);
+        UINT side = UINT(shape.at(1));
+        UINT grid = gridAttention ? (side + 6) / 7 : UINT(std::sqrt(shape[0] / batch));
+        Shape expected = gridAttention ? Shape{batch, side, side, 96 * heads}
+                                       : Shape{batch * grid * grid, 49, 96 * heads};
+        if (heads == 0 || grid == 0 || shape != expected ||
+            (gridAttention && side * heads != 384) ||
+            data.size() != heads * (49 * 49 + (gridAttention ? 64 : 0)) * sizeof(float))
             throw std::runtime_error("Unexpected QKV or bias dimensions");
         D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_UPLOAD};
         D3D12_RESOURCE_DESC desc{
@@ -162,7 +169,7 @@ struct Runner {
         list->SetComputeRootShaderResourceView(2, biases[i]->GetGPUVirtualAddress());
         UINT params[] = {heads, grid, UINT(i % 2)};
         list->SetComputeRoot32BitConstants(3, 3, params, 0);
-        list->Dispatch(UINT(shape[0]), heads, 1);
+        list->Dispatch(batch * grid * grid, heads, 1);
         list->ResourceBarrier(1, &barrier);
         check(list->Close());
     }
@@ -260,6 +267,7 @@ struct Runner {
 
     Runner(const Path &path, const Path &dir, int deviceId) {
         const bool mlp = std::filesystem::exists(dir / "mlp0.onnx");
+        gridAttention = std::filesystem::exists(dir / "grid");
         setup(path, deviceId, mlp);
         std::vector<Ort::Value *> skips;
         Ort::Value *residual = nullptr, *attn = nullptr;
@@ -314,8 +322,8 @@ struct Runner {
             if (s.GetOutputCount() == 3)
                 skips.push_back(&output(2, "skip"));
             auto dims = qkv.GetTensorTypeAndShapeInfo().GetShape();
-            dims[2] /= 3;
-            attn = &buffer("out" + std::to_string(dims[2]), dims);
+            dims.back() /= 3;
+            attn = &buffer("out" + std::to_string(dims.back()), dims);
             record(i, read(dir / (std::to_string(i) + ".bin")), qkv, *attn);
         }
     }

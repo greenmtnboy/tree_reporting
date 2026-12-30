@@ -179,3 +179,35 @@ memory pressure the first pair took 108.2 s with MLP and 30.8 s with
 attention alone. With the order reversed after memory pressure eased,
 attention alone took 41.9 s and adding MLP took 40.7 s. Use a longer
 isolated run to estimate countrywide savings.
+
+## Experiment with unpadded attention projections
+
+Rebuild the native library and add `--grid-attention` to the original
+benchmark command. The comparison uses the MLP shaders in both modes.
+This option is confined to the benchmark.
+
+Swin divides the feature map into 7 × 7 windows. In the 18-block stage,
+padding expands 32 × 32 features to 35 × 35. The final stage expands
+16 × 16 to 21 × 21. Each query, key, value and output projection operates
+independently on each cell. The experiment runs these matrix products
+directly on the original grid, removing the packing, cyclic shift and
+cropping operations from the graph.
+
+The shader maps window indices back to grid coordinates, preserving the
+shifted attention mask. Padded queries would be cropped, so their outputs
+can be skipped. A padded key or value still contributes to attention. Its
+input is zero, so its projection equals the learned bias, which the shader
+reads from the end of the relative-position bias buffer.
+
+On the RX 6800 XT with the same Amsterdam imagery, the 99-tile run took
+172.3 GPU ms per eight windows with MLP and 152.6 ms with the grid change.
+The 324-tile run averaged 170.9 and 151.7 GPU ms respectively, an 11.2%
+reduction across 144 batches per mode. Reversing the order gave similar
+GPU times in both passes. Elapsed times varied substantially under other
+workloads, particularly in the last baseline pass. This comparison measures
+in-memory inference and does not estimate full bulk throughput.
+
+All 33,927 positions, genus IDs, top-five species IDs and publication
+decisions matched on each 324-tile pass. Maximum absolute differences were
+below 0.00000036 for scores, 0.00001 m for crown diameter and 0.000022
+inches for trunk diameter.
