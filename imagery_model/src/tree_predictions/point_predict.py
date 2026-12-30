@@ -1016,15 +1016,22 @@ class OnnxNetwork:
         self.cache_dir = Path(cache_dir)
         self.digest = digest[:12]
         self.providers = providers or [("DmlExecutionProvider", {"device_id": adapter}), "CPUExecutionProvider"]
-        self.sessions: dict[tuple[Any, int, bool], tuple[Any, list[str]]] = {}
+        self.sessions: dict[tuple[Any, int, bool, bool], tuple[Any, list[str]]] = {}
         # Blocks are predicted on several threads (bulk_predict's --workers);
         # a DirectML session takes one run at a time.
         self.lock = threading.Lock()
 
-    def _export(self, path: Path, region: tuple[int, int] | None, sample, ranked: bool = False) -> None:
+    def _export(
+        self, path: Path, region: tuple[int, int] | None, sample, ranked: bool = False,
+        *, sparse: bool = False,
+    ) -> None:
         import torch
 
         network = self.network
+        if sparse:
+            from tree_predictions.sparse_classification import SparseHeads
+
+            network = SparseHeads(network)
 
         class Outputs(torch.nn.Module):
             def __init__(self):
@@ -1048,9 +1055,12 @@ class OnnxNetwork:
         )
         partial.replace(path)
 
-    def _session(self, region: tuple[int, int] | None, sample, ranked: bool = False) -> tuple[Any, list[str]]:
+    def _session(
+        self, region: tuple[int, int] | None, sample, ranked: bool = False, *, sparse: bool = False,
+    ) -> tuple[Any, list[str]]:
         side = int(sample.shape[-1])
-        if (region, side, ranked) not in self.sessions:
+        key = region, side, ranked, sparse
+        if key not in self.sessions:
             try:
                 import onnxruntime
             except ImportError as error:
@@ -1058,26 +1068,40 @@ class OnnxNetwork:
                                  "(uv sync --group directml)") from error
             name = "full" if region is None else f"r{region[0]}x{region[1]}"
             name += f"-top{TOP_SPECIES}" if ranked else ""
+            if sparse:
+                name += "-sparse-v1"
             path = self.cache_dir / f"{self.digest}-{side}px-{name}.onnx"
             if not path.exists():
-                self._export(path, region, sample, ranked)
+                self._export(path, region, sample, ranked, sparse=sparse)
             options = onnxruntime.SessionOptions()
             # The DirectML provider needs both (onnxruntime's DirectML notes).
             options.enable_mem_pattern = False
             options.execution_mode = onnxruntime.ExecutionMode.ORT_SEQUENTIAL
             session = onnxruntime.InferenceSession(str(path), options, providers=self.providers)
-            self.sessions[(region, side, ranked)] = (session, [output.name for output in session.get_outputs()])
-        return self.sessions[(region, side, ranked)]
+            self.sessions[key] = (session, [output.name for output in session.get_outputs()])
+        return self.sessions[key]
 
-    def __call__(self, tensor, region: tuple[int, int] | None = None, *, ranked: bool = False) -> dict[str, Any]:
-        """The output maps; with *ranked*, ``ranked_maps`` of them."""
+    def __call__(
+        self, tensor, region: tuple[int, int] | None = None, *, ranked: bool = False,
+        sparse: bool = False,
+    ) -> dict[str, Any]:
+        """Return dense maps or, for sparse ranking, packed taxon maps and their indices."""
         import torch
 
         array = tensor.contiguous().numpy()
         with self.lock:
-            session, keys = self._session(region, tensor, ranked)
+            session, keys = self._session(region, tensor, ranked, sparse=sparse)
             outputs = session.run(keys, {"image": array})
         return {key: torch.from_numpy(value) for key, value in zip(keys, outputs)}
+
+
+def supports_sparse_classification(predictor, margin: int) -> bool:
+    """Only the tested checkpoint geometry on the ranked DirectML path."""
+    return (
+        getattr(predictor, "onnx", None) is not None and predictor.ranks_on_gpu
+        and predictor.chip_pixels == 512 and predictor.stride == 2
+        and margin == 64 and predictor.config["evaluation"]["nms_kernel"] == 5
+    )
 
 
 class Predictor:
@@ -1126,7 +1150,10 @@ class Predictor:
             self.network, artifacts / "onnx" / run, self.checkpoint_sha256, adapter=adapter,
         )
 
-    def _forward(self, images, region: tuple[int, int] | None = None, *, ranked: bool = False) -> dict[str, Any]:
+    def _forward(
+        self, images, region: tuple[int, int] | None = None, *, ranked: bool = False,
+        sparse_floor: float | None = None,
+    ) -> dict[str, Any]:
         """The network's output maps for a batch of chips, [n, bands, pixels, pixels];
         with *region* (first cell, size), only those output cells on each axis;
         *ranked* (DirectML only), ``ranked_maps`` of them."""
@@ -1136,6 +1163,13 @@ class Predictor:
         scaled *= self.input_scale
         tensor = torch.from_numpy(scaled).sub_(self.mean).div_(self.std).to(self.device)
         if self.onnx is not None:
+            if sparse_floor is not None:
+                from tree_predictions.sparse_classification import unpack
+
+                maps = unpack(self.onnx(tensor, region, ranked=True, sparse=True), sparse_floor)
+                if maps is not None:
+                    return maps
+                print("Sparse candidate capacity reached, retrying batch densely", file=sys.stderr)
             return self.onnx(tensor, region, ranked=True) if ranked else self.onnx(tensor, region)
         with torch.inference_mode():
             if region is None:
@@ -1174,8 +1208,10 @@ class Predictor:
                 records.append({**record, "output_x": x, "output_y": y})
         return records
 
-    def predict_block(self, image, margin: int, chip_ids: dict[tuple[int, int], str],
-                      min_score: float) -> dict[tuple[int, int], list[dict[str, Any]]]:
+    def predict_block(
+        self, image, margin: int, chip_ids: dict[tuple[int, int], str], min_score: float,
+        *, sparse: bool = False,
+    ) -> dict[tuple[int, int], list[dict[str, Any]]]:
         """The candidates scoring at least *min_score* of each tile in *chip_ids*
         ((column, row) in the block -> chip id), highest first, from a block's
         image (``block_image``).  Windows whose core no asked-for tile needs are
@@ -1191,6 +1227,11 @@ class Predictor:
         region = core_region(cells, ring, margin // stride)
         ranked = getattr(self, "ranks_on_gpu", False) and getattr(self, "onnx", None) is not None
         options = {"ranked": True} if ranked else {}
+        floor = max(min_score, 1e-6)
+        if sparse:
+            if not supports_sparse_classification(self, margin):
+                raise ValueError("sparse classification needs ranked 64 px bulk inference")
+            options["sparse_floor"] = floor
 
         def batches():
             for k in range(0, len(needed), WINDOW_BATCH):
@@ -1203,7 +1244,6 @@ class Predictor:
         side = block_cells + 2 * ring
         cap = int(self.config["evaluation"]["max_detections_per_chip"])
         records: dict[tuple[int, int], list[dict[str, Any]]] = {position: [] for position in chip_ids}
-        floor = max(min_score, 1e-6)
         decoded = (decode_ranked(stitched, limit=side * side, min_score=floor,
                                  nms_kernel=int(self.config["evaluation"]["nms_kernel"]))
                    if ranked else self._decode(stitched, "", limit=side * side, min_score=floor))
@@ -1211,6 +1251,10 @@ class Predictor:
             x, y = int(record["output_x"]) - ring, int(record["output_y"]) - ring
             position = (x // cells, y // cells)
             if 0 <= x < block_cells and 0 <= y < block_cells and position in records and len(records[position]) < cap:
+                if sparse and (record["genus_id"] < 0 or record["species_id"] < 0):
+                    print("Sparse classification missed a peak, retrying block densely",
+                          file=sys.stderr)
+                    return self.predict_block(image, margin, chip_ids, min_score)
                 records[position].append({
                     **record, "chip_id": chip_ids[position], "output_x": x % cells, "output_y": y % cells,
                 })
@@ -1601,6 +1645,7 @@ def predict_block(
     epsg_hint: int | None = None,
     render: bool = True,
     fetched: "FetchedBlock | None" = None,
+    sparse: bool = False,
 ) -> dict[tuple[int, int], dict[str, Any] | None]:
     """``predict_tile`` in context for several tiles of one block at once.
 
@@ -1626,6 +1671,7 @@ def predict_block(
         return results
     detections = predictor.predict_block(
         image, margin, {position: loaded[position].chip_id for position in live}, min_score,
+        sparse=sparse,
     )
     for position in live:
         results[position] = tile_result(

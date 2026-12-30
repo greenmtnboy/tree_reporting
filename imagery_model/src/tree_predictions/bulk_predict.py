@@ -1184,6 +1184,12 @@ def predict(args: argparse.Namespace) -> int:
 
         torch.set_num_threads(args.threads)
     predictor = open_predictor(artifacts, run, city, args.device, released=bool(manifest.get("modelReleaseSha256")))
+    sparse = getattr(args, "sparse_classification", False)
+    if sparse and (
+        block != 3 or not point_predict.supports_sparse_classification(predictor, margin)
+    ):
+        raise SystemExit("--sparse-classification needs --device dml, a run checkpoint with "
+                         "512 px chips, stride 2, 5-cell NMS and a 64 px context margin")
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
@@ -1209,7 +1215,8 @@ def predict(args: argparse.Namespace) -> int:
             return [tile_record(result, context=not args.no_context)]
         positions = list(wanted(unit))
         results = point_predict.predict_block(
-            predictor, wanted(unit), tiles=block, margin=margin, fetched=fetched, **shared,
+            predictor, wanted(unit), tiles=block, margin=margin, fetched=fetched,
+            sparse=sparse, **shared,
         )
         return [tile_record(results[position], context=True, margin=margin) for position in positions]
 
@@ -1805,6 +1812,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prefetch", type=int, default=4, metavar="N",
                    help="blocks whose imagery is read ahead while the model runs (default 4; 0 reads each "
                         "block only when it is predicted)")
+    p.add_argument("--sparse-classification", action="store_true",
+                   help="experimental DirectML genus/species prediction at candidate peaks "
+                        "(run checkpoints, 512 px chips and 64 px margins)")
     p.add_argument("--workers", type=int, default=None, metavar="N",
                    help="blocks predicted side by side, taking turns on the GPU (default 3 with --device dml, "
                         "else 1; needs --prefetch)")

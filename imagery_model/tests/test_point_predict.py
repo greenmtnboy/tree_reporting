@@ -485,7 +485,8 @@ def test_partial_block_stitches_nonconsecutive_windows_across_batches(monkeypatc
 def test_a_block_predicts_its_wanted_tiles_from_shared_windows(tmp_path):
     asked = {}
 
-    def predict_block(image, margin, chip_ids, min_score):
+    def predict_block(image, margin, chip_ids, min_score, *, sparse=False):
+        assert not sparse
         asked.update(shape=image.shape, margin=margin, chips=dict(chip_ids))
         return {position: [{"score": 0.5, "output_x": 1, "output_y": 1, "chip_id": chip}]
                 for position, chip in chip_ids.items()}
