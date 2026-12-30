@@ -510,16 +510,85 @@ def tile_items(items_at_point: list[Any], bounds: dict[str, float], stac_url: st
     return list(by_id.values())
 
 
+def _outer_edges(position, tiles, pixels, margin):
+    """The strips of an interior tile that another block might request."""
+    from rasterio.windows import Window
+
+    c, r = position
+    if not margin or not (0 <= c < tiles and 0 <= r < tiles):
+        return
+    if c == 0:
+        yield Window(0, 0, margin, pixels)
+    if c == tiles - 1:
+        yield Window(pixels - margin, 0, margin, pixels)
+    if r == 0:
+        yield Window(0, 0, pixels, margin)
+    if r == tiles - 1:
+        yield Window(0, pixels - margin, pixels, margin)
+
+
 class LocalSheets:
-    """Reuse nearby sheets within a bulk run, keeping each GDAL reader on one thread."""
+    """Keep GDAL readers per thread and share read-only border pixels across a bulk run."""
 
     # At a sheet corner one block can touch four files.
     PER_THREAD = 4
+    # One 3 x 3 block contributes at most 24 four-band 512 x 64 strips.
+    BORDER_BYTES = 64 * 1024**2
 
     def __init__(self):
         self._idle: dict[threading.Thread, OrderedDict[str, Any]] = {}
         self._lock = threading.Lock()
         self._closed = False
+        self._strips = OrderedDict()
+        self._border_bytes = 0
+
+    @staticmethod
+    def tile_key(candidates, crs, west, north, pixels, resolution_m, bands):
+        # Grid arithmetic can differ slightly between blocks. Never round a
+        # coordinate or reuse a mosaic with a different set of source sheets.
+        ordered = sorted(candidates, key=lambda item: item.id)
+        sources = tuple((item.id, item.assets["image"].href) for item in ordered)
+        if any("://" in path or path.startswith("/vsi") for _, path in sources):
+            return None
+        return crs, west, north, pixels, resolution_m, tuple(bands), sources
+
+    def remember_strip(self, key, window, image):
+        if key is None or image.nbytes > self.BORDER_BYTES:
+            return
+        # A view would retain a full tile, including on the all-band fallback.
+        if not image.flags.owndata:
+            image = image.copy()
+        image.setflags(write=False)
+        with self._lock:
+            if self._closed or (key, window) in self._strips:
+                return
+            self._strips[key, window] = image
+            self._border_bytes += image.nbytes
+            while self._border_bytes > self.BORDER_BYTES:
+                _, old = self._strips.popitem(last=False)
+                self._border_bytes -= old.nbytes
+
+    def remember_edges(self, key, edges, image):
+        for edge in edges:
+            self.remember_strip(key, edge, image[(slice(None), *edge.toslices())])
+
+    def cached_border(self, key, window, pixels):
+        """A corner can be sliced from either of its two bordering strips."""
+        from rasterio.windows import Window
+
+        x, y, w, h = window.flatten()
+        if w == pixels or h == pixels:
+            strips = (window,)
+        else:
+            strips = (Window(0, y, pixels, h), Window(x, 0, w, pixels))
+        with self._lock:
+            for strip in strips:
+                image = self._strips.get((key, strip))
+                if image is not None:
+                    self._strips.move_to_end((key, strip))
+                    row, col = y - strip.row_off, x - strip.col_off
+                    return image[:, row:row + h, col:col + w]
+        return None
 
     @contextmanager
     def open(self, path: str):
@@ -557,6 +626,8 @@ class LocalSheets:
         with self._lock:
             self._closed = True
             idle, self._idle = self._idle, {}
+            self._strips.clear()
+            self._border_bytes = 0
         for readers in idle.values():
             for source in readers.values():
                 source.close()
@@ -790,7 +861,7 @@ def cached_tile(tif_path: Path, manifest_path: Path):
 def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixels: int,
                    resolution_m: float, bands: list[int], stac_url: str,
                    lookup: BlockItems | None = None, window=None,
-                   sheets: LocalSheets | None = None):
+                   sheets: LocalSheets | None = None, edges=()):
     """The cached grid tile at (west, north) of *cache_dir*'s year, read and cached
     when missing; zeros where that year has no imagery.  *lookup*, of that
     year, answers the item search instead of STAC. A window requests just
@@ -816,11 +887,23 @@ def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixe
         shape = (pixels, pixels) if window is None else (window.height, window.width)
         return np.zeros((len(bands), *shape), dtype=np.uint8)
     cache = caches_windows(stac_url)
+    key = None
+    if sheets is not None and not cache:
+        key = sheets.tile_key(candidates, crs, west, north, pixels, resolution_m, bands)
+        if window is not None and key is not None:
+            hit = sheets.cached_border(key, window, pixels)
+            if hit is not None:
+                return hit
     image, valid, used = read_tile(
         candidates, crs=crs, west=west, north=north, pixels=pixels, resolution_m=resolution_m, bands=bands,
         window=None if cache else window, sheets=sheets,
     )
     if not cache:
+        if sheets is not None:
+            if window is None:
+                sheets.remember_edges(key, edges, image)
+            elif pixels in (window.width, window.height):
+                sheets.remember_strip(key, window, image)
         return image
     if used:
         write_cached_tile(tif_path, image, crs=crs, west=west, north=north,
@@ -945,7 +1028,7 @@ def block_image(images: dict[tuple[int, int], Any], cache_dir: Path, *, crs: str
         return neighbour_tile(
             cache_dir, crs=crs, west=west + c * tile_m, north=north - r * tile_m,
             pixels=pixels, resolution_m=resolution_m, bands=bands, stac_url=stac_url, lookup=lookup,
-            window=window(c, r), sheets=sheets,
+            window=window(c, r), sheets=sheets, edges=_outer_edges(position, tiles, pixels, margin),
         )
 
     missing = [p for p in positions if p not in images]
@@ -1523,7 +1606,7 @@ def _from_wgs84(crs: str):
 
 def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path, year: int | None,
               stac_url: str, epsg_hint: int | None = None, lookup: BlockItems | None = None,
-              sheets: LocalSheets | None = None) -> TileImagery:
+              sheets: LocalSheets | None = None, edges=()) -> TileImagery:
     """The grid tile nearest a point: from the window cache, else read from NAIP
     and cached (``predict_tile`` says how *epsg_hint* and *year* choose).
     *lookup*, of *year*, answers the item searches instead of STAC."""
@@ -1580,6 +1663,10 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
             candidates, crs=crs, west=west, north=north, pixels=predictor.chip_pixels,
             resolution_m=predictor.resolution_m, bands=predictor.bands, sheets=sheets,
         )
+        if sheets is not None:
+            key = sheets.tile_key(candidates, crs, west, north, predictor.chip_pixels,
+                                  predictor.resolution_m, predictor.bands)
+            sheets.remember_edges(key, edges, image)
         valid_fraction = float(valid.mean())
         manifest = tile_manifest(year, crs, west, north, predictor.resolution_m, valid_fraction, candidates, used,
                                  collection)
@@ -1775,7 +1862,8 @@ def fetch_block(
     def load(position: tuple[int, int]) -> TileImagery:
         lat, lon = wanted[position]
         return load_tile(predictor, lat, lon, artifacts=artifacts, year=year, stac_url=stac_url,
-                         epsg_hint=epsg_hint, lookup=lookup, sheets=sheets)
+                         epsg_hint=epsg_hint, lookup=lookup, sheets=sheets,
+                         edges=_outer_edges(position, tiles, predictor.chip_pixels, margin))
 
     loaded = dict(zip(positions, read_pool().map(load, positions)))
     cities = {

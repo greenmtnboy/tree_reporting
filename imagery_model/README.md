@@ -38,6 +38,30 @@ the total fetch time divided by the block count on a busy workstation.
 All pixels, coverage fractions and source manifests matched. Inference
 and output writes were excluded and can overlap reads in a bulk run.
 
+### Sharing borders between local blocks
+
+Local prefetch keeps up to 64 MiB of read-only strips across all workers.
+Each tile at the edge of a block contributes the sides that another block
+can request. A corner can come from either adjoining strip. Reuse requires
+the same source ids and paths in mosaic order, CRS, exact tile origin,
+pixel grid and band order. A miss follows the normal read path. The cache
+is cleared at the end of the run and never stores remote sources.
+
+The prototype compared six groups of consecutive blocks from the Dutch
+2025 PDOK plan against #434. Each group started with an empty border cache.
+The comparison alternated which version ran first, with six concurrent
+fetches and eight read threads. Times are elapsed milliseconds per block.
+
+| Sample | #434 | Shared borders | Border reads avoided |
+| --- | ---: | ---: | ---: |
+| Four groups of 16 blocks | 244 | 208 | 273 of 1,024 |
+| Two groups of 32 blocks | 367 | 292 | 293 of 1,024 |
+
+All 128 input images, coverage fractions, source manifests and city
+assignments matched. Workstation load varied across groups. The combined
+fetch stage used 12% less CPU time and 18% less elapsed time. These timings
+exclude model inference and output writes.
+
 ## Experimental sparse classification
 
 For a bulk plan made with a run checkpoint and the default 64 px margin, add
