@@ -1,0 +1,64 @@
+# Bengaluru's registry facts.  The shared registries are generated from this
+# file: edit it, then run `cd data/raw && uv run tools/sync_cities.py`.
+code = "INBLR"
+name = "Bengaluru"
+slug = "bengaluru"
+center = [77.5946, 12.9716]
+ecoregion = 298
+ecoregion_name = "South Deccan Plateau dry deciduous forests"
+usda_zone = 12
+biome = "Tropical & Subtropical Dry Broadleaf Forests"
+realm = "indo_malay"
+bounds = [12.8, 13.18, 77.42, 77.82]
+territory_note = """
+The city's polygon: OpenStreetMap relation 7902476 (ODbL,
+boundaries/inblr.json, `tools/fetch_boundary.py --osm-relation`);
+this rectangle is its envelope. The relation is the ground of the 198 BBMP
+wards the census is tagged with (98% of either lies in the other).
+"""
+territory = [[12.8334, 13.1427, 77.4598, 77.7841]]
+municipal_sources = ["BENGALURU_OPENDATA"]
+dedup_note = """
+NOT YET CALIBRATED: default; measure after the first build.
+"""
+dedup_cell_metres = 10
+data_freshness = "probe"
+
+[labels]
+BENGALURU_OPENDATA = "BBMP Tree Census"
+
+[[tree_sources]]
+label = "Bruhat Bengaluru Mahanagara Palike - Bengaluru Tree Census Data, via OpenCity (public domain)"
+url = "https://data.opencity.in/dataset/bengaluru-tree-census-data"
+
+[[landmark_sources]]
+label = "OpenStreetMap contributors - named historic and heritage sites in Bengaluru (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[jobs.city]
+schedule = "0 0 13 * * SUN,WED"
+timeout_seconds = 1800
+memory_mb = 2048
+schedule_note = """
+Starts in the twice-weekly tier, placed the day after this city's OSM
+extract. Measure before moving it: `portal_cadence.py --record --city INBLR`.
+"""
+
+[jobs.osm]
+schedule = "0 15 2 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
+schedule_note = """
+Overpass allows two slots per client IP and answers an over-budget request
+with HTTP 200 carrying an error remark, so a collision looks like a city with
+no trees in OSM. This minute must be used by no other extract job.
+"""
+
+[jobs.landmarks]
+schedule = "0 45 14 * * SUN"
+timeout_seconds = 900
+memory_mb = 2048
+schedule_note = """
+The next free Sunday slot; every one must land before the 15:00
+union (tests/test_cloud_jobs.py).
+"""

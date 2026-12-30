@@ -925,6 +925,12 @@ root partial datasource tel_aviv_tree_info extends app_city_trees (
 complete where city = 'ILTLV'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/iltlv_tree_info_v{data_version}.parquet`;
 
+root partial datasource bengaluru_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'INBLR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/inblr_tree_info_v{data_version}.parquet`;
+
 root partial datasource milan_tree_info extends app_city_trees (
     height_m: ?height_m,
 )

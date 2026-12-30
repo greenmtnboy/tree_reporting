@@ -184,6 +184,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "IEFIN": ("FINGAL_OPENDATA",),
     "ILHOD": ("HOD_HASHARON_OPENDATA",),
     "ILTLV": ("TEL_AVIV_OPENDATA",),
+    "INBLR": ("BENGALURU_OPENDATA",),
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRDAE": ("DAEGU_OPENDATA",),
@@ -1937,6 +1938,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "IEFIN": "OSM_IEFIN",
     "ILHOD": "OSM_ILHOD",
     "ILTLV": "OSM_ILTLV",
+    "INBLR": "OSM_INBLR",
     "ITMIL": "OSM_ITMIL",
     "JPTYO": "OSM_JPTYO",
     "KRDAE": "OSM_KRDAE",
@@ -2814,6 +2816,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "IEFIN": (53.35, 53.64, -6.48, -5.99),
     "ILHOD": (32.1, 32.19, 34.84, 34.95),
     "ILTLV": (32.01, 32.16, 34.72, 34.87),
+    "INBLR": (12.8, 13.18, 77.42, 77.82),
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRDAE": (35.6, 36.34, 128.34, 128.91),
@@ -4310,6 +4313,11 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # boundaries/iltlv.json, `tools/fetch_boundary.py --osm-relation`);
     # this rectangle is its envelope.
     "ILTLV": ((32.0293, 32.147, 34.7391, 34.8523),),
+    # The city's polygon: OpenStreetMap relation 7902476 (ODbL,
+    # boundaries/inblr.json, `tools/fetch_boundary.py --osm-relation`);
+    # this rectangle is its envelope. The relation is the ground of the 198 BBMP
+    # wards the census is tagged with (98% of either lies in the other).
+    "INBLR": ((12.8334, 13.1427, 77.4598, 77.7841),),
     "ITMIL": ((45.38, 45.54, 9.03, 9.29),),
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
     # The municipality's polygon: OpenStreetMap relation 2395674 (ODbL,
@@ -7138,6 +7146,8 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 14 duplicates for 3 hidden trees; past it the sample is thin, so
     # 10 m.
     "ILTLV": 10,
+    # NOT YET CALIBRATED: default; measure after the first build.
+    "INBLR": 10,
     # Calibrated 2026-11-15 before the first build, on a local Overpass
     # extract (40,356 nodes) against the Comune's 255,075-row inventory:
     # planting spacing p50 5.5 m; mutual-NN 99.7% under 2 m, 90.4% at 2-5 m,
@@ -9720,6 +9730,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "IEFIN": "Fingal",
     "ILHOD": "Hod HaSharon",
     "ILTLV": "Tel Aviv",
+    "INBLR": "Bengaluru",
     "ITMIL": "Milan",
     "JPTYO": "Tokyo",
     "KRDAE": "Daegu",

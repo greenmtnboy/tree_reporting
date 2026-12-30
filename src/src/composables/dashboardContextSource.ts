@@ -891,6 +891,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Mediterranean Forests, Woodlands & Scrub',
     realm: 'palearctic',
   },
+  INBLR: {
+    ecoregionId: 298, // South Deccan Plateau dry deciduous forests
+    usdaZone: 12,
+    biome: 'Tropical & Subtropical Dry Broadleaf Forests',
+    realm: 'indo_malay',
+  },
   ITMIL: {
     ecoregionId: 675, // Po Basin mixed forests
     usdaZone: 8,
