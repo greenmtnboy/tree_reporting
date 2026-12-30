@@ -18,7 +18,10 @@ this rectangle is its envelope.
 territory = [[51.5602, 51.6733, 6.2919, 6.4435]]
 municipal_sources = ["KREIS_WESEL_ROADS"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Sonsbeck: osm_dedup_validation.py: 2,654 OSM nodes against 678 Kreis Wesel
+road trees. Mutual-NN 99.3% in 0-2 m, 92.7% in 2-5 m, 40.9% in 5-10 m
+(n=22). Marginal table: 6->8 removes 15 duplicates for 7 hidden (2.14), 8->10
+4 for 1 (4.00), 10->14 1 for 6 (0.17), so 10 m.
 """
 dedup_cell_metres = 10
 data_freshness = "probe"
