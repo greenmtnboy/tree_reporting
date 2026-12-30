@@ -6,8 +6,10 @@ import onnx
 from onnx import helper, numpy_helper
 
 
-def split(source, root, batch, *, mlp=False, grid_attention=False):
+def split(source, root, batch, *, mlp=False, grid_attention=False, blocks=False):
     root.mkdir(parents=True, exist_ok=True)
+    if blocks and not (grid_attention and mlp):
+        raise ValueError("Native stages require grid attention and fused MLP")
     if grid_attention:
         (root / "grid").touch()
     model = onnx.load(source)
@@ -82,6 +84,23 @@ def split(source, root, batch, *, mlp=False, grid_attention=False):
                     name = nodes[f"/encoder/Transpose{suffix}"].input[0]
                     skip[name] = [batch, side * 2, side * 2, width // 2]
                 outputs.append(tensor(name, skip[name]))
+            if blocks:
+                # Only the input stem and the three downsamplers stay in ONNX.
+                # The last partition receives detail plus the four stage outputs.
+                if j == 0:
+                    if stage and name not in inputs:
+                        raise ValueError(f"Unexpected Swin feature pyramid input in {pref}")
+                    boundary = [tensor(x, shape)]
+                    if not stage:
+                        boundary.append(tensor(name, skip[name]))
+                    part(f"stage{stage}", inputs, boundary)
+                elif x not in inputs:
+                    raise ValueError(f"Unexpected block input in {pref}")
+                save_block(root / f"block{idx}.bin", nodes, weights, pref, width, shifted=j % 2)
+                save_mlp(root / f"mlp{idx}.bin", nodes, weights, pref, width)
+                inputs = {nodes[pref + "Add_1"].output[0]: shape}
+                idx += 1
+                continue
             # ONNX Runtime may return a graph input directly for an identity
             # output. The runner retains that buffer across the boundary.
             if mlp:
@@ -183,3 +202,36 @@ def use_grid_attention(nodes, weights, pref, width, *, shifted):
     qkv.input[0] = norm.output[0]
     skip.input[1] = proj_add.output[0]
     return numpy_helper.to_array(bias)[width:]
+
+
+def save_block(path, nodes, weights, pref, width, *, shifted):
+    """Write norm1, QKV, output projection and norm2 in GPU binding order."""
+    with path.open("wb") as stream:
+
+        def write(name, shape):
+            value = weights[name]
+            if value.data_type != onnx.TensorProto.FLOAT or list(value.dims) != shape:
+                raise ValueError(f"Unexpected parameter {name} in {pref}")
+            numpy_helper.to_array(value).tofile(stream)
+
+        def norm(which):
+            node = nodes[pref + which + "/LayerNormalization"]
+            attrs = {a.name: helper.get_attribute_value(a) for a in node.attribute}
+            if (
+                node.op_type != "LayerNormalization"
+                or len(node.input) != 3
+                or attrs.get("axis", -1) != -1
+                or attrs.get("stash_type", 1) != onnx.TensorProto.FLOAT
+                or (which == "norm2" and node.input[0] != nodes[pref + "Add"].output[0])
+                or not math.isclose(attrs.get("epsilon", 1e-5), 1e-5, rel_tol=1e-6)
+            ):
+                raise ValueError(f"Unexpected layer normalization in {pref}")
+            write(node.input[1], [width])
+            write(node.input[2], [width])
+
+        norm("norm1")
+        write(nodes[pref + "attn/MatMul"].input[1], [width, 3 * width])
+        write(nodes[pref + "attn/Add"].input[0], [3 * width])
+        write(nodes[pref + "attn/MatMul_3"].input[1], [width, width])
+        write(nodes[pref + ("attn/Add_12" if shifted else "attn/Add_2")].input[0], [width])
+        norm("norm2")

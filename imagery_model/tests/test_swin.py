@@ -105,7 +105,8 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32", stderr=sys.stderr))
     monkeypatch.setattr(backend, "graph_path", lambda *args, **kwargs: tmp_path / "model.onnx")
 
-    def fail(directory, path, adapter, *, mlp, grid_attention):
+    def fail(directory, path, adapter, *, mlp, grid_attention, blocks):
+        assert not blocks
         assert not grid_attention
         assert not mlp
         assert adapter == 2
@@ -117,10 +118,11 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
     assert "standard sparse DirectML" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("blocks", [False, True])
 @pytest.mark.parametrize("mlp", [False, True])
 @pytest.mark.parametrize("grid_attention", [False, True])
 def test_cli_enables_sparse_and_closes_native_even_on_error(
-    tmp_path, monkeypatch, mlp, grid_attention
+    tmp_path, monkeypatch, mlp, grid_attention, blocks
 ):
     plan = {
         "city": "NLAMS",
@@ -145,8 +147,8 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(
     monkeypatch.setattr(
         swin_native,
         "enable",
-        lambda model, directory, *, mlp, grid_attention: events.append(
-            (directory, mlp, grid_attention)
+        lambda model, directory, *, mlp, grid_attention, blocks: events.append(
+            (directory, mlp, grid_attention, blocks)
         ),
     )
 
@@ -167,9 +169,10 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(
                 str(tmp_path),
                 *(["--swin-mlp"] if mlp else []),
                 *(["--swin-grid-attention"] if grid_attention else []),
+                *(["--swin-native-blocks"] if blocks else []),
             ]
         )
-    assert events == [(tmp_path, mlp, grid_attention), True, "close"]
+    assert events == [(tmp_path, mlp, grid_attention, blocks), True, "close"]
 
 
 def test_grid_attention_requires_native_runner_and_new_shader(tmp_path, monkeypatch):
@@ -374,3 +377,88 @@ def test_grid_attention_preserves_padding_and_residual(shifted):
     nodes["Add"].input[0] = "wrong"
     with pytest.raises(ValueError, match="Unexpected attention residual"):
         use_grid_attention(nodes, weights, "", 96, shifted=shifted)
+
+
+def test_native_blocks_require_both_fusions(tmp_path):
+    pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import split
+
+    for options in ({"mlp": True}, {"grid_attention": True}, {}):
+        with pytest.raises(ValueError, match="grid attention and fused MLP"):
+            split(None, tmp_path, 4, blocks=True, **options)
+
+
+@pytest.mark.parametrize("shifted", [False, True])
+def test_native_stage_weight_order_and_layernorm_contract(tmp_path, shifted):
+    onnx = pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import save_block
+
+    make = onnx.helper.make_node
+    nodes = {
+        "norm1/LayerNormalization": make("LayerNormalization", ["x", "a", "b"], ["norm"]),
+        "attn/MatMul": make("MatMul", ["norm", "c"], ["qkv"]),
+        "attn/Add": make("Add", ["d", "qkv"], ["packed"]),
+        "attn/MatMul_3": make("MatMul", ["attention", "e"], ["out"]),
+        ("attn/Add_12" if shifted else "attn/Add_2"): make("Add", ["f", "out"], ["proj"]),
+        "Add": make("Add", ["x", "proj"], ["skip"]),
+        "norm2/LayerNormalization": make("LayerNormalization", ["skip", "g", "h"], ["y"]),
+    }
+    shapes = [(2,), (2,), (2, 6), (6,), (2, 2), (2,), (2,), (2,)]
+    weights = {
+        key: onnx.numpy_helper.from_array(np.full(shape, i, np.float32))
+        for i, (key, shape) in enumerate(zip("abcdefgh", shapes, strict=True))
+    }
+    path = tmp_path / "weights.bin"
+    save_block(path, nodes, weights, "", 2, shifted=shifted)
+    expected = np.repeat(np.arange(8), [2, 2, 12, 6, 4, 2, 2, 2])
+    np.testing.assert_array_equal(np.fromfile(path, np.float32), expected)
+    with pytest.raises(ValueError, match="Unexpected parameter"):
+        save_block(path, nodes, weights, "", 3, shifted=shifted)
+    norm = nodes["norm2/LayerNormalization"]
+    norm.input[0] = "x"
+    with pytest.raises(ValueError, match="layer normalization"):
+        save_block(path, nodes, weights, "", 2, shifted=shifted)
+    norm.input[0] = "skip"
+    norm.attribute.append(onnx.helper.make_attribute("epsilon", 1e-3))
+    with pytest.raises(ValueError, match="layer normalization"):
+        save_block(path, nodes, weights, "", 2, shifted=shifted)
+
+
+def test_native_blocks_require_runner(tmp_path):
+    with pytest.raises(SystemExit, match="--swin-native-blocks requires --swin-attention"):
+        bulk_predict.main(["predict", "--out", str(tmp_path), "--swin-native-blocks"])
+
+
+def test_native_blocks_enable_fusions_and_fall_back_on_unsupported_waves(
+    tmp_path, monkeypatch, capsys
+):
+    backend = point_predict.OnnxNetwork(None, tmp_path, "test", adapter=1)
+    pred = SimpleNamespace(
+        onnx=backend, config={"model": {"backbone": "swin_small"}}, bands=range(4)
+    )
+    monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32", stderr=sys.stderr))
+    monkeypatch.setattr(backend, "graph_path", lambda *a, **kw: tmp_path / "model.onnx")
+    for name in (
+        "swin.dll",
+        "grid.dxil",
+        "mlp0.dxil",
+        "mlp1.dxil",
+        "qkv.dxil",
+        "norm96.dxil",
+        "norm192.dxil",
+        "norm384.dxil",
+    ):
+        (tmp_path / name).touch()
+    with pytest.raises(SystemExit, match="build.ps1"):
+        swin_native.enable(pred, tmp_path, blocks=True)
+    (tmp_path / "norm768.dxil").touch()
+
+    def unsupported(directory, graph, adapter, *, mlp, grid_attention, blocks):
+        assert mlp and grid_attention and blocks
+        assert adapter == 1
+        raise RuntimeError("Need 32 wave lanes")
+
+    monkeypatch.setattr(swin_native, "Swin", unsupported)
+    swin_native.enable(pred, tmp_path, blocks=True)
+    assert backend.swin is None
+    assert "Need 32 wave lanes" in capsys.readouterr().err

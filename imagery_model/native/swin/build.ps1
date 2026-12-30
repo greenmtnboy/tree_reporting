@@ -42,6 +42,14 @@ try {
             -Fo "$Out/mlp$pass.dxil" "$PSScriptRoot/mlp.hlsl"
         if ($LASTEXITCODE) { throw "MLP shader compilation failed" }
     }
+    & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 -DQKV=1 `
+        -Fo "$Out/qkv.dxil" "$PSScriptRoot/mlp.hlsl"
+    if ($LASTEXITCODE) { throw "QKV shader compilation failed" }
+    foreach ($width in 96, 192, 384, 768) {
+        & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E normalizeRow -O3 "-DWIDTH=$width" `
+            -Fo "$Out/norm$width.dxil" "$PSScriptRoot/norm.hlsl"
+        if ($LASTEXITCODE) { throw "Layer norm compilation failed" }
+    }
     & "$vs/bin/Hostx64/x64/cl.exe" /nologo /std:c++17 /O2 /EHsc /MD /LD "/I$Headers" "/Fo$Out/" `
         "$PSScriptRoot/runner.cpp" /link d3d12.lib dxgi.lib "/IMPLIB:$Out/swin.lib" "/OUT:$Out/swin.dll"
     if ($LASTEXITCODE) { throw "Build failed" }
