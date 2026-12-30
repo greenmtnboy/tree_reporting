@@ -1,5 +1,7 @@
 """Cut a ranked 512px Swin-S ONNX graph at each attention core."""
 
+import math
+
 import onnx
 from onnx import helper, numpy_helper
 
@@ -106,7 +108,7 @@ def save_mlp(path, nodes, weights, pref, width):
         name = "Constant" + suffix
         result = check(name, "Constant")
         scalar = numpy_helper.to_array(nodes[base + name].attribute[0].t)
-        if scalar.shape != () or abs(float(scalar) - value) > 1e-7:
+        if scalar.shape != () or not math.isclose(float(scalar), value, abs_tol=1e-7):
             raise ValueError(f"Unexpected GELU coefficient in {pref}")
         return result
 
@@ -116,15 +118,29 @@ def save_mlp(path, nodes, weights, pref, width):
     plus = check("Add", "Add", erf, scalar("_1", 1))
     product = check("Mul", "Mul", x, plus)
     activated = check("Mul_1", "Mul", product, scalar("_2", 0.5))
-    if nodes[pref + "mlp/mlp.3/MatMul"].input[0] != activated:
-        raise ValueError(f"Unexpected MLP projection in {pref}")
+    expected_input = nodes[pref + "norm2/LayerNormalization"].output[0]
 
     with path.open("wb") as stream:
         for layer, k, n in ((0, width, 4 * width), (3, 4 * width, width)):
             base = pref + f"mlp/mlp.{layer}/"
-            matrix = weights[nodes[base + "MatMul"].input[1]]
-            bias = weights[nodes[base + "Add"].input[0]]
+            mul, add = nodes[base + "MatMul"], nodes[base + "Add"]
+            if (
+                mul.op_type != "MatMul"
+                or mul.input[0] != expected_input
+                or add.op_type != "Add"
+                or add.input[1] != mul.output[0]
+            ):
+                raise ValueError(f"Unexpected MLP projection in {base}")
+            expected_input = activated
+            matrix = weights[mul.input[1]]
+            bias = weights[add.input[0]]
             for tensor, shape in ((matrix, [k, n]), (bias, [n])):
                 if tensor.data_type != onnx.TensorProto.FLOAT or list(tensor.dims) != shape:
                     raise ValueError(f"Unexpected MLP weights in {base}")
                 numpy_helper.to_array(tensor).tofile(stream)
+    residual = nodes[pref + "Add_1"]
+    if residual.op_type != "Add" or list(residual.input) != [
+        nodes[pref + "Add"].output[0],
+        nodes[pref + "mlp/mlp.3/Add"].output[0],
+    ]:
+        raise ValueError(f"Unexpected MLP residual in {pref}")

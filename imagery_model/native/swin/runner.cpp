@@ -207,6 +207,8 @@ struct Runner {
     Ort::Value &recordMlp(const Path &dir, int i, Ort::Value &residual, Ort::Value &attn) {
         auto prefix = dir / ("mlp" + std::to_string(i));
         auto &s = sessions.emplace_back(env, (prefix.wstring() + L".onnx").c_str(), options);
+        if (s.GetInputCount() != 2 || s.GetOutputCount() != 2)
+            throw std::runtime_error("Invalid MLP partition boundary");
         auto &io = bindings.emplace_back(s);
         io.BindInput(s.GetInputNameAllocated(0, names).get(), residual);
         io.BindInput(s.GetInputNameAllocated(1, names).get(), attn);

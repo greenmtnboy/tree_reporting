@@ -124,8 +124,10 @@ score rounds to 0.2172 in either case.
 
 Add `--mlp` to the benchmark command above to compare the attention runner
 against attention plus [two FP32 projections](../../native/swin/mlp.hlsl).
-Rebuild the native library first. The bulk CLI continues to use the original
-attention runner.
+Rebuild the native library first. For a bulk run, use
+`--swin-attention artifacts/swin --swin-mlp`. This adds the feed-forward
+shaders to the attention runner. Both modes share the same fallback and
+partial-batch handling.
 
 The experiment cuts a second boundary in each of the 24 Swin blocks, after
 the second layer normalization. This increases the DirectML session count
@@ -168,3 +170,12 @@ matched exactly, with identical genus and top-five species IDs. Maximum
 absolute changes at those positions were 0.00000227 in center score,
 0.000029 m in crown diameter and 0.000057 inches in trunk diameter.
 No tree crossed the 0.13 publication threshold.
+
+The bulk CLI wrote 33,927 trees per mode on these 324 tiles, with 29,041
+at or above the threshold. A separate 21-tile partial-block test gave
+1,780 detections per mode at identical positions. Timings included
+initialization, local imagery and Parquet writes. Under severe workstation
+memory pressure the first pair took 108.2 s with MLP and 30.8 s with
+attention alone. With the order reversed after memory pressure eased,
+attention alone took 41.9 s and adding MLP took 40.7 s. Use a longer
+isolated run to estimate countrywide savings.

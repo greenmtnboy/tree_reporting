@@ -12,7 +12,7 @@ import numpy as np
 from tree_predictions.sparse_classification import CAPACITY, PACK_SIDE
 
 # Matches Runner::batch in native/swin. The bulk decoder still feeds up to
-# eight windows per call. Splitting here bounds the 25 sessions' GPU arenas.
+# eight windows per call. Splitting here bounds the sessions' GPU arenas.
 BATCH = 4
 REGION = (30, 196)
 
@@ -138,7 +138,7 @@ class Swin:
             self.lib.stop()
 
 
-def enable(predictor, directory):
+def enable(predictor, directory, *, mlp=False):
     """Prepare before fetching any tiles. Configuration errors must be visible."""
     import torch
 
@@ -148,7 +148,10 @@ def enable(predictor, directory):
     if sys.platform != "win32":
         raise SystemExit("--swin-attention needs Windows DirectML")
     directory = Path(directory)
-    if not all((directory / name).is_file() for name in ("swin.dll", "attention.dxil")):
+    files = ["swin.dll", "attention.dxil"]
+    if mlp:
+        files.extend(["mlp0.dxil", "mlp1.dxil"])
+    if not all((directory / name).is_file() for name in files):
         raise SystemExit(
             "Build native/swin/build.ps1 and pass its output directory to --swin-attention"
         )
@@ -156,10 +159,11 @@ def enable(predictor, directory):
         sample = torch.zeros(1, 4, 512, 512)
         graph = backend.graph_path(REGION, sample, ranked=True, sparse=True)
         try:
-            backend.swin = Swin(directory, graph, backend.adapter)
+            backend.swin = Swin(directory, graph, backend.adapter, mlp=mlp)
         except (AttributeError, OSError, ValueError, KeyError) as error:
             raise SystemExit(f"Cannot load --swin-attention build or model: {error}") from error
         except RuntimeError as error:
             print(f"Swin unavailable, using standard sparse DirectML: {error}", file=sys.stderr)
             return
-        print(f"Swin attention enabled on dml:{backend.adapter}, batch {BATCH}", file=sys.stderr)
+        mode = "attention + MLP" if mlp else "attention"
+        print(f"Swin {mode} enabled on dml:{backend.adapter}, batch {BATCH}", file=sys.stderr)
