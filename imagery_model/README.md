@@ -16,6 +16,30 @@ The public prediction CI exercises the last public runtime when a private reposi
 
 The existing `urban_tree_ml` module paths for all three commands are also supported. Keep existing checkpoints, evaluation outputs, and bulk prediction sets under `imagery_model/artifacts/`. Start the training curator from the models checkout using the same artifact directory.
 
+## Experimental sparse classification
+
+For a bulk plan made with a run checkpoint and the default 64 px margin, add
+`--sparse-classification` to `predict`. Use a separate output directory with a
+copy of the same `plan.json` to compare against a dense run. Completed tiles
+are skipped on resume, so switching the flag midway would mix the two modes.
+
+```sh
+uv run --group imagery --group train --group directml python -m tree_predictions.bulk_predict predict \
+  --out artifacts/bulk/nl-sparse --year 2025 --device dml --sparse-classification
+```
+
+This prototype supports DirectML run checkpoints with 512 px chips, stride 2
+and a 5-cell peak kernel. Releases use their own decoder. Dense prediction
+remains the default. The first sparse run exports a separate FP32 ONNX graph.
+
+Centers, crowns and trunk diameters still use every cell. The sparse graph
+classifies 1,024 candidate positions per window, including near ties.
+The normal block decoder resolves peaks across window seams. If the candidate
+list fills above the score floor, the batch runs again densely. If a retained
+peak lacks a classification, the whole block runs again densely. Both retries
+are logged to stderr. Class confidences can round differently in the output
+Parquet, and nearly tied classes can change order.
+
 ## Install and select a release
 
 The models project publishes a manifest and inference weights to the private GCS registry. From this directory, use Google application default credentials with read access to the archive, then run:
