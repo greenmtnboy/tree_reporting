@@ -1015,6 +1015,8 @@ class OnnxNetwork:
         self.network = network
         self.cache_dir = Path(cache_dir)
         self.digest = digest[:12]
+        self.adapter = adapter
+        self.swin = None
         self.providers = providers or [("DmlExecutionProvider", {"device_id": adapter}), "CPUExecutionProvider"]
         self.sessions: dict[tuple[Any, int, bool, bool], tuple[Any, list[str]]] = {}
         # Blocks are predicted on several threads (bulk_predict's --workers);
@@ -1048,12 +1050,36 @@ class OnnxNetwork:
             probe = ranked_maps(probe) if ranked else probe
         keys = sorted(probe)
         path.parent.mkdir(parents=True, exist_ok=True)
-        partial = path.with_suffix(".partial")
-        torch.onnx.export(
-            Outputs().eval(), (sample[:1].contiguous(),), str(partial), input_names=["image"], output_names=keys,
-            dynamic_axes={"image": {0: "n"}, **{key: {0: "n"} for key in keys}}, opset_version=17, dynamo=False,
-        )
-        partial.replace(path)
+        # Shards can export the same checkpoint concurrently on a cold cache.
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory(dir=path.parent) as staging:
+            partial = Path(staging) / path.name
+            torch.onnx.export(
+                Outputs().eval(), (sample[:1].contiguous(),), str(partial),
+                input_names=["image"], output_names=keys,
+                dynamic_axes={"image": {0: "n"}, **{key: {0: "n"} for key in keys}},
+                opset_version=17, dynamo=False,
+            )
+            if not path.exists():
+                partial.replace(path)
+
+    def graph_path(self, region, sample, ranked, *, sparse=False):
+        side = int(sample.shape[-1])
+        name = "full" if region is None else f"r{region[0]}x{region[1]}"
+        name += f"-top{TOP_SPECIES}" if ranked else ""
+        if sparse:
+            name += "-sparse-v1"
+        path = self.cache_dir / f"{self.digest}-{side}px-{name}.onnx"
+        if not path.exists():
+            self._export(path, region, sample, ranked, sparse=sparse)
+        return path
+
+    def close_swin(self):
+        with self.lock:
+            if self.swin is not None:
+                self.swin.close()
+                self.swin = None
 
     def _session(
         self, region: tuple[int, int] | None, sample, ranked: bool = False, *, sparse: bool = False,
@@ -1066,13 +1092,7 @@ class OnnxNetwork:
             except ImportError as error:
                 raise SystemExit("--device dml needs onnxruntime-directml and onnx "
                                  "(uv sync --group directml)") from error
-            name = "full" if region is None else f"r{region[0]}x{region[1]}"
-            name += f"-top{TOP_SPECIES}" if ranked else ""
-            if sparse:
-                name += "-sparse-v1"
-            path = self.cache_dir / f"{self.digest}-{side}px-{name}.onnx"
-            if not path.exists():
-                self._export(path, region, sample, ranked, sparse=sparse)
+            path = self.graph_path(region, sample, ranked, sparse=sparse)
             options = onnxruntime.SessionOptions()
             # The DirectML provider needs both (onnxruntime's DirectML notes).
             options.enable_mem_pattern = False
@@ -1090,6 +1110,14 @@ class OnnxNetwork:
 
         array = tensor.contiguous().numpy()
         with self.lock:
+            if self.swin is not None and sparse and ranked and region == self.swin.region:
+                try:
+                    return {k: torch.from_numpy(v) for k, v in self.swin.run(array).items()}
+                except (RuntimeError, OSError, MemoryError) as error:
+                    # Recompute the entire batch, including earlier dispatches.
+                    self.swin.close()
+                    self.swin = None
+                    print(f"Swin disabled, retrying with standard sparse DirectML: {error}", file=sys.stderr)
             session, keys = self._session(region, tensor, ranked, sparse=sparse)
             outputs = session.run(keys, {"image": array})
         return {key: torch.from_numpy(value) for key, value in zip(keys, outputs)}
