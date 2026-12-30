@@ -225,3 +225,94 @@ def test_local_sheet_readers_evict_and_discard_failed_reads(tmp_path):
     finally:
         sheets.close()
     assert reopened.closed and all(src.closed for src in opened)
+
+
+@pytest.mark.parametrize("step", [(1, 0), (0, -1)])
+def test_adjacent_blocks_share_strips_and_corners(tmp_path, monkeypatch, step):
+    import rasterio
+    from pyproj import Transformer
+
+    path = _sheet(tmp_path)
+    with rasterio.open(path, "r+") as ds:
+        color = rasterio.enums.ColorInterp
+        ds.colorinterp = (color.red, color.green, color.blue, color.undefined)
+        ds.write(np.random.default_rng(13).integers(0, 256, (4, 400, 400), dtype=np.uint8))
+    url = _catalog(tmp_path, str(path))
+    predictor = SimpleNamespace(chip_pixels=32, resolution_m=12, bands=[1, 2, 3, 4])
+    transform = Transformer.from_crs(EPSG, 4326, always_xy=True)
+
+    def fetch(dc, dr, sheets):
+        wanted = {}
+        for c in range(3):
+            for r in range(3):
+                lon, lat = transform.transform(
+                    119040 + (3 * dc + c + 0.5) * 384, 488448 - (3 * dr + r + 0.5) * 384
+                )
+                wanted[c, r] = lat, lon
+        return point_predict.fetch_block(
+            predictor, wanted, tiles=3, margin=4, artifacts=tmp_path, year=2025,
+            stac_url=url, city="NLAMS", envelopes={}, territory={}, epsg_hint=EPSG, sheets=sheets,
+        )
+
+    baseline = fetch(*step, None)
+    reads = []
+    original = point_predict.read_tile
+
+    def read(*args, **kwargs):
+        if kwargs.get("window") is not None:
+            reads.append(kwargs["window"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(point_predict, "read_tile", read)
+    sheets = point_predict.LocalSheets()
+    try:
+        fetch(0, 0, sheets)
+        assert len(reads) == 16
+        reads.clear()
+        actual = fetch(*step, sheets)
+        # Three side strips come from full tiles, the two corners from strips.
+        assert len(reads) == 11
+        np.testing.assert_array_equal(actual.image, baseline.image)
+        for position, tile in actual.loaded.items():
+            assert tile.manifest == baseline.loaded[position].manifest
+            assert tile.valid_fraction == baseline.loaded[position].valid_fraction
+    finally:
+        sheets.close()
+
+
+def test_border_reuse_needs_identical_sources_grid_and_bands():
+    sheets = point_predict.LocalSheets()
+
+    def key(west=1.0, bands=(1, 2), href="sheet.tif", name="a"):
+        item = SimpleNamespace(id=name, assets={"image": SimpleNamespace(href=href)})
+        return sheets.tile_key([item], "EPSG:28992", west, 2.0, 8, 0.3, bands)
+
+    assert key() == key(bands=[1, 2])
+    assert key() != key(west=np.nextafter(1.0, 2.0))
+    assert key() != key(bands=(2, 1))
+    assert key() != key(href="other.tif")
+    assert key() != key(name="b")
+    assert key(href="https://example.org/remote.tif") is None
+    assert key(href="/vsicurl/remote.tif") is None
+
+
+def test_border_cache_owns_only_strips_and_evicts_the_least_recently_used():
+    from rasterio.windows import Window
+
+    sheets = point_predict.LocalSheets()
+    tile = np.arange(64, dtype=np.uint8).reshape(1, 8, 8)
+    edge = Window(0, 6, 8, 2)
+    sheets.BORDER_BYTES = 32  # two strips
+    for key in ("a", "b"):
+        sheets.remember_edges(key, [edge], tile)
+    hit = sheets.cached_border("a", Window(6, 6, 2, 2), 8)
+    assert not hit.flags.writeable and not np.shares_memory(tile, hit)
+    np.testing.assert_array_equal(hit, tile[:, 6:, 6:])
+    sheets.remember_edges("c", [edge], tile)
+    assert sheets.cached_border("b", edge, 8) is None
+    assert sheets.cached_border("a", edge, 8) is not None
+    assert sheets.cached_border("a", Window(0, 0, 8, 2), 8) is None
+    sheets.close()
+    sheets.remember_edges("d", [edge], tile)
+    assert sheets.cached_border("c", edge, 8) is None
+    assert sheets.cached_border("d", edge, 8) is None
