@@ -169,6 +169,15 @@ def use_grid_attention(nodes, weights, pref, width, *, shifted):
     if bias.data_type != onnx.TensorProto.FLOAT or list(bias.dims) != [3 * width]:
         raise ValueError(f"Unexpected QKV bias in {pref}")
     norm = nodes[pref + "norm1/LayerNormalization"]
+    pad = nodes[pref + "attn/Pad"]
+    mode = next((a.s for a in pad.attribute if a.name == "mode"), b"constant")
+    if (
+        pad.op_type != "Pad"
+        or mode != b"constant"
+        or pad.input[0] != norm.output[0]
+        or any(pad.input[2:])
+    ):
+        raise ValueError(f"Expected zero padding in {pref}")
     if skip.op_type != "Add" or skip.input[0] != norm.input[0]:
         raise ValueError(f"Unexpected attention residual in {pref}")
     qkv.input[0] = norm.output[0]

@@ -1147,6 +1147,9 @@ def predict(args: argparse.Namespace) -> int:
 def _predict(args, cleanup) -> int:
     swin = getattr(args, "swin_attention", None)
     mlp = getattr(args, "swin_mlp", False)
+    grid_attention = getattr(args, "swin_grid_attention", False)
+    if grid_attention and not swin:
+        raise SystemExit("--swin-grid-attention requires --swin-attention DIR")
     if mlp and not swin:
         raise SystemExit("--swin-mlp requires --swin-attention DIR")
     from tree_predictions import point_predict
@@ -1206,7 +1209,7 @@ def _predict(args, cleanup) -> int:
         from tree_predictions.swin_native import enable
 
         cleanup.callback(predictor.onnx.close_swin)
-        enable(predictor, swin, mlp=mlp)
+        enable(predictor, swin, mlp=mlp, grid_attention=grid_attention)
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
@@ -1832,6 +1835,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--swin-attention", type=Path, metavar="DIR",
                    help="use the trusted native/swin build in DIR on DirectML "
                         "(four-band Swin-Small checkpoints, implies --sparse-classification)")
+    p.add_argument("--swin-grid-attention", action="store_true",
+                   help="skip padded Swin projections (requires --swin-attention DIR, "
+                        "can be combined with --swin-mlp)")
     p.add_argument("--swin-mlp", action="store_true",
                    help="also fuse the FP32 feed-forward layers (requires --swin-attention DIR)")
     p.add_argument("--sparse-classification", action="store_true",

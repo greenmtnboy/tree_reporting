@@ -180,16 +180,19 @@ attention alone. With the order reversed after memory pressure eased,
 attention alone took 41.9 s and adding MLP took 40.7 s. Use a longer
 isolated run to estimate countrywide savings.
 
-## Experiment with unpadded attention projections
+## Unpadded attention projections
 
 Rebuild the native library and add `--grid-attention` to the original
 benchmark command. The comparison uses the MLP shaders in both modes.
-This option is confined to the benchmark.
+For bulk prediction, add `--swin-grid-attention` to a command that uses
+`--swin-attention DIR`. The bulk CLI allows either choice of MLP backend.
+The grid flag requires the new runner and `grid.dxil`. Existing commands
+keep their original projection layout.
 
 Swin divides the feature map into 7 × 7 windows. In the 18-block stage,
 padding expands 32 × 32 features to 35 × 35. The final stage expands
 16 × 16 to 21 × 21. Each query, key, value and output projection operates
-independently on each cell. The experiment runs these matrix products
+independently on each cell. The grid shader path runs these matrix products
 directly on the original grid, removing the packing, cyclic shift and
 cropping operations from the graph.
 
@@ -211,3 +214,15 @@ All 33,927 positions, genus IDs, top-five species IDs and publication
 decisions matched on each 324-tile pass. Maximum absolute differences were
 below 0.00000036 for scores, 0.00001 m for crown diameter and 0.000022
 inches for trunk diameter.
+
+The three-worker bulk CLI on those 324 tiles returned 33,927 trees per
+mode, 29,041 at or above 0.13. Sixteen rows had score or confidence
+rounding differences of 0.0001. With MLP enabled, the grid run took
+52.7 s and the original layout took 33.8 s. In reverse order the original
+layout took 68.9 s and the grid run took 35.7 s. These timings include
+startup, local imagery and Parquet writes on a shared machine. They do
+not establish an end-to-end speedup.
+
+Without fused MLP, a 21-tile partial-block comparison matched all 1,780
+positions and species rankings. One second-choice confidence differed by
+0.0001 and no tree crossed the publication threshold.

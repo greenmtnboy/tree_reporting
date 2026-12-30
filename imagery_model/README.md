@@ -62,6 +62,13 @@ projections in each block. This uses the original FP32 weights with an
 approximation to GELU. Rebuild to include both MLP shaders. Omit
 `--swin-mlp` to keep the feed-forward layers in DirectML.
 
+Add `--swin-grid-attention` to skip matrix multiplications on the padding
+around 7x7 attention windows. Rebuild with `./native/swin/build.ps1`
+to include `grid.dxil`. The flag works with or without `--swin-mlp`. To
+run both optimizations, use
+`--swin-attention artifacts/swin --swin-mlp --swin-grid-attention`. Omit the grid flag to
+restore the original window layout.
+
 Only pass a trusted build directory. It contains executable code. Rebuild
 after changes to the native runner or shader. This path uses the locked
 onnxruntime-directml 1.24.4. Missing builds, unsupported plans and incompatible

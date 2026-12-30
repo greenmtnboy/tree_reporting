@@ -140,7 +140,7 @@ class Swin:
             self.lib.stop()
 
 
-def enable(predictor, directory, *, mlp=False):
+def enable(predictor, directory, *, mlp=False, grid_attention=False):
     """Prepare before fetching any tiles. Configuration errors must be visible."""
     import torch
 
@@ -150,7 +150,7 @@ def enable(predictor, directory, *, mlp=False):
     if sys.platform != "win32":
         raise SystemExit("--swin-attention needs Windows DirectML")
     directory = Path(directory)
-    files = ["swin.dll", "attention.dxil"]
+    files = ["swin.dll", "grid.dxil" if grid_attention else "attention.dxil"]
     if mlp:
         files.extend(["mlp0.dxil", "mlp1.dxil"])
     if not all((directory / name).is_file() for name in files):
@@ -161,11 +161,15 @@ def enable(predictor, directory, *, mlp=False):
         sample = torch.zeros(1, 4, 512, 512)
         graph = backend.graph_path(REGION, sample, ranked=True, sparse=True)
         try:
-            backend.swin = Swin(directory, graph, backend.adapter, mlp=mlp)
+            backend.swin = Swin(
+                directory, graph, backend.adapter, mlp=mlp, grid_attention=grid_attention
+            )
         except (AttributeError, OSError, ValueError, KeyError) as error:
             raise SystemExit(f"Cannot load --swin-attention build or model: {error}") from error
         except RuntimeError as error:
             print(f"Swin unavailable, using standard sparse DirectML: {error}", file=sys.stderr)
             return
-        mode = "attention + MLP" if mlp else "attention"
+        mode = "grid attention" if grid_attention else "attention"
+        if mlp:
+            mode += " + MLP"
         print(f"Swin {mode} enabled on dml:{backend.adapter}, batch {BATCH}", file=sys.stderr)
