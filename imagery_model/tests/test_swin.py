@@ -374,3 +374,48 @@ def test_grid_attention_preserves_padding_and_residual(shifted):
     nodes["Add"].input[0] = "wrong"
     with pytest.raises(ValueError, match="Unexpected attention residual"):
         use_grid_attention(nodes, weights, "", 96, shifted=shifted)
+
+
+def test_native_blocks_require_both_fusions(tmp_path):
+    pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import split
+
+    for options in ({"mlp": True}, {"grid_attention": True}, {}):
+        with pytest.raises(ValueError, match="grid attention and fused MLP"):
+            split(None, tmp_path, 4, blocks=True, **options)
+
+
+@pytest.mark.parametrize("shifted", [False, True])
+def test_native_stage_weight_order_and_layernorm_contract(tmp_path, shifted):
+    onnx = pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import save_block
+
+    make = onnx.helper.make_node
+    nodes = {
+        "norm1/LayerNormalization": make("LayerNormalization", ["x", "a", "b"], ["norm"]),
+        "attn/MatMul": make("MatMul", ["norm", "c"], ["qkv"]),
+        "attn/Add": make("Add", ["d", "qkv"], ["packed"]),
+        "attn/MatMul_3": make("MatMul", ["attention", "e"], ["out"]),
+        ("attn/Add_12" if shifted else "attn/Add_2"): make("Add", ["f", "out"], ["proj"]),
+        "Add": make("Add", ["x", "proj"], ["skip"]),
+        "norm2/LayerNormalization": make("LayerNormalization", ["skip", "g", "h"], ["y"]),
+    }
+    shapes = [(2,), (2,), (2, 6), (6,), (2, 2), (2,), (2,), (2,)]
+    weights = {
+        key: onnx.numpy_helper.from_array(np.full(shape, i, np.float32))
+        for i, (key, shape) in enumerate(zip("abcdefgh", shapes, strict=True))
+    }
+    path = tmp_path / "weights.bin"
+    save_block(path, nodes, weights, "", 2, shifted=shifted)
+    expected = np.repeat(np.arange(8), [2, 2, 12, 6, 4, 2, 2, 2])
+    np.testing.assert_array_equal(np.fromfile(path, np.float32), expected)
+    with pytest.raises(ValueError, match="Unexpected parameter"):
+        save_block(path, nodes, weights, "", 3, shifted=shifted)
+    norm = nodes["norm2/LayerNormalization"]
+    norm.input[0] = "x"
+    with pytest.raises(ValueError, match="layer normalization"):
+        save_block(path, nodes, weights, "", 2, shifted=shifted)
+    norm.input[0] = "skip"
+    norm.attribute.append(onnx.helper.make_attribute("epsilon", 1e-3))
+    with pytest.raises(ValueError, match="layer normalization"):
+        save_block(path, nodes, weights, "", 2, shifted=shifted)

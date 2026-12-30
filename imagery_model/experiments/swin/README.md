@@ -226,3 +226,48 @@ not establish an end-to-end speedup.
 Without fused MLP, a 21-tile partial-block comparison matched all 1,780
 positions and species rankings. One second-choice confidence differed by
 0.0001 and no tree crossed the publication threshold.
+
+## Experimental native Swin stages
+
+Rebuild the library and add `--native-blocks` to the benchmark command.
+This compares the combination of grid attention and fused MLP against
+the same model with all 24 transformer blocks running as native compute
+shaders. The bulk command keeps its existing behavior.
+
+The original combination uses two ONNX Runtime sessions per block plus
+one for the prediction heads. The prototype records four D3D12 command
+lists, one per stage at 128, 64, 32 and 16 cells per side. Only five
+DirectML sessions remain. They handle the image stem, three changes of
+resolution and the prediction heads. The final session still receives all
+four feature maps and the high-resolution detail map. All sessions and
+shader lists share one queue.
+
+Each block applies two row-wise FP32 layer normalizations, a QKV projection,
+grid attention, the output projection with residual and the two MLP
+projections. The normalization shader uses a 32-thread group per row and
+requires hardware supporting wave operations with a minimum of 32 lanes.
+Summing across lanes can change rounding. The comparison uses the normal
+decoder and reports changes in positions, rankings, sizes and publication
+decisions. No extra inference pass is used to settle ties.
+
+### Native stage benchmark
+
+RX 6800 XT, v7, 324 Amsterdam tiles. Two passes in opposite orders,
+144 measured batches per mode. Times are arithmetic means in milliseconds.
+
+| Mode | GPU per eight windows | Elapsed per eight windows | Elapsed per 3x3 block |
+| --- | ---: | ---: | ---: |
+| Grid attention and fused MLP | 147.95 | 314.32 | 1067.47 |
+| Four native stages | 101.07 | 199.95 | 755.74 |
+
+GPU time fell 31.7% across the two passes (149.21 to 101.94 ms and
+146.69 to 100.21 ms). Elapsed block time fell 29.2% including preparation,
+stitching and decoding. The workstation was heavily loaded, so elapsed
+time is indicative. The benchmark excludes initialization, imagery reads,
+Parquet writes and assembly.
+
+Both passes matched all 33,927 positions, genus IDs, top-five species IDs
+and publication decisions. The maximum absolute changes across matched
+trees were 0.00000328 in center score, 0.00000245 in classification
+confidence, 0.000022 m in crown diameter and 0.000037 inches in trunk
+diameter. These comparisons cover one checkpoint and one local sample.

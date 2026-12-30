@@ -136,6 +136,11 @@ def main():
         action="store_true",
         help="Compare the MLP runner with unpadded attention projections",
     )
+    compare_modes.add_argument(
+        "--native-blocks",
+        action="store_true",
+        help="Compare grid attention with full native Swin blocks",
+    )
     args = parser.parse_args()
     torch.set_num_threads(3)
     plan = json.loads(args.plan.read_text())
@@ -184,13 +189,14 @@ def main():
 
     def measure(mode, reverse):
         runner = None
-        if mode in ("shader", "mlp", "grid"):
+        if mode in ("shader", "mlp", "grid", "native"):
             runner = Swin(
                 args.work,
                 source,
                 backend.adapter,
                 mlp=mode != "shader",
-                grid_attention=mode == "grid",
+                grid_attention=mode in ("grid", "native"),
+                blocks=mode == "native",
             )
             run = runner.run
         else:
@@ -271,6 +277,8 @@ def main():
         modes = ["shader", "mlp"] if args.mlp else ["stock", "static", "shader"]
         if args.grid_attention:
             modes = ["mlp", "grid"]
+        if args.native_blocks:
+            modes = ["grid", "native"]
         if trial % 2:
             modes.reverse()
         for mode in modes:

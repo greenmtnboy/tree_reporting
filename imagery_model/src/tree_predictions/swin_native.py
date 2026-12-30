@@ -66,7 +66,7 @@ class Swin:
 
     region = REGION
 
-    def __init__(self, directory, graph, adapter, *, mlp=False, grid_attention=False):
+    def __init__(self, directory, graph, adapter, *, mlp=False, grid_attention=False, blocks=False):
         import onnxruntime as ort
 
         from tree_predictions.swin_partition import split
@@ -95,7 +95,9 @@ class Swin:
         # persisting a second copy of the model. ORT loads these at startup.
         with tempfile.TemporaryDirectory(dir=graph.parent, ignore_cleanup_errors=True) as parts:
             shapes = output_shapes(
-                split(graph, Path(parts), BATCH, mlp=mlp, grid_attention=grid_attention)
+                split(
+                    graph, Path(parts), BATCH, mlp=mlp, grid_attention=grid_attention, blocks=blocks
+                )
             )
             self.outputs = {
                 key: np.empty((BATCH, *shape), np.float32) for key, shape in shapes.items()

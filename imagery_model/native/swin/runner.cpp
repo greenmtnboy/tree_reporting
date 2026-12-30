@@ -47,7 +47,8 @@ struct Runner {
     bool gridAttention = false;
     ComPtr<ID3D12CommandAllocator> commands;
     std::vector<ComPtr<ID3D12GraphicsCommandList>> lists;
-    ComPtr<ID3D12PipelineState> expand, contract;
+    ComPtr<ID3D12PipelineState> expand, contract, qkvProjection;
+    std::array<ComPtr<ID3D12PipelineState>, 4> norms;
     std::array<ComPtr<ID3D12Resource>, 24> weights;
     std::array<ComPtr<ID3D12Resource>, 24> biases;
     std::vector<Ort::Session> sessions;
@@ -67,7 +68,7 @@ struct Runner {
             throw std::runtime_error("Insufficient local GPU memory budget for Swin attention");
     }
 
-    void setup(const Path &path, int deviceId, bool mlp) {
+    void setup(const Path &path, int deviceId, bool mlp, bool blocks) {
         Ort::ThrowOnError(Ort::GetApi().GetExecutionProviderApi(
             "DML", ORT_API_VERSION, reinterpret_cast<const void **>(&dml)));
         options.DisableMemPattern().SetIntraOpNumThreads(1).SetExecutionMode(ORT_SEQUENTIAL);
@@ -107,7 +108,16 @@ struct Runner {
             check(device->CreateComputePipelineState(&state, IID_PPV_ARGS(&target)));
         };
         load(gridAttention ? "grid.dxil" : "attention.dxil", pipeline);
-        if (mlp) {
+        if (blocks) {
+            D3D12_FEATURE_DATA_D3D12_OPTIONS1 features{};
+            check(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, &features, sizeof(features)));
+            if (!features.WaveOps || features.WaveLaneCountMin < 32 || !gridAttention)
+                throw std::runtime_error("Native stages need grid attention and at least 32 wave lanes");
+            load("qkv.dxil", qkvProjection);
+            for (int i = 0; i < 4; i++)
+                load("norm" + std::to_string(96 << i) + ".dxil", norms[i]);
+        }
+        if (mlp || blocks) {
             load("mlp1.dxil", expand);
             load("mlp0.dxil", contract);
         }
@@ -265,10 +275,149 @@ struct Runner {
         return out;
     }
 
+    // Record all blocks at one resolution together. Only the input stem,
+    // patch merging between stages and the final prediction heads use ORT.
+    void recordStage(const Path &dir, int stage, int first, int count, Ort::Value &features) {
+        UINT width = 96 << stage, side = 128 >> stage;
+        UINT rows = batch * side * side, heads = width / 32, grid = (side + 6) / 7;
+        Shape shape{batch, side, side, width};
+        if (features.GetTensorTypeAndShapeInfo().GetShape() != shape)
+            throw std::runtime_error("Unexpected stage shape");
+        auto key = std::to_string(width);
+        auto &norm = buffer("norm" + key, shape);
+        auto &skip = buffer("skip" + key, shape);
+        auto &attn = buffer("attention" + key, shape);
+        auto &qkv = buffer("qkv" + key, {rows, 3 * width});
+        auto &hidden = buffer("hidden" + key, {rows, 4 * width});
+        // Upload before opening the replay list. The copy and replay lists
+        // share an allocator, which permits only one recording at a time.
+        for (int j = 0; j < count; ++j) {
+            int index = first + j;
+            auto name = std::to_string(index) + ".bin";
+            auto data = read(dir / ("block" + name));
+            auto mlp = read(dir / ("mlp" + name));
+            auto bias = read(dir / name);
+            if (data.size() != (4 * width * width + 8 * width) * sizeof(float) ||
+                mlp.size() != (8 * width * width + 5 * width) * sizeof(float) ||
+                bias.size() != heads * (49 * 49 + 64) * sizeof(float))
+                throw std::runtime_error("Invalid block weights");
+            data.insert(data.end(), mlp.begin(), mlp.end());
+            data.insert(data.end(), bias.begin(), bias.end());
+            upload(data, weights[index]);
+        }
+
+        auto &list = lists.emplace_back();
+        check(device->CreateCommandList(0, queue->GetDesc().Type, commands.Get(), nullptr,
+                                        IID_PPV_ARGS(&list)));
+        list->SetComputeRootSignature(root.Get());
+        D3D12_RESOURCE_BARRIER barrier{};
+        barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+        list->ResourceBarrier(1, &barrier);
+        UINT64 ptr;
+        auto bind = [&](ID3D12PipelineState *state, Ort::Value &x, Ort::Value &y) {
+            list->SetPipelineState(state);
+            list->SetComputeRootUnorderedAccessView(0, address(x));
+            list->SetComputeRootUnorderedAccessView(1, address(y));
+        };
+        auto params = [&](UINT weightsCount, UINT biasCount) {
+            list->SetComputeRootShaderResourceView(2, ptr);
+            ptr += weightsCount * sizeof(float);
+            list->SetComputeRootShaderResourceView(5, ptr);
+            ptr += biasCount * sizeof(float);
+        };
+        auto normalize = [&](Ort::Value &input) {
+            bind(norms[stage].Get(), input, norm);
+            params(width, width);
+            list->Dispatch(side * side, batch, 1);
+            list->ResourceBarrier(1, &barrier);
+        };
+        auto project = [&](ID3D12PipelineState *state, Ort::Value &x, Ort::Value &y,
+                           UINT k, UINT n, Ort::Value *residual = nullptr) {
+            bind(state, x, y);
+            if (residual)
+                list->SetComputeRootUnorderedAccessView(4, address(*residual));
+            params(k * n, n);
+            UINT dims[] = {k, n};
+            list->SetComputeRoot32BitConstants(3, 2, dims, 0);
+            list->Dispatch((n + 63) / 64, rows / 64, 1);
+            list->ResourceBarrier(1, &barrier);
+        };
+        for (int j = 0; j < count; ++j) {
+            int index = first + j;
+            auto biasOffset = (12 * width * width + 13 * width) * sizeof(float);
+            ptr = weights[index]->GetGPUVirtualAddress();
+            auto biasAddress = ptr + biasOffset;
+
+            normalize(features);
+            project(qkvProjection.Get(), norm, qkv, width, 3 * width);
+            bind(pipeline.Get(), qkv, attn);
+            list->SetComputeRootShaderResourceView(2, biasAddress);
+            UINT dims[] = {heads, grid, UINT(j % 2)};
+            list->SetComputeRoot32BitConstants(3, 3, dims, 0);
+            list->Dispatch(batch * grid * grid, heads, 1);
+            list->ResourceBarrier(1, &barrier);
+            project(contract.Get(), attn, skip, width, width, &features);
+            normalize(skip);
+            project(expand.Get(), norm, hidden, width, 4 * width);
+            // The previous features have been consumed by the first residual.
+            project(contract.Get(), hidden, features, 4 * width, width, &skip);
+            if (ptr != biasAddress)
+                throw std::runtime_error("Invalid block parameter offset");
+        }
+        check(list->Close());
+    }
+
+    void setupStages(const Path &dir) {
+        constexpr int counts[] = {2, 2, 18, 2};
+        std::vector<Ort::Value *> inputs;
+        int first = 0;
+        for (int i = 0; i < 4; i++) {
+            auto path = dir / ("stage" + std::to_string(i) + ".onnx");
+            auto &s = sessions.emplace_back(env, path.c_str(), options);
+            if (s.GetInputCount() != 1 || s.GetOutputCount() != (i ? 1 : 2))
+                throw std::runtime_error("Unexpected stage boundary");
+            auto &io = bindings.emplace_back(s);
+            if (i == 0) {
+                if (s.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape() !=
+                    Shape{batch, 4, 512, 512})
+                    throw std::runtime_error("Invalid input shape");
+                alloc = Ort::Allocator(
+                    s, Ort::MemoryInfo("DML", OrtDeviceAllocator, 0, OrtMemTypeDefault));
+                image = s.GetInputNameAllocated(0, names).get();
+                auto &detail = buffer("detail", {batch, 64, 256, 256});
+                io.BindOutput(s.GetOutputNameAllocated(1, names).get(), detail);
+                inputs.push_back(&detail);
+            } else {
+                io.BindInput(s.GetInputNameAllocated(0, names).get(), *inputs.back());
+            }
+            auto shape = s.GetOutputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape();
+            auto &features = buffer("stage" + std::to_string(i), shape);
+            io.BindOutput(s.GetOutputNameAllocated(0, names).get(), features);
+            recordStage(dir, i, first, counts[i], features);
+            first += counts[i];
+            inputs.push_back(&features);
+        }
+        auto &s = sessions.emplace_back(env, (dir / "24.onnx").c_str(), options);
+        if (s.GetInputCount() != inputs.size())
+            throw std::runtime_error("Unexpected feature pyramid");
+        auto &io = bindings.emplace_back(s);
+        // The last stage is the first input, followed by detail and stages 0..2.
+        io.BindInput(s.GetInputNameAllocated(0, names).get(), *inputs.back());
+        for (size_t i = 1; i < inputs.size(); ++i)
+            io.BindInput(s.GetInputNameAllocated(i, names).get(), *inputs[i - 1]);
+        for (size_t i = 0; i < s.GetOutputCount(); ++i)
+            io.BindOutput(s.GetOutputNameAllocated(i, names).get(), cpu);
+    }
+
     Runner(const Path &path, const Path &dir, int deviceId) {
         const bool mlp = std::filesystem::exists(dir / "mlp0.onnx");
         gridAttention = std::filesystem::exists(dir / "grid");
-        setup(path, deviceId, mlp);
+        const bool blocks = std::filesystem::exists(dir / "stage0.onnx");
+        setup(path, deviceId, mlp, blocks);
+        if (blocks) {
+            setupStages(dir);
+            return;
+        }
         std::vector<Ort::Value *> skips;
         Ort::Value *residual = nullptr, *attn = nullptr;
         for (int i = 0; i <= 24; i++) {

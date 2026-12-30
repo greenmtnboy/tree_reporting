@@ -64,7 +64,9 @@ void proj(uint3 group : SV_GroupID, uint3 lane : SV_GroupThreadID, uint tid : SV
     float4 vb = bias[col];
     [unroll] for (uint r = 0; r < 8; r++) {
         uint addr = (m0 + lane.y + r * 8) * (N / 4) + col;
-#if EXPAND
+#if QKV
+        dst[addr] = sums[r] + vb;
+#elif EXPAND
         dst[addr] = gelu(sums[r] + vb);
 #else
         dst[addr] = sums[r] + vb + skipInput[addr];
