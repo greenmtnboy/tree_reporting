@@ -28,7 +28,10 @@ static Bytes read(const Path &path) {
     std::ifstream f(path, std::ios::binary);
     if (!f)
         throw std::runtime_error("Cannot open " + path.string());
-    return Bytes(std::istreambuf_iterator<char>(f), {});
+    Bytes data(std::filesystem::file_size(path));
+    if (!f.read(data.data(), data.size()))
+        throw std::runtime_error("Cannot read " + path.string());
+    return data;
 }
 
 // All sessions and shaders submit to a single queue. Only the original inputs
@@ -42,7 +45,9 @@ struct Runner {
     ComPtr<ID3D12RootSignature> root;
     ComPtr<ID3D12PipelineState> pipeline;
     ComPtr<ID3D12CommandAllocator> commands;
-    std::array<ComPtr<ID3D12GraphicsCommandList>, 24> lists;
+    std::vector<ComPtr<ID3D12GraphicsCommandList>> lists;
+    ComPtr<ID3D12PipelineState> expand, contract;
+    std::array<ComPtr<ID3D12Resource>, 24> weights;
     std::array<ComPtr<ID3D12Resource>, 24> biases;
     std::vector<Ort::Session> sessions;
     Ort::Allocator alloc{nullptr};
@@ -61,7 +66,7 @@ struct Runner {
             throw std::runtime_error("Insufficient local GPU memory budget for Swin attention");
     }
 
-    void setup(const Path &path, int deviceId) {
+    void setup(const Path &path, int deviceId, bool mlp) {
         Ort::ThrowOnError(Ort::GetApi().GetExecutionProviderApi(
             "DML", ORT_API_VERSION, reinterpret_cast<const void **>(&dml)));
         options.DisableMemPattern().SetIntraOpNumThreads(1).SetExecutionMode(ORT_SEQUENTIAL);
@@ -78,22 +83,33 @@ struct Runner {
         // Four-window sessions use about 4 GiB. Keep room for a sparse retry.
         checkBudget(6ull << 30);
         check(device->CreateCommandAllocator(queue->GetDesc().Type, IID_PPV_ARGS(&commands)));
-        D3D12_ROOT_PARAMETER p[4]{};
+        D3D12_ROOT_PARAMETER p[6]{};
         p[0].ParameterType = p[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
         p[1].Descriptor.ShaderRegister = 1;
         p[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
         p[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
         p[3].Constants.Num32BitValues = 3;
-        D3D12_ROOT_SIGNATURE_DESC desc{4, p};
+        p[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
+        p[4].Descriptor.ShaderRegister = 2;
+        p[5].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+        p[5].Descriptor.ShaderRegister = 1;
+        D3D12_ROOT_SIGNATURE_DESC desc{6, p};
         ComPtr<ID3DBlob> blob;
         check(D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, nullptr));
         check(device->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(),
                                           IID_PPV_ARGS(&root)));
-        auto shader = read(path / "attention.dxil");
-        D3D12_COMPUTE_PIPELINE_STATE_DESC state{};
-        state.pRootSignature = root.Get();
-        state.CS = {shader.data(), shader.size()};
-        check(device->CreateComputePipelineState(&state, IID_PPV_ARGS(&pipeline)));
+        auto load = [&](const Path &file, ComPtr<ID3D12PipelineState> &target) {
+            auto shader = read(path / file);
+            D3D12_COMPUTE_PIPELINE_STATE_DESC state{};
+            state.pRootSignature = root.Get();
+            state.CS = {shader.data(), shader.size()};
+            check(device->CreateComputePipelineState(&state, IID_PPV_ARGS(&target)));
+        };
+        load("attention.dxil", pipeline);
+        if (mlp) {
+            load("mlp1.dxil", expand);
+            load("mlp0.dxil", contract);
+        }
     }
 
     Ort::Value &buffer(std::string key, Shape shape) {
@@ -134,7 +150,7 @@ struct Runner {
         biases[i]->Unmap(0, nullptr);
         // Reuse the recorded dispatch. The CPU readback at the end of the
         // previous batch guarantees completion before the next submission.
-        auto &list = lists[i];
+        auto &list = lists.emplace_back();
         check(device->CreateCommandList(0, queue->GetDesc().Type, commands.Get(), pipeline.Get(),
                                         IID_PPV_ARGS(&list)));
         D3D12_RESOURCE_BARRIER barrier{};
@@ -151,18 +167,113 @@ struct Runner {
         check(list->Close());
     }
 
+    // Upload once. Serving these matrices from host memory every dispatch
+    // would add about 126 MB of PCIe traffic per four windows.
+    void upload(const Bytes &data, ComPtr<ID3D12Resource> &dest) {
+        D3D12_RESOURCE_DESC desc{
+            D3D12_RESOURCE_DIMENSION_BUFFER, 0, data.size(), 1, 1, 1, DXGI_FORMAT_UNKNOWN, {1, 0},
+            D3D12_TEXTURE_LAYOUT_ROW_MAJOR};
+        D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_UPLOAD};
+        ComPtr<ID3D12Resource> staging;
+        check(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+                                              D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                              IID_PPV_ARGS(&staging)));
+        void *ptr;
+        check(staging->Map(0, nullptr, &ptr));
+        memcpy(ptr, data.data(), data.size());
+        staging->Unmap(0, nullptr);
+        heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+        check(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+                                              D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                              IID_PPV_ARGS(&dest)));
+        ComPtr<ID3D12GraphicsCommandList> copy;
+        check(device->CreateCommandList(0, queue->GetDesc().Type, commands.Get(), nullptr,
+                                        IID_PPV_ARGS(&copy)));
+        copy->CopyResource(dest.Get(), staging.Get());
+        D3D12_RESOURCE_BARRIER barrier{};
+        barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        barrier.Transition = {dest.Get(), 0, D3D12_RESOURCE_STATE_COPY_DEST,
+                              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE};
+        copy->ResourceBarrier(1, &barrier);
+        check(copy->Close());
+        ComPtr<ID3D12Fence> fence;
+        check(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence)));
+        ID3D12CommandList *work[] = {copy.Get()};
+        queue->ExecuteCommandLists(1, work);
+        check(queue->Signal(fence.Get(), 1));
+        check(fence->SetEventOnCompletion(1, nullptr));
+    }
+
+    Ort::Value &recordMlp(const Path &dir, int i, Ort::Value &residual, Ort::Value &attn) {
+        auto prefix = dir / ("mlp" + std::to_string(i));
+        auto &s = sessions.emplace_back(env, (prefix.wstring() + L".onnx").c_str(), options);
+        auto &io = bindings.emplace_back(s);
+        io.BindInput(s.GetInputNameAllocated(0, names).get(), residual);
+        io.BindInput(s.GetInputNameAllocated(1, names).get(), attn);
+        auto shape = residual.GetTensorTypeAndShapeInfo().GetShape();
+        UINT width = UINT(shape.at(3));
+        if ((width != 96 && width != 192 && width != 384 && width != 768) ||
+            shape != Shape{batch, 12288 / width, 12288 / width, width})
+            throw std::runtime_error("Invalid MLP shape");
+        auto key = std::to_string(width);
+        auto &skip = buffer("skipMlp" + key, shape);
+        auto &norm = buffer("norm" + key, shape);
+        auto &out = buffer("mlp" + key, shape);
+        io.BindOutput(s.GetOutputNameAllocated(0, names).get(), skip);
+        io.BindOutput(s.GetOutputNameAllocated(1, names).get(), norm);
+        UINT rows = UINT(batch * shape[1] * shape[2]);
+        auto &hidden = buffer("hidden" + key, {rows, 4 * width});
+        auto data = read(prefix.wstring() + L".bin");
+        if (data.size() != (8 * width * width + 5 * width) * sizeof(float))
+            throw std::runtime_error("Invalid MLP weights");
+        upload(data, weights[i]);
+
+        auto &list = lists.emplace_back();
+        check(device->CreateCommandList(0, queue->GetDesc().Type, commands.Get(), nullptr,
+                                        IID_PPV_ARGS(&list)));
+        list->SetComputeRootSignature(root.Get());
+        list->SetComputeRootUnorderedAccessView(4, address(skip));
+        auto ptr = weights[i]->GetGPUVirtualAddress();
+        D3D12_RESOURCE_BARRIER barrier{};
+        barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+        list->ResourceBarrier(1, &barrier);
+        auto project = [&](ID3D12PipelineState *state, Ort::Value &x, Ort::Value &y, UINT k, UINT n) {
+            list->SetPipelineState(state);
+            list->SetComputeRootUnorderedAccessView(0, address(x));
+            list->SetComputeRootUnorderedAccessView(1, address(y));
+            list->SetComputeRootShaderResourceView(2, ptr);
+            ptr += k * n * sizeof(float);
+            list->SetComputeRootShaderResourceView(5, ptr);
+            ptr += n * sizeof(float);
+            UINT params[] = {k, n};
+            list->SetComputeRoot32BitConstants(3, 2, params, 0);
+            list->Dispatch((n + 63) / 64, rows / 64, 1);
+            list->ResourceBarrier(1, &barrier);
+        };
+        project(expand.Get(), norm, hidden, width, 4 * width);
+        project(contract.Get(), hidden, out, 4 * width, width);
+        check(list->Close());
+        return out;
+    }
+
     Runner(const Path &path, const Path &dir, int deviceId) {
-        setup(path, deviceId);
+        const bool mlp = std::filesystem::exists(dir / "mlp0.onnx");
+        setup(path, deviceId, mlp);
         std::vector<Ort::Value *> skips;
         Ort::Value *residual = nullptr, *attn = nullptr;
         for (int i = 0; i <= 24; i++) {
+            if (mlp && i)
+                residual = &recordMlp(dir, i - 1, *residual, *attn);
 
             auto &s =
                 sessions.emplace_back(env, (dir / (std::to_string(i) + ".onnx")).c_str(), options);
             const bool startStage = i == 0 || i == 2 || i == 4 || i == 22;
-            const size_t expectedInputs = i == 0 ? 1 : (i == 24 ? 6 : 2);
+            const size_t boundary = mlp ? 1 : 2;
+            const size_t expectedInputs = i == 0 ? 1 : boundary + (i == 24 ? 4 : 0);
+            const bool passThrough = mlp && i > 0;
+            const size_t expectedOutputs = (startStage ? 3 : 2) - passThrough;
             if (s.GetInputCount() != expectedInputs ||
-                (i != 24 && s.GetOutputCount() != (startStage ? 3 : 2)))
+                (i != 24 && s.GetOutputCount() != expectedOutputs))
                 throw std::runtime_error("Unexpected partition boundary");
             if (i == 0 && s.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape() !=
                               Shape{batch, 4, 512, 512})
@@ -174,11 +285,12 @@ struct Runner {
                 image = s.GetInputNameAllocated(0, names).get();
             } else {
                 io.BindInput(s.GetInputNameAllocated(0, names).get(), *residual);
-                io.BindInput(s.GetInputNameAllocated(1, names).get(), *attn);
+                if (!mlp)
+                    io.BindInput(s.GetInputNameAllocated(1, names).get(), *attn);
             }
             if (i == 24) {
                 for (size_t k = 0; k < skips.size(); k++)
-                    io.BindInput(s.GetInputNameAllocated(k + 2, names).get(), *skips[k]);
+                    io.BindInput(s.GetInputNameAllocated(k + boundary, names).get(), *skips[k]);
                 for (size_t k = 0; k < s.GetOutputCount(); k++)
                     io.BindOutput(s.GetOutputNameAllocated(k, names).get(), cpu);
                 break;
@@ -192,8 +304,11 @@ struct Runner {
             // The input residual is still live when the next is produced.
             // Alternate two buffers per width. QKV and attention outputs each
             // have just one consumer and can be reused across the stage.
-            residual = &output(0, i % 2 ? "odd" : "even");
-            auto &qkv = output(1, "qkv");
+            if (passThrough && startStage)
+                skips.push_back(residual);
+            if (!passThrough || startStage)
+                residual = &output(0, i % 2 ? "odd" : "even");
+            auto &qkv = output(passThrough && !startStage ? 0 : 1, "qkv");
             if (s.GetOutputCount() == 3)
                 skips.push_back(&output(2, "skip"));
             auto dims = qkv.GetTensorTypeAndShapeInfo().GetShape();
@@ -220,7 +335,7 @@ struct Runner {
         auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, batch * 4 * 512 * 512, shape, 4);
         bindings.front().BindInput(image.c_str(), tensor);
         Ort::RunOptions run;
-        for (int i = 0; i < 24; i++) {
+        for (size_t i = 0; i < lists.size(); i++) {
             sessions[i].Run(run, bindings[i]);
             ID3D12CommandList *work[] = {lists[i].Get()};
             queue->ExecuteCommandLists(1, work);

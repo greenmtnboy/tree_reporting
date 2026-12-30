@@ -4,7 +4,7 @@ import onnx
 from onnx import helper, numpy_helper
 
 
-def split(source, root, batch):
+def split(source, root, batch, *, mlp=False):
     root.mkdir(parents=True, exist_ok=True)
     model = onnx.load(source)
     if [v.name for v in model.graph.input] != ["image"]:
@@ -73,8 +73,58 @@ def split(source, root, batch):
                     name = nodes[f"/encoder/Transpose{suffix}"].input[0]
                     skip[name] = [batch, side * 2, side * 2, width // 2]
                 outputs.append(tensor(name, skip[name]))
+            # ONNX Runtime may return a graph input directly for an identity
+            # output. The runner retains that buffer across the boundary.
+            if mlp:
+                outputs = [v for v in outputs if v.name not in inputs]
             part(idx, inputs, outputs)
             inputs = {x: shape, y: [rows, 49, width]}
+            if mlp:
+                residual = nodes[pref + "Add"].output[0]
+                norm = nodes[pref + "norm2/LayerNormalization"].output[0]
+                part(f"mlp{idx}", inputs, [tensor(residual, shape), tensor(norm, shape)])
+                save_mlp(root / f"mlp{idx}.bin", nodes, weights, pref, width)
+                inputs = {nodes[pref + "Add_1"].output[0]: shape}
             idx += 1
     part(idx, {**inputs, **skip}, list(model.graph.output))
     return list(model.graph.output)
+
+
+def save_mlp(path, nodes, weights, pref, width):
+    """Pack both projections in shader order, each followed by its bias."""
+    # Only replace the exact erf-based GELU from the v7 export. A model
+    # using a different nonlinearity must keep its ONNX implementation.
+    base = pref + "mlp/mlp.1/"
+
+    def check(name, op, *args):
+        node = nodes[base + name]
+        if node.op_type != op or list(node.input) != list(args):
+            raise ValueError(f"Unexpected MLP activation in {pref}")
+        return node.output[0]
+
+    def scalar(suffix, value):
+        name = "Constant" + suffix
+        result = check(name, "Constant")
+        scalar = numpy_helper.to_array(nodes[base + name].attribute[0].t)
+        if scalar.shape != () or abs(float(scalar) - value) > 1e-7:
+            raise ValueError(f"Unexpected GELU coefficient in {pref}")
+        return result
+
+    x = nodes[pref + "mlp/mlp.0/Add"].output[0]
+    scaled = check("Div", "Div", x, scalar("", 2**0.5))
+    erf = check("Erf", "Erf", scaled)
+    plus = check("Add", "Add", erf, scalar("_1", 1))
+    product = check("Mul", "Mul", x, plus)
+    activated = check("Mul_1", "Mul", product, scalar("_2", 0.5))
+    if nodes[pref + "mlp/mlp.3/MatMul"].input[0] != activated:
+        raise ValueError(f"Unexpected MLP projection in {pref}")
+
+    with path.open("wb") as stream:
+        for layer, k, n in ((0, width, 4 * width), (3, 4 * width, width)):
+            base = pref + f"mlp/mlp.{layer}/"
+            matrix = weights[nodes[base + "MatMul"].input[1]]
+            bias = weights[nodes[base + "Add"].input[0]]
+            for tensor, shape in ((matrix, [k, n]), (bias, [n])):
+                if tensor.data_type != onnx.TensorProto.FLOAT or list(tensor.dims) != shape:
+                    raise ValueError(f"Unexpected MLP weights in {base}")
+                numpy_helper.to_array(tensor).tofile(stream)

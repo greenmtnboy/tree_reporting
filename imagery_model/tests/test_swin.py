@@ -241,3 +241,52 @@ def test_output_buffers_follow_export_order_with_additional_scalar_head():
         swin_native.output_shapes([*outputs, output("bad_map", 4, 196)])
     with pytest.raises(ValueError, match="height_log1p"):
         swin_native.output_shapes([*outputs, outputs[3]])
+
+
+def test_mlp_packs_two_fp32_projections_and_rejects_changed_gelu(tmp_path):
+    onnx = pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import save_mlp
+
+    nodes = {}
+    weights = {}
+
+    def op(name, kind, *args, **kw):
+        nodes[name] = onnx.helper.make_node(kind, args, [name], **kw)
+        return name
+
+    def scalar(suffix, value):
+        return op(
+            "mlp/mlp.1/Constant" + suffix,
+            "Constant",
+            value=onnx.numpy_helper.from_array(np.array(value, dtype=np.float32)),
+        )
+
+    def projection(layer, x, k, n):
+        base = f"mlp/mlp.{layer}/"
+        for key, shape in (("w", (k, n)), ("b", (n,))):
+            weights[base + key] = onnx.numpy_helper.from_array(
+                np.full(shape, len(weights) + 1, dtype=np.float32)
+            )
+        mul = op(base + "MatMul", "MatMul", x, base + "w")
+        return op(base + "Add", "Add", base + "b", mul)
+
+    x = projection(0, "input", 2, 8)
+    scaled = op("mlp/mlp.1/Div", "Div", x, scalar("", 2**0.5))
+    erf = op("mlp/mlp.1/Erf", "Erf", scaled)
+    plus = op("mlp/mlp.1/Add", "Add", erf, scalar("_1", 1))
+    product = op("mlp/mlp.1/Mul", "Mul", x, plus)
+    activated = op("mlp/mlp.1/Mul_1", "Mul", product, scalar("_2", 0.5))
+    projection(3, activated, 8, 2)
+    path = tmp_path / "mlp.bin"
+    save_mlp(path, nodes, weights, "", 2)
+    np.testing.assert_array_equal(
+        np.fromfile(path, np.float32), np.repeat([1, 2, 3, 4], [16, 8, 16, 2])
+    )
+    with pytest.raises(ValueError, match="Unexpected MLP weights"):
+        save_mlp(path, nodes, weights, "", 3)
+    scalar("_2", 0.25)
+    with pytest.raises(ValueError, match="GELU coefficient"):
+        save_mlp(path, nodes, weights, "", 2)
+    nodes[erf].op_type = "Tanh"
+    with pytest.raises(ValueError, match="Unexpected MLP activation"):
+        save_mlp(path, nodes, weights, "", 2)

@@ -85,7 +85,12 @@ def compare(ref, test, threshold):
 
     a, b = index(ref), index(test)
     pairs = [(a[k], b[k]) for k in a.keys() & b.keys()]
-    answer = dict(count=len(a), missing=len(a.keys() - b.keys()), extra=len(b.keys() - a.keys()))
+    answer = dict(
+        count=len(b),
+        reference_count=len(a),
+        missing=len(a.keys() - b.keys()),
+        extra=len(b.keys() - a.keys()),
+    )
 
     def unmatched(rows, other):
         return [
@@ -122,6 +127,9 @@ def main():
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--blocks", type=int, default=11)
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument(
+        "--mlp", action="store_true", help="Compare attention with and without fused MLPs"
+    )
     args = parser.parse_args()
     torch.set_num_threads(3)
     plan = json.loads(args.plan.read_text())
@@ -170,8 +178,8 @@ def main():
 
     def measure(mode, reverse):
         runner = None
-        if mode == "shader":
-            runner = Swin(args.work, source, backend.adapter)
+        if mode in ("shader", "mlp"):
+            runner = Swin(args.work, source, backend.adapter, mlp=mode == "mlp")
             run = runner.run
         else:
             opt = ort.SessionOptions()
@@ -202,6 +210,8 @@ def main():
                 if len(baseline) == i:
                     baseline.append(found)
                 diff = compare(baseline[i], found, plan["runThreshold"])
+                if diff["reference_count"] and not diff["count"]:
+                    raise RuntimeError(f"{mode} lost all detections on block {i}")
                 times.extend(pred.onnx.times)
                 results.append(
                     dict(
@@ -246,7 +256,7 @@ def main():
 
     # Holding all three sessions can evict GPU allocations, distorting timings.
     for trial in range(args.repeat):
-        modes = ["stock", "static", "shader"]
+        modes = ["shader", "mlp"] if args.mlp else ["stock", "static", "shader"]
         if trial % 2:
             modes.reverse()
         for mode in modes:
