@@ -1253,6 +1253,10 @@ def _predict(args, cleanup) -> int:
     ahead = max(0, getattr(args, "prefetch", 4)) if block > 1 else 0
     fetch_args = {k: shared[k] for k in ("artifacts", "year", "stac_url", "city", "envelopes", "territory",
                                          "epsg_hint")}
+    if ahead and point_predict.is_local_catalog(stac_url):
+        sheets = point_predict.LocalSheets()
+        cleanup.callback(sheets.close)
+        fetch_args["sheets"] = sheets
     inflight: dict[int, Any] = {}
     # On DirectML about half a block's time is the CPU's (normalizing windows,
     # stitching, decoding), so blocks overlap: while one is on the GPU, others

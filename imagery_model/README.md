@@ -16,6 +16,28 @@ The public prediction CI exercises the last public runtime when a private reposi
 
 The existing `urban_tree_ml` module paths for all three commands are also supported. Keep existing checkpoints, evaluation outputs, and bulk prediction sets under `imagery_model/artifacts/`. Start the training curator from the models checkout using the same artifact directory.
 
+## Local imagery reads
+
+Bulk prediction reads the border of a block from the surrounding sheets.
+With the usual 64 px margin, it requests 64 px strips and 64 x 64 px
+corners on the original tile grid. When reading all bands of a warped
+dataset could change the resampling, it crops the full tile instead.
+The assembled four-band image occupies 10.6 MiB for a 3 x 3 block, down
+from a 25 MiB backing array. Downloaded tiles still enter the disk cache
+at full size.
+
+When prefetching local imagery, each read thread reuses up to four idle
+sheet readers for the duration of the run. Keep the source files unchanged
+while prediction is running. A failed read discards its reader before retry.
+
+Two passes over the same 64 blocks of 2025 Dutch PDOK imagery reduced
+elapsed time per block from 345 to 226 ms and from 386 to 227 ms. Each
+pass used six concurrent fetches, eight read threads and four groups of
+16 consecutive blocks, alternating which version ran first. Timings are
+the total fetch time divided by the block count on a busy workstation.
+All pixels, coverage fractions and source manifests matched. Inference
+and output writes were excluded and can overlap reads in a bulk run.
+
 ## Experimental sparse classification
 
 For a bulk plan made with a run checkpoint and the default 64 px margin, add

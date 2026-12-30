@@ -131,3 +131,97 @@ def test_a_pdok_sheet_vrt_is_rgb_then_the_cir_near_infrared(tmp_path):
         assert ds.count == 4 and ds.crs.to_epsg() == EPSG
         assert ds.transform == from_origin(WEST, NORTH, 0.25, 0.25)
         assert ds.read(window=rasterio.windows.Window(0, 0, 1, 1))[:, 0, 0].tolist() == [10, 20, 30, 40]
+
+
+@pytest.mark.parametrize("alpha", [True, False])
+def test_local_block_border_matches_full_tile_warp(tmp_path, monkeypatch, alpha):
+    import rasterio
+
+    path = _sheet(tmp_path, pixels=400, resolution=10)
+    data = np.random.default_rng(5).integers(0, 256, (4, 400, 400), dtype=np.uint8)
+    with rasterio.open(path, "r+") as ds:
+        color = rasterio.enums.ColorInterp
+        fourth = color.alpha if alpha else color.undefined
+        ds.colorinterp = (color.red, color.green, color.blue, fourth)
+        ds.write(data)
+    url = _catalog(tmp_path, str(path))
+    (item, _), = point_predict.local_catalog(url).items
+    options = dict(crs=f"EPSG:{EPSG}", pixels=32, resolution_m=12, bands=[1, 2, 3, 4])
+    west, north = WEST + 1000.3, NORTH - 1000.7
+
+    def full(c, r):
+        return point_predict.read_tile(
+            [item], west=west + 384 * c, north=north - 384 * r, **options,
+        )[0]
+
+    # Recreate the original full 4 x 4 mosaic, then take its central crop.
+    tiles = {(c, r): full(c, r) for r in range(-1, 3) for c in range(-1, 3)}
+    expected = np.concatenate([
+        np.concatenate([tiles[c, r] for c in range(-1, 3)], axis=2) for r in range(-1, 3)
+    ], axis=1)[:, 28:100, 28:100]
+    windows = []
+    original = point_predict.read_tile
+
+    def read(*args, **kwargs):
+        windows.append(kwargs["window"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(point_predict, "read_tile", read)
+    sheets = point_predict.LocalSheets()
+    try:
+        actual = point_predict.block_image(
+            {(0, 0): tiles[0, 0]}, tmp_path / "pdok2025", west=west, north=north,
+            tiles=2, margin=4, stac_url=url, sheets=sheets, **options,
+        )
+    finally:
+        sheets.close()
+    np.testing.assert_array_equal(actual, expected)
+    assert actual.flags.owndata and actual.flags.c_contiguous
+    assert windows.count(None) == 3
+    areas = [w.width * w.height for w in windows if w is not None]
+    assert areas.count(4 * 4) == 4 and areas.count(32 * 4) == 8
+
+
+def test_local_sheet_readers_isolate_threads_and_close_after_shutdown(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = str(_sheet(tmp_path))
+    sheets = point_predict.LocalSheets()
+
+    def borrow():
+        with sheets.open(path) as source:
+            return source
+
+    first = borrow()
+    assert borrow() is first
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        other = pool.submit(borrow).result()
+        assert other is not first and not other.closed
+        with sheets.open(path) as active:
+            assert active is first
+            sheets.close()
+            assert other.closed and not active.closed
+    assert first.closed
+    assert borrow().closed  # a late prefetch cannot refill the cache
+
+
+def test_local_sheet_readers_evict_and_discard_failed_reads(tmp_path):
+    sheets = point_predict.LocalSheets()
+    opened = []
+    try:
+        for i in range(sheets.PER_THREAD + 1):
+            folder = tmp_path / str(i)
+            folder.mkdir()
+            path = str(_sheet(folder, pixels=8))
+            with sheets.open(path) as source:
+                opened.append(source)
+        assert opened[0].closed and not any(src.closed for src in opened[1:])
+        with pytest.raises(OSError), sheets.open(path) as source:
+            assert source is opened[-1]
+            raise OSError("failed read")
+        assert source.closed
+        with sheets.open(path) as reopened:
+            assert reopened is not source
+    finally:
+        sheets.close()
+    assert reopened.closed and all(src.closed for src in opened)
