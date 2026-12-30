@@ -11,11 +11,10 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 import torch
-from bridge import Swin
-from partition import split
 
 from tree_predictions import bulk_predict as bulk
 from tree_predictions import point_predict as point
+from tree_predictions.swin_native import Swin
 
 
 class GpuTime:
@@ -75,8 +74,7 @@ class Replay:
         result = self.run(x)
         wall = (time.perf_counter() - start) * 1000
         self.times.append([wall, self.clock.read() - gpu])
-        # The shader bridge reuses the same host buffers on its next call.
-        return {k: torch.from_numpy(v.copy()) for k, v in result.items()}
+        return {k: torch.from_numpy(v) for k, v in result.items()}
 
 
 def compare(ref, test, threshold):
@@ -162,28 +160,26 @@ def main():
     if pred.config["model"]["backbone"] != "swin_small":
         raise ValueError("Expected the Swin-Small architecture")
     source = args.work / f"{backend.digest}-512px-r30x196-top5-sparse-v1.onnx"
-    sample = pred._normalize(point.context_windows(inputs[0][0], 512, 64)[:8]).numpy()
+    windows = point.context_windows(inputs[0][0], 512, 64)[:8].astype(np.float32)
+    windows *= pred.input_scale
+    sample = torch.from_numpy(windows).sub_(pred.mean).div_(pred.std).contiguous().numpy()
     if not source.exists():
         backend._export(source, (30, 196), torch.from_numpy(sample), True, sparse=True)
-    split(source, args.work / "parts")
     baseline = []
     results = []
-    reference = {}
 
     def measure(mode, reverse):
         runner = None
         if mode == "shader":
-            runner = Swin(args.work, reference)
+            runner = Swin(args.work, source, backend.adapter)
             run = runner.run
         else:
-            if mode == "stock":
-                session = backend.open_session(source)
-            else:
-                opt = ort.SessionOptions()
-                opt.enable_mem_pattern = False
+            opt = ort.SessionOptions()
+            opt.enable_mem_pattern = False
+            if mode == "static":
                 opt.intra_op_num_threads = 1
                 opt.add_free_dimension_override_by_name("n", 8)
-                session = ort.InferenceSession(str(source), opt, providers=backend.providers)
+            session = ort.InferenceSession(str(source), opt, providers=backend.providers)
             if session.get_providers()[0] != "DmlExecutionProvider":
                 raise RuntimeError("DirectML required")
             keys = [k.name for k in session.get_outputs()]
@@ -194,9 +190,7 @@ def main():
         clock = None
         try:
             for _ in range(3):
-                outputs = run(sample)
-            if not reference:
-                reference.update(outputs)
+                run(sample)
             clock = GpuTime()
             times = []
             for i in reversed(range(len(inputs))) if reverse else range(len(inputs)):

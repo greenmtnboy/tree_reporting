@@ -35,7 +35,7 @@ try {
         -Fo "$Out/attention.dxil" "$PSScriptRoot/attention.hlsl"
     if ($LASTEXITCODE) { throw "DXC failed" }
     & "$vs/bin/Hostx64/x64/cl.exe" /nologo /std:c++17 /O2 /EHsc /MD /LD "/I$Headers" "/Fo$Out/" `
-        "$PSScriptRoot/runner.cpp" /link d3d12.lib "/IMPLIB:$Out/swin.lib" "/OUT:$Out/swin.dll"
+        "$PSScriptRoot/runner.cpp" /link d3d12.lib dxgi.lib "/IMPLIB:$Out/swin.lib" "/OUT:$Out/swin.dll"
     if ($LASTEXITCODE) { throw "Build failed" }
 } finally {
     $env:INCLUDE = $include

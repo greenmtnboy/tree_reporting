@@ -1138,6 +1138,13 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
 
 
 def predict(args: argparse.Namespace) -> int:
+    from contextlib import ExitStack
+
+    with ExitStack() as cleanup:
+        return _predict(args, cleanup)
+
+
+def _predict(args, cleanup) -> int:
     from tree_predictions import point_predict
     from tree_predictions.point_predict import open_predictor, predict_tile, release_directory
 
@@ -1184,12 +1191,19 @@ def predict(args: argparse.Namespace) -> int:
 
         torch.set_num_threads(args.threads)
     predictor = open_predictor(artifacts, run, city, args.device, released=bool(manifest.get("modelReleaseSha256")))
-    sparse = getattr(args, "sparse_classification", False)
+    swin = getattr(args, "swin_attention", None)
+    sparse = bool(swin) or getattr(args, "sparse_classification", False)
     if sparse and (
         block != 3 or not point_predict.supports_sparse_classification(predictor, margin)
     ):
-        raise SystemExit("--sparse-classification needs --device dml, a run checkpoint with "
+        flag = "--swin-attention" if swin else "--sparse-classification"
+        raise SystemExit(f"{flag} needs --device dml, a run checkpoint with "
                          "512 px chips, stride 2, 5-cell NMS and a 64 px context margin")
+    if swin:
+        from tree_predictions.swin_native import enable
+
+        cleanup.callback(predictor.onnx.close_swin)
+        enable(predictor, swin)
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
@@ -1812,6 +1826,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prefetch", type=int, default=4, metavar="N",
                    help="blocks whose imagery is read ahead while the model runs (default 4; 0 reads each "
                         "block only when it is predicted)")
+    p.add_argument("--swin-attention", type=Path, metavar="DIR",
+                   help="use the trusted native/swin build in DIR on DirectML "
+                        "(four-band Swin-Small checkpoints, implies --sparse-classification)")
     p.add_argument("--sparse-classification", action="store_true",
                    help="experimental DirectML genus/species prediction at candidate peaks "
                         "(run checkpoints, 512 px chips and 64 px margins)")

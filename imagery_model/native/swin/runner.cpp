@@ -3,10 +3,12 @@
 #include <array>
 #include <cmath>
 #include <dml_provider_factory.h>
+#include <dxgi1_4.h>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <onnxruntime_cxx_api.h>
 #include <stdexcept>
 #include <windows.h>
@@ -49,18 +51,32 @@ struct Runner {
     Ort::MemoryInfo cpu = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
     Ort::AllocatorWithDefaultOptions names;
     std::string image;
+    ComPtr<IDXGIAdapter3> adapter;
+    static constexpr int batch = 4;
 
-    void setup(const Path &path) {
+    void checkBudget(UINT64 reserve) {
+        DXGI_QUERY_VIDEO_MEMORY_INFO memory{};
+        check(adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &memory));
+        if (memory.CurrentUsage + reserve > memory.Budget)
+            throw std::runtime_error("Insufficient local GPU memory budget for Swin attention");
+    }
+
+    void setup(const Path &path, int deviceId) {
         Ort::ThrowOnError(Ort::GetApi().GetExecutionProviderApi(
             "DML", ORT_API_VERSION, reinterpret_cast<const void **>(&dml)));
         options.DisableMemPattern().SetIntraOpNumThreads(1).SetExecutionMode(ORT_SEQUENTIAL);
-        Ort::ThrowOnError(dml->SessionOptionsAppendExecutionProvider_DML(options, 0));
+        Ort::ThrowOnError(dml->SessionOptionsAppendExecutionProvider_DML(options, deviceId));
         ID3D12CommandQueue *raw = nullptr;
         Ort::ThrowOnError(dml->GetDMLCommandQueue(options, &raw));
         if (!raw)
             throw std::runtime_error("Missing DML queue");
         queue = raw;
         check(queue->GetDevice(IID_PPV_ARGS(&device)));
+        ComPtr<IDXGIFactory4> factory;
+        check(CreateDXGIFactory1(IID_PPV_ARGS(&factory)));
+        check(factory->EnumAdapterByLuid(device->GetAdapterLuid(), IID_PPV_ARGS(&adapter)));
+        // Four-window sessions use about 4 GiB. Keep room for a sparse retry.
+        checkBudget(6ull << 30);
         check(device->CreateCommandAllocator(queue->GetDesc().Type, IID_PPV_ARGS(&commands)));
         D3D12_ROOT_PARAMETER p[4]{};
         p[0].ParameterType = p[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
@@ -101,8 +117,8 @@ struct Runner {
     void record(int i, const Bytes &data, Ort::Value &qkv, Ort::Value &out) {
         auto shape = qkv.GetTensorTypeAndShapeInfo().GetShape();
         UINT heads = UINT(shape.at(2) / 96);
-        UINT grid = UINT(std::sqrt(shape[0] / 8));
-        if (heads == 0 || grid == 0 || shape != Shape{8 * grid * grid, 49, 96 * heads} ||
+        UINT grid = UINT(std::sqrt(shape[0] / batch));
+        if (heads == 0 || grid == 0 || shape != Shape{batch * grid * grid, 49, 96 * heads} ||
             data.size() != heads * 49 * 49 * sizeof(float))
             throw std::runtime_error("Unexpected QKV or bias dimensions");
         D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_UPLOAD};
@@ -135,19 +151,22 @@ struct Runner {
         check(list->Close());
     }
 
-    explicit Runner(const Path &path) {
-        setup(path);
+    Runner(const Path &path, const Path &dir, int deviceId) {
+        setup(path, deviceId);
         std::vector<Ort::Value *> skips;
         Ort::Value *residual = nullptr, *attn = nullptr;
         for (int i = 0; i <= 24; i++) {
-            auto dir = path / "parts";
+
             auto &s =
                 sessions.emplace_back(env, (dir / (std::to_string(i) + ".onnx")).c_str(), options);
-            if (s.GetInputCount() != (i == 0    ? 1
-                                      : i == 24 ? 6
-                                                : 2) ||
-                (i != 24 && s.GetOutputCount() != (i == 0 || i == 2 || i == 4 || i == 22 ? 3 : 2)))
+            const bool startStage = i == 0 || i == 2 || i == 4 || i == 22;
+            const size_t expectedInputs = i == 0 ? 1 : (i == 24 ? 6 : 2);
+            if (s.GetInputCount() != expectedInputs ||
+                (i != 24 && s.GetOutputCount() != (startStage ? 3 : 2)))
                 throw std::runtime_error("Unexpected partition boundary");
+            if (i == 0 && s.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape() !=
+                              Shape{batch, 4, 512, 512})
+                throw std::runtime_error("Invalid input shape");
             auto &io = bindings.emplace_back(s);
             if (!i) {
                 alloc = Ort::Allocator(
@@ -184,9 +203,21 @@ struct Runner {
         }
     }
 
+    void drainAfterError() noexcept {
+        // The normal readback synchronizes the queue. If a partition threw
+        // before readback, finish already-submitted work before freeing its
+        // buffers. A removed device can no longer accept a fence signal.
+        ComPtr<ID3D12Fence> fence;
+        if (SUCCEEDED(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence))) &&
+            SUCCEEDED(queue->Signal(fence.Get(), 1))) {
+            fence->SetEventOnCompletion(1, nullptr);
+        }
+    }
+
     void run(float *pixels, float **outputs, size_t *sizes, size_t count) {
-        int64_t shape[] = {8, 4, 512, 512};
-        auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, 8 * 4 * 512 * 512, shape, 4);
+        checkBudget(512ull << 20);
+        int64_t shape[] = {batch, 4, 512, 512};
+        auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, batch * 4 * 512 * 512, shape, 4);
         bindings.front().BindInput(image.c_str(), tensor);
         Ort::RunOptions run;
         for (int i = 0; i < 24; i++) {
@@ -208,10 +239,13 @@ struct Runner {
     }
 };
 
-static std::string error;
+static std::mutex guard;
+static thread_local std::string error;
 static std::unique_ptr<Runner> runner;
 
-extern "C" __declspec(dllexport) const char *start(const OrtApiBase *base, const wchar_t *path) {
+extern "C" __declspec(dllexport) const char *
+start_swin_v1(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts, int deviceId) {
+    std::lock_guard<std::mutex> lock(guard);
     try {
         auto api = base->GetApi(ORT_API_VERSION);
         if (runner)
@@ -219,7 +253,7 @@ extern "C" __declspec(dllexport) const char *start(const OrtApiBase *base, const
         if (!api)
             throw std::runtime_error("Wrong ONNX Runtime version");
         Ort::InitApi(api);
-        runner = std::make_unique<Runner>(path);
+        runner = std::make_unique<Runner>(path, parts, deviceId);
         return nullptr;
     } catch (const std::exception &e) {
         error = e.what();
@@ -228,14 +262,20 @@ extern "C" __declspec(dllexport) const char *start(const OrtApiBase *base, const
 }
 extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, size_t *sizes,
                                                      size_t count) {
+    std::lock_guard<std::mutex> lock(guard);
     try {
         if (!runner)
             throw std::runtime_error("Runner not initialized");
         runner->run(x, outputs, sizes, count);
         return nullptr;
     } catch (const std::exception &e) {
+        if (runner)
+            runner->drainAfterError();
         error = e.what();
         return error.c_str();
     }
 }
-extern "C" __declspec(dllexport) void stop() { runner.reset(); }
+extern "C" __declspec(dllexport) void stop() {
+    std::lock_guard<std::mutex> lock(guard);
+    runner.reset();
+}

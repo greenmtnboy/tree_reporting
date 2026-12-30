@@ -1,0 +1,214 @@
+"""Bulk prediction contracts that do not require a Windows GPU."""
+
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from tree_predictions import bulk_predict, point_predict
+
+torch = pytest.importorskip("torch")
+from tree_predictions import swin_native  # noqa: E402
+
+
+def fake_runner():
+    runner = object.__new__(swin_native.Swin)
+    runner.closed = False
+    runner.outputs = {"center_logits": np.empty((swin_native.BATCH, 2), np.float32)}
+    return runner
+
+
+@pytest.mark.parametrize("count", range(1, 9))
+def test_shader_trims_only_padding_and_returns_owned_rows(count):
+    runner = fake_runner()
+    seen = []
+
+    def dispatch(x):
+        assert x.shape == (swin_native.BATCH, 4, 512, 512)
+        assert x.flags.c_contiguous
+        seen.extend(x[:, 0, 0, 0])
+        runner.outputs["center_logits"][:] = x[:, 0, 0, :1]
+
+    runner._dispatch = dispatch
+    order = np.arange(count, 0, -1, dtype=np.float32)
+    x = np.broadcast_to(order[:, None, None, None], (count, 4, 512, 512))
+    output = runner.run(x)["center_logits"]
+    assert seen == order.tolist() + [0] * (-count % swin_native.BATCH)
+    runner.outputs["center_logits"].fill(-1)
+    np.testing.assert_array_equal(output, np.repeat(order[:, None], 2, axis=1))
+
+
+def test_shader_rejects_nonfinite_results():
+    runner = fake_runner()
+    runner._dispatch = lambda x: runner.outputs["center_logits"].fill(np.nan)
+    with pytest.raises(RuntimeError, match="Non-finite"):
+        runner.run(np.zeros((1, 4, 512, 512), np.float32))
+
+
+def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
+    backend = point_predict.OnnxNetwork(None, tmp_path, "test")
+    backend.swin = fake_runner()
+    events = []
+
+    def dispatch(x):
+        events.append("shader")
+        if events.count("shader") == 2:
+            raise RuntimeError("out of GPU memory")
+        backend.swin.outputs["center_logits"].fill(1)
+
+    backend.swin._dispatch = dispatch
+    backend.swin.lib = SimpleNamespace(stop=lambda: events.append("stop"))
+
+    def run(keys, inputs):
+        events.append(("sparse", len(inputs["image"])))
+        return [inputs["image"][:, 0, 0, 0]]
+
+    backend.sessions[((30, 196), 512, True, True)] = SimpleNamespace(run=run), ["scores"]
+    x = torch.arange(6, dtype=torch.float32)[:, None, None, None].expand(6, 4, 512, 512)
+    for _ in range(2):
+        result = backend(x, (30, 196), ranked=True, sparse=True)
+        torch.testing.assert_close(result["scores"], x[:, 0, 0, 0])
+    backend.close_swin()
+    assert events == ["shader", "shader", "stop", ("sparse", 6), ("sparse", 6)]
+    assert "out of GPU memory" in capsys.readouterr().err
+
+
+def test_concurrent_workers_own_outputs_and_dense_bypasses_shader(tmp_path):
+    backend = point_predict.OnnxNetwork(None, tmp_path, "test")
+    backend.swin = fake_runner()
+
+    def dispatch(x):
+        assert backend.lock.locked()
+        backend.swin.outputs["center_logits"].fill(x[0, 0, 0, 0])
+
+    backend.swin._dispatch = dispatch
+    x = torch.zeros(1, 4, 512, 512)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        calls = [pool.submit(backend, x + i, (30, 196), ranked=True, sparse=True) for i in range(6)]
+    for i, call in enumerate(calls):
+        assert (call.result()["center_logits"] == i).all()
+    session = SimpleNamespace(run=lambda *a: [np.array([123])])
+    backend.sessions[((30, 196), 512, True, False)] = session, ["scores"]
+    assert backend(x, (30, 196), ranked=True)["scores"].item() == 123
+
+
+def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
+    backend = point_predict.OnnxNetwork(None, tmp_path, "test", adapter=2)
+    pred = SimpleNamespace(
+        onnx=backend, config={"model": {"backbone": "swin_small"}}, bands=range(4)
+    )
+    for filename in ("swin.dll", "attention.dxil"):
+        (tmp_path / filename).touch()
+    monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32", stderr=sys.stderr))
+    monkeypatch.setattr(backend, "graph_path", lambda *args, **kwargs: tmp_path / "model.onnx")
+
+    def fail(directory, path, adapter):
+        assert adapter == 2
+        raise RuntimeError("Insufficient local GPU memory budget")
+
+    monkeypatch.setattr(swin_native, "Swin", fail)
+    swin_native.enable(pred, tmp_path)
+    assert backend.swin is None
+    assert "standard sparse DirectML" in capsys.readouterr().err
+
+
+def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatch):
+    plan = {
+        "city": "NLAMS",
+        "run": "example",
+        "contextMarginPx": 64,
+        "blockTiles": 3,
+        "epsg": 28992,
+        "runThreshold": 0.13,
+        "tiles": [{"i": 5, "j": 2, "lat": 52.3, "lon": 4.9}],
+    }
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    events = []
+    pred = SimpleNamespace(
+        onnx=SimpleNamespace(close_swin=lambda: events.append("close")),
+        ranks_on_gpu=True,
+        chip_pixels=512,
+        stride=2,
+        config={"evaluation": {"nms_kernel": 5}},
+    )
+    monkeypatch.setattr(point_predict, "open_predictor", lambda *a, **kw: pred)
+    monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({}, {}))
+    monkeypatch.setattr(swin_native, "enable", lambda model, directory: events.append(directory))
+
+    def predict(*args, sparse, **kwargs):
+        events.append(sparse)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(point_predict, "predict_block", predict)
+    with pytest.raises(KeyboardInterrupt):
+        bulk_predict.main(
+            [
+                "predict",
+                "--out",
+                str(tmp_path),
+                "--prefetch",
+                "0",
+                "--swin-attention",
+                str(tmp_path),
+            ]
+        )
+    assert events == [tmp_path, True, "close"]
+
+
+def test_wrong_model_rejected_before_fetching(tmp_path):
+    pred = SimpleNamespace(onnx=object(), config={"model": {"backbone": "swin_tiny"}})
+    with pytest.raises(SystemExit, match="four-band Swin-Small"):
+        swin_native.enable(pred, tmp_path)
+
+
+def test_reject_missing_shader_build(tmp_path, monkeypatch):
+    pred = SimpleNamespace(
+        onnx=object(), config={"model": {"backbone": "swin_small"}}, bands=range(4)
+    )
+    monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32"))
+    with pytest.raises(SystemExit, match="build.ps1"):
+        swin_native.enable(pred, tmp_path)
+
+
+def test_native_shutdown_idempotent():
+    stops = []
+    runner = fake_runner()
+    runner.lib = SimpleNamespace(stop=lambda: stops.append(True))
+    runner.close()
+    runner.close()
+    assert stops == [True]
+    with pytest.raises(ValueError, match="active runner"):
+        runner.run(np.empty((1, 4, 512, 512), np.float32))
+
+
+def test_partition_refuses_unknown_graph_input(tmp_path):
+    onnx = pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import split
+
+    input_info = onnx.helper.make_tensor_value_info("wrong", onnx.TensorProto.FLOAT, [1])
+    graph = onnx.helper.make_graph([], "wrong_graph", [input_info], [input_info])
+    source = tmp_path / "wrong.onnx"
+    onnx.save(onnx.helper.make_model(graph), source)
+    with pytest.raises(ValueError, match="Unexpected Swin graph input"):
+        split(source, tmp_path / "parts", swin_native.BATCH)
+
+
+def test_swin_cli_rejects_release_decoder_before_loading_native_backend(tmp_path, monkeypatch):
+    (tmp_path / "plan.json").write_text(
+        json.dumps(
+            {
+                "city": "NLAMS",
+                "run": "release",
+                "contextMarginPx": 64,
+                "blockTiles": 3,
+                "tiles": [{"i": 0, "j": 0}],
+            }
+        )
+    )
+    predictor = SimpleNamespace(onnx=object(), ranks_on_gpu=False)
+    monkeypatch.setattr(point_predict, "open_predictor", lambda *a, **kw: predictor)
+    with pytest.raises(SystemExit, match="--swin-attention needs"):
+        bulk_predict.main(["predict", "--out", str(tmp_path), "--swin-attention", str(tmp_path)])

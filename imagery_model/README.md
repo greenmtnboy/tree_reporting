@@ -40,6 +40,35 @@ peak lacks a classification, the whole block runs again densely. Both retries
 are logged to stderr. Class confidences can round differently in the output
 Parquet, and nearly tied classes can change order.
 
+### Fused Swin attention on Windows
+
+For the four-band Swin-Small run checkpoint, you can also replace window
+attention in all 24 transformer blocks with a DirectX 12 compute shader.
+`--swin-attention DIR` implies sparse classification and keeps FP32 weights
+and arithmetic. It uses the same geometry requirements as the sparse flag.
+Dense inference remains the default.
+
+In 64-bit PowerShell from `imagery_model`, build once with Visual Studio 2022
+C++ tools and the Windows SDK, then run against a fresh copy of the plan.
+
+```powershell
+./native/swin/build.ps1
+uv run --locked --group imagery --group train --group directml python -m tree_predictions.bulk_predict predict `
+    --out artifacts/bulk/nl-swin --year 2025 --device dml --swin-attention artifacts/swin
+```
+
+Only pass a trusted build directory. It contains executable code. Rebuild
+after changes to the native runner or shader. This path uses the locked
+onnxruntime-directml 1.24.4. Missing builds, unsupported plans and incompatible
+graph layouts fail at startup. A low GPU memory budget or native execution
+failure triggers a logged switch to standard sparse DirectML for the rest
+of the invocation. The same plan can resume without the flag.
+
+Different FP32 summation orders can change a close peak or class ranking.
+The decoder uses the same thresholds and tie rules throughout. No extra
+pass runs for close scores. For comparisons, keep results in separate
+directories. See [benchmark results and memory requirements](experiments/swin/README.md).
+
 ## Install and select a release
 
 The models project publishes a manifest and inference weights to the private GCS registry. From this directory, use Google application default credentials with read access to the archive, then run:

@@ -1,0 +1,140 @@
+"""Opt-in FP32 window attention for the ranked sparse DirectML backend."""
+
+from __future__ import annotations
+
+import ctypes as ct
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from tree_predictions.sparse_classification import CAPACITY, PACK_SIDE
+
+# Matches Runner::batch in native/swin. The bulk decoder still feeds up to
+# eight windows per call. Splitting here bounds the 25 sessions' GPU arenas.
+BATCH = 4
+REGION = (30, 196)
+
+
+def output_shapes():
+    from tree_predictions.point_predict import TOP_SPECIES
+
+    core = (REGION[1], REGION[1])
+    packed = (PACK_SIDE, PACK_SIDE)
+    return {
+        "candidate_floor": (),
+        "candidate_index": (CAPACITY,),
+        "center_logits": core,
+        "crown_log1p": core,
+        "dbh_log1p": core,
+        "genus_confidence": packed,
+        "genus_id": packed,
+        "species_confidence": (TOP_SPECIES, *packed),
+        "species_id": (TOP_SPECIES, *packed),
+    }
+
+
+class Swin:
+    """Called only while holding OnnxNetwork.lock, including during shutdown."""
+
+    region = REGION
+
+    def __init__(self, directory, graph, adapter):
+        import onnxruntime as ort
+
+        from tree_predictions.swin_partition import split
+
+        if ort.__version__ != "1.24.4":
+            raise ValueError("Swin attention requires onnxruntime-directml 1.24.4")
+        directory = Path(directory).resolve()
+        folder = Path(ort.__file__).parent / "capi"
+        self.dml = ct.WinDLL(str(folder / "DirectML.dll"))
+        self.runtime = ct.WinDLL(str(folder / "onnxruntime.dll"))
+        self.runtime.OrtGetApiBase.restype = ct.c_void_p
+        self.lib = ct.CDLL(str(directory / "swin.dll"))
+        init = self.lib.start_swin_v1
+        init.argtypes = [ct.c_void_p, ct.c_wchar_p, ct.c_wchar_p, ct.c_int]
+        init.restype = ct.c_char_p
+        self.lib.predict.argtypes = [
+            ct.c_void_p,
+            ct.POINTER(ct.c_void_p),
+            ct.POINTER(ct.c_size_t),
+            ct.c_size_t,
+        ]
+        self.lib.predict.restype = ct.c_char_p
+        self.lib.stop.restype = None
+        self.closed = True
+        # Private partitions avoid stale weights, inter-process races and
+        # persisting a second copy of the model. ORT loads these at startup.
+        with tempfile.TemporaryDirectory(dir=graph.parent, ignore_cleanup_errors=True) as parts:
+            keys = split(graph, Path(parts), BATCH)
+            shapes = output_shapes()
+            if keys != list(shapes):
+                raise ValueError("Unexpected ranked Swin output layout")
+            self.outputs = {k: np.empty((BATCH, *shapes[k]), np.float32) for k in keys}
+            error = init(self.runtime.OrtGetApiBase(), str(directory), parts, adapter)
+            if error:
+                raise RuntimeError(error.decode(errors="replace"))
+            self.closed = False
+
+    def _dispatch(self, x):
+        n = len(self.outputs)
+        outs = (ct.c_void_p * n)(*(v.ctypes.data for v in self.outputs.values()))
+        sizes = (ct.c_size_t * n)(*(v.size for v in self.outputs.values()))
+        error = self.lib.predict(x.ctypes.data, outs, sizes, n)
+        if error:
+            raise RuntimeError(error.decode(errors="replace"))
+
+    def run(self, x):
+        if self.closed or x.dtype != np.float32 or x.shape[1:] != (4, 512, 512) or not len(x):
+            raise ValueError("Expected an active runner and FP32 512px windows")
+        # Workers release the lock before decoding. Never return a view of
+        # shared scratch, even for a single full dispatch.
+        result = {k: np.empty((len(x), *v.shape[1:]), np.float32) for k, v in self.outputs.items()}
+        for start in range(0, len(x), BATCH):
+            windows = np.ascontiguousarray(x[start : start + BATCH])
+            count = len(windows)
+            if count < BATCH:
+                # Swin never attends across images. Pad only the final dispatch.
+                padded = np.zeros((BATCH, *x.shape[1:]), np.float32)
+                padded[:count] = windows
+                windows = padded
+            self._dispatch(windows)
+            for key, values in self.outputs.items():
+                result[key][start : start + count] = values[:count]
+        if not all(np.isfinite(value).all() for value in result.values()):
+            raise RuntimeError("Non-finite shader output")
+        return result
+
+    def close(self):
+        if not self.closed:
+            self.closed = True
+            self.lib.stop()
+
+
+def enable(predictor, directory):
+    """Prepare before fetching any tiles. Configuration errors must be visible."""
+    import torch
+
+    backend = predictor.onnx
+    if predictor.config["model"]["backbone"] != "swin_small" or len(predictor.bands) != 4:
+        raise SystemExit("--swin-attention needs a four-band Swin-Small checkpoint")
+    if sys.platform != "win32":
+        raise SystemExit("--swin-attention needs Windows DirectML")
+    directory = Path(directory)
+    if not all((directory / name).is_file() for name in ("swin.dll", "attention.dxil")):
+        raise SystemExit(
+            "Build native/swin/build.ps1 and pass its output directory to --swin-attention"
+        )
+    with backend.lock:
+        sample = torch.zeros(1, 4, 512, 512)
+        graph = backend.graph_path(REGION, sample, ranked=True, sparse=True)
+        try:
+            backend.swin = Swin(directory, graph, backend.adapter)
+        except (AttributeError, OSError, ValueError, KeyError) as error:
+            raise SystemExit(f"Cannot load --swin-attention build or model: {error}") from error
+        except RuntimeError as error:
+            print(f"Swin unavailable, using standard sparse DirectML: {error}", file=sys.stderr)
+            return
+        print(f"Swin attention enabled on dml:{backend.adapter}, batch {BATCH}", file=sys.stderr)
