@@ -525,9 +525,12 @@ Brookline, Belmont, Watertown) is the worked example; per town:
 **A county whose one inventory covers its towns** (Pinellas, Sarasota, East
 Baton Rouge) splits the same way, except that a town has no inventory of its
 own to move: it reads its share of the county's.  The county ingest's
-`tree_info(city_code, city)` takes the city being built, asks the layer only
-for the features inside that city's envelope (`territory_envelope` in
-`shared/platforms/arcgis.py`) and `validate_coordinates` clips them to the line;
+`tree_info(city_code, city)` takes the city being built, reads only the
+features inside that city's envelope (`territory_envelope` in
+`shared/platforms/arcgis.py`) and `validate_coordinates` clips them to the line.
+The layer is read from a staged copy, never the server: one `register-{name}`
+job reads it whole (`shared/county_layers.py`, `register_staging/portals.py`;
+docs/LANDMARKS.md, "Shared registers"), and a new county does the same;
 the town's `{slug}_tree_info.py` and `{slug}_update_time.py` call the county's
 with the town's code.  Ids and the source label stay the county's, so the label
 is the municipal source of every city in that family

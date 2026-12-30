@@ -1,0 +1,16 @@
+# East Baton Rouge Parish's tree inventory (City of Baton Rouge), for the
+# parish's four cities (raw/shared/county_layers.py).
+import staging_common;
+
+root datasource batonrouge_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('batonrouge');
+
+root datasource batonrouge_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('batonrouge');
+
+datasource batonrouge_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/batonrouge_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/batonrouge_register_staging.parquet`;

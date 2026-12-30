@@ -77,13 +77,8 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import (  # noqa: E402
-    FeatureLayer,
-    coded_value_domain,
-    esri_point,
-    iter_features,
-    territory_envelope,
-)
+from shared.county_layers import PINELLAS  # noqa: E402
+from shared.platforms.arcgis import esri_point, iter_features, territory_envelope  # noqa: E402
 from shared.ingest import (  # noqa: E402
     UNKNOWN_SPECIES,
     enforce_tree_schema,
@@ -92,12 +87,9 @@ from shared.ingest import (  # noqa: E402
 )
 from shared.species.english import species_from_common_name  # noqa: E402
 
-SOURCE_URL = (
-    "https://services.arcgis.com/f5HgUpxURgEzTccH/arcgis/rest/services/"
-    "Pinellas_County_Tree_Inventory/FeatureServer/23"
-)
-LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "OBJECTID,GLOBALID,SPECIES,DBH,HEIGHT_TOTAL"
+# The staged copy of the County's layer (shared/county_layers.py); never the server.
+LAYER = PINELLAS.staged
+OUT_FIELDS = PINELLAS.out_fields
 FEET_TO_METRES = 0.3048
 ID_PREFIX = "pinellas"
 
@@ -406,7 +398,7 @@ def transform(features: list[dict]) -> pa.Table:
 
 def tree_info(city_code: str = "USPIE", city: str = "Pinellas County") -> pa.Table:
     CITY.update(code=city_code, name=city)
-    DOMAIN.update({code.upper(): name for code, name in coded_value_domain(LAYER, "SPECIES").items()})
+    DOMAIN.update({code.upper(): name for code, name in PINELLAS.domain("SPECIES").items()})
     table = stream_to_table(iter_chunks(), transform, keep=keep, label="Pinellas County OpenData")
     print(
         f"Pinellas County ingest: dropped {COUNTS.no_id} rows with no GLOBALID, "

@@ -49003,6 +49003,35 @@ schedule = "0 0 23 * * SAT"
 timeout_seconds = 900
 memory_mb = 2048
 
+# The county tree inventories several US cities share
+# (raw/shared/county_layers.py): tree sources staged as registers.
+[[cloud.job]]
+key = "register-pinellas"
+name = "urban-tree-register-pinellas"
+entrypoint = "register_staging/pinellas_register.preql"
+operation = "refresh"
+schedule = "0 15 23 * * SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "register-batonrouge"
+name = "urban-tree-register-batonrouge"
+entrypoint = "register_staging/batonrouge_register.preql"
+operation = "refresh"
+schedule = "0 30 23 * * SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
+[[cloud.job]]
+key = "register-sarasota"
+name = "urban-tree-register-sarasota"
+entrypoint = "register_staging/sarasota_register.preql"
+operation = "refresh"
+schedule = "0 45 23 * * SAT"
+timeout_seconds = 1800
+memory_mb = 2048
+
 # Current environmental observations: independent of the tree/core lanes.
 # Monthly on day 2; latest completed June-August season and current water source.
 [[cloud.job]]
