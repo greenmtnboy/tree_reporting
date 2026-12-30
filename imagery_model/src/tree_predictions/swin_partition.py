@@ -77,4 +77,4 @@ def split(source, root, batch):
             inputs = {x: shape, y: [rows, 49, width]}
             idx += 1
     part(idx, {**inputs, **skip}, list(model.graph.output))
-    return [v.name for v in model.graph.output]
+    return list(model.graph.output)

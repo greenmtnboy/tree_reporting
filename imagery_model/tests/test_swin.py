@@ -212,3 +212,32 @@ def test_swin_cli_rejects_release_decoder_before_loading_native_backend(tmp_path
     monkeypatch.setattr(point_predict, "open_predictor", lambda *a, **kw: predictor)
     with pytest.raises(SystemExit, match="--swin-attention needs"):
         bulk_predict.main(["predict", "--out", str(tmp_path), "--swin-attention", str(tmp_path)])
+
+
+def test_output_buffers_follow_export_order_with_additional_scalar_head():
+    onnx = pytest.importorskip("onnx")
+
+    def output(name, *dims):
+        return onnx.helper.make_tensor_value_info(name, onnx.TensorProto.FLOAT, ["n", *dims])
+
+    outputs = [
+        output("candidate_index", "slots"),
+        output("candidate_floor"),
+        output("center_logits", "y", "x"),
+        output("height_log1p", "y", "x"),
+        output("dbh_log1p", 196, 196),
+        output("crown_log1p", 196, 196),
+        output("genus_confidence", 32, 32),
+        output("genus_id", 32, 32),
+        output("species_confidence", 5, 32, 32),
+        output("species_id", 5, 32, 32),
+    ]
+    shapes = swin_native.output_shapes(outputs)
+    assert list(shapes) == [v.name for v in outputs]
+    assert shapes["height_log1p"] == shapes["center_logits"] == (196, 196)
+    with pytest.raises(ValueError, match="Missing ranked Swin outputs"):
+        swin_native.output_shapes(outputs[1:])
+    with pytest.raises(ValueError, match="bad_map"):
+        swin_native.output_shapes([*outputs, output("bad_map", 4, 196)])
+    with pytest.raises(ValueError, match="height_log1p"):
+        swin_native.output_shapes([*outputs, outputs[3]])

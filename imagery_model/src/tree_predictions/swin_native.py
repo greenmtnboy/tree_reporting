@@ -17,12 +17,15 @@ BATCH = 4
 REGION = (30, 196)
 
 
-def output_shapes():
+def output_shapes(outputs):
+    """Match native output order and allow additional scalar maps on the center grid."""
+    from onnx import TensorProto
+
     from tree_predictions.point_predict import TOP_SPECIES
 
     core = (REGION[1], REGION[1])
     packed = (PACK_SIDE, PACK_SIDE)
-    return {
+    required = {
         "candidate_floor": (),
         "candidate_index": (CAPACITY,),
         "center_logits": core,
@@ -33,6 +36,29 @@ def output_shapes():
         "species_confidence": (TOP_SPECIES, *packed),
         "species_id": (TOP_SPECIES, *packed),
     }
+    shapes = {}
+    for output in outputs:
+        name = output.name
+        tensor = output.type.tensor_type
+        shape = required.get(name, core)
+        # Slice dimensions are symbolic in the export. The native runner
+        # checks the actual element count before copying each output.
+        dims = tensor.shape.dim
+        if (
+            name in shapes
+            or tensor.elem_type != TensorProto.FLOAT
+            or len(dims) != len(shape) + 1
+            or any(
+                d.HasField("dim_value") and d.dim_value != size
+                for d, size in zip(dims, (BATCH, *shape), strict=True)
+            )
+        ):
+            raise ValueError(f"Unexpected ranked Swin output layout for {name}")
+        shapes[name] = shape
+    missing = required.keys() - shapes.keys()
+    if missing:
+        raise ValueError(f"Missing ranked Swin outputs {sorted(missing)}")
+    return shapes
 
 
 class Swin:
@@ -68,11 +94,10 @@ class Swin:
         # Private partitions avoid stale weights, inter-process races and
         # persisting a second copy of the model. ORT loads these at startup.
         with tempfile.TemporaryDirectory(dir=graph.parent, ignore_cleanup_errors=True) as parts:
-            keys = split(graph, Path(parts), BATCH)
-            shapes = output_shapes()
-            if keys != list(shapes):
-                raise ValueError("Unexpected ranked Swin output layout")
-            self.outputs = {k: np.empty((BATCH, *shapes[k]), np.float32) for k in keys}
+            shapes = output_shapes(split(graph, Path(parts), BATCH))
+            self.outputs = {
+                key: np.empty((BATCH, *shape), np.float32) for key, shape in shapes.items()
+            }
             error = init(self.runtime.OrtGetApiBase(), str(directory), parts, adapter)
             if error:
                 raise RuntimeError(error.decode(errors="replace"))
