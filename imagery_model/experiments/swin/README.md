@@ -227,15 +227,18 @@ Without fused MLP, a 21-tile partial-block comparison matched all 1,780
 positions and species rankings. One second-choice confidence differed by
 0.0001 and no tree crossed the publication threshold.
 
-## Experimental native Swin stages
+## Native Swin stages
 
 Rebuild the library and add `--native-blocks` to the benchmark command.
 This compares the combination of grid attention and fused MLP against
 the same model with all 24 transformer blocks running as native compute
-shaders. The bulk command keeps its existing behavior.
+shaders. For bulk prediction, rebuild the library and pass
+`--swin-attention artifacts/swin --swin-native-blocks`. This enables both
+grid attention and fused MLPs. To compare against the previous combination,
+replace `--swin-native-blocks` with `--swin-grid-attention --swin-mlp`.
 
 The original combination uses two ONNX Runtime sessions per block plus
-one for the prediction heads. The prototype records four D3D12 command
+one for the prediction heads. The native runner records four D3D12 command
 lists, one per stage at 128, 64, 32 and 16 cells per side. Only five
 DirectML sessions remain. They handle the image stem, three changes of
 resolution and the prediction heads. The final session still receives all
@@ -271,3 +274,9 @@ and publication decisions. The maximum absolute changes across matched
 trees were 0.00000328 in center score, 0.00000245 in classification
 confidence, 0.000022 m in crown diameter and 0.000037 inches in trunk
 diameter. These comparisons cover one checkpoint and one local sample.
+
+The three-worker bulk CLI produced 33,927 detections on the same 324
+tiles, with 29,041 at or above 0.13. Compared with the saved grid and MLP
+run, 130 rows differed after rounding. Score and confidence changes were
+at most 0.0001, and one crown width changed by 0.01 m. No position,
+species ranking or threshold decision changed.

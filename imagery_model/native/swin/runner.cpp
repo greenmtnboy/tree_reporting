@@ -289,6 +289,8 @@ struct Runner {
         auto &attn = buffer("attention" + key, shape);
         auto &qkv = buffer("qkv" + key, {rows, 3 * width});
         auto &hidden = buffer("hidden" + key, {rows, 4 * width});
+        const auto blockBytes = (4 * width * width + 8 * width) * sizeof(float);
+        const auto mlpBytes = (8 * width * width + 5 * width) * sizeof(float);
         // Upload before opening the replay list. The copy and replay lists
         // share an allocator, which permits only one recording at a time.
         for (int j = 0; j < count; ++j) {
@@ -297,10 +299,10 @@ struct Runner {
             auto data = read(dir / ("block" + name));
             auto mlp = read(dir / ("mlp" + name));
             auto bias = read(dir / name);
-            if (data.size() != (4 * width * width + 8 * width) * sizeof(float) ||
-                mlp.size() != (8 * width * width + 5 * width) * sizeof(float) ||
+            if (data.size() != blockBytes || mlp.size() != mlpBytes ||
                 bias.size() != heads * (49 * 49 + 64) * sizeof(float))
                 throw std::runtime_error("Invalid block weights");
+            data.reserve(blockBytes + mlpBytes + bias.size());
             data.insert(data.end(), mlp.begin(), mlp.end());
             data.insert(data.end(), bias.begin(), bias.end());
             upload(data, weights[index]);
@@ -313,7 +315,7 @@ struct Runner {
         D3D12_RESOURCE_BARRIER barrier{};
         barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
         list->ResourceBarrier(1, &barrier);
-        UINT64 ptr;
+        UINT64 ptr = 0;
         auto bind = [&](ID3D12PipelineState *state, Ort::Value &x, Ort::Value &y) {
             list->SetPipelineState(state);
             list->SetComputeRootUnorderedAccessView(0, address(x));
@@ -344,9 +346,8 @@ struct Runner {
         };
         for (int j = 0; j < count; ++j) {
             int index = first + j;
-            auto biasOffset = (12 * width * width + 13 * width) * sizeof(float);
             ptr = weights[index]->GetGPUVirtualAddress();
-            auto biasAddress = ptr + biasOffset;
+            auto biasAddress = ptr + blockBytes + mlpBytes;
 
             normalize(features);
             project(qkvProjection.Get(), norm, qkv, width, 3 * width);

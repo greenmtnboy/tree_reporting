@@ -142,7 +142,7 @@ class Swin:
             self.lib.stop()
 
 
-def enable(predictor, directory, *, mlp=False, grid_attention=False):
+def enable(predictor, directory, *, mlp=False, grid_attention=False, blocks=False):
     """Prepare before fetching any tiles. Configuration errors must be visible."""
     import torch
 
@@ -152,9 +152,14 @@ def enable(predictor, directory, *, mlp=False, grid_attention=False):
     if sys.platform != "win32":
         raise SystemExit("--swin-attention needs Windows DirectML")
     directory = Path(directory)
+    if blocks:
+        mlp = grid_attention = True
     files = ["swin.dll", "grid.dxil" if grid_attention else "attention.dxil"]
     if mlp:
         files.extend(["mlp0.dxil", "mlp1.dxil"])
+    if blocks:
+        files.append("qkv.dxil")
+        files.extend(f"norm{width}.dxil" for width in (96, 192, 384, 768))
     if not all((directory / name).is_file() for name in files):
         raise SystemExit(
             "Build native/swin/build.ps1 and pass its output directory to --swin-attention"
@@ -164,7 +169,12 @@ def enable(predictor, directory, *, mlp=False, grid_attention=False):
         graph = backend.graph_path(REGION, sample, ranked=True, sparse=True)
         try:
             backend.swin = Swin(
-                directory, graph, backend.adapter, mlp=mlp, grid_attention=grid_attention
+                directory,
+                graph,
+                backend.adapter,
+                mlp=mlp,
+                grid_attention=grid_attention,
+                blocks=blocks,
             )
         except (AttributeError, OSError, ValueError, KeyError) as error:
             raise SystemExit(f"Cannot load --swin-attention build or model: {error}") from error
@@ -172,6 +182,8 @@ def enable(predictor, directory, *, mlp=False, grid_attention=False):
             print(f"Swin unavailable, using standard sparse DirectML: {error}", file=sys.stderr)
             return
         mode = "grid attention" if grid_attention else "attention"
-        if mlp:
+        if blocks:
+            mode = "native blocks"
+        elif mlp:
             mode += " + MLP"
         print(f"Swin {mode} enabled on dml:{backend.adapter}, batch {BATCH}", file=sys.stderr)

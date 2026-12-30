@@ -54,8 +54,16 @@ C++ tools and the Windows SDK, then run against a fresh copy of the plan.
 ```powershell
 ./native/swin/build.ps1
 uv run --locked --group imagery --group train --group directml python -m tree_predictions.bulk_predict predict `
-    --out artifacts/bulk/nl-swin --year 2025 --device dml --swin-attention artifacts/swin
+    --out artifacts/bulk/nl-swin --year 2025 --device dml --swin-attention artifacts/swin --swin-native-blocks
 ```
+
+`--swin-native-blocks` runs all 24 transformer blocks in four native stages.
+It includes grid attention and fused MLPs automatically. Rebuild the library
+to include the QKV and normalization shaders. The GPU must support wave
+operations with at least 32 lanes. Unsupported hardware falls back to
+standard sparse DirectML.
+
+To compare individual optimizations, omit `--swin-native-blocks`.
 
 Add `--swin-mlp` alongside `--swin-attention DIR` to fuse the two feed-forward
 projections in each block. This uses the original FP32 weights with an
