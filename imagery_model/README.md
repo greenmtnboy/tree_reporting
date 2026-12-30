@@ -40,6 +40,11 @@ peak lacks a classification, the whole block runs again densely. Both retries
 are logged to stderr. Class confidences can round differently in the output
 Parquet, and nearly tied classes can change order.
 
+On Windows, every `bulk_predict` step opts itself out of power throttling.
+Windows 11 can otherwise confine a run with no visible window to the
+efficiency cores, where decoding imagery holds up the GPU. A country-wide run
+on an i5-13400F and RX 6800 XT went from 3-5 to 13-15 tiles/s.
+
 ### Fused Swin attention on Windows
 
 For the four-band Swin-Small run checkpoint, you can also replace window
