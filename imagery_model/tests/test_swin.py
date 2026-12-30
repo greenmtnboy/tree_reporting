@@ -105,7 +105,8 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32", stderr=sys.stderr))
     monkeypatch.setattr(backend, "graph_path", lambda *args, **kwargs: tmp_path / "model.onnx")
 
-    def fail(directory, path, adapter, *, mlp):
+    def fail(directory, path, adapter, *, mlp, grid_attention):
+        assert not grid_attention
         assert not mlp
         assert adapter == 2
         raise RuntimeError("Insufficient local GPU memory budget")
@@ -117,7 +118,10 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize("mlp", [False, True])
-def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatch, mlp):
+@pytest.mark.parametrize("grid_attention", [False, True])
+def test_cli_enables_sparse_and_closes_native_even_on_error(
+    tmp_path, monkeypatch, mlp, grid_attention
+):
     plan = {
         "city": "NLAMS",
         "run": "example",
@@ -139,7 +143,11 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatc
     monkeypatch.setattr(point_predict, "open_predictor", lambda *a, **kw: pred)
     monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({}, {}))
     monkeypatch.setattr(
-        swin_native, "enable", lambda model, directory, *, mlp: events.append((directory, mlp))
+        swin_native,
+        "enable",
+        lambda model, directory, *, mlp, grid_attention: events.append(
+            (directory, mlp, grid_attention)
+        ),
     )
 
     def predict(*args, sparse, **kwargs):
@@ -158,9 +166,23 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatc
                 "--swin-attention",
                 str(tmp_path),
                 *(["--swin-mlp"] if mlp else []),
+                *(["--swin-grid-attention"] if grid_attention else []),
             ]
         )
-    assert events == [(tmp_path, mlp), True, "close"]
+    assert events == [(tmp_path, mlp, grid_attention), True, "close"]
+
+
+def test_grid_attention_requires_native_runner_and_new_shader(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="requires --swin-attention"):
+        bulk_predict.main(["predict", "--out", str(tmp_path), "--swin-grid-attention"])
+    pred = SimpleNamespace(
+        onnx=object(), config={"model": {"backbone": "swin_small"}}, bands=range(4)
+    )
+    monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32"))
+    for name in ("attention.dxil", "swin.dll"):
+        (tmp_path / name).touch()
+    with pytest.raises(SystemExit, match="build.ps1"):
+        swin_native.enable(pred, tmp_path, grid_attention=True)
 
 
 def test_mlp_needs_attention_and_both_shaders(tmp_path, monkeypatch):
@@ -315,3 +337,40 @@ def test_mlp_packs_two_fp32_projections_and_rejects_changed_gelu(tmp_path):
     nodes[erf].op_type = "Tanh"
     with pytest.raises(ValueError, match="Unexpected MLP activation"):
         save_mlp(path, nodes, weights, "", 2)
+
+
+@pytest.mark.parametrize("shifted", [False, True])
+def test_grid_attention_preserves_padding_and_residual(shifted):
+    onnx = pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import use_grid_attention
+
+    def node(kind, *inputs, out):
+        return onnx.helper.make_node(kind, inputs, [out])
+
+    proj_name = "attn/Add_12" if shifted else "attn/Add_2"
+    nodes = {
+        "norm1/LayerNormalization": node("LayerNormalization", "skip", out="norm"),
+        "attn/Pad": node("Pad", "norm", "pads", "", out="padded"),
+        "attn/MatMul": node("MatMul", "packed", "qkv_weight", out="projected"),
+        "attn/Add": node("Add", "bias", "projected", out="qkv"),
+        "attn/MatMul_3": node("MatMul", "attended", "weight", out="product"),
+        proj_name: node("Add", "proj_bias", "product", out="output"),
+        "Add": node("Add", "skip", "cropped", out="sum"),
+    }
+    bias = np.arange(3 * 96, dtype=np.float32)
+    weights = {"bias": onnx.numpy_helper.from_array(bias)}
+    padding = use_grid_attention(nodes, weights, "", 96, shifted=shifted)
+    # A padded feature is zero before projection. Its projected key and value
+    # are nonzero and must participate in softmax even without a padded query.
+    np.testing.assert_array_equal(padding, bias[96:])
+    assert list(nodes["attn/MatMul"].input) == ["norm", "qkv_weight"]
+    assert list(nodes["Add"].input) == ["skip", "output"]
+    with pytest.raises(ValueError, match="Unexpected QKV bias"):
+        use_grid_attention(nodes, weights, "", 192, shifted=shifted)
+    nodes["attn/Pad"].input[2] = "fill"
+    with pytest.raises(ValueError, match="Expected zero padding"):
+        use_grid_attention(nodes, weights, "", 96, shifted=shifted)
+    nodes["attn/Pad"].input[2] = ""
+    nodes["Add"].input[0] = "wrong"
+    with pytest.raises(ValueError, match="Unexpected attention residual"):
+        use_grid_attention(nodes, weights, "", 96, shifted=shifted)

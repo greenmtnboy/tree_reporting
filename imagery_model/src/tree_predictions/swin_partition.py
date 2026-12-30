@@ -6,8 +6,10 @@ import onnx
 from onnx import helper, numpy_helper
 
 
-def split(source, root, batch, *, mlp=False):
+def split(source, root, batch, *, mlp=False, grid_attention=False):
     root.mkdir(parents=True, exist_ok=True)
+    if grid_attention:
+        (root / "grid").touch()
     model = onnx.load(source)
     if [v.name for v in model.graph.input] != ["image"]:
         raise ValueError("Unexpected Swin graph input")
@@ -63,9 +65,14 @@ def split(source, root, batch, *, mlp=False):
             bias = numpy_helper.to_array(weights[nodes[pref + "attn/Add_1"].input[1]])
             if bias.shape != (1, heads, 49, 49):
                 raise ValueError("Expected Swin-S 7x7 attention")
-            bias.tofile(root / f"{idx}.bin")
             shape = [batch, side, side, width]
-            outputs = [tensor(x, shape), tensor(qkv, [rows, 49, 3 * width])]
+            spatial = [batch, side, side] if grid_attention else [rows, 49]
+            with (root / f"{idx}.bin").open("wb") as stream:
+                bias.tofile(stream)
+                if grid_attention:
+                    padding = use_grid_attention(nodes, weights, pref, width, shifted=j % 2)
+                    padding.tofile(stream)
+            outputs = [tensor(x, shape), tensor(qkv, [*spatial, 3 * width])]
             if j == 0:
                 if stage == 0:
                     name = "/encoder/detail/detail.2/Relu_output_0"
@@ -80,7 +87,7 @@ def split(source, root, batch, *, mlp=False):
             if mlp:
                 outputs = [v for v in outputs if v.name not in inputs]
             part(idx, inputs, outputs)
-            inputs = {x: shape, y: [rows, 49, width]}
+            inputs = {x: shape, y: [*spatial, width]}
             if mlp:
                 residual = nodes[pref + "Add"].output[0]
                 norm = nodes[pref + "norm2/LayerNormalization"].output[0]
@@ -144,3 +151,35 @@ def save_mlp(path, nodes, weights, pref, width):
         nodes[pref + "mlp/mlp.3/Add"].output[0],
     ]:
         raise ValueError(f"Unexpected MLP residual in {pref}")
+
+
+def use_grid_attention(nodes, weights, pref, width, *, shifted):
+    """Bypass window packing, shifting and cropping on each side of attention."""
+    qkv = nodes[pref + "attn/MatMul"]
+    qkv_add = nodes[pref + "attn/Add"]
+    proj = nodes[pref + "attn/MatMul_3"]
+    proj_add = nodes[pref + ("attn/Add_12" if shifted else "attn/Add_2")]
+    skip = nodes[pref + "Add"]
+    for mul, add in ((qkv, qkv_add), (proj, proj_add)):
+        if mul.op_type != "MatMul" or add.op_type != "Add" or add.input[1] != mul.output[0]:
+            raise ValueError(f"Unexpected attention projection in {pref}")
+    # Zero tokens projected through the learned affine transform contribute
+    # the key and value biases. Padded query outputs are cropped away.
+    bias = weights[qkv_add.input[0]]
+    if bias.data_type != onnx.TensorProto.FLOAT or list(bias.dims) != [3 * width]:
+        raise ValueError(f"Unexpected QKV bias in {pref}")
+    norm = nodes[pref + "norm1/LayerNormalization"]
+    pad = nodes[pref + "attn/Pad"]
+    mode = next((a.s for a in pad.attribute if a.name == "mode"), b"constant")
+    if (
+        pad.op_type != "Pad"
+        or mode != b"constant"
+        or pad.input[0] != norm.output[0]
+        or any(pad.input[2:])
+    ):
+        raise ValueError(f"Expected zero padding in {pref}")
+    if skip.op_type != "Add" or skip.input[0] != norm.input[0]:
+        raise ValueError(f"Unexpected attention residual in {pref}")
+    qkv.input[0] = norm.output[0]
+    skip.input[1] = proj_add.output[0]
+    return numpy_helper.to_array(bias)[width:]

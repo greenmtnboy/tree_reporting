@@ -127,8 +127,14 @@ def main():
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--blocks", type=int, default=11)
     parser.add_argument("--repeat", type=int, default=1)
-    parser.add_argument(
+    compare_modes = parser.add_mutually_exclusive_group()
+    compare_modes.add_argument(
         "--mlp", action="store_true", help="Compare attention with and without fused MLPs"
+    )
+    compare_modes.add_argument(
+        "--grid-attention",
+        action="store_true",
+        help="Compare the MLP runner with unpadded attention projections",
     )
     args = parser.parse_args()
     torch.set_num_threads(3)
@@ -178,8 +184,14 @@ def main():
 
     def measure(mode, reverse):
         runner = None
-        if mode in ("shader", "mlp"):
-            runner = Swin(args.work, source, backend.adapter, mlp=mode == "mlp")
+        if mode in ("shader", "mlp", "grid"):
+            runner = Swin(
+                args.work,
+                source,
+                backend.adapter,
+                mlp=mode != "shader",
+                grid_attention=mode == "grid",
+            )
             run = runner.run
         else:
             opt = ort.SessionOptions()
@@ -257,6 +269,8 @@ def main():
     # Holding all three sessions can evict GPU allocations, distorting timings.
     for trial in range(args.repeat):
         modes = ["shader", "mlp"] if args.mlp else ["stock", "static", "shader"]
+        if args.grid_attention:
+            modes = ["mlp", "grid"]
         if trial % 2:
             modes.reverse()
         for mode in modes:
