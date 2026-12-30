@@ -451,17 +451,22 @@ memory_mb = 2048
 #
 # Same cron as the core. The projections it cuts the blocks from are each
 # city's `derived-{code}` job's, on that city's cron, so it reads whatever they
-# last published, as the rollup reads the cities. 4 GiB: the build holds 14.5M rows in an on-disk DuckDB with a
-# 2.5 GB memory limit (WORLD_BLOCKS_MEMORY_LIMIT) and spills the rest. Two
-# minutes on a workstation; the first run uploads every block (350 MB), a
-# later one only the blocks whose trees changed.
+# last published, as the rollup reads the cities.
+#
+# Two hours: a run grows with the map, and took 37 minutes at 135M trees
+# (2026-12-30). 4 GiB: the build is an on-disk DuckDB with a 2.5 GB memory
+# limit (WORLD_BLOCKS_MEMORY_LIMIT) that spills the rest. The run's reported
+# memory peak sits near the container's limit because it counts the file cache,
+# which the kernel takes back; it is not a reason to raise this. Scratch disk is
+# the limit to watch: about 50 bytes a tree (the table and the block files)
+# plus a gigabyte or two for the strip being sorted, on a worker's 20 GB disk.
 [[cloud.job]]
 key = "publish-world-blocks"
 name = "urban-tree-world-blocks"
 entrypoint = "world_tree_blocks.preql"
 operation = "run"
 schedule = "0 0 6 * * *"
-timeout_seconds = 3600
+timeout_seconds = 7200
 memory_mb = 4096
 
 # The aerial coverage inventory: one row per (label status, model run,
