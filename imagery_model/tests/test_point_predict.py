@@ -678,3 +678,23 @@ def test_a_point_inside_a_members_polygon_is_the_familys_whatever_rectangle_hold
     assert owning_city(*highlands, envelopes, territory) == "USSMQ"
     assert family_ground({"USSFO", "USSMT"}, envelopes, territory)(*highlands)
     assert not family_ground({"USSFO"}, envelopes, territory)(*highlands)
+
+
+def test_context_strip_preserves_full_downloaded_tile_for_next_read(tmp_path, monkeypatch):
+    from datetime import datetime
+
+    from rasterio.windows import Window
+
+    item = _source(tmp_path, "source", 0, 8, 8, 8, 125, masked=True)
+    item.datetime = datetime(2023, 6, 1)
+    monkeypatch.setattr(point_predict, "year_items", lambda *args: [item])
+    cache = point_predict.point_cache_root(tmp_path) / "naip2023"
+    options = dict(crs="EPSG:26919", west=0, north=8, pixels=8, resolution_m=1,
+                   bands=[1, 2, 3, 4], stac_url="unused")
+    corner = point_predict.neighbour_tile(cache, window=Window(5, 6, 3, 2), **options)
+    assert corner.shape == (4, 2, 3) and (corner == 125).all()
+    monkeypatch.setattr(point_predict, "year_items", lambda *args: pytest.fail("cache miss"))
+    tile = point_predict.neighbour_tile(cache, **options)
+    assert tile.shape == (4, 8, 8) and (tile[:, 2, 2] == 0).all()
+    strip = point_predict.neighbour_tile(cache, window=Window(0, 1, 8, 2), **options)
+    np.testing.assert_array_equal(strip, tile[:, 1:3, :])
