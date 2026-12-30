@@ -34,11 +34,16 @@ remains the default. The first sparse run exports a separate FP32 ONNX graph.
 
 Centers, crowns and trunk diameters still use every cell. The sparse graph
 classifies 1,024 candidate positions per window, including near ties.
-The normal block decoder resolves peaks across window seams. If the candidate
-list fills above the score floor, the batch runs again densely. If a retained
-peak lacks a classification, the whole block runs again densely. Both retries
-are logged to stderr. Class confidences can round differently in the output
-Parquet, and nearly tied classes can change order.
+The block decoder resolves peaks across window seams before looking up their
+genus and species rankings in the packed results. A full 3 x 3 tile block
+normalizes each source pixel once and shares it across overlapping windows.
+When some windows can be skipped, only the needed windows are normalized.
+
+If all 1,024 slots in any window score at or above the score floor, the batch
+runs again densely. If a retained peak lacks a classification, the whole block
+runs again densely. Both retries are logged to stderr. Compared with dense
+inference, class confidences can round differently in the output Parquet,
+and nearly tied classes can change order.
 
 On Windows, every `bulk_predict` step opts itself out of power throttling.
 Windows 11 can otherwise confine a run with no visible window to the
