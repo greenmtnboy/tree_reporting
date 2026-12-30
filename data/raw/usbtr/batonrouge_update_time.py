@@ -10,6 +10,10 @@ The hosted layer `Tree_Inventory_Map1/FeatureServer/7` publishes
 in November 2026), not on a schema-only edit.  `layer_last_edit` reads it and
 raises if the block disappears (a schema question); an outage degrades
 through `emit_freshness`.
+
+The date is read from the staged copy (`shared/county_layers.py`): the
+`register-batonrouge` job stamps every row with it, so this probe never
+asks the server.
 """
 
 import sys
@@ -17,17 +21,12 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, layer_last_edit
+from shared.county_layers import BATON_ROUGE  # noqa: E402
 from shared.ingest import emit_freshness
-
-LAYER = FeatureLayer(
-    "https://services.arcgis.com/KYvXadMcgf0K1EzK/arcgis/rest/services/"
-    "Tree_Inventory_Map1/FeatureServer/7"
-)
 
 
 def fetch_modified_at() -> datetime:
-    return layer_last_edit(LAYER)
+    return BATON_ROUGE.modified_at()
 
 
 if __name__ == "__main__":

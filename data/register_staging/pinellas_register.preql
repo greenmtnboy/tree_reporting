@@ -1,0 +1,16 @@
+# Pinellas County's tree inventory (Pinellas County Public Works), for its
+# twenty cities (raw/shared/county_layers.py).
+import staging_common;
+
+root datasource pinellas_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('pinellas');
+
+root datasource pinellas_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('pinellas');
+
+datasource pinellas_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/pinellas_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/pinellas_register_staging.parquet`;

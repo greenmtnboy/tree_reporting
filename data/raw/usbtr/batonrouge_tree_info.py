@@ -86,7 +86,8 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features, territory_envelope
+from shared.county_layers import BATON_ROUGE  # noqa: E402
+from shared.platforms.arcgis import esri_ms_to_date, esri_point, iter_features, territory_envelope
 from shared.diameters import combined_diameter, stem_count
 from shared.ingest import (
     PALM_SPECIES,
@@ -98,15 +99,9 @@ from shared.ingest import (
     validate_coordinates,
 )
 
-SOURCE_URL = (
-    "https://services.arcgis.com/KYvXadMcgf0K1EzK/arcgis/rest/services/"
-    "Tree_Inventory_Map1/FeatureServer/7"
-)
-LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = (
-    "OBJECTID_1,GlobalID,LatinName,Status,OldStatus,DBH,Height,DatePlanted,RemovalDate,NumbStems,"
-    + ",".join(f"STEM{i}" for i in range(1, 7))
-)
+# The staged copy of the City's layer (shared/county_layers.py); never the server.
+LAYER = BATON_ROUGE.staged
+OUT_FIELDS = BATON_ROUGE.out_fields
 ID_PREFIX = "batonrouge"
 
 KEPT_STATUSES = frozenset({"alive", "dead", "critical root/trunk failure"})

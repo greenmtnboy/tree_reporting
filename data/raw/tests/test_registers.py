@@ -32,6 +32,9 @@ PORTAL_ADDRESSES = (
     "mercator.vlaanderen.be",
     "opendata.maps.vic.gov.au",
     "POP/merimee",
+    "Pinellas_County_Tree_Inventory/FeatureServer",
+    "Tree_Inventory_Map1/FeatureServer",
+    "ags3.scgov.net/server/rest/services/Hosted/TreeInventory",
 )
 
 

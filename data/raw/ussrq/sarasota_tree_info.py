@@ -75,16 +75,17 @@ import pyarrow as pa
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, esri_ms_to_date, esri_point, iter_features, territory_envelope  # noqa: E402
+from shared.county_layers import SARASOTA  # noqa: E402
+from shared.platforms.arcgis import esri_ms_to_date, esri_point, iter_features, territory_envelope  # noqa: E402
 from shared.ingest import (  # noqa: E402
     enforce_tree_schema,
     stream_to_table,
     validate_coordinates,
 )
 
-SOURCE_URL = "https://ags3.scgov.net/server/rest/services/Hosted/TreeInventory/FeatureServer/0"
-LAYER = FeatureLayer(SOURCE_URL, timeout=180)
-OUT_FIELDS = "objectid,treeid,genusname,diameterbreastheight,dateplanted,existstatus,treeheight"
+# The staged copy of the County's layer (shared/county_layers.py); never the server.
+LAYER = SARASOTA.staged
+OUT_FIELDS = SARASOTA.out_fields
 ID_PREFIX = "sarasota"
 
 REMOVED = "removed"

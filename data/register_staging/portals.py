@@ -24,9 +24,16 @@ from pathlib import Path
 import pyarrow as pa
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "raw"))
-from shared import anf, inpa, kreis_wesel_trees, krzn_trees, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
+from shared import anf, county_layers, inpa, kreis_wesel_trees, krzn_trees, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
 from shared.ingest import get_json_with_retry, get_with_retry, head_with_retry  # noqa: E402
-from shared.platforms.arcgis import FeatureLayer, esri_ms_to_datetime, field_max, iter_features  # noqa: E402
+from shared.platforms.arcgis import (  # noqa: E402
+    FeatureLayer,
+    coded_value_domain,
+    esri_ms_to_datetime,
+    field_max,
+    iter_features,
+    layer_last_edit,
+)
 from shared.platforms.wfs import WfsLayer, iter_wfs_features, parse_wfs_datetime, wfs_max_property  # noqa: E402
 from shared.registers import register_table  # noqa: E402
 
@@ -322,6 +329,46 @@ def kreiswesel_updated() -> datetime:
     return kreis_wesel_trees.read_week()
 
 
+# --- US: the county tree inventories several cities share (ArcGIS) ---------
+#
+# Each stamped with its layer's `dataLastEditDate`: the layers date no rows.
+
+COUNTY_LAYER_URLS = {
+    "pinellas": "https://services.arcgis.com/f5HgUpxURgEzTccH/arcgis/rest/services/"
+    "Pinellas_County_Tree_Inventory/FeatureServer/23",
+    "batonrouge": "https://services.arcgis.com/KYvXadMcgf0K1EzK/arcgis/rest/services/"
+    "Tree_Inventory_Map1/FeatureServer/7",
+    "sarasota": "https://ags3.scgov.net/server/rest/services/Hosted/TreeInventory/FeatureServer/0",
+}
+
+
+def _county_layer(register: str) -> FeatureLayer:
+    return FeatureLayer(COUNTY_LAYER_URLS[register], timeout=180)
+
+
+def county_rows(register: str) -> pa.Table:
+    county = county_layers.COUNTY_LAYERS[register]
+    layer = _county_layer(register)
+    stamp = layer_last_edit(layer)
+    trees = flatten(
+        iter_features(
+            layer, out_fields=county.out_fields, return_geometry=True, out_sr=4326, order_by=county.order_by,
+        )
+    )
+    domains = [
+        (
+            county_layers.domain_layer(field),
+            [{"attributes": {"code": code, "name": name}} for code, name in coded_value_domain(layer, field).items()],
+        )
+        for field in county.domains
+    ]
+    return register_table([(county_layers.TREES, trees), *domains], lambda _: stamp)
+
+
+def county_updated(register: str) -> datetime:
+    return layer_last_edit(_county_layer(register))
+
+
 @dataclass(frozen=True)
 class Portal:
     rows: Callable[[], pa.Table]
@@ -336,4 +383,7 @@ PORTALS = {
     "vicmap": Portal(vicmap_rows, vicmap_updated),
     "merimee": Portal(merimee_rows, merimee_updated),
     "kreiswesel": Portal(kreiswesel_rows, kreiswesel_updated),
+    "pinellas": Portal(lambda: county_rows("pinellas"), lambda: county_updated("pinellas")),
+    "batonrouge": Portal(lambda: county_rows("batonrouge"), lambda: county_updated("batonrouge")),
+    "sarasota": Portal(lambda: county_rows("sarasota"), lambda: county_updated("sarasota")),
 }

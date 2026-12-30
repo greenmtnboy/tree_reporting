@@ -12,6 +12,10 @@ through the year (2026-11-22 when this was written, with inspections to
 2026-11-19).  `layer_last_edit` reads it and raises if the block disappears
 (a schema question); an outage degrades through `emit_freshness`.  The
 layer's `lastupdate` and `createdate` columns are empty and cannot serve.
+
+The date is read from the staged copy (`shared/county_layers.py`): the
+`register-sarasota` job stamps every row with it, so this probe never
+asks the server.
 """
 
 import sys
@@ -19,16 +23,12 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.platforms.arcgis import FeatureLayer, layer_last_edit  # noqa: E402
+from shared.county_layers import SARASOTA  # noqa: E402
 from shared.ingest import emit_freshness  # noqa: E402
-
-LAYER = FeatureLayer(
-    "https://ags3.scgov.net/server/rest/services/Hosted/TreeInventory/FeatureServer/0"
-)
 
 
 def fetch_modified_at() -> datetime:
-    return layer_last_edit(LAYER)
+    return SARASOTA.modified_at()
 
 
 if __name__ == "__main__":
