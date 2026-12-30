@@ -6870,7 +6870,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # duplicates for 371 hidden trees (1.30), 10->14 removes 431 for 543 (0.79).
     # Prague plants at a 5.0 m median and OSM's tracing error reaches past it.
     "CZPRG": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Alpen: osm_dedup_validation.py: 748 OSM nodes against 535 Kreis Wesel road
+    # trees. Mutual-NN 100% in 0-5 m, 87.5% in 5-10 m (n=8), 33.3% in 10-20 m (n=3):
+    # a 5 m guarantee. Marginal table: 8->10 removes 3 duplicates for none hidden,
+    # 10->14 3 for 2 more hidden in a neighbour-dominated band, so 10 m.
     "DEALP": 10,
     # Bedburg-Hau: osm_dedup_validation.py --inventory-parquet: 202 OSM nodes against
     # 5,718 anchors. Mutual-NN 96.6% in 2-5 m, 33.3% in 5-10 m (n=3): a 5 m
@@ -6884,8 +6887,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # Marginal table: 6->8 removes 260 duplicates for 219 hidden trees (1.19),
     # 8->10 removes 115 for 227 (0.51), so 8 m.
     "DECGN": 8,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DEDIN": 10,
+    # Dinslaken: osm_dedup_validation.py: 240 OSM nodes against 177 Kreis Wesel road
+    # trees, and no OSM node within 28 m of one: the extract maps other streets, so
+    # no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+    # and Moers's, until an overlap appears.
+    "DEDIN": 6,
     # Dortmund: osm_dedup_validation.py --inventory-parquet: 28,431 OSM nodes
     # against 155,395 anchors. Mutual-NN 91.8% in 2-5 m, 36.2% in 5-10 m (n=911):
     # a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 204 duplicates
@@ -6913,10 +6919,16 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # it at 10. Marginal table: 4->6 removes 1,068 duplicates for 362 hidden
     # trees (2.95), 6->8 removes 299 for 514 (0.58), so 6 m.
     "DEHAM": 6,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DEHMK": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DEHUX": 10,
+    # Hamminkeln: osm_dedup_validation.py: 114 OSM nodes against 749 Kreis Wesel road
+    # trees, and no OSM node within 28 m of one: the extract maps other streets, so
+    # no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+    # and Moers's, until an overlap appears.
+    "DEHMK": 6,
+    # Hünxe: osm_dedup_validation.py: 29 OSM nodes against 120 Kreis Wesel road
+    # trees, and no OSM node within 28 m of one: the extract maps other streets, so
+    # no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+    # and Moers's, until an overlap appears.
+    "DEHUX": 6,
     # Issum: osm_dedup_validation.py --inventory-parquet: 681 OSM nodes against
     # 5,967 anchors. Mutual-NN 87.2% in 2-5 m, 38.2% in 5-10 m (n=34): a 5 m
     # guarantee caps it at 10. Marginal table: 6->8 removes 10 duplicates for 8
@@ -6932,8 +6944,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # guarantee caps it at 10. Marginal table: 4->6 removes 46 duplicates for 30
     # hidden trees (1.53), 6->8 4 for 19 (0.21), so 6 m.
     "DEKLE": 6,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DEKLF": 10,
+    # Kamp-Lintfort: osm_dedup_validation.py: 2,166 OSM nodes against 419 Kreis Wesel road
+    # trees, and no OSM node within 28 m of one: the extract maps other streets, so
+    # no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+    # and Moers's, until an overlap appears.
+    "DEKLF": 6,
     # Krefeld: osm_dedup_validation.py --inventory-parquet: 2,632 OSM nodes against
     # 80,756 anchors. Mutual-NN 93.1% in 2-5 m, 43.3% in 5-10 m (n=90): a 5 m
     # guarantee caps it at 10. Marginal table: 4->6 removes 66 duplicates for 10
@@ -6955,23 +6970,34 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # guarantee caps it at 10. Marginal table: 4->6 removes 250 duplicates for 124
     # hidden trees (2.02), 6->8 64 for 88 (0.73), so 6 m.
     "DEMST": 6,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DENKV": 10,
+    # Neukirchen-Vluyn: osm_dedup_validation.py: 1,105 OSM nodes against 374 Kreis
+    # Wesel road trees. Mutual-NN 100% in 0-5 m, 33.3% in 5-10 m (n=3). Marginal
+    # table: 6->8 removes 3 duplicates for none hidden, 8->10 none for 1 hidden, so
+    # 8 m.
+    "DENKV": 8,
     # Norderstedt: osm_dedup_validation.py --inventory-parquet: 3,641 OSM nodes
     # against 31,158 anchors. Mutual-NN 89.0% in 2-5 m, 40.3% in 5-10 m (n=181):
     # a 5 m guarantee caps it at 10. Marginal table: 6->8 removes 52 duplicates
     # for 32 hidden trees (1.62), 8->10 removes 25 for 41 (0.61), so 8 m.
     "DENOR": 8,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DERHB": 10,
+    # Rheinberg: osm_dedup_validation.py: 995 OSM nodes against 844 Kreis Wesel
+    # road trees. Mutual-NN 100% in 0-2 m (n=18), 0% in 5-10 m (n=2). Marginal
+    # table: 2->6 removes nothing more, 6->8 none for 1 hidden, so 6 m.
+    "DERHB": 6,
     # Rostock: osm_dedup_validation.py --inventory-parquet: 10,032 OSM nodes against
     # 68,033 anchors. Mutual-NN 94.3% in 2-5 m, 49.5% in 5-10 m (n=402): a 5 m
     # guarantee caps it at 10. Marginal table: 6->8 removes 80 duplicates for 59
     # hidden trees (1.36), 8->10 70 for 61 (1.15), 10->14 150 for 164 (0.91), so 10 m.
     "DEROS": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DESCB": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
+    # Schermbeck: osm_dedup_validation.py: 55 OSM nodes against 558 Kreis Wesel road
+    # trees, and no OSM node within 28 m of one: the extract maps other streets, so
+    # no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+    # and Moers's, until an overlap appears.
+    "DESCB": 6,
+    # Sonsbeck: osm_dedup_validation.py: 2,654 OSM nodes against 678 Kreis Wesel
+    # road trees. Mutual-NN 99.3% in 0-2 m, 92.7% in 2-5 m, 40.9% in 5-10 m
+    # (n=22). Marginal table: 6->8 removes 15 duplicates for 7 hidden (2.14), 8->10
+    # 4 for 1 (4.00), 10->14 1 for 6 (0.17), so 10 m.
     "DESOB": 10,
     # Schwalmtal: osm_dedup_validation.py --inventory-parquet: 2,442 OSM nodes against
     # 5,160 anchors. Mutual-NN 88.8% in 2-5 m, 41.2% in 5-10 m (n=102): a 5 m
@@ -6983,8 +7009,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # guarantee caps it at 10. Marginal table: 6->8 removes 87 duplicates for 69
     # hidden trees (1.26), 8->10 38 for 75 (0.51), so 8 m.
     "DEVIE": 8,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "DEVOE": 10,
+    # Voerde: osm_dedup_validation.py: 180 OSM nodes against 81 Kreis Wesel road
+    # trees, and no OSM node within 28 m of one: the extract maps other streets, so
+    # no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+    # and Moers's, until an overlap appears.
+    "DEVOE": 6,
     # Wesel: osm_dedup_validation.py --inventory-parquet: 1,694 OSM nodes against
     # 14,965 anchors. Mutual-NN 95.1% in 2-5 m, 36.9% in 5-10 m (n=111): a 5 m
     # guarantee caps it at 10. Marginal table: 4->6 removes 85 duplicates for 11

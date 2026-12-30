@@ -18,9 +18,12 @@ this rectangle is its envelope.
 territory = [[51.5324, 51.6082, 6.6864, 6.8661]]
 municipal_sources = ["KREIS_WESEL_ROADS"]
 dedup_note = """
-NOT YET CALIBRATED: default; measure after the first build.
+Dinslaken: osm_dedup_validation.py: 240 OSM nodes against 177 Kreis Wesel road
+trees, and no OSM node within 28 m of one: the extract maps other streets, so
+no cell size merges anything and there is nothing to calibrate.  6 m, Wesel's
+and Moers's, until an overlap appears.
 """
-dedup_cell_metres = 10
+dedup_cell_metres = 6
 data_freshness = "probe"
 
 [labels]
