@@ -280,3 +280,32 @@ tiles, with 29,041 at or above 0.13. Compared with the saved grid and MLP
 run, 130 rows differed after rounding. Score and confidence changes were
 at most 0.0001, and one crown width changed by 0.01 m. No position,
 species ranking or threshold decision changed.
+
+### CPU replay for sparse prediction
+
+We compared the host code from #432 with two changes. The decoder keeps
+rankings packed until it knows which peaks survived across seams. A complete
+block also normalizes the source image once, then copies overlapping windows
+into a reusable batch buffer. The partial case requested two opposite corner
+tiles and kept the original per-window normalization.
+
+Median milliseconds per block with one prediction worker, excluding GPU
+execution, imagery reads and Parquet writes.
+
+| Requested tiles | Torch threads | #432 | Packed rankings only | Final |
+| --- | ---: | ---: | ---: | ---: |
+| 9 | 1 | 121.67 | 90.63 | 64.14 |
+| 9 | 3 | 172.36 | 124.06 | 82.00 |
+| 2 | 3 | 77.81 | 50.86 | 53.97 |
+
+The test cycled three four-band Amsterdam crops for input preparation and
+replayed ten saved eight-window DirectML outputs in place of inference.
+These repeated samples measure CPU work only. Two warmups checked normalized
+inputs for exact equality. The timed comparisons randomized execution order
+over 20 complete or eight partial blocks per configuration. Every replay
+matched the #432 detection records exactly before rounding, including order.
+
+The machine was busy. With three threads, the middle half of full-block
+times spanned 125-771 ms on #432 and 49-457 ms with both changes. With one
+thread those ranges were 114-132 and 58-68 ms. Bulk workers can overlap
+CPU work with GPU execution, so a live run is needed to measure tiles/s.

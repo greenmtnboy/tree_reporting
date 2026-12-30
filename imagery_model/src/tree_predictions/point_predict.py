@@ -958,7 +958,9 @@ def _local_maxima(center, radius: int):
     return center == pooled
 
 
-def decode_ranked(maps: dict[str, Any], *, limit: int, nms_kernel: int, min_score: float) -> list[dict[str, Any]]:
+def decode_ranked(
+    maps: dict[str, Any], *, limit: int, nms_kernel: int, min_score: float, classes=None,
+) -> list[dict[str, Any]]:
     """``evaluation._decode_batch`` for one block of ``ranked_maps``: the same
     peaks, order and record fields."""
     import numpy as np
@@ -974,6 +976,8 @@ def decode_ranked(maps: dict[str, Any], *, limit: int, nms_kernel: int, min_scor
     at = {
         key: value[0].numpy()[..., ys, xs] for key, value in maps.items() if key != "center_logits"
     }
+    if classes is not None:
+        at.update(classes.gather(ys, xs))
     crown = at.get("crown_log1p")
     radii = np.expm1(np.clip(crown, 0, 6.22)).tolist() if crown is not None else [None] * len(keep)
     # Evaluation converts DBH to a Python float before expm1, but keeps crown in float32.
@@ -1132,6 +1136,34 @@ def supports_sparse_classification(predictor, margin: int) -> bool:
     )
 
 
+def _onnx_maps(onnx, tensor, region, ranked, sparse_floor):
+    if sparse_floor is not None:
+        maps = onnx(tensor, region, ranked=True, sparse=True)
+        if (maps["candidate_floor"].numpy() < sparse_floor).all():
+            return maps
+        print("Sparse candidate capacity reached, retrying batch densely", file=sys.stderr)
+    return onnx(tensor, region, ranked=True) if ranked else onnx(tensor, region)
+
+
+def _normalized_batches(image, predictor, core, n):
+    """Normalize a complete block once and stream row-major windows to DirectML.
+
+    The caller consumes each CPU batch synchronously before the buffer is reused.
+    """
+    import torch
+
+    pixels = predictor.chip_pixels
+    rows = WINDOW_BATCH // n
+    scaled = torch.from_numpy(image).to(dtype=torch.float32, copy=True)
+    scaled.mul_(predictor.input_scale).sub_(predictor.mean).div_(predictor.std)
+    windows = scaled.unfold(1, pixels, core).unfold(2, pixels, core).permute(1, 2, 0, 3, 4)
+    buffer = scaled.new_empty((min(rows, n), *windows.shape[1:]))
+    for start in range(0, n, rows):
+        chunk = windows[start:start + rows]
+        batch = buffer[:len(chunk)].copy_(chunk).flatten(0, 1)
+        yield list(range(start * n, start * n + len(batch))), batch
+
+
 class Predictor:
     ranks_on_gpu = True  # an exported network also reduces its class scores (ranked_maps)
 
@@ -1191,14 +1223,7 @@ class Predictor:
         scaled *= self.input_scale
         tensor = torch.from_numpy(scaled).sub_(self.mean).div_(self.std).to(self.device)
         if self.onnx is not None:
-            if sparse_floor is not None:
-                from tree_predictions.sparse_classification import unpack
-
-                maps = unpack(self.onnx(tensor, region, ranked=True, sparse=True), sparse_floor)
-                if maps is not None:
-                    return maps
-                print("Sparse candidate capacity reached, retrying batch densely", file=sys.stderr)
-            return self.onnx(tensor, region, ranked=True) if ranked else self.onnx(tensor, region)
+            return _onnx_maps(self.onnx, tensor, region, ranked, sparse_floor)
         with torch.inference_mode():
             if region is None:
                 return self.network(tensor)
@@ -1256,23 +1281,35 @@ class Predictor:
         ranked = getattr(self, "ranks_on_gpu", False) and getattr(self, "onnx", None) is not None
         options = {"ranked": True} if ranked else {}
         floor = max(min_score, 1e-6)
+        classes = None
         if sparse:
+            from tree_predictions.sparse_classification import BlockClasses
+
             if not supports_sparse_classification(self, margin):
                 raise ValueError("sparse classification needs ranked 64 px bulk inference")
+            classes = BlockClasses(n, core // stride)
             options["sparse_floor"] = floor
 
+        complete = len(needed) == n * n
+
         def batches():
+            if classes is not None and complete and WINDOW_BATCH % n == 0:
+                for indices, tensor in _normalized_batches(image, self, core, n):
+                    maps = _onnx_maps(self.onnx, tensor, region, True, floor)
+                    yield indices, classes.add(indices, maps)
+                return
             for k in range(0, len(needed), WINDOW_BATCH):
                 indices = needed[k:k + WINDOW_BATCH]
                 windows = context_windows(image, pixels, margin, indices=indices)
-                yield indices, self._forward(windows, region, **options)
+                maps = self._forward(windows, region, **options)
+                yield indices, classes.add(indices, maps) if classes is not None else maps
 
         stitched = _stitch_batches(batches(), n, block_cells, ring, region[0], margin // stride,
-                                   complete=len(needed) == n * n)
+                                   complete=complete)
         side = block_cells + 2 * ring
         cap = int(self.config["evaluation"]["max_detections_per_chip"])
         records: dict[tuple[int, int], list[dict[str, Any]]] = {position: [] for position in chip_ids}
-        decoded = (decode_ranked(stitched, limit=side * side, min_score=floor,
+        decoded = (decode_ranked(stitched, limit=side * side, min_score=floor, classes=classes,
                                  nms_kernel=int(self.config["evaluation"]["nms_kernel"]))
                    if ranked else self._decode(stitched, "", limit=side * side, min_score=floor))
         for record in decoded:
