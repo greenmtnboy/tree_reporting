@@ -196,6 +196,7 @@ from tree_predictions.point_predict import (
 
 from tree_predictions.run_inventory import INVENTORY_NAME, inventory_object_name, write_inventory
 from tree_predictions.tile_store import PartWriter, TileStore
+from tree_predictions.windows_speed import disable_power_throttling
 
 ID_PREFIX = "pred-"
 MODEL_CROWN_METHOD = "model_crown_head"
@@ -1918,6 +1919,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--masks", default=str(MASKS_DIR), metavar="DIR")
 
     args = parser.parse_args(argv)
+    disable_power_throttling()
     return {
         "plan": plan, "predict": predict, "assemble": assemble, "mask": mask, "remint": remint, "retile": retile,
         "overview": overview, "inventory": inventory, "compact": compact,
