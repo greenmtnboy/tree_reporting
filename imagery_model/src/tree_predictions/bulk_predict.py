@@ -1145,6 +1145,10 @@ def predict(args: argparse.Namespace) -> int:
 
 
 def _predict(args, cleanup) -> int:
+    swin = getattr(args, "swin_attention", None)
+    mlp = getattr(args, "swin_mlp", False)
+    if mlp and not swin:
+        raise SystemExit("--swin-mlp requires --swin-attention DIR")
     from tree_predictions import point_predict
     from tree_predictions.point_predict import open_predictor, predict_tile, release_directory
 
@@ -1191,7 +1195,6 @@ def _predict(args, cleanup) -> int:
 
         torch.set_num_threads(args.threads)
     predictor = open_predictor(artifacts, run, city, args.device, released=bool(manifest.get("modelReleaseSha256")))
-    swin = getattr(args, "swin_attention", None)
     sparse = bool(swin) or getattr(args, "sparse_classification", False)
     if sparse and (
         block != 3 or not point_predict.supports_sparse_classification(predictor, margin)
@@ -1203,7 +1206,7 @@ def _predict(args, cleanup) -> int:
         from tree_predictions.swin_native import enable
 
         cleanup.callback(predictor.onnx.close_swin)
-        enable(predictor, swin)
+        enable(predictor, swin, mlp=mlp)
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
@@ -1829,6 +1832,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--swin-attention", type=Path, metavar="DIR",
                    help="use the trusted native/swin build in DIR on DirectML "
                         "(four-band Swin-Small checkpoints, implies --sparse-classification)")
+    p.add_argument("--swin-mlp", action="store_true",
+                   help="also fuse the FP32 feed-forward layers (requires --swin-attention DIR)")
     p.add_argument("--sparse-classification", action="store_true",
                    help="experimental DirectML genus/species prediction at candidate peaks "
                         "(run checkpoints, 512 px chips and 64 px margins)")

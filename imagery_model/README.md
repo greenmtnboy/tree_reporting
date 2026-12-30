@@ -57,6 +57,11 @@ uv run --locked --group imagery --group train --group directml python -m tree_pr
     --out artifacts/bulk/nl-swin --year 2025 --device dml --swin-attention artifacts/swin
 ```
 
+Add `--swin-mlp` alongside `--swin-attention DIR` to fuse the two feed-forward
+projections in each block. This uses the original FP32 weights with an
+approximation to GELU. Rebuild to include both MLP shaders. Omit
+`--swin-mlp` to keep the feed-forward layers in DirectML.
+
 Only pass a trusted build directory. It contains executable code. Rebuild
 after changes to the native runner or shader. This path uses the locked
 onnxruntime-directml 1.24.4. Missing builds, unsupported plans and incompatible

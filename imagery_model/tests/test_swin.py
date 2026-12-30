@@ -105,7 +105,8 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32", stderr=sys.stderr))
     monkeypatch.setattr(backend, "graph_path", lambda *args, **kwargs: tmp_path / "model.onnx")
 
-    def fail(directory, path, adapter):
+    def fail(directory, path, adapter, *, mlp):
+        assert not mlp
         assert adapter == 2
         raise RuntimeError("Insufficient local GPU memory budget")
 
@@ -115,7 +116,8 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
     assert "standard sparse DirectML" in capsys.readouterr().err
 
 
-def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mlp", [False, True])
+def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatch, mlp):
     plan = {
         "city": "NLAMS",
         "run": "example",
@@ -136,7 +138,9 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatc
     )
     monkeypatch.setattr(point_predict, "open_predictor", lambda *a, **kw: pred)
     monkeypatch.setattr(bulk_predict, "city_boxes", lambda: ({}, {}))
-    monkeypatch.setattr(swin_native, "enable", lambda model, directory: events.append(directory))
+    monkeypatch.setattr(
+        swin_native, "enable", lambda model, directory, *, mlp: events.append((directory, mlp))
+    )
 
     def predict(*args, sparse, **kwargs):
         events.append(sparse)
@@ -153,9 +157,23 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(tmp_path, monkeypatc
                 "0",
                 "--swin-attention",
                 str(tmp_path),
+                *(["--swin-mlp"] if mlp else []),
             ]
         )
-    assert events == [tmp_path, True, "close"]
+    assert events == [(tmp_path, mlp), True, "close"]
+
+
+def test_mlp_needs_attention_and_both_shaders(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="requires --swin-attention"):
+        bulk_predict.main(["predict", "--out", str(tmp_path), "--swin-mlp"])
+    pred = SimpleNamespace(
+        onnx=object(), config={"model": {"backbone": "swin_small"}}, bands=range(4)
+    )
+    monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32"))
+    for name in ("attention.dxil", "swin.dll", "mlp0.dxil"):
+        (tmp_path / name).touch()
+    with pytest.raises(SystemExit, match="build.ps1"):
+        swin_native.enable(pred, tmp_path, mlp=True)
 
 
 def test_wrong_model_rejected_before_fetching(tmp_path):
@@ -241,3 +259,59 @@ def test_output_buffers_follow_export_order_with_additional_scalar_head():
         swin_native.output_shapes([*outputs, output("bad_map", 4, 196)])
     with pytest.raises(ValueError, match="height_log1p"):
         swin_native.output_shapes([*outputs, outputs[3]])
+
+
+def test_mlp_packs_two_fp32_projections_and_rejects_changed_gelu(tmp_path):
+    onnx = pytest.importorskip("onnx")
+    from tree_predictions.swin_partition import save_mlp
+
+    nodes = {}
+    weights = {}
+
+    def op(name, kind, *args, **kw):
+        nodes[name] = onnx.helper.make_node(kind, args, [name], **kw)
+        return name
+
+    def scalar(suffix, value):
+        return op(
+            "mlp/mlp.1/Constant" + suffix,
+            "Constant",
+            value=onnx.numpy_helper.from_array(np.array(value, dtype=np.float32)),
+        )
+
+    def projection(layer, x, k, n):
+        base = f"mlp/mlp.{layer}/"
+        for key, shape in (("w", (k, n)), ("b", (n,))):
+            weights[base + key] = onnx.numpy_helper.from_array(
+                np.full(shape, len(weights) + 1, dtype=np.float32)
+            )
+        mul = op(base + "MatMul", "MatMul", x, base + "w")
+        return op(base + "Add", "Add", base + "b", mul)
+
+    skip = op("Add", "Add", "attention", "input")
+    norm = op("norm2/LayerNormalization", "LayerNormalization", skip)
+    x = projection(0, norm, 2, 8)
+    scaled = op("mlp/mlp.1/Div", "Div", x, scalar("", 2**0.5))
+    erf = op("mlp/mlp.1/Erf", "Erf", scaled)
+    plus = op("mlp/mlp.1/Add", "Add", erf, scalar("_1", 1))
+    product = op("mlp/mlp.1/Mul", "Mul", x, plus)
+    activated = op("mlp/mlp.1/Mul_1", "Mul", product, scalar("_2", 0.5))
+    output = projection(3, activated, 8, 2)
+    op("Add_1", "Add", skip, output)
+    path = tmp_path / "mlp.bin"
+    save_mlp(path, nodes, weights, "", 2)
+    np.testing.assert_array_equal(
+        np.fromfile(path, np.float32), np.repeat([1, 2, 3, 4], [16, 8, 16, 2])
+    )
+    with pytest.raises(ValueError, match="Unexpected MLP weights"):
+        save_mlp(path, nodes, weights, "", 3)
+    nodes["Add_1"].input[0] = "input"
+    with pytest.raises(ValueError, match="MLP residual"):
+        save_mlp(path, nodes, weights, "", 2)
+    nodes["Add_1"].input[0] = skip
+    scalar("_2", 0.25)
+    with pytest.raises(ValueError, match="GELU coefficient"):
+        save_mlp(path, nodes, weights, "", 2)
+    nodes[erf].op_type = "Tanh"
+    with pytest.raises(ValueError, match="Unexpected MLP activation"):
+        save_mlp(path, nodes, weights, "", 2)

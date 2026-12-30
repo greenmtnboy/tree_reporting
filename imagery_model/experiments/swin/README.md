@@ -119,3 +119,63 @@ At the shifted center, standard sparse inference scored neighboring cells
 0.217245847 and 0.217245921. The shader scored both 0.217245877. The
 normal decoder resolved the tie by picking the other cell. The published
 score rounds to 0.2172 in either case.
+
+## Experimental feed-forward shaders
+
+Add `--mlp` to the benchmark command above to compare the attention runner
+against attention plus [two FP32 projections](../../native/swin/mlp.hlsl).
+Rebuild the native library first. For a bulk run, use
+`--swin-attention artifacts/swin --swin-mlp`. This adds the feed-forward
+shaders to the attention runner. Both modes share the same fallback and
+partial-batch handling.
+
+The experiment cuts a second boundary in each of the 24 Swin blocks, after
+the second layer normalization. This increases the DirectML session count
+from 25 to 49. The expansion shader combines the matrix product, bias and
+GELU activation. The contraction shader combines the second matrix product,
+bias and residual addition. Both work on 64 × 64 output tiles, including a
+guard for the last 32 channels in the 96-channel stage. The runner uploads
+the original weights once and keeps the intermediate activations on the GPU.
+
+The activation uses a polynomial approximation to the log of the normal
+tail. It keeps FP32 arithmetic and can change the rounding of near-ties.
+The partitioner checks the exported erf-based GELU and weight shapes before
+enabling the replacement. As with the attention experiment, inspect the
+decoded differences in `swin-results.json` alongside the timings.
+
+### Amsterdam results
+
+RX 6800 XT and the same v7 checkpoint as above. Each comparison ran twice
+in opposite orders with three warmup batches per mode. The 99-tile sample
+overlaps the larger sample. Other processes were active on the workstation,
+including a CPU test run during the larger comparison. These are means for
+in-memory prediction, excluding startup, imagery reads and Parquet writes.
+
+| Tiles | Mode | Batches | GPU ms / batch | Elapsed ms / batch | Elapsed ms / block |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 99 | Attention | 44 | 188.9 | 205.9 | 499.5 |
+| 99 | Attention + MLP | 44 | 171.9 | 190.2 | 474.9 |
+| 324 | Attention | 144 | 188.5 | 212.8 | 525.0 |
+| 324 | Attention + MLP | 144 | 174.7 | 201.5 | 517.3 |
+
+On 324 tiles, the GPU reduction was consistent across passes (187.0 to
+172.8 ms and 190.0 to 176.6 ms). Block time including CPU work was much
+less conclusive (496.1 to 496.0 ms and 554.0 to 538.5 ms). A production
+decision needs a dedicated bulk run that includes initialization and I/O.
+
+Each mode found 33,927 trees per pass. The same near-tied center described
+above moved back to the standard sparse cell when the MLP shaders ran.
+Its genus and first species stayed the same. The other 33,926 positions
+matched exactly, with identical genus and top-five species IDs. Maximum
+absolute changes at those positions were 0.00000227 in center score,
+0.000029 m in crown diameter and 0.000057 inches in trunk diameter.
+No tree crossed the 0.13 publication threshold.
+
+The bulk CLI wrote 33,927 trees per mode on these 324 tiles, with 29,041
+at or above the threshold. A separate 21-tile partial-block test gave
+1,780 detections per mode at identical positions. Timings included
+initialization, local imagery and Parquet writes. Under severe workstation
+memory pressure the first pair took 108.2 s with MLP and 30.8 s with
+attention alone. With the order reversed after memory pressure eased,
+attention alone took 41.9 s and adding MLP took 40.7 s. Use a longer
+isolated run to estimate countrywide savings.

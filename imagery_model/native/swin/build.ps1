@@ -34,6 +34,11 @@ try {
     & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E attention -O3 `
         -Fo "$Out/attention.dxil" "$PSScriptRoot/attention.hlsl"
     if ($LASTEXITCODE) { throw "DXC failed" }
+    foreach ($pass in 0, 1) {
+        & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 "-DEXPAND=$pass" `
+            -Fo "$Out/mlp$pass.dxil" "$PSScriptRoot/mlp.hlsl"
+        if ($LASTEXITCODE) { throw "MLP shader compilation failed" }
+    }
     & "$vs/bin/Hostx64/x64/cl.exe" /nologo /std:c++17 /O2 /EHsc /MD /LD "/I$Headers" "/Fo$Out/" `
         "$PSScriptRoot/runner.cpp" /link d3d12.lib dxgi.lib "/IMPLIB:$Out/swin.lib" "/OUT:$Out/swin.dll"
     if ($LASTEXITCODE) { throw "Build failed" }
