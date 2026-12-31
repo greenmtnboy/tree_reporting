@@ -1852,7 +1852,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--swin-mlp", action="store_true",
                    help="also fuse the FP32 feed-forward layers (requires --swin-attention DIR)")
     p.add_argument("--sparse-classification", action="store_true",
-                   help="experimental DirectML genus/species prediction at candidate peaks "
+                   help="experimental DirectML size and taxon prediction at candidate peaks "
                         "(run checkpoints, 512 px chips and 64 px margins)")
     p.add_argument("--workers", type=int, default=None, metavar="N",
                    help="blocks predicted side by side, taking turns on the GPU (default 3 with --device dml, "

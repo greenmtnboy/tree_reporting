@@ -12,23 +12,27 @@ torch = pytest.importorskip("torch")
 
 
 class PatchModel(torch.nn.Module):
-    """A center score we control, plus the pinned runtime's two taxon heads."""
+    """A center score we control, plus the pinned runtime's size and taxon heads."""
 
     def __init__(self):
         super().__init__()
         from urban_tree_ml.model import RawImageryTreeModel
 
+        self.dbh_head = RawImageryTreeModel._head(4, 1)
+        self.crown_head = RawImageryTreeModel._head(4, 1)
         self.genus_head = RawImageryTreeModel._head(4, 3)
         self.species_head = RawImageryTreeModel._head(4, 8)
 
     def forward_region(self, x, start, size):
-        return {
+        out = {
             "center_logits": x[:, 0],
-            "dbh_log1p": x[:, 1],
-            "crown_log1p": x[:, 2],
+            "dbh_log1p": self.dbh_head(x).squeeze(1),
             "genus_logits": self.genus_head(x),
             "species_logits": self.species_head(x),
         }
+        if self.crown_head is not None:
+            out["crown_log1p"] = self.crown_head(x).squeeze(1)
+        return out
 
 
 def inputs():
@@ -45,28 +49,38 @@ def inputs():
 
 
 def check_maps(dense, packed):
-    from tree_predictions.sparse_classification import TAXON_MAPS, BlockClasses
+    from tree_predictions.sparse_classification import CANDIDATE_MAPS, PACK_SIDE, BlockClasses
 
     classes = BlockClasses(n=2, core=44)
     scalars = classes.add([0, 1], packed)
-    assert set(scalars) == {"center_logits", "crown_log1p", "dbh_log1p"}
-    for key in scalars:
-        torch.testing.assert_close(scalars[key], dense[key])
+    assert set(scalars) == {"center_logits"}
+    assert set(packed) == set(dense) | {"candidate_index", "candidate_floor"}
+    torch.testing.assert_close(scalars["center_logits"], dense["center_logits"])
+    # Check every packed size, including padded slots below the score floor.
+    for key in ("dbh_log1p", "crown_log1p"):
+        if key in dense:
+            core = dense[key][:, 2:-2, 2:-2].flatten(1)
+            expected = core.gather(1, packed["candidate_index"].long())
+            torch.testing.assert_close(packed[key].flatten(1), expected)
     selected = dense["center_logits"][:, 2:-2, 2:-2] > 0
     assert int(selected.sum()) == 6
     i, y, x = np.argwhere(selected.numpy()).T
     got = classes.gather(y + 2, i * 44 + x + 2)
-    for key in TAXON_MAPS:
+    for key in set(CANDIDATE_MAPS) & dense.keys():
+        assert packed[key].shape[-2:] == (PACK_SIDE, PACK_SIDE)
         expected = dense[key].numpy()[i, ..., y + 2, x + 2].T
         torch.testing.assert_close(torch.from_numpy(got[key]), torch.from_numpy(expected))
     assert classes.gather(np.array([1]), np.array([1]))["genus_id"][0] == -1
 
 
-def test_sparse_torch_heads_preserve_neighbors_and_leave_dense_model_intact():
+@pytest.mark.parametrize("crown", [True, False])
+def test_sparse_torch_heads_preserve_neighbors_and_leave_dense_model_intact(crown):
     from tree_predictions.sparse_classification import SparseHeads
 
     x = inputs()
     model = PatchModel().eval()
+    if not crown:
+        model.crown_head = None
     with torch.inference_mode():
         packed = point_predict.ranked_maps(SparseHeads(model).forward_region(x, 0, 48))
         dense = point_predict.ranked_maps(model.forward_region(x, 0, 48))
@@ -84,6 +98,7 @@ def test_sparse_onnx_export_has_its_own_cache_and_handles_variable_batches(tmp_p
     dense = network(x, (0, 48), ranked=True)
     check_maps(dense, packed)
     assert network(x[:1], (0, 48), ranked=True, sparse=True)["candidate_index"].shape == (1, 1024)
+    assert list(tmp_path.glob("*-sparse-v2.onnx"))
     assert len(network.sessions) == len(list(tmp_path.glob("*.onnx"))) == 2
 
 
@@ -123,13 +138,14 @@ def test_unclassified_retained_peak_retries_whole_block_without_sparse():
         z = torch.zeros(len(windows), 196, 196)
         centers = z - 10
         centers[0, 10, 10] = 1
-        maps = {"center_logits": centers, "dbh_log1p": z}
+        maps = {"center_logits": centers}
         if sparse_floor is not None:
             # The peak at core position (8, 8) is absent from the packed list.
             maps["candidate_index"] = torch.arange(CAPACITY).repeat(len(windows), 1).float()
             ids = torch.ones(len(windows), PACK_SIDE, PACK_SIDE)
         else:
             ids = z + 3
+        maps["dbh_log1p"] = torch.zeros_like(ids)
         maps["genus_id"] = maps["genus_confidence"] = ids
         maps["species_id"] = maps["species_confidence"] = ids[:, None]
         return maps
@@ -257,7 +273,7 @@ def test_complete_sparse_block_retries_only_saturated_batch_and_resolves_seam(mo
         center = scalar - 10
         center[0, 2 if bottom else 193, 10] = 2 if bottom else 1
         center[0, 2, 25] = 3
-        maps = {"center_logits": center, "dbh_log1p": scalar, "crown_log1p": scalar}
+        maps = {"center_logits": center}
         if sparse:
             maps["candidate_floor"] = torch.full((2,), 0.1 if bottom else 0.0)
             indices = torch.arange(CAPACITY).repeat(2, 1)
@@ -268,6 +284,8 @@ def test_complete_sparse_block_retries_only_saturated_batch_and_resolves_seam(mo
             labels = scalar.clone()
             labels[:, 2:-2, 2:-2] = torch.arange(192**2).reshape(192, 192)
         labels += 40000 if bottom else 0
+        maps["dbh_log1p"] = labels / 50000
+        maps["crown_log1p"] = labels / 100000
         maps["genus_id"] = maps["genus_confidence"] = labels
         maps["species_id"] = maps["species_confidence"] = labels[:, None]
         return maps
