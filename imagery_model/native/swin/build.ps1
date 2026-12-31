@@ -45,6 +45,12 @@ try {
     & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 -DQKV=1 `
         -Fo "$Out/qkv.dxil" "$PSScriptRoot/mlp.hlsl"
     if ($LASTEXITCODE) { throw "QKV shader compilation failed" }
+    foreach ($op in "qkv", "expand") {
+        $qkv = [int]($op -eq "qkv")
+        & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 -DWIDE384=1 "-DQKV=$qkv" `
+            -Fo "$Out/${op}384.dxil" "$PSScriptRoot/mlp.hlsl"
+        if ($LASTEXITCODE) { throw "384-channel $op shader compilation failed" }
+    }
     foreach ($width in 96, 192, 384, 768) {
         & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E normalizeRow -O3 "-DWIDTH=$width" `
             -Fo "$Out/norm$width.dxil" "$PSScriptRoot/norm.hlsl"

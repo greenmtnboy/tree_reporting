@@ -141,6 +141,12 @@ def main():
         action="store_true",
         help="Compare grid attention with full native Swin blocks",
     )
+    compare_modes.add_argument(
+        "--compare-native",
+        type=Path,
+        metavar="DIR",
+        help="Compare a baseline native build in DIR with the native build in --work",
+    )
     args = parser.parse_args()
     torch.set_num_threads(3)
     plan = json.loads(args.plan.read_text())
@@ -188,14 +194,15 @@ def main():
 
     def measure(mode, reverse):
         runner = None
-        if mode in ("shader", "mlp", "grid", "native"):
+        native = mode in ("native", "baseline")
+        if native or mode in ("shader", "mlp", "grid"):
             runner = Swin(
-                args.work,
+                args.compare_native if mode == "baseline" else args.work,
                 source,
                 backend.adapter,
                 mlp=mode != "shader",
-                grid_attention=mode in ("grid", "native"),
-                blocks=mode == "native",
+                grid_attention=native or mode == "grid",
+                blocks=native,
             )
             run = runner.run
         else:
@@ -278,6 +285,8 @@ def main():
             modes = ["mlp", "grid"]
         if args.native_blocks:
             modes = ["grid", "native"]
+        if args.compare_native:
+            modes = ["baseline", "native"]
         if trial % 2:
             modes.reverse()
         for mode in modes:

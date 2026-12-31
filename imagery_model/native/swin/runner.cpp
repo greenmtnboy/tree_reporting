@@ -48,6 +48,7 @@ struct Runner {
     ComPtr<ID3D12CommandAllocator> commands;
     std::vector<ComPtr<ID3D12GraphicsCommandList>> lists;
     ComPtr<ID3D12PipelineState> expand, contract, qkvProjection;
+    ComPtr<ID3D12PipelineState> qkv384, expand384;
     std::array<ComPtr<ID3D12PipelineState>, 4> norms;
     std::array<ComPtr<ID3D12Resource>, 24> weights;
     std::array<ComPtr<ID3D12Resource>, 24> biases;
@@ -114,6 +115,12 @@ struct Runner {
             if (!features.WaveOps || features.WaveLaneCountMin < 32 || !gridAttention)
                 throw std::runtime_error("Native stages need grid attention and at least 32 wave lanes");
             load("qkv.dxil", qkvProjection);
+            // Older shader directories can still use the generic projections.
+            if (std::filesystem::exists(path / "qkv384.dxil") &&
+                std::filesystem::exists(path / "expand384.dxil")) {
+                load("qkv384.dxil", qkv384);
+                load("expand384.dxil", expand384);
+            }
             for (int i = 0; i < 4; i++)
                 load("norm" + std::to_string(96 << i) + ".dxil", norms[i]);
         }
@@ -335,13 +342,19 @@ struct Runner {
         };
         auto project = [&](ID3D12PipelineState *state, Ort::Value &x, Ort::Value &y,
                            UINT k, UINT n, Ort::Value *residual = nullptr) {
+            // Only stage 3 widens 384 channels. Keep the residual paths
+            // on their 64-row tiles, including the 1536 -> 384 contraction.
+            const bool wide = k == 384 && qkv384 && !residual &&
+                              (n == 3 * k || n == 4 * k);
+            if (wide)
+                state = n == 3 * k ? qkv384.Get() : expand384.Get();
             bind(state, x, y);
             if (residual)
                 list->SetComputeRootUnorderedAccessView(4, address(*residual));
             params(k * n, n);
             UINT dims[] = {k, n};
             list->SetComputeRoot32BitConstants(3, 2, dims, 0);
-            list->Dispatch((n + 63) / 64, rows / 64, 1);
+            list->Dispatch((n + 63) / 64, rows / (wide ? 128 : 64), 1);
             list->ResourceBarrier(1, &barrier);
         };
         for (int j = 0; j < count; ++j) {

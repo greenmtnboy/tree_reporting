@@ -23,6 +23,10 @@ RWStructuredBuffer<float4> dst : register(u1);
 RWStructuredBuffer<float4> skipInput : register(u2);
 StructuredBuffer<float4> weights : register(t0);
 StructuredBuffer<float4> bias : register(t1);
+
+#if WIDE384
+#include "wide384.hlsli"
+#else
 cbuffer Params : register(b0) { uint K; uint N; }
 
 // One group computes a 64x64 tile. Each thread accumulates eight rows
@@ -73,3 +77,4 @@ void proj(uint3 group : SV_GroupID, uint3 lane : SV_GroupThreadID, uint tid : SV
 #endif
     }
 }
+#endif
