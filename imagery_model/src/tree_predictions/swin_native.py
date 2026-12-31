@@ -65,6 +65,7 @@ class Swin:
     """Called only while holding OnnxNetwork.lock, including during shutdown."""
 
     region = REGION
+    _predict_pair = None
 
     def __init__(self, directory, graph, adapter, *, mlp=False, grid_attention=False, blocks=False):
         import onnxruntime as ort
@@ -89,6 +90,10 @@ class Swin:
             ct.c_size_t,
         ]
         self.lib.predict.restype = ct.c_char_p
+        self._predict_pair = getattr(self.lib, "predict_pair", None) if blocks else None
+        if self._predict_pair is not None:
+            self._predict_pair.argtypes = self.lib.predict.argtypes
+            self._predict_pair.restype = ct.c_char_p
         self.lib.stop.restype = None
         self.closed = True
         # Private partitions avoid stale weights, inter-process races and
@@ -107,11 +112,13 @@ class Swin:
                 raise RuntimeError(error.decode(errors="replace"))
             self.closed = False
 
-    def _dispatch(self, x):
-        n = len(self.outputs)
-        outs = (ct.c_void_p * n)(*(v.ctypes.data for v in self.outputs.values()))
+    def _dispatch(self, x, pair=None):
+        outputs = self.outputs if pair is None else pair
+        predict = self.lib.predict if pair is None else self._predict_pair
+        n = len(outputs)
+        outs = (ct.c_void_p * n)(*(v.ctypes.data for v in outputs.values()))
         sizes = (ct.c_size_t * n)(*(v.size for v in self.outputs.values()))
-        error = self.lib.predict(x.ctypes.data, outs, sizes, n)
+        error = predict(x.ctypes.data, outs, sizes, n)
         if error:
             raise RuntimeError(error.decode(errors="replace"))
 
@@ -121,6 +128,11 @@ class Swin:
         # Workers release the lock before decoding. Never return a view of
         # shared scratch, even for a single full dispatch.
         result = {k: np.empty((len(x), *v.shape[1:]), np.float32) for k, v in self.outputs.items()}
+        if self._predict_pair is not None and len(x) == 2 * BATCH:
+            # Keep both dispatches inside one GIL release. The DLL validates
+            # each map and writes directly to the worker's private arrays.
+            self._dispatch(np.ascontiguousarray(x), pair=result)
+            return result
         for start in range(0, len(x), BATCH):
             windows = np.ascontiguousarray(x[start : start + BATCH])
             count = len(windows)
