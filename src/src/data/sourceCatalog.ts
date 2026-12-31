@@ -479,6 +479,7 @@ export const TREE_INVENTORY_SOURCES: CitySourceLink[] = [
   { city: 'Los Altos', label: 'Community submissions and OpenStreetMap (no municipal inventory)' },
   { city: 'Los Altos Hills', label: 'Community submissions and OpenStreetMap (no municipal inventory)' },
   { city: 'Los Angeles', label: 'LA GeoHub (Trees, Bureau of Street Services)', url: 'https://www.arcgis.com/home/item.html?id=266c6255b1fc4ae8b8f100d8696e1fa4' },
+  { city: 'Los Angeles', label: 'Tree height: LA County Public Works, Tree Canopy Tops 2023 (LARIAC-7 LiDAR)', url: 'https://www.arcgis.com/home/item.html?id=a81b2f106dbf4d48967d9be4a619de75' },
   { city: 'Los Gatos', label: 'Community submissions and OpenStreetMap (no municipal inventory)' },
   { city: 'Losser', label: 'Community submissions and OpenStreetMap (no municipal inventory)' },
   { city: 'Louisville', label: 'Louisville Metro Urban Forestry - Urban Forestry Trees, public data view (no licence stated; displayed with attribution only, not licensed for reuse)', url: 'https://www.arcgis.com/home/item.html?id=a04b388a30d84f8baeba9c9fa67b639e' },

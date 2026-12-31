@@ -40898,6 +40898,22 @@ timeout_seconds = 3600
 memory_mb = 3072
 
 [[cloud.job]]
+key = "lidar-segments-uslax"
+name = "urban-tree-lidar-segments-uslax"
+entrypoint = "canopy_staging/uslax_lidar_segment_staging.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 8192
+
+[[cloud.job]]
+key = "canopy-uslax"
+name = "urban-tree-canopy-uslax"
+entrypoint = "canopy_staging/uslax_canopy_staging.preql"
+operation = "refresh"
+timeout_seconds = 3600
+memory_mb = 14336
+
+[[cloud.job]]
 key = "lidar-chm-dc-lidar-2024-00"
 name = "urban-tree-lidar-chm-dc-lidar-2024-00"
 entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_00.preql"

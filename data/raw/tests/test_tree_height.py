@@ -305,3 +305,83 @@ def test_layer_segments_read_field_names_in_any_case(monkeypatch):
     table = canopy.fetch_layer_segments(boston)
     assert table.column("segment_id").to_pylist() == ["BOSTON_LIDAR_2024-7"]
     assert table.column("height_m").to_pylist() == [pytest.approx(10.06, abs=0.01)]
+
+
+# --- a layer read inside a boundary -------------------------------------------
+
+
+# An L: the notch (north-east quarter) is outside.
+L_SHAPE = [[(-118.30, 34.00), (-118.20, 34.00), (-118.20, 34.05), (-118.25, 34.05),
+            (-118.25, 34.10), (-118.30, 34.10), (-118.30, 34.00)]]
+
+
+def test_territory_cells_cover_the_boundary_and_skip_the_rest():
+    from shared.boundary import Boundary
+    from shared.canopy import territory_cells
+
+    shape = Boundary(L_SHAPE)
+    cells = territory_cells(shape)
+    assert len(cells) == len(set(cells))
+
+    def held(lat, lon):
+        return sum(x0 <= lon < x1 and y0 <= lat < y1 for x0, y0, x1, y1 in cells)
+
+    for i in range(50):
+        for j in range(50):
+            lat, lon = 34.0005 + i * 0.002, -118.2995 + j * 0.002
+            assert held(lat, lon) == 1 or not shape.contains(lat, lon), (lat, lon)
+    assert held(34.09, -118.21) == 0, "a cell deep in the notch is never asked for"
+
+
+def test_a_metre_layer_is_read_inside_its_boundary_once(monkeypatch):
+    """LA's layer: heights in metres, one radius for every point, and only the
+    city's own ground, each point once though neighbouring cells both return it."""
+    from shared import canopy
+    from shared.boundary import Boundary
+
+    points = {
+        1: (-118.29, 34.01, 9.32),  # inside
+        2: (-118.21, 34.09, 9.0),  # in the notch
+        3: (-118.28, 34.02, 12.5),  # on a corner four cells share
+        4: (-118.29, 34.011, None),  # no height
+    }
+    asked = []
+
+    def pages(layer, **kwargs):
+        asked.append(kwargs)
+        x0, y0, x1, y1 = map(float, kwargs["extra_params"]["geometry"].split(","))
+        found = [{"attributes": {"OBJECTID": oid, "Height_1": h}, "geometry": {"x": x, "y": y}}
+                 for oid, (x, y, h) in points.items() if x0 <= x <= x1 and y0 <= y <= y1]
+        return iter([found] if found else [])
+
+    monkeypatch.setattr(canopy, "city_boundary", lambda code: Boundary(L_SHAPE))
+    monkeypatch.setattr(canopy, "iter_features", pages)
+    monkeypatch.setattr(canopy, "max_record_count", lambda layer: 2000)
+    table = canopy.fetch_layer_segments(CANOPY_LAYERS["USLAX"][0])
+    assert table.schema == SEGMENT_SCHEMA
+    assert sorted(zip(table.column("segment_id").to_pylist(), table.column("height_m").to_pylist())) == [
+        ("LA_COUNTY_2023-1", 9.32), ("LA_COUNTY_2023-3", 12.5)]
+    assert set(table.column("radius_m").to_pylist()) == {3.0}
+    assert asked[0]["page_size"] == 10_000 and asked[0]["extra_params"]["maxRecordCountFactor"] == "5"
+    assert asked[0]["keyset"] and asked[0]["out_fields"] == "OBJECTID,Height_1"
+
+
+@pytest.mark.parametrize("radius_field, fixed", [(None, None), ("Radius", 3.0)])
+def test_a_layer_needs_exactly_one_radius(radius_field, fixed):
+    from shared.canopy import fetch_layer_segments
+
+    layer = CanopyLayer("T", None, "h", radius_field, "point", 2023, fixed_radius_m=fixed)
+    with pytest.raises(ValueError, match="one of them"):
+        fetch_layer_segments(layer)
+
+
+def test_the_stripes_of_a_table_are_the_table(monkeypatch):
+    """Overlapping crowns across every cut: the striped build is the whole one."""
+    from shared import canopy
+
+    rows = [(f"c{i:03d}", (i * 7) % 90, (i * 13) % 40, 5.0 + i % 11, 1.5 + i % 6) for i in range(200)]
+    whole = build_height_table("USBOS", crowns(*rows))
+    monkeypatch.setattr(canopy, "CROWNS_PER_STRIPE", 30)
+    striped = build_height_table("USBOS", crowns(*rows))
+    assert whole.num_rows > 500
+    assert striped.to_pylist() == whole.to_pylist()

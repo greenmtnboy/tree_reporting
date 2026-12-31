@@ -4950,6 +4950,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslas_t
 
 root partial datasource losangeles_tree_info extends app_city_trees (
     height_m: ?height_m,
+    height_crown_radius_m: ?height_crown_radius_m,
 )
 complete where city = 'USLAX'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/uslax_tree_info_v{data_version}.parquet`;

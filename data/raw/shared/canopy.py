@@ -31,8 +31,8 @@ equal-area radius of its polygon, DC's street trees carry a crown area and
 its LIDAR trees a crown width (`CanopyLayer.radius_kind`).  The ~10% of area a circle misses on an
 elongated crown is a tree on the edge going unmatched, not a wrong height.
 
-Heights are published in US feet by every city so far and converted here;
-the staged column is metres.  The surveys are one-off snapshots (Boston's and
+Heights are published in US feet by most cities (`CanopyLayer.height_unit`)
+and converted here; the staged column is metres.  The surveys are one-off snapshots (Boston's and
 Cambridge's 2024, DC's 2022) that will not move until the next flight, so the
 jobs that stage this run by hand, not on a cron (see docs/TREE_HEIGHT.md).
 
@@ -83,7 +83,8 @@ from shared.ingest import (
     SNAP_CELL_LON_MULTIPLIER,
     upload_staging,
 )
-from shared.platforms.arcgis import FeatureLayer, iter_features
+from shared.boundary import Boundary, city_boundary
+from shared.platforms.arcgis import FeatureLayer, iter_features, max_record_count
 
 FEET_TO_METRES = 0.3048
 
@@ -94,6 +95,7 @@ FEET_TO_METRES = 0.3048
 CANOPY_STAGED_THROUGH: dict[str, datetime] = {
     "NLAMS": datetime(2026, 12, 18, tzinfo=timezone.utc),
     "USBOS": datetime(2026, 12, 18, tzinfo=timezone.utc),
+    "USLAX": datetime(2026, 12, 30, tzinfo=timezone.utc),
     "USWAS": datetime(2026, 12, 18, tzinfo=timezone.utc),
 }
 
@@ -121,13 +123,24 @@ class CanopyLayer:
     label: str  # segment_source in the staged table, e.g. BOSTON_LIDAR_2024
     layer: FeatureLayer
     height_field: str
-    radius_field: str
+    radius_field: str | None  # None where the layer has no usable one: `fixed_radius_m`
     geometry: str  # 'point' (centroids) or 'polygon' (crowns; read as centroids)
     survey_year: int
     # What *radius_field* measures, in feet or square feet: the crown's
     # 'radius', its 'diameter' (a crown width), or its 'area', which is read
     # as the equal-area circle's radius.
     radius_kind: str = "radius"
+    # The unit of *height_field*: 'ft' or 'm'.
+    height_unit: str = "ft"
+    # Every crown's radius, in metres, for a layer that measures none.
+    fixed_radius_m: float | None = None
+    # The city whose boundary the layer is read inside, for a layer that covers
+    # far more ground than its owner: only the grid cells (`TERRITORY_CELL_DEG`)
+    # the polygon touches are asked for, and only points inside it are kept.
+    territory: str | None = None
+    # Features per request, where the server allows more than its
+    # `maxRecordCount` through `maxRecordCountFactor` (hosted layers, points: 5).
+    record_count_factor: int = 1
     where: str = "1=1"
     # Whether the height lookup reads it, or it is in the segment table only.
     lookup: bool = True
@@ -184,6 +197,40 @@ CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
             radius_field="Radius",
             geometry="polygon",
             survey_year=2024,
+        ),
+    ),
+    "USLAX": (
+        # LA County Public Works' "Tree Canopy Tops 2023": 44.5M high points of
+        # the county's 2023 LARIAC-7 surface model where the NDVI is green, by
+        # Esri's "Trees From LiDAR" sample, off buildings and over 6 ft.  The
+        # terms (AGOL item 799d631faeae4703949b0061cef7a611) allow copying,
+        # adapting and redistributing, commercially too.
+        #
+        # `Height_1` is METRES (its floor is 1.8288, the model's 6 ft).  Its
+        # `Radius` is not a crown's: it is about 5 * sqrt(Accum_1 + 1), the
+        # size of the sink basin under the point, in an undocumented unit.  A
+        # plain 3 m circle did better on a downtown square kilometre against
+        # the USGS 2023 point cloud: 91% of matched street trees within 2 m of
+        # the cloud's height, 79% with `Radius` read as feet.  See
+        # docs/TREE_HEIGHT.md, "Los Angeles".
+        #
+        # The "2024" layer beside it is 328k points of a few areas, not the
+        # county.
+        CanopyLayer(
+            label="LA_COUNTY_2023",
+            layer=FeatureLayer(
+                "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/"
+                "Tree_Canopy_Tops_2023/FeatureServer/0",
+                timeout=180,
+            ),
+            height_field="Height_1",
+            height_unit="m",
+            radius_field=None,
+            fixed_radius_m=3.0,
+            geometry="point",
+            survey_year=2023,
+            territory="USLAX",
+            record_count_factor=5,
         ),
     ),
     "USWAS": (
@@ -409,22 +456,89 @@ def crown_radius_ft(source: CanopyLayer, value: float) -> float:
     raise ValueError(f"{source.label}: unknown radius_kind {source.radius_kind!r}")
 
 
+# The grid a `territory` layer is read by, in degrees (~2 km): small enough
+# that the cells outside a ragged boundary are skipped, large enough that most
+# hold several full pages.
+TERRITORY_CELL_DEG = 0.02
+# Each cell is asked for with this much margin and then kept half-open, so a
+# point the server reprojects onto a shared edge is read once, never twice or
+# not at all.
+TERRITORY_MARGIN_DEG = 1e-5
+
+Cell = tuple[float, float, float, float]  # lon0, lat0, lon1, lat1
+
+
+def territory_cells(boundary: Boundary) -> list[Cell]:
+    """The grid cells that can hold a point of *boundary*: one of its edges'
+    boxes reaches into the cell, or the whole cell is inside."""
+    step = TERRITORY_CELL_DEG
+    touched: set[tuple[int, int]] = set()
+    for ring in boundary.rings:
+        for (lon0, lat0), (lon1, lat1) in zip(ring, ring[1:]):
+            for x in range(math.floor(min(lon0, lon1) / step), math.floor(max(lon0, lon1) / step) + 1):
+                for y in range(math.floor(min(lat0, lat1) / step), math.floor(max(lat0, lat1) / step) + 1):
+                    touched.add((x, y))
+    lat_min, lat_max, lon_min, lon_max = boundary.box
+    for x in range(math.floor(lon_min / step), math.floor(lon_max / step) + 1):
+        for y in range(math.floor(lat_min / step), math.floor(lat_max / step) + 1):
+            if boundary.contains((y + 0.5) * step, (x + 0.5) * step):
+                touched.add((x, y))
+    return [(x * step, y * step, (x + 1) * step, (y + 1) * step) for x, y in sorted(touched)]
+
+
+def _layer_pages(source: CanopyLayer):
+    """(features, cell) for every page of the layer; cell is None for a layer
+    read whole."""
+    fields = ["OBJECTID", source.height_field, *([source.radius_field] if source.radius_field else [])]
+    extra = {"returnCentroid": "true", "outSR": "4326"} if source.geometry == "polygon" else {}
+    page_size = None
+    if source.record_count_factor > 1:
+        extra["maxRecordCountFactor"] = str(source.record_count_factor)
+        page_size = max_record_count(source.layer) * source.record_count_factor
+    cells: list[Cell | None] = [None]
+    if source.territory:
+        boundary = city_boundary(source.territory)
+        if boundary is None:
+            raise ValueError(f"{source.label}: {source.territory} has no boundary to read the layer inside")
+        cells = [*territory_cells(boundary)]
+    for cell in cells:
+        params = dict(extra)
+        if cell:
+            m = TERRITORY_MARGIN_DEG
+            params.update({
+                "geometry": f"{cell[0] - m:.6f},{cell[1] - m:.6f},{cell[2] + m:.6f},{cell[3] + m:.6f}",
+                "geometryType": "esriGeometryEnvelope",
+                "inSR": "4326",
+                "spatialRel": "esriSpatialRelIntersects",
+            })
+        for page in iter_features(
+            source.layer,
+            out_fields=",".join(fields),
+            where=source.where,
+            return_geometry=source.geometry == "point",
+            page_size=page_size,
+            extra_params=params or None,
+            keyset=True,
+        ):
+            yield page, cell
+
+
 def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
     """One layer's crowns as centroid, height and radius, in metres.
 
     A polygon layer is asked for its centroids (`returnCentroid`), so neither
-    shape ever crosses the wire as a ring.
+    shape ever crosses the wire as a ring.  Each page becomes an Arrow batch as
+    it arrives: Los Angeles' millions of points as Python lists would not fit
+    the worker.
     """
-    columns: dict[str, list] = {name: [] for name in SEGMENT_COLUMNS}
-    extra = {"returnCentroid": "true", "outSR": "4326"} if source.geometry == "polygon" else None
-    for page in iter_features(
-        source.layer,
-        out_fields=f"OBJECTID,{source.height_field},{source.radius_field}",
-        where=source.where,
-        return_geometry=source.geometry == "point",
-        extra_params=extra,
-        keyset=True,
-    ):
+    if (source.radius_field is None) == (source.fixed_radius_m is None):
+        raise ValueError(f"{source.label}: give radius_field or fixed_radius_m, one of them")
+    height_scale = {"ft": FEET_TO_METRES, "m": 1.0}[source.height_unit]
+    boundary = city_boundary(source.territory) if source.territory else None
+    parts: list[pa.Table] = []
+    read = 0
+    for page, cell in _layer_pages(source):
+        columns: dict[str, list] = {name: [] for name in SEGMENT_COLUMNS}
         for feature in page:
             # Read field names in any case: Boston's portal answers OBJECTID,
             # Height and Radius as `objectid`, `height` and `radius`.
@@ -432,19 +546,32 @@ def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
             point = feature.get("centroid") if source.geometry == "polygon" else feature.get("geometry")
             if not point:
                 continue
-            height_ft = _as_float(attrs.get(source.height_field.lower()))
-            radius_ft = _as_float(attrs.get(source.radius_field.lower()))
-            if height_ft is None or radius_ft is None:
+            height = _as_float(attrs.get(source.height_field.lower()))
+            if height is None:
+                continue
+            if source.radius_field is None:
+                radius_m = source.fixed_radius_m
+            else:
+                radius_ft = _as_float(attrs.get(source.radius_field.lower()))
+                if radius_ft is None:
+                    continue
+                radius_m = round(crown_radius_ft(source, radius_ft) * FEET_TO_METRES, 2)
+            lat, lon = point.get("y"), point.get("x")
+            if cell and not (cell[0] <= lon < cell[2] and cell[1] <= lat < cell[3]):
+                continue
+            if boundary and not boundary.contains(lat, lon):
                 continue
             columns["segment_id"].append(f"{source.label}-{attrs['objectid']}")
             columns["segment_source"].append(source.label)
             columns["survey_year"].append(source.survey_year)
-            columns["latitude"].append(point.get("y"))
-            columns["longitude"].append(point.get("x"))
-            columns["height_m"].append(round(height_ft * FEET_TO_METRES, 2))
-            columns["radius_m"].append(round(crown_radius_ft(source, radius_ft) * FEET_TO_METRES, 2))
-        print(f"{source.label}: {len(columns['segment_id'])} crowns read", file=sys.stderr)
-    return pa.table(columns, schema=SEGMENT_SCHEMA)
+            columns["latitude"].append(lat)
+            columns["longitude"].append(lon)
+            columns["height_m"].append(round(height * height_scale, 2))
+            columns["radius_m"].append(radius_m)
+        parts.append(pa.table(columns, schema=SEGMENT_SCHEMA))
+        read += parts[-1].num_rows
+        print(f"{source.label}: {read} crowns read", file=sys.stderr)
+    return pa.concat_tables(parts) if parts else SEGMENT_SCHEMA.empty_table()
 
 
 def build_segment_table(owner: str, *, point_cloud_segments=None) -> pa.Table:
@@ -495,7 +622,14 @@ def _refuse_stale(table: pa.Table, column: str, watermark: datetime, what: str) 
 # ---------------------------------------------------------------------------
 
 
-def height_sql(crowns: str, city_code: str) -> str:
+# Crowns rasterised at a time.  Los Angeles' 10M are read as longitude stripes
+# of about this many, so the cell aggregation stays the size of Amsterdam's.
+CROWNS_PER_STRIPE = 2_500_000
+
+Stripe = tuple[int | None, int | None]  # [first, last) grid column; None is open
+
+
+def height_sql(crowns: str, city_code: str, stripe: Stripe = (None, None)) -> str:
     """One row per grid cell under a crown, keyed as raw/tree_height.preql keys a tree.
 
     *crowns* is a relation shaped like SEGMENT_SCHEMA.  Each crown enumerates the
@@ -507,7 +641,14 @@ def height_sql(crowns: str, city_code: str) -> str:
     The cells carry a crown's row number, not its strings, and one `arg_min`
     picks it; the crown's fields join back after.  Four `arg_min`s over the
     strings held Amsterdam's 44M candidate cells past a 7 GB worker.
+
+    *stripe* builds only those grid columns, from every crown reaching into
+    them: the stripes of a table, in order, are the table.
     """
+    first, last = stripe
+    reaches = "".join([f" AND x1 >= {first}" if first is not None else "", f" AND x0 < {last}" if last is not None else ""])
+    x_from = "s.x0" if first is None else f"greatest(s.x0, {first})"
+    x_to = "s.x1 + 1" if last is None else f"least(s.x1 + 1, {last})"
     lat_deg, lon_deg, mult = SNAP_CELL_LAT_DEG, SNAP_CELL_LON_DEG, SNAP_CELL_LON_MULTIPLIER
     return f"""
 WITH crowns AS (
@@ -528,6 +669,7 @@ spans AS (
         CAST(floor((latitude - r / m_lat) / {lat_deg}) AS BIGINT) AS y0,
         CAST(floor((latitude + r / m_lat) / {lat_deg}) AS BIGINT) AS y1
     FROM crowns
+    WHERE true{reaches}
 ),
 cells AS (
     SELECT
@@ -538,7 +680,7 @@ cells AS (
             + power(((y.y + 0.5) * {lat_deg} - s.latitude) * s.m_lat, 2)
         ) AS d
     FROM spans s,
-        LATERAL (SELECT unnest(range(s.x0, s.x1 + 1)) AS x) x,
+        LATERAL (SELECT unnest(range({x_from}, {x_to})) AS x) x,
         LATERAL (SELECT unnest(range(s.y0, s.y1 + 1)) AS y) y
 ),
 best AS (
@@ -560,6 +702,19 @@ ORDER BY canopy_cell
 """
 
 
+def _stripes(con, relation: str, crowns: int, per_stripe: int) -> list[Stripe]:
+    """Grid-column ranges covering everything, holding about *per_stripe* crowns each."""
+    n = math.ceil(crowns / per_stripe)
+    if n <= 1:
+        return [(None, None)]
+    cuts = con.execute(
+        f"SELECT quantile_disc(CAST(floor(longitude / {SNAP_CELL_LON_DEG}) AS BIGINT), {[i / n for i in range(1, n)]})"
+        f" FROM {relation} WHERE longitude IS NOT NULL"
+    ).fetchone()[0]
+    edges: list[int | None] = [None, *sorted(set(cuts or [])), None]
+    return list(zip(edges, edges[1:]))
+
+
 def build_height_table(city_code: str, crowns: pa.Table | None = None, *, connection=None) -> pa.Table:
     """The whole lookup for one city, from its staged segment table's lookup
     surveys.  *crowns* (SEGMENT_SCHEMA) overrides the staged table."""
@@ -579,8 +734,12 @@ def build_height_table(city_code: str, crowns: pa.Table | None = None, *, connec
     else:
         con = connection
     con.register("crowns_in", crowns)
-    relation = con.sql(height_sql("crowns_in", city_code))
-    table = (relation.to_arrow_table() if hasattr(relation, "to_arrow_table") else relation.arrow()).cast(HEIGHT_SCHEMA)
+    parts = []
+    for stripe in _stripes(con, "crowns_in", crowns.num_rows, CROWNS_PER_STRIPE):
+        relation = con.sql(height_sql("crowns_in", city_code, stripe))
+        part = relation.to_arrow_table() if hasattr(relation, "to_arrow_table") else relation.arrow()
+        parts.append(part.cast(HEIGHT_SCHEMA))
+    table = pa.concat_tables(parts)
     con.unregister("crowns_in")
     if connection is None:
         con.close()
