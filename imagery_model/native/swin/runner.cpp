@@ -62,10 +62,16 @@ struct Runner {
     ComPtr<IDXGIAdapter3> adapter;
     static constexpr int batch = 4;
 
-    void checkBudget(UINT64 reserve) {
+    // Reuse the existing DXGI samples. Exclude setup from the dispatch minimum.
+    UINT64 minHeadroom = UINT64_MAX;
+
+    void checkBudget(UINT64 reserve, bool dispatch = false) {
         DXGI_QUERY_VIDEO_MEMORY_INFO memory{};
         check(adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &memory));
-        if (memory.CurrentUsage + reserve > memory.Budget)
+        const auto free = memory.Budget > memory.CurrentUsage ? memory.Budget - memory.CurrentUsage : 0;
+        if (dispatch && free < minHeadroom)
+            minHeadroom = free;
+        if (free < reserve)
             throw std::runtime_error("Insufficient local GPU memory budget for Swin attention");
     }
 
@@ -517,7 +523,7 @@ struct Runner {
     }
 
     void run(float *pixels, float **outputs, size_t *sizes, size_t count) {
-        checkBudget(512ull << 20);
+        checkBudget(512ull << 20, true);
         int64_t shape[] = {batch, 4, 512, 512};
         auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, batch * 4 * 512 * 512, shape, 4);
         bindings.front().BindInput(image.c_str(), tensor);
@@ -576,6 +582,10 @@ extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, 
         error = e.what();
         return error.c_str();
     }
+}
+extern "C" __declspec(dllexport) UINT64 swin_min_headroom() {
+    std::lock_guard<std::mutex> lock(guard);
+    return runner ? runner->minHeadroom : UINT64_MAX;
 }
 extern "C" __declspec(dllexport) void stop() {
     std::lock_guard<std::mutex> lock(guard);

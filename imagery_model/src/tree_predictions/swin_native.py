@@ -136,6 +136,16 @@ class Swin:
             raise RuntimeError("Non-finite shader output")
         return result
 
+    def min_headroom_bytes(self):
+        """Minimum local budget remaining at dispatch, if the DLL reports it."""
+        read = getattr(self.lib, "swin_min_headroom", None)
+        if not self.closed and read is not None:
+            read.restype = ct.c_uint64
+            value = read()
+            if value != (1 << 64) - 1:
+                return value
+        return None
+
     def close(self):
         if not self.closed:
             self.closed = True
