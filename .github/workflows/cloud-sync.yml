@@ -8,6 +8,13 @@
 # Only main syncs, into production (unprefixed parquets). There is no
 # per-branch dev deploy flow yet — PR changes to data/ take effect when they
 # merge.
+#
+# No Trilogy token is stored in GitHub. The org trusts this repository's
+# workflows when they run in the `prod-refresh` environment on main, so the CLI
+# trades the identity GitHub signs for the run for a deploy token that lasts an
+# hour and reaches only what this repository deploys. `trilogy cloud --org
+# trilogy-data github list` shows the trust; `github trust data --environment
+# prod-refresh --prune` recreates it.
 
 name: Cloud Sync
 
@@ -26,6 +33,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the CLI ask GitHub for the identity token it deploys with.
+  id-token: write
 
 # One sync at a time. Two pushes in quick succession would otherwise race on
 # the same jobs, and the loser's content would win.
@@ -35,11 +44,9 @@ concurrency:
 
 env:
   SYNC_ROOT: data
-  # data/trilogy.toml's [cloud] block names the org (trilogy-data, the prod
-  # org); TRILOGY_CLOUD_API defaults to production. The token lives in the
-  # prod-refresh environment (see the job's `environment:` binding), not in
-  # repo secrets.
-  TRILOGY_CLOUD_TOKEN: ${{ secrets.TRILOGY_CLOUD_TOKEN }}
+  # Named here because the token exchange needs it, and the CLI reads
+  # `[cloud].org` only from a trilogy.toml at or above the working directory.
+  TRILOGY_CLOUD_ORG: trilogy-data
   # First release carrying the `[cloud]` `name` setting (job display names;
   # `cloud sync` itself shipped in 0.3.317). Pinned to a floor rather than
   # an exact version so a CLI fix does not need a commit here, and never to a
@@ -56,7 +63,8 @@ env:
   # 0.3.562 judges a numeric trait (the DECIMAL positions) by its kind (#1197).
   # 0.3.595 reads `for_each`, which declares the tile jobs. An older CLI would
   # deploy that entry as one job and, with --prune, delete every tile job.
-  TRILOGY_CLI: 'pytrilogy>=0.3.606'
+  # 0.3.612 deploys with the workflow's GitHub identity.
+  TRILOGY_CLI: 'pytrilogy>=0.3.612'
   # pytrilogy publishes real platform wheels only for cp311-cp313; the cp314
   # "wheel" is wasm32, so an unpinned interpreter can silently fall back to a
   # slow, fragile source build. Pin to one that has wheels.
@@ -66,9 +74,8 @@ jobs:
   sync:
     name: Sync refresh job
     runs-on: ubuntu-24.04
-    # The environment the retired in-Actions refresh used; its deployment
-    # branch policy allows only main, so a workflow_dispatch from any other
-    # branch cannot reach TRILOGY_CLOUD_TOKEN (the run fails at job start).
+    # What the org's trust names, and its deployment branch policy allows only
+    # main: a workflow_dispatch from any other branch fails at job start.
     environment: prod-refresh
     steps:
       - name: Checkout
@@ -89,10 +96,10 @@ jobs:
         # Only when asked for: on a push the sync below reports the same list,
         # and nobody reads this one before it runs.
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-        run: trilogy cloud sync "$SYNC_ROOT" --dry-run
+        run: trilogy cloud --org "$TRILOGY_CLOUD_ORG" sync "$SYNC_ROOT" --dry-run
 
       - name: Sync
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
         # --prune deletes jobs whose directory is gone, which is what makes a
         # deleted model directory actually leave the cloud.
-        run: trilogy cloud sync "$SYNC_ROOT" --prune
+        run: trilogy cloud --org "$TRILOGY_CLOUD_ORG" sync "$SYNC_ROOT" --prune
