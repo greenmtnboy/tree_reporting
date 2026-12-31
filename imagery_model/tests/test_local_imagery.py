@@ -182,49 +182,30 @@ def test_local_block_border_matches_full_tile_warp(tmp_path, monkeypatch, alpha)
     assert areas.count(4 * 4) == 4 and areas.count(32 * 4) == 8
 
 
-def test_local_sheet_readers_isolate_threads_and_close_after_shutdown(tmp_path):
-    from concurrent.futures import ThreadPoolExecutor
+def test_a_prefetched_block_leaves_no_sheet_open(tmp_path, monkeypatch):
+    """Readers kept between reads halved a bulk run's speed."""
+    import rasterio
 
-    path = str(_sheet(tmp_path))
-    sheets = point_predict.LocalSheets()
-
-    def borrow():
-        with sheets.open(path) as source:
-            return source
-
-    first = borrow()
-    assert borrow() is first
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        other = pool.submit(borrow).result()
-        assert other is not first and not other.closed
-        with sheets.open(path) as active:
-            assert active is first
-            sheets.close()
-            assert other.closed and not active.closed
-    assert first.closed
-    assert borrow().closed  # a late prefetch cannot refill the cache
-
-
-def test_local_sheet_readers_evict_and_discard_failed_reads(tmp_path):
-    sheets = point_predict.LocalSheets()
+    url = _catalog(tmp_path, str(_sheet(tmp_path)))
     opened = []
+    original = rasterio.open
+
+    def track(*args, **kwargs):
+        opened.append(original(*args, **kwargs))
+        return opened[-1]
+
+    monkeypatch.setattr(rasterio, "open", track)
+    predictor = SimpleNamespace(chip_pixels=32, resolution_m=12, bands=[1, 2, 3, 4])
+    lon, lat = _rd_to_lonlat(WEST + 1200, NORTH - 1200)
+    sheets = point_predict.LocalSheets()
     try:
-        for i in range(sheets.PER_THREAD + 1):
-            folder = tmp_path / str(i)
-            folder.mkdir()
-            path = str(_sheet(folder, pixels=8))
-            with sheets.open(path) as source:
-                opened.append(source)
-        assert opened[0].closed and not any(src.closed for src in opened[1:])
-        with pytest.raises(OSError), sheets.open(path) as source:
-            assert source is opened[-1]
-            raise OSError("failed read")
-        assert source.closed
-        with sheets.open(path) as reopened:
-            assert reopened is not source
+        point_predict.fetch_block(
+            predictor, {(0, 0): (lat, lon)}, tiles=1, margin=4, artifacts=tmp_path, year=2025, stac_url=url,
+            city="NLAMS", envelopes={}, territory={}, epsg_hint=EPSG, sheets=sheets,
+        )
+        assert opened and all(source.closed for source in opened)
     finally:
         sheets.close()
-    assert reopened.closed and all(src.closed for src in opened)
 
 
 @pytest.mark.parametrize("step", [(1, 0), (0, -1)])
