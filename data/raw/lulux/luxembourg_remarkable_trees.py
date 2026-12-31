@@ -38,9 +38,8 @@ import pyarrow.compute as pc
 from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from shared.anf import REMARKABLE  # noqa: E402
+from shared.anf import REMARKABLE, features  # noqa: E402
 from shared.ingest import CITY_BOUNDS, enforce_tree_schema, validate_coordinates  # noqa: E402
-from shared.inpa import features  # noqa: E402
 from shared.notable import link_to_inventory, notable_table  # noqa: E402
 from shared.platforms.arcgis import FeatureLayer, esri_point, iter_features  # noqa: E402
 

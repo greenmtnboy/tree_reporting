@@ -6,7 +6,8 @@ inventory (*inscrits à l'inventaire supplémentaire*), kept by the Institut
 national pour le patrimoine architectural (INPA).  Its geometries are
 published on data.public.lu as "Géométries des immeubles protégés par l'Etat
 luxembourgeois" (CC0) and served by the national geoportal's OGC API
-Features endpoint, read from the staged copy (`shared.registers`):
+Features endpoint, read from the staged copy (`shared.registers`,
+`geoportail`):
 
     https://features.geoportail.lu/collections/709/0   monuments nationaux
     https://features.geoportail.lu/collections/709/1   inventaire supplémentaire
@@ -20,7 +21,7 @@ live), and the counterpart of `shared/rce.py` and `shared/nrhp.py`.
   `LAR_MEY_château_MN`, `LUX_LUX_notd_9_MN`).  The landmark's name is built
   from what can be read reliably: the building type where the key spells
   one out (`TYPES`), and the address the national address register
-  (`collections/152`, CC0, BD-Adresses) has inside the protected footprint,
+  (BD-Adresses, CC0, data.public.lu) has inside the protected footprint,
   or nearest it within `ADDRESS_REACH_M`: `Gare, 16 Place de la Gare,
   Luxembourg`, or the address alone (`11 Rue du Nord, Luxembourg`), the
   protection being the `category` column.  A footprint with no address near
@@ -55,7 +56,8 @@ from shared.platforms.wfs import geojson_to_wkt
 from shared.registers import register_updated_at, staged_features
 
 REGISTERS = (("709/0", "Monument national"), ("709/1", "Inventaire supplémentaire"))
-ADDRESSES = "152"
+# The catalogue entry whose file `register_staging/portals.py` stages.
+ADDRESSES = "adresses-georeferencees-bd-adresses"
 # How far from a footprint an address still names it: a protected house's
 # address point sits on its facade or in its parcel, a few metres out.
 ADDRESS_REACH_M = 30.0
@@ -107,7 +109,7 @@ def building_type(key: str) -> str | None:
 
 
 def features(collection: str, box: tuple[float, float, float, float]) -> list[dict]:
-    """Every feature of the geoportal's *collection* inside (lat0, lat1, lon0, lon1)."""
+    """Every feature of the staged *collection* inside (lat0, lat1, lon0, lon1)."""
     return staged_features("geoportail", collection, box)
 
 

@@ -8,16 +8,17 @@ Luxembourg's communes publish no tree inventories (searched 2026-12-15:
 data.public.lu, the national geoportal's 784 OGC API collections, the
 communes' own portals; Luxembourg City's register is the one exception and is
 read by `lulux/luxembourg_tree_info.py`).  What the State publishes is two
-small national layers of single trees, both CC0 on data.public.lu and served
-by the geoportal's OGC API (features.geoportail.lu), read from the staged
-copy (`shared.registers`):
+small national layers of single trees, both CC0 GeoJSON files on
+data.public.lu, read from the staged copy (`shared.registers`, `anf`).  The
+geoportal's OGC API serves the same features, but its server has been
+unreachable for days at a time:
 
-  * **Arbres remarquables** (collection 419, dataset `arbres-remarquables`):
+  * **Arbres remarquables** (dataset `arbres-remarquables`):
     the 238 trees classed as remarkable by grand-ducal regulation, with
     `nr_id` (the regulation's number, distinct over the layer), `essence`
     (a scientific name, sometimes with its authority, `Quercus robur L.`, or
     a genus, `Tilia sp.`), `interet` (why it is listed) and the commune.
-  * **Cormier - Sorbus domestica** (collection 3242, dataset
+  * **Cormier - Sorbus domestica** (dataset
     `cormier-sorbus-domestica`): "every service tree the ANF knows of in
     Luxembourg", 964 points with `Name` (the survey's tag, `S1`, `W2`;
     distinct over the layer) and `Alter`: `Plantation` (614, a planting of
@@ -55,11 +56,12 @@ from shared.ingest import (
     enforce_tree_schema,
     validate_coordinates,
 )
-from shared.inpa import features
-from shared.registers import register_updated_at
+from shared.registers import Box, register_updated_at, staged_features
 
-REMARKABLE = "419"
-SERVICE_TREES = "3242"
+# The catalogue entries, which name the staged layers.
+REMARKABLE = "arbres-remarquables"
+SERVICE_TREES = "cormier-sorbus-domestica"
+LAYERS = (REMARKABLE, SERVICE_TREES)
 SERVICE_TREE = "Sorbus domestica"
 DEAD = "abgestorbener b."
 AGES = {"plantation", "adulterb.", "altbaum", DEAD}
@@ -67,6 +69,11 @@ AGES = {"plantation", "adulterb.", "altbaum", DEAD}
 
 def data_source_for(code: str) -> str:
     return f"ANF_{code}"
+
+
+def features(layer: str, box: Box) -> list[dict]:
+    """Every feature of the ANF *layer* inside (lat0, lat1, lon0, lon1)."""
+    return staged_features("anf", layer, box)
 
 
 def slug(text: str) -> str:
@@ -141,8 +148,8 @@ def anf_table(code: str) -> pa.Table:
 
 
 def modified_at() -> datetime:
-    """The newer of the two datasets' `last_update` on data.public.lu.
+    """When the newer of the two files was uploaded to data.public.lu.
 
-    The OGC API carries no edit date.  National, not per commune: an edit
-    anywhere rebuilds every wired commune, which is ninety small reads."""
-    return max(register_updated_at("geoportail", layer=layer) for layer in (REMARKABLE, SERVICE_TREES))
+    The layers date no rows.  National, not per commune: an edit anywhere
+    rebuilds every wired commune, which is ninety small reads."""
+    return register_updated_at("anf")
