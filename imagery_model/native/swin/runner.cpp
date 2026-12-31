@@ -48,7 +48,7 @@ struct Runner {
     ComPtr<ID3D12CommandAllocator> commands;
     std::vector<ComPtr<ID3D12GraphicsCommandList>> lists;
     ComPtr<ID3D12PipelineState> expand, contract, qkvProjection;
-    ComPtr<ID3D12PipelineState> qkv384, expand384;
+    ComPtr<ID3D12PipelineState> qkv384, expand384, fused96;
     std::array<ComPtr<ID3D12PipelineState>, 4> norms;
     std::array<ComPtr<ID3D12Resource>, 24> weights;
     std::array<ComPtr<ID3D12Resource>, 24> biases;
@@ -115,6 +115,8 @@ struct Runner {
             if (!features.WaveOps || features.WaveLaneCountMin < 32 || !gridAttention)
                 throw std::runtime_error("Native stages need grid attention and at least 32 wave lanes");
             load("qkv.dxil", qkvProjection);
+            if (std::filesystem::exists(path / "fused96.dxil"))
+                load("fused96.dxil", fused96);
             // Older shader directories can still use the generic projections.
             if (std::filesystem::exists(path / "qkv384.dxil") &&
                 std::filesystem::exists(path / "expand384.dxil")) {
@@ -295,7 +297,9 @@ struct Runner {
         auto &skip = buffer("skip" + key, shape);
         auto &attn = buffer("attention" + key, shape);
         auto &qkv = buffer("qkv" + key, {rows, 3 * width});
-        auto &hidden = buffer("hidden" + key, {rows, 4 * width});
+        const bool fuse = width == 96 && fused96;
+        // The fused kernel keeps its hidden activations in group shared memory.
+        auto *hidden = fuse ? nullptr : &buffer("hidden" + key, {rows, 4 * width});
         const auto blockBytes = (4 * width * width + 8 * width) * sizeof(float);
         const auto mlpBytes = (8 * width * width + 5 * width) * sizeof(float);
         // Upload before opening the replay list. The copy and replay lists
@@ -372,9 +376,19 @@ struct Runner {
             list->ResourceBarrier(1, &barrier);
             project(contract.Get(), attn, skip, width, width, &features);
             normalize(skip);
-            project(expand.Get(), norm, hidden, width, 4 * width);
             // The previous features have been consumed by the first residual.
-            project(contract.Get(), hidden, features, 4 * width, width, &skip);
+            if (fuse) {
+                bind(fused96.Get(), norm, features);
+                list->SetComputeRootUnorderedAccessView(4, address(skip));
+                // Bind W1 and b1. The shader indexes W2 and b2 in the same
+                // packed allocation. Advance over both projections together.
+                params(4 * width * width, 4 * width + 4 * width * width + width);
+                list->Dispatch(1, rows / 32, 1);
+                list->ResourceBarrier(1, &barrier);
+            } else {
+                project(expand.Get(), norm, *hidden, width, 4 * width);
+                project(contract.Get(), *hidden, features, 4 * width, width, &skip);
+            }
             if (ptr != biasAddress)
                 throw std::runtime_error("Invalid block parameter offset");
         }

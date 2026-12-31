@@ -45,6 +45,9 @@ try {
     & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 -DQKV=1 `
         -Fo "$Out/qkv.dxil" "$PSScriptRoot/mlp.hlsl"
     if ($LASTEXITCODE) { throw "QKV shader compilation failed" }
+    & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 -DFUSED96=1 `
+        -Fo "$Out/fused96.dxil" "$PSScriptRoot/mlp.hlsl"
+    if ($LASTEXITCODE) { throw "Fused 96-channel MLP shader compilation failed" }
     foreach ($op in "qkv", "expand") {
         $qkv = [int]($op -eq "qkv")
         & "$sdk/bin/$version/x64/dxc.exe" -HV 2018 -Wno-for-redefinition -T cs_6_0 -E proj -O3 -DWIDE384=1 "-DQKV=$qkv" `
