@@ -46,7 +46,6 @@ import math
 import os
 import re
 from collections import OrderedDict
-from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 import sys
@@ -528,15 +527,17 @@ def _outer_edges(position, tiles, pixels, margin):
 
 
 class LocalSheets:
-    """Keep GDAL readers per thread and share read-only border pixels across a bulk run."""
+    """Share read-only border pixels across a bulk run.
 
-    # At a sheet corner one block can touch four files.
-    PER_THREAD = 4
+    It does not keep the sheets open: readers held between reads made a run
+    take twice as long, on twice the CPU time and 5 GB instead of 2 (README,
+    "Local imagery reads").
+    """
+
     # One 3 x 3 block contributes at most 24 four-band 512 x 64 strips.
     BORDER_BYTES = 64 * 1024**2
 
     def __init__(self):
-        self._idle: dict[threading.Thread, OrderedDict[str, Any]] = {}
         self._lock = threading.Lock()
         self._closed = False
         self._strips = OrderedDict()
@@ -590,47 +591,11 @@ class LocalSheets:
                     return image[:, row:row + h, col:col + w]
         return None
 
-    @contextmanager
-    def open(self, path: str):
-        import rasterio
-
-        if "://" in path or path.startswith("/vsi"):
-            with rasterio.open(path) as source:
-                yield source
-            return
-
-        worker = threading.current_thread()
-        with self._lock:
-            idle = self._idle.get(worker)
-            source = idle.pop(path, None) if idle else None
-        if source is None:
-            source = rasterio.open(path, sharing=False)
-        # A failed read must reopen the sheet on retry. Shutdown can race
-        # ahead of outstanding prefetches, so only idle sources can be closed.
-        try:
-            yield source
-        except BaseException:
-            source.close()
-            raise
-        with self._lock:
-            if not self._closed:
-                idle = self._idle.setdefault(worker, OrderedDict())
-                if path not in idle:
-                    idle[path] = source
-                    if len(idle) <= self.PER_THREAD:
-                        return
-                    _, source = idle.popitem(last=False)
-        source.close()
-
     def close(self):
         with self._lock:
             self._closed = True
-            idle, self._idle = self._idle, {}
             self._strips.clear()
             self._border_bytes = 0
-        for readers in idle.values():
-            for source in readers.values():
-                source.close()
 
 
 def read_tile(
@@ -643,7 +608,6 @@ def read_tile(
     resolution_m: float,
     bands: list[int],
     window=None,
-    sheets: LocalSheets | None = None,
 ):
     """Return uint8 imagery, coverage and source ids for a tile or a window within it.
 
@@ -665,8 +629,7 @@ def read_tile(
     for item in sorted(items, key=lambda candidate: candidate.id):
         if valid is not None and valid.all():
             break
-        path = item.assets["image"].href
-        with (sheets.open(path) if sheets is not None else rasterio.open(path)) as source:
+        with rasterio.open(item.assets["image"].href) as source:
             # No-nodata RGB+NIR sources return all_valid read_masks even outside
             # their footprint. A generated alpha carries actual warped coverage.
             # Read it explicitly: with five bands read_masks can still be all_valid.
@@ -896,7 +859,7 @@ def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixe
                 return hit
     image, valid, used = read_tile(
         candidates, crs=crs, west=west, north=north, pixels=pixels, resolution_m=resolution_m, bands=bands,
-        window=None if cache else window, sheets=sheets,
+        window=None if cache else window,
     )
     if not cache:
         if sheets is not None:
@@ -1661,7 +1624,7 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
             candidates = tile_items(items, bounds, stac_url)
         image, valid, used = read_tile(
             candidates, crs=crs, west=west, north=north, pixels=predictor.chip_pixels,
-            resolution_m=predictor.resolution_m, bands=predictor.bands, sheets=sheets,
+            resolution_m=predictor.resolution_m, bands=predictor.bands,
         )
         if sheets is not None:
             key = sheets.tile_key(candidates, crs, west, north, predictor.chip_pixels,
