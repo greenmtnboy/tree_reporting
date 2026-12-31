@@ -13,7 +13,8 @@
     file `../tile_probe.py`('USMGC:z11_1171_1566,z11_1172_1566')  a city
 
 A tile's watermark is the newest of the source files, the staged predictions
-and the canopy tables it reads (an input with no object yet is skipped); a
+and the canopy tables it reads (an input with no object yet is skipped), and
+of the register of individual trees where one stands on its ground; a
 city's is the newest of its tiles. Written into the models by
 tools/sync_tiles.py, which writes the argument from the same list as the
 datasources that order the jobs.

@@ -182,6 +182,52 @@ def link_to_inventory(
     return links
 
 
+# A point placed no better than this is a neighbourhood, not a tree.
+MAX_PRECISION_METRES = 60.0
+
+
+def link_worldwide(
+    register: list[dict],
+    trees: list[dict],
+    *,
+    max_metres: float = DEFAULT_MAX_METRES,
+) -> dict[str, dict]:
+    """The register tree each inventory tree is, by `tree_id`, for a register
+    whose points are only as good as their stated precision (Wikidata's).
+
+    The nearest inventory tree of the same species within *max_metres*, or of
+    the same genus when none of the species is (an inventory can say only
+    `Quercus`), and it has to stand out: the next one like it is
+    at least twice as far, and farther than the point's precision past the
+    first.  Geneva's official chestnut is placed to 31 m in an avenue of
+    chestnuts 7 m apart, and El Palo Alto 15 m from a 10-inch redwood and 22 m
+    from another; naming the nearest would be a guess, so neither is linked.
+
+    *register* rows carry `latitude`, `longitude`, `species` and `precision_m`;
+    *trees* `tree_id`, `species`, `latitude` and `longitude`.
+    """
+    linked: dict[str, tuple[float, dict]] = {}
+    for row in register:
+        if row["precision_m"] > MAX_PRECISION_METRES:
+            continue
+        genus = genus_of(row["species"])
+        kin = sorted(
+            (_distance_m(row["latitude"], row["longitude"], t["latitude"], t["longitude"]), t["tree_id"], t["species"])
+            for t in trees
+            if genus not in (None, "Unknown") and genus_of(t["species"]) == genus
+        )
+        same = [k for k in kin if k[2] == row["species"]]
+        near = same if same and same[0][0] <= max_metres else kin
+        if not near or near[0][0] > max_metres:
+            continue
+        distance, tree_id, _ = near[0]
+        if len(near) > 1 and near[1][0] < max(2 * distance, distance + row["precision_m"]):
+            continue
+        if tree_id not in linked or distance < linked[tree_id][0]:
+            linked[tree_id] = distance, row
+    return {tree_id: row for tree_id, (_, row) in linked.items()}
+
+
 def notable_table(
     rows: list[dict],
     links: list[str | None],

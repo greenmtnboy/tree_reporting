@@ -8,7 +8,8 @@ here so tests can run it over fixture files. A tile's rows are
   through unchanged (two cities' inventories are never merged here);
 * its staged predictions, given the city whose territory holds them and
   dropped where a source tree shares a dedup cell with them;
-* and, for every one of them, the LIDAR crown over its published position.
+* for every one of them, the LIDAR crown over its published position;
+* and, for a source tree Wikipedia lists by name, that name and why it matters.
 
 A tile's staged predictions, `z11_{x}_{y}_predicted_staging.parquet` in the
 jobs bucket (imagery_model bulk_predict upload), one row per detection, one
@@ -47,6 +48,7 @@ from typing import Any, Iterable, Mapping, Sequence
 import pyarrow as pa
 import requests
 
+from shared import individual_trees
 from shared.city_derived import DATA_VERSION, TREES_BASE_URL
 from shared.ingest import (
     SNAP_CELL_LAT_DEG,
@@ -60,9 +62,12 @@ from shared.ingest import (
     in_city_territory,
     normalize_species,
     report_species_cleanup,
+    staging_modified_at,
     staging_url,
 )
-from shared.world_tiles import MARGIN, tile_bounds
+from shared.notable import link_worldwide
+from shared.registers import object_name, staged_features
+from shared.world_tiles import MARGIN, parse_tile, tile_bounds
 
 # --- The tile's columns ------------------------------------------------------
 #
@@ -360,6 +365,75 @@ def attach_heights(con, canopy_files: Sequence[str], bounds: tuple[float, float,
     )
 
 
+# --- Notable trees -----------------------------------------------------------
+
+
+def _register_box(x: int, y: int) -> tuple[float, float, float, float]:
+    """The tile and its margin, as shared.registers takes a box. Two tiles see
+    the same listed tree and the same source trees around it, so they agree on
+    which one it is even when that stands across the edge."""
+    south, north, west, east = tile_bounds(x, y)
+    return south - MARGIN, north + MARGIN, west - MARGIN, east + MARGIN
+
+
+def _register_published() -> datetime | None:
+    published = staging_modified_at(object_name(individual_trees.REGISTER))
+    return published if published.timestamp() > 0 else None
+
+
+def staged_notables(x: int, y: int) -> list[dict[str, Any]]:
+    """The listed trees in and around the tile; none before the register's
+    first run. A failed read raises: a tile built without them would publish
+    its trees with their names gone."""
+    if _register_published() is None:
+        return []
+    rows = []
+    for tree in staged_features(individual_trees.REGISTER, individual_trees.LAYER, _register_box(x, y)):
+        longitude, latitude = tree["geometry"]["coordinates"]
+        rows.append({**tree["properties"], "longitude": longitude, "latitude": latitude})
+    return rows
+
+
+def notables_published_at(x: int, y: int) -> datetime | None:
+    """When the register was staged, for a tile with a listed tree in or around
+    it; None for every other, so a new copy rebuilds a few tiles and not all.
+    An edit's own date would not do: the tile's sources have usually been
+    published since."""
+    return _register_published() if staged_notables(x, y) else None
+
+
+def attach_notables(con, notables: Sequence[Mapping[str, Any]]) -> int:
+    """Give table `tile`'s source trees the name and description of the listed
+    tree each one is (shared.notable.link_worldwide). A city's own register or
+    an approved report comes first: a value already there is kept, and a blurb
+    keeps its source. Predictions are never named, their ids change with a
+    run. Returns how many trees were linked."""
+    if not notables:
+        return 0
+    # Past the farthest runner-up a link is measured against (90 m).
+    reach, reach_lon = 0.001, 0.002
+    near = " OR ".join(
+        f"(latitude BETWEEN {n['latitude'] - reach!r} AND {n['latitude'] + reach!r}"
+        f" AND longitude BETWEEN {n['longitude'] - reach_lon!r} AND {n['longitude'] + reach_lon!r})"
+        for n in notables
+    )
+    names = ("tree_id", "species", "latitude", "longitude")
+    found = con.execute(
+        f"SELECT tree_id, species, cast(latitude as double), cast(longitude as double) FROM src WHERE {near}"
+    ).fetchall()
+    linked = link_worldwide(list(notables), [dict(zip(names, row)) for row in found])
+    inside = 0
+    for tree_id, notable in linked.items():
+        inside += len(con.execute(
+            "UPDATE tile SET tree_name = coalesce(tree_name, $name),"
+            " significance = coalesce(significance, $text),"
+            " significance_source = CASE WHEN significance IS NULL AND $text IS NOT NULL THEN $source"
+            " ELSE significance_source END WHERE tree_id = $id RETURNING tree_id",
+            {"id": tree_id, "name": notable["name"], "text": notable["description"], "source": notable["article"]},
+        ).fetchall())
+    return inside
+
+
 def settle(
     con,
     x: int,
@@ -367,6 +441,7 @@ def settle(
     source_files: Sequence[str],
     predictions: pa.Table,
     canopy_files: Sequence[str],
+    notables: Sequence[Mapping[str, Any]] = (),
 ) -> tuple[pa.Table, dict[str, int]]:
     """The tile's rows, and counts of what went where."""
     bounds = tile_bounds(x, y)
@@ -389,6 +464,7 @@ def settle(
     # without takes the crown over the tree as published, like a prediction.
     con.execute("UPDATE tile SET height_crown_radius_m = NULL")
     attach_heights(con, canopy_files, bounds)
+    named = attach_notables(con, notables)
     table = con.execute(f"SELECT {columns} FROM tile ORDER BY tree_id").fetch_arrow_table()
     counts = {
         "sources": con.execute(f"SELECT count(*) FROM src WHERE {inside}").fetchone()[0],
@@ -398,6 +474,7 @@ def settle(
         "with LIDAR height": con.execute(
             "SELECT count(*) FROM tile WHERE height_crown_radius_m IS NOT NULL"
         ).fetchone()[0],
+        "listed": named,
     }
     return table.cast(TILE_SCHEMA), counts
 
@@ -469,7 +546,8 @@ def input_urls(inputs: TileInputs) -> dict[str, str]:
 
 def newest_input(inputs: TileInputs) -> datetime:
     """The tile's watermark: the newest of its inputs that exist."""
-    times = [t for t in (last_modified(u) for u in input_urls(inputs).values()) if t is not None]
+    stamps = [*(last_modified(u) for u in input_urls(inputs).values()), notables_published_at(*parse_tile(inputs.name))]
+    times = [t for t in stamps if t is not None]
     return max(times, default=datetime(1970, 1, 1, tzinfo=timezone.utc))
 
 
