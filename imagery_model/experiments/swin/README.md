@@ -364,3 +364,79 @@ All other saved fields matched. Each mode repeated its own results
 exactly. The 21-tile partial-block comparison matched all 1,780 rows.
 Trunk diameter is compared before export because these bulk Parquet
 files omit it.
+
+## Specializing the 384-channel projections
+
+Rebuild with `./native/swin/build.ps1`. In native-block mode the 18 Swin
+blocks at 32 × 32 now use [128 × 64 tiles](../../native/swin/wide384.hlsli)
+for the 384 → 1152 QKV projection and the 384 → 1536 MLP expansion.
+Each group reuses a strip of weights across twice as many rows, with
+eight rows and eight columns of accumulators per thread. The inner
+dimension still advances in groups of 16 in the original FP32 order.
+The other stages, attention output and MLP contraction use the existing
+64 × 64 kernel. No ONNX export or CLI changes are required for prediction.
+
+A build directory missing either `qkv384.dxil` or `expand384.dxil` uses
+the generic kernels for both. To compare with the same DLL, copy just the
+DLL and original shaders into a fresh control directory. Use the same
+v7 plan and artifacts as in the benchmark above.
+
+```powershell
+$control = New-Item -ItemType Directory -Path artifacts/swin-control
+Get-ChildItem artifacts/swin -File |
+    Where-Object { $_.Extension -in '.dll', '.dxil' -and $_.Name -notin 'qkv384.dxil', 'expand384.dxil' } |
+    Copy-Item -Destination $control.FullName
+uv run --locked --group imagery --group train --group directml python experiments/swin/benchmark.py `
+    --artifacts artifacts --plan $plan --year 2025 --blocks 36 --repeat 2 `
+    --work artifacts/swin --compare-native $control.FullName
+```
+
+### Amsterdam measurements
+
+We tested candidate kernels against the original shaders on the RX 6800 XT.
+On 4096-row synthetic inputs, median GPU time over seven rounds of 96
+dispatches fell from 0.253 to 0.233 ms for QKV and from 0.340 to 0.327 ms
+for expansion. Specializing all four projections with the same tile shape
+gave no overall improvement in the initial 99-tile check.
+
+For the 324-tile comparison, an experimental runner alternated three sets
+of command lists within one loaded model, using all six orders equally.
+Each mode processed 36 complete blocks in memory. The comparison excludes
+imagery reads, startup, output formatting, and Parquet writes.
+
+| Stage 3 projections | GPU ms / eight windows | Elapsed ms / block |
+| --- | ---: | ---: |
+| Original | 100.05 | 258.87 |
+| Larger QKV and expansion tiles | 98.10 | 252.82 |
+| Larger tiles plus prefetching for both residual projections | 97.97 | 252.22 |
+
+The two-projection version used 1.95% less GPU time. The extra shaders for
+the residual projections saved only another 0.13 ms per batch in this run.
+We kept the two simpler changes. The build script produced identical
+bytecode for the two selected shaders.
+All nine output arrays and all 33,927 detections matched across the three
+modes. The rebuilt bulk CLI matched the saved #438 Parquet rows exactly
+on 324 tiles and on a separate 21-tile partial-block sample.
+
+The separate-build comparison above ran twice, with the second pass
+reversing both mode and block order. The control used the same DLL with
+the two new shader files omitted. Both passes matched all decoded fields
+checked by the benchmark.
+
+| GPU ms per eight windows | Generic | Specialized |
+| --- | ---: | ---: |
+| Generic first | 98.23 | 97.35 |
+| Specialized first | 97.57 | 98.18 |
+
+Across 144 batches per mode this was a 0.13% reduction in GPU time.
+Elapsed time per block rose from 249.33 to 255.19 ms in this comparison.
+
+To reduce sensitivity to changes in GPU load, we repeated the 36-block
+test twice with both command lists in one runner. Each block ran both
+ways, alternating which mode went first and reversing the block sequence
+for the second pass. Both passes lowered GPU time by 1.3% (101.79 to
+100.46 ms and 102.99 to 101.65 ms per eight windows). The specialized
+path used less GPU time in 55 of 72 pairs. Mean elapsed block time fell
+from 276.28 to 273.09 ms. Every raw array and decoded record matched.
+The machine was shared. These results suggest a small GPU saving and
+leave the effect on complete Netherlands runs uncertain.
