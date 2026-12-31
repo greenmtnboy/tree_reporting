@@ -26,9 +26,13 @@ The assembled four-band image occupies 10.6 MiB for a 3 x 3 block, down
 from a 25 MiB backing array. Downloaded tiles still enter the disk cache
 at full size.
 
-When prefetching local imagery, each read thread reuses up to four idle
-sheet readers for the duration of the run. Keep the source files unchanged
-while prediction is running. A failed read discards its reader before retry.
+A sheet is opened for each read and closed after it. Keeping up to four
+readers open per thread fetched blocks faster on their own but halved a
+whole run's speed: over the same 3,600 Amsterdam tiles on 2025 PDOK imagery
+(2026-12-31, two passes in opposite orders), 109 and 97 seconds with the
+readers kept against 55 and 54 without, on about twice the CPU time and
+5 GB of memory instead of 2. Time a whole `predict` run before changing how
+imagery is read.
 
 Two passes over the same 64 blocks of 2025 Dutch PDOK imagery reduced
 elapsed time per block from 345 to 226 ms and from 386 to 227 ms. Each
@@ -36,7 +40,7 @@ pass used six concurrent fetches, eight read threads and four groups of
 16 consecutive blocks, alternating which version ran first. Timings are
 the total fetch time divided by the block count on a busy workstation.
 All pixels, coverage fractions and source manifests matched. Inference
-and output writes were excluded and can overlap reads in a bulk run.
+and output writes were excluded, and the readers were still kept open.
 
 ### Sharing borders between local blocks
 
