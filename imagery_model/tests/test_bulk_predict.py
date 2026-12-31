@@ -105,6 +105,29 @@ def _fake_predict(monkeypatch, outcomes):
     return calls
 
 
+def test_profile_counts_only_successes_for_throughput_and_handles_resume(tmp_path, monkeypatch, capsys):
+    _plan(tmp_path, 2)
+    _fake_predict(monkeypatch, [None, ValueError("bad chip")])
+    cmd = ["predict", "--out", str(tmp_path)]
+
+    def run():
+        assert bulk_predict.main([*cmd, "--profile"]) == 0
+        return json.loads(capsys.readouterr().err.split("predict profile ")[1])
+
+    profile = run()
+    assert profile["tiles"] == {"ok": 1, "error": 1}
+    assert profile["elapsed_s"] >= profile["loop_s"] > 0
+    assert profile["tiles_per_s"] == 1 / profile["elapsed_s"]
+    assert profile["loop_tiles_per_s"] == 1 / profile["loop_s"]
+    assert profile["gpu_3d_pct"] is None and profile["min_local_headroom_mib"] is None
+    assert profile["stage_s"].keys() == {"records", "write"}
+    assert len(tile_records(tmp_path)) == 2
+    empty = run()
+    assert empty["tiles"] == {} and empty["loop_tiles_per_s"] == 0
+    assert bulk_predict.main(cmd) == 0
+    assert "predict profile" not in capsys.readouterr().err
+
+
 def test_predict_waits_out_a_network_failure_and_predicts_the_same_tile(tmp_path, monkeypatch):
     _plan(tmp_path, 1)
     calls = _fake_predict(monkeypatch, [OSError("getaddrinfo failed"), None])
@@ -804,7 +827,7 @@ def test_predict_works_a_planned_block_at_a_time(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("fails", ["fetch", "predict", None])
-def test_workers_overlap_blocks_and_try_a_failed_one_again(tmp_path, monkeypatch, fails):
+def test_workers_overlap_blocks_and_try_a_failed_one_again(tmp_path, monkeypatch, capsys, fails):
     """Three blocks are in hand at once, every tile is written, and a block
     that failed on its worker is fetched and predicted again."""
     import threading
@@ -840,7 +863,10 @@ def test_workers_overlap_blocks_and_try_a_failed_one_again(tmp_path, monkeypatch
 
     monkeypatch.setattr(point_predict, "fetch_block", fetch_block)
     monkeypatch.setattr(point_predict, "predict_block", predict_block)
-    assert bulk_predict.main(["predict", "--out", str(tmp_path), "--workers", "3"]) == 0
+    assert bulk_predict.main(["predict", "--out", str(tmp_path), "--workers", "3", "--profile"]) == 0
+    profile = json.loads(capsys.readouterr().err.split("predict profile ")[1])
+    assert profile["tiles"] == {"ok": len(tiles)}
+    assert profile["stage_s"].keys() == {"prefetch", "image_wait", "records", "write"}
     records = list(tile_records(tmp_path).values())
     assert len(records) == len(tiles) and {r["status"] for r in records} == {"ok"}
     assert started.count(None) == (0 if fails is None else 1)

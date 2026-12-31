@@ -1176,6 +1176,7 @@ class OnnxNetwork:
         # Blocks are predicted on several threads (bulk_predict's --workers);
         # a DirectML session takes one run at a time.
         self.lock = threading.Lock()
+        self.profile = None
 
     def _export(
         self, path: Path, region: tuple[int, int] | None, sample, ranked: bool = False,
@@ -1263,11 +1264,14 @@ class OnnxNetwork:
         import torch
 
         array = tensor.contiguous().numpy()
-        with self.lock:
+        with self.profile.model(self.lock) if self.profile else self.lock:
             if self.swin is not None and sparse and ranked and region == self.swin.region:
                 try:
                     return {k: torch.from_numpy(v) for k, v in self.swin.run(array).items()}
                 except (RuntimeError, OSError, MemoryError) as error:
+                    # Read the final budget sample before destroying the native runner.
+                    if self.profile:
+                        self.profile.capture_headroom(self.swin)
                     # Recompute the entire batch, including earlier dispatches.
                     self.swin.close()
                     self.swin = None

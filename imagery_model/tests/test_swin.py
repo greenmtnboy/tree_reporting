@@ -41,6 +41,16 @@ def test_shader_trims_only_padding_and_returns_owned_rows(count):
     np.testing.assert_array_equal(output, np.repeat(order[:, None], 2, axis=1))
 
 
+def test_optional_headroom_export():
+    runner = fake_runner()
+    runner.lib = SimpleNamespace()
+    assert runner.min_headroom_bytes() is None  # older DLL
+    runner.lib.swin_min_headroom = lambda: 2**64 - 1
+    assert runner.min_headroom_bytes() is None  # no dispatch yet
+    runner.lib.swin_min_headroom = lambda: 8 * 2**30
+    assert runner.min_headroom_bytes() == 8 * 2**30
+
+
 def test_shader_rejects_nonfinite_results():
     runner = fake_runner()
     runner._dispatch = lambda x: runner.outputs["center_logits"].fill(np.nan)
@@ -49,8 +59,11 @@ def test_shader_rejects_nonfinite_results():
 
 
 def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
+    from tree_predictions.prediction_profile import PredictionProfile
+
     backend = point_predict.OnnxNetwork(None, tmp_path, "test")
     backend.swin = fake_runner()
+    backend.profile = PredictionProfile()
     events = []
 
     def dispatch(x):
@@ -60,7 +73,9 @@ def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
         backend.swin.outputs["center_logits"].fill(1)
 
     backend.swin._dispatch = dispatch
-    backend.swin.lib = SimpleNamespace(stop=lambda: events.append("stop"))
+    backend.swin.lib = SimpleNamespace(
+        stop=lambda: events.append("stop"), swin_min_headroom=lambda: 420 * 2**20
+    )
 
     def run(keys, inputs):
         events.append(("sparse", len(inputs["image"])))
@@ -74,6 +89,8 @@ def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
     backend.close_swin()
     assert events == ["shader", "shader", "stop", ("sparse", 6), ("sparse", 6)]
     assert "out of GPU memory" in capsys.readouterr().err
+    assert backend.profile.report()["min_local_headroom_mib"] == 420
+    assert backend.profile.calls == 2
 
 
 def test_concurrent_workers_own_outputs_and_dense_bypasses_shader(tmp_path):

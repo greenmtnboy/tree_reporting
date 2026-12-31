@@ -1141,11 +1141,19 @@ def tile_record(result: dict[str, Any] | None, *, context: bool, margin: int | N
 def predict(args: argparse.Namespace) -> int:
     from contextlib import ExitStack
 
+    profile = None
+    if getattr(args, "profile", False):
+        from tree_predictions.prediction_profile import PredictionProfile
+
+        profile = PredictionProfile()
     with ExitStack() as cleanup:
-        return _predict(args, cleanup)
+        result = _predict(args, cleanup, profile)
+    if profile:
+        profile.emit()
+    return result
 
 
-def _predict(args, cleanup) -> int:
+def _predict(args, cleanup, profile) -> int:
     swin = getattr(args, "swin_attention", None)
     native_blocks = getattr(args, "swin_native_blocks", False)
     if native_blocks and not swin:
@@ -1265,24 +1273,38 @@ def _predict(args, cleanup) -> int:
     workers = workers if ahead else 1
     running: dict[int, Any] = {}
 
+    fetch = point_predict.fetch_block
+    write = tile_store.write_part
+
+    def wait_for_image(future):
+        return future.result()
+
+    if profile:
+        fetch = profile.timed("prefetch", fetch)
+        write = profile.timed("write", write)
+        wait_for_image = profile.timed("image_wait", wait_for_image)
+        records = profile.timed("records", records)
+
     def run_ahead(index: int) -> None:
         for k in range(index, min(index + workers, len(units))):
             if k not in running and k in inflight and time.monotonic() < deadline:
                 running[k] = point_predict.predict_pool(workers).submit(
-                    lambda unit, fetched: records(unit, fetched.result()), units[k], inflight.pop(k),
+                    lambda unit, fetched: records(unit, wait_for_image(fetched)), units[k], inflight.pop(k),
                 )
 
     def top_up(index: int) -> None:
         for k in range(index, min(index + workers + ahead, len(units))):
             if k not in inflight and k not in running and time.monotonic() < deadline:
                 inflight[k] = point_predict.fetch_pool(ahead).submit(
-                    point_predict.fetch_block, predictor, wanted(units[k]), tiles=block, margin=margin, **fetch_args,
+                    fetch, predictor, wanted(units[k]), tiles=block, margin=margin, **fetch_args,
                 )
 
+    if profile:
+        profile.start_loop(getattr(predictor, "onnx", None), cleanup)
     deadline = time.monotonic() + args.max_minutes * 60
     done = 0
     offline = False
-    with PartWriter(out / "tiles") as parts:
+    with PartWriter(out / "tiles", write=write) as parts:
         for index, unit in enumerate(units):
             if offline or (time.monotonic() > deadline and index not in running):
                 break
@@ -1298,7 +1320,7 @@ def _predict(args, cleanup) -> int:
                     written = None  # fetched and predicted again below, as a failed fetch is
             elif ahead:
                 try:
-                    fetched = inflight.pop(index).result()
+                    fetched = wait_for_image(inflight.pop(index))
                 except Exception:
                     fetched = None
             name = f"{unit[0]['i']}_{unit[0]['j']}" + (f" and {len(unit) - 1} more of its block" if len(unit) > 1 else "")
@@ -1321,11 +1343,15 @@ def _predict(args, cleanup) -> int:
                     written = [record] * len(unit)
                 for tile, record in zip(unit, written):
                     parts.add((tile["i"], tile["j"]), record)
+                    if profile:
+                        profile.tiles[record["status"]] += 1
                 parts.flush_if_due()
                 done += len(unit)
                 break
     for future in (*running.values(), *inflight.values()):
         future.cancel()  # not started yet; one already reading finishes into the cache
+    if profile:
+        profile.end_loop(getattr(predictor, "onnx", None))
     remaining = len(todo) - done
     if args.sync:
         _sync_or_warn(args, "push")
@@ -1819,6 +1845,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("predict", help="predict planned tiles within a time budget; rerun to continue")
     p.add_argument("--out", required=True)
+    p.add_argument("--profile", action="store_true",
+                   help="print a JSON timing and GPU budget summary to stderr after prediction")
     p.add_argument("--max-minutes", type=float, default=15.0)
     p.add_argument("--limit", type=int, default=None, help="at most this many tiles this batch")
     p.add_argument("--near", default=None, metavar="LAT,LON", help="predict the tiles nearest this point first")

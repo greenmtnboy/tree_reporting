@@ -150,6 +150,40 @@ The decoder uses the same thresholds and tie rules throughout. No extra
 pass runs for close scores. For comparisons, keep results in separate
 directories. See [benchmark results and memory requirements](experiments/swin/README.md).
 
+### Profiling a bulk run
+
+Add `--profile` to the `predict` command above. It prints one line starting
+with `predict profile ` followed by JSON on stderr. No per-tile traces or
+extra files are written. Use fresh copies of the same plan for comparisons.
+
+| Field | Scope |
+| --- | --- |
+| `tiles`, `elapsed_s`, `tiles_per_s` | New records by status and successful tiles per second over the predict command, including model setup, cleanup and optional sync. A resumed run excludes previously finished tiles. |
+| `loop_s`, `loop_tiles_per_s`, `loop_cpu_s` | Prediction loop through the last Parquet write. CPU seconds sum all process threads and can exceed elapsed time. |
+| `gpu_3d_s`, `gpu_3d_pct` | Running time of the busiest Windows 3D engine for this process over the loop, in seconds and as a percentage of loop time. Other processes, copy engines and separate compute engines are excluded. |
+| `min_local_headroom_mib` | Smallest remaining DXGI local memory budget sampled before native dispatches. Rebuild the DLL to report it. The runner requires 512 MiB of headroom at dispatch. |
+| `onnx_calls` | Serialized ONNX calls including retries. One call can issue multiple native dispatches. |
+
+`stage_s` contains elapsed seconds summed over workers. Stages overlap
+and some enclose others. Only observed stages appear.
+
+- `prefetch` measures imagery reads on the fetch pool. `image_wait`
+  measures time workers spent waiting for those results.
+- `records` includes input preparation, inference, stitching, decoding,
+  record construction and any synchronous reads. It includes failed attempts.
+- Within `records`, `model_wait` measures time workers spent acquiring the
+  ONNX lock. `model` measures the time holding it, including transfers.
+  `model_gap` sums the gaps from one lock release to the next acquisition,
+  excluding startup and the tail after the last call.
+- `write` measures Parquet part writes including the final flush.
+
+A long `model_wait` and short `model_gap` mean workers are already queued
+for inference. With long gaps, check `image_wait` before moving more work
+to the GPU. Gaps describe the host submission path. The engine counter
+measures scheduled time and cannot tell how much shader capacity is free.
+Missing GPU readings are `null`, including when no 3D activity was detected.
+Compare overall tiles per second and saved outputs to judge a change.
+
 ## Install and select a release
 
 The models project publishes a manifest and inference weights to the private GCS registry. From this directory, use Google application default credentials with read access to the archive, then run:
