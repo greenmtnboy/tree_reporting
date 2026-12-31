@@ -24,7 +24,9 @@ RWStructuredBuffer<float4> skipInput : register(u2);
 StructuredBuffer<float4> weights : register(t0);
 StructuredBuffer<float4> bias : register(t1);
 
-#if WIDE384
+#if FUSED96
+#include "fused96.hlsli"
+#elif WIDE384
 #include "wide384.hlsli"
 #else
 cbuffer Params : register(b0) { uint K; uint N; }
