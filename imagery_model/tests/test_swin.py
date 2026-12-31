@@ -268,8 +268,8 @@ def test_output_buffers_follow_export_order_with_additional_scalar_head():
         output("candidate_floor"),
         output("center_logits", "y", "x"),
         output("height_log1p", "y", "x"),
-        output("dbh_log1p", 196, 196),
-        output("crown_log1p", 196, 196),
+        output("dbh_log1p", 32, 32),
+        output("crown_log1p", "y", "x"),
         output("genus_confidence", 32, 32),
         output("genus_id", 32, 32),
         output("species_confidence", 5, 32, 32),
@@ -277,6 +277,9 @@ def test_output_buffers_follow_export_order_with_additional_scalar_head():
     ]
     shapes = swin_native.output_shapes(outputs)
     assert list(shapes) == [v.name for v in outputs]
+    assert shapes["dbh_log1p"] == shapes["crown_log1p"] == (32, 32)
+    with pytest.raises(ValueError, match="dbh_log1p"):
+        swin_native.output_shapes([*outputs[:4], output("dbh_log1p", 196, 196), *outputs[5:]])
     assert shapes["height_log1p"] == shapes["center_logits"] == (196, 196)
     with pytest.raises(ValueError, match="Missing ranked Swin outputs"):
         swin_native.output_shapes(outputs[1:])

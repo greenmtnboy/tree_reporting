@@ -309,3 +309,58 @@ The machine was busy. With three threads, the middle half of full-block
 times spanned 125-771 ms on #432 and 49-457 ms with both changes. With one
 thread those ranges were 114-132 and 58-68 ms. Bulk workers can overlap
 CPU work with GPU execution, so a live run is needed to measure tiles/s.
+
+## Sparse trunk and crown predictions
+
+The v7 size heads use the same 3 × 3 neighborhoods as genus and species.
+In `sparse-v2`, each head reads the same 1,024 patches from one gather.
+The center head still scores the full grid. Only its scores are needed
+for peak selection across seams. A saturated batch still returns dense
+maps, which the decoder indexes by position in the original window.
+
+In the exported v7 graph, each size head previously ran a 128-channel
+3 × 3 convolution and a single-output 1 × 1 convolution on 200 × 200
+positions before cropping. Changing both to 32 × 32 candidate outputs
+removes 11.50 billion multiply-accumulates per 512 px window on the
+sparse path. Both heads retain the exact exported FP32 weights and biases.
+
+### Amsterdam results
+
+We compared main at `81302739` with this change using the RX 6800 XT,
+the v7 checkpoint above, the same native Swin blocks and one Torch thread.
+For the in-memory comparison we warmed each graph for three batches,
+then ran 11 complete blocks (99 tiles) twice in opposite orders.
+The 44 measured eight-window batches per mode included no dense retries.
+
+| Size heads | GPU ms / batch, pass 1 | GPU ms / batch, pass 2 | Mean elapsed ms / block |
+| --- | ---: | ---: | ---: |
+| Dense | 104.95 | 107.89 | 334.0 |
+| Sparse | 98.27 | 99.23 | 309.5 |
+
+Mean GPU time fell 7.2%. Elapsed time includes window preparation,
+stitching and decoding. All 11,183 detections had identical positions,
+scores, genus and species rankings, confidences and threshold decisions.
+Maximum absolute differences were below 0.000018 m for crown diameter
+and 0.000035 inches for trunk diameter.
+
+For the bulk comparison, use fresh copies of the same plan for each run
+and a cached ONNX export of each revision. Both revisions use
+`--swin-attention artifacts/swin --swin-native-blocks` with
+`--workers 4 --prefetch 6 --threads 1`. The 324-tile comparison includes
+startup, local imagery reads, prediction and Parquet writes.
+
+| Size heads | First pair, sparse first | Second pair, dense first | Mean |
+| --- | ---: | ---: | ---: |
+| Dense | 33.84 s | 39.37 s | 36.60 s |
+| Sparse | 34.60 s | 31.56 s | 33.08 s |
+
+The machine was shared and the faster mode changed between pairs.
+The 9.6% lower mean elapsed time is indicative. A dedicated longer run
+would give a better estimate of countrywide savings.
+
+Both modes wrote 33,927 detections, with the same 29,041 at or above
+0.13. Three saved crown widths differed by 0.01 m after rounding.
+All other saved fields matched. Each mode repeated its own results
+exactly. The 21-tile partial-block comparison matched all 1,780 rows.
+Trunk diameter is compared before export because these bulk Parquet
+files omit it.

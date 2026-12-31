@@ -1260,7 +1260,7 @@ class OnnxNetwork:
         name = "full" if region is None else f"r{region[0]}x{region[1]}"
         name += f"-top{TOP_SPECIES}" if ranked else ""
         if sparse:
-            name += "-sparse-v1"
+            name += "-sparse-v2"
         path = self.cache_dir / f"{self.digest}-{side}px-{name}.onnx"
         if not path.exists():
             self._export(path, region, sample, ranked, sparse=sparse)
@@ -1296,7 +1296,7 @@ class OnnxNetwork:
         self, tensor, region: tuple[int, int] | None = None, *, ranked: bool = False,
         sparse: bool = False,
     ) -> dict[str, Any]:
-        """Return dense maps or, for sparse ranking, packed taxon maps and their indices."""
+        """Return dense maps or packed sizes and rankings with their candidate indices."""
         import torch
 
         array = tensor.contiguous().numpy()

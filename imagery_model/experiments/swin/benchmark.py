@@ -178,12 +178,11 @@ def main():
     backend = pred.onnx
     if pred.config["model"]["backbone"] != "swin_small":
         raise ValueError("Expected the Swin-Small architecture")
-    source = args.work / f"{backend.digest}-512px-r30x196-top5-sparse-v1.onnx"
+    backend.cache_dir = args.work
     windows = point.context_windows(inputs[0][0], 512, 64)[:8].astype(np.float32)
     windows *= pred.input_scale
     sample = torch.from_numpy(windows).sub_(pred.mean).div_(pred.std).contiguous().numpy()
-    if not source.exists():
-        backend._export(source, (30, 196), torch.from_numpy(sample), True, sparse=True)
+    source = backend.graph_path((30, 196), torch.from_numpy(sample), True, sparse=True)
     baseline = []
     results = []
 
