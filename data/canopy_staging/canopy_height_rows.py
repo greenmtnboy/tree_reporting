@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb<2", "numpy", "pyarrow", "pytrilogy>=0.3.580", "requests"]
+# dependencies = ["duckdb", "numpy", "pyarrow", "pytrilogy>=0.3.580", "requests"]
 # ///
 """Every city's LIDAR canopy-height lookup, as one datasource script.
 
