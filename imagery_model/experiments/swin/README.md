@@ -511,3 +511,45 @@ They do not establish a speedup for a complete prediction job.
 The rebuilt CLI matched the previously saved Parquet rows exactly on all
 324 tiles, including 29,041 detections at or above 0.13, and on 21 partial
 tiles with 1,780 detections. The other compiled shaders were unchanged.
+
+### Bulk runs with the sheet reader fix
+
+Both builds included #440 and #442. We built the native runner from
+`79a4c54f` and again with fusion. All shared DXIL files were byte-identical.
+On the same RX 6800 XT, we ran the bulk CLI in four fresh processes and
+output directories. Each used the cached v7 ONNX export and the same
+1,800 Amsterdam tiles spanning 54 local PDOK 2025 sheets. We sampled
+200 complete 3 × 3 blocks at even intervals in plan order, with a
+64-pixel context margin.
+
+Prediction time covers process startup through exit, including imagery
+reads and Parquet writes, with `--device dml --swin-native-blocks`,
+the corresponding `--swin-attention` directory and
+`--workers 4 --prefetch 6 --threads 1`. After all predictions finished,
+we timed each `assemble --threshold 0.13` separately using the same
+local copy of the enrichment table. Totals sum the two commands and
+exclude planning, model export and publication.
+
+| Run order | Build | Predict | Assemble | Total | Peak handles |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Main | 72.86 s | 19.10 s | 91.96 s | 453 |
+| 2 | Fused | 73.35 s | 15.70 s | 89.05 s | 455 |
+| 3 | Fused | 84.38 s | 14.99 s | 99.36 s | 453 |
+| 4 | Main | 108.10 s | 12.46 s | 120.57 s | 450 |
+
+The first pair differed by 0.49 s in prediction. Under heavier workstation
+load in the reverse pair, CPU utilization reached 100% during the final
+main run. The difference between runs of the same build exceeded the
+first-pair gap. These results do not establish a wall-clock speedup
+for a countrywide job.
+
+Process handles sampled roughly twice per second peaked at 450–455
+per run, with no sustained growth. These counts include all process
+handles. The local imagery regression test separately verifies that
+prefetch closes each raster it opens.
+
+Every run completed all 1,800 tiles without skips or errors. All tile
+records, all 118,929 saved detections and the coverage manifests matched
+exactly. Assembly retained 99,110 detections at 0.13 and removed two
+seam duplicates. All four staged Parquet files were byte-identical
+(99,108 trees each).
