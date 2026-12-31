@@ -388,6 +388,163 @@ def test_a_changed_blurb_renames_its_citys_notable_file_and_nothing_else(con, tm
 
 
 # ---------------------------------------------------------------------------
+# Rebuilding only what changed
+# ---------------------------------------------------------------------------
+
+EASTON = (-71.0, 42.36)  # the next block east of Boston's
+
+
+def publish(con, out: Path, sources: dict[str, str], live: dict | None = None, live_out: Path | None = None,
+            generations: dict[str, int] | None = None) -> tuple[dict, pb.Report]:
+    """A run as `main` makes it: over *live* when given, else a full one. Unlisted generations are 1."""
+    report = pb.Report()
+    inputs = {code: (generations or {}).get(code, 1) for code in sources}
+    if live is None:
+        built = pb.build_all(con, out, sources, None, report)
+    else:
+        built = pb.build_changed(con, out, sources, inputs, live, lambda name: (live_out / name).as_posix(),
+                                 None, None, report)
+        assert built is not None
+    manifest = pb.build_manifest(CITIES, built.blocks, built.vocab, built.notable, inputs, AT, built.state)
+    pb.validate(manifest, live)
+    return manifest, report
+
+
+def copy_of(con, source: str, path: Path, select: str = "*", where: str = "true") -> str:
+    con.execute(f"COPY (SELECT {select} FROM read_parquet('{source}') WHERE {where}) TO '{path.as_posix()}' (FORMAT parquet)")
+    return path.as_posix()
+
+
+@pytest.fixture()
+def published(con, tmp_path, monkeypatch):
+    """Three cities published by a full run: Boston and its neighbour share trees, Burlington is far away."""
+    monkeypatch.setattr(pb, "FULL_SHARE", 1.0)
+    boston = write_projection(con, tmp_path / "usbos.parquet", "USBOS", BOSTON, 3000)
+    own = write_projection(con, tmp_path / "ussto-own.parquet", "USSTO", EASTON, 1500, spread=0.1, species=("Tilia cordata",))
+    neighbour = tmp_path / "ussto.parquet"
+    con.execute(
+        f"COPY (SELECT * FROM read_parquet('{own}') UNION ALL "
+        f"SELECT * REPLACE ('USSTO' AS city) FROM read_parquet('{boston}') WHERE hash(tree_id) % 5 = 0) "
+        f"TO '{neighbour.as_posix()}' (FORMAT parquet)"
+    )
+    sources = {
+        "USBOS": boston,
+        "USSTO": neighbour.as_posix(),
+        "USBTV": write_projection(con, tmp_path / "usbtv.parquet", "USBTV", BURLINGTON, 800, spread=0.05,
+                                  species=("Ulmus americana", "Acer saccharum")),
+    }
+    out = tmp_path / "live"
+    manifest, _ = publish(con, out, sources)
+    return manifest, out, sources
+
+
+def test_the_fingerprints_of_a_full_build_are_the_ones_read_from_the_projections(con, published):
+    """Otherwise the run after every full one would find the whole world changed."""
+    _, _, sources = published
+    ordered = "SELECT * FROM state ORDER BY city, block"
+    pb.load_rows(con, sources)
+    pb.fingerprint_staged(con)
+    staged = con.execute(ordered).fetchall()
+    pb.fingerprint_sources(con, sources, set())
+    assert staged and con.execute(ordered).fetchall() == staged
+
+
+def test_projections_republished_with_the_same_trees_rebuild_nothing(con, tmp_path, published):
+    live, live_out, sources = published
+    again = {code: copy_of(con, path, tmp_path / f"{code}-again.parquet",
+                           "* REPLACE (now() AS prediction_inputs_published_through)", "true ORDER BY hash(tree_id)")
+             for code, path in sources.items()}
+    manifest, report = publish(con, tmp_path / "next", again, live, live_out, {code: 2 for code in sources})
+    assert report.facts["cities_read"] == 3 and report.facts["blocks_changed"] == report.facts["rows_read"] == 0
+    assert pb.content_of(manifest) == pb.content_of(live)
+
+
+@pytest.mark.parametrize("change", ["edited", "removed", "moved", "shared tree lost by its city", "blurb", "added"])
+def test_an_incremental_run_publishes_what_a_full_one_would(con, tmp_path, published, change):
+    live, live_out, sources = published
+    code, select, where = {
+        "edited": ("USBTV", "* REPLACE (CASE WHEN tree_id = 'usbtv-7' THEN 99 ELSE diameter_at_breast_height END "
+                            "AS diameter_at_breast_height)", "true"),
+        "removed": ("USBTV", "*", "tree_id NOT IN ('usbtv-0', 'usbtv-3')"),
+        "moved": ("USBOS", "* REPLACE (CASE WHEN tree_id = 'usbos-500' THEN longitude + 0.09 ELSE longitude END AS longitude)",
+                  "true"),
+        "shared tree lost by its city": ("USBOS", "*", "hash(tree_id) % 10 <> 0"),
+        "blurb": ("USBOS", "* REPLACE (CASE WHEN notable THEN 'Planted in 1925' END AS significance)", "true"),
+        "added": ("USBTV", "* REPLACE (tree_id || CASE WHEN n = 1 THEN '-new' ELSE '' END AS tree_id)", "true"),
+    }[change]
+    source = sources[code]
+    if change == "added":
+        source = (tmp_path / "doubled.parquet").as_posix()
+        con.execute(f"COPY (SELECT p.*, n FROM read_parquet('{sources[code]}') p, range(2) t(n)) TO '{source}' (FORMAT parquet)")
+        select = select.replace("* REPLACE", "* EXCLUDE (n) REPLACE")
+    edited = {**sources, code: copy_of(con, source, tmp_path / "edited.parquet", select, where)}
+    manifest, report = publish(con, tmp_path / "next", edited, live, live_out, {code: 2})
+    full, _ = publish(con, tmp_path / "full", edited)
+    assert report.facts["cities_read"] == 1
+    assert report.facts["blocks_rebuilt"] < len(full["blocks"])
+    assert manifest["blocks"] == full["blocks"]
+    assert notable_files(manifest) == notable_files(full)
+    assert manifest["vocab"] == full["vocab"] and manifest["state"] == full["state"]
+    assert manifest != live
+    # Every file it names is one it wrote or one already published.
+    assert all((tmp_path / "next" / name).exists() or (live_out / name).exists() for name in pb.referenced(manifest))
+
+
+def test_a_city_that_joins_and_a_species_that_arrives_are_in_the_next_run(con, tmp_path, published):
+    live, live_out, sources = published
+    joined = {**sources, "USNEW": write_projection(con, tmp_path / "usnew.parquet", "USNEW", (-100.0, 40.0), 60,
+                                                   species=("Ginkgo biloba",))}
+    manifest, _ = publish(con, tmp_path / "next", joined, live, live_out)
+    full, _ = publish(con, tmp_path / "full", joined)
+    assert pb.content_of(manifest) == pb.content_of(full)
+
+
+def test_a_species_no_tree_has_any_more_stays_in_the_vocabulary_until_a_full_rebuild(con, tmp_path, published):
+    live, live_out, sources = published
+    edited = {**sources, "USBTV": copy_of(con, sources["USBTV"], tmp_path / "edited.parquet",
+                                          "* REPLACE ('Acer saccharum' AS species)")}
+    manifest, _ = publish(con, tmp_path / "next", edited, live, live_out, {"USBTV": 2})
+    full, _ = publish(con, tmp_path / "full", edited)
+    assert manifest["blocks"] == full["blocks"]
+    assert manifest["vocab"] == live["vocab"] != full["vocab"]
+
+
+def test_a_run_that_would_load_most_of_the_world_is_left_to_a_full_one(con, tmp_path, published, monkeypatch):
+    live, live_out, sources = published
+    monkeypatch.setattr(pb, "FULL_SHARE", 0.5)
+    edited = copy_of(con, sources["USBOS"], tmp_path / "edited.parquet", "* REPLACE (5.0 AS diameter_at_breast_height)")
+    assert pb.build_changed(con, tmp_path / "next", {**sources, "USBOS": edited}, {"USBOS": 2, "USSTO": 1, "USBTV": 1}, live,
+                            lambda name: (live_out / name).as_posix(), None, None, pb.Report()) is None
+
+
+def test_a_full_rebuild_counts_the_repeats_an_incremental_one_cannot_see(con, tmp_path):
+    boston = write_projection(con, tmp_path / "usbos.parquet", "USBOS", BOSTON, 50, spread=0.01)
+    far = copy_of(con, boston, tmp_path / "ussto.parquet", "* REPLACE ('USSTO' AS city, latitude + 1 AS latitude)",
+                  "tree_id = 'usbos-1'")
+    near = copy_of(con, boston, tmp_path / "usbtv.parquet", "* REPLACE ('USBTV' AS city)", "tree_id = 'usbos-2'")
+    pb.load_rows(con, {"USBOS": boston, "USSTO": far, "USBTV": near})
+    assert pb.build_world(con) == 1
+
+
+def test_when_a_run_rebuilds_everything(world):
+    manifest = {**world[0], "state": "state-0123456789abcdef.parquet"}
+    at = datetime.fromisoformat(AT)
+    assert pb.full_reason(manifest, at + timedelta(days=1)) is None
+    assert pb.full_reason(None, at)
+    assert pb.full_reason({k: v for k, v in manifest.items() if k not in ("state", "build")}, at)
+    assert pb.full_reason({**manifest, "build": {**manifest["build"], "version": "another"}}, at)
+    assert pb.full_reason(manifest, at + pb.FULL_EVERY + timedelta(hours=1))
+
+
+def test_the_fingerprints_are_kept_while_a_manifest_names_them(world):
+    manifest = {**world[0], "state": "state-0123456789abcdef.parquet"}
+    now = datetime(2026, 11, 9, 6, tzinfo=timezone.utc)
+    old = {"generation": 1, "modified": now - timedelta(days=pb.RETAIN_DAYS + 1)}
+    listed = {f"{pb.PREFIX}/{name}": old for name in (manifest["state"], "state-ffffffffffffffff.parquet")}
+    assert pb.stale_objects(listed, pb.referenced(manifest), now) == [f"{pb.PREFIX}/state-ffffffffffffffff.parquet"]
+
+
+# ---------------------------------------------------------------------------
 # Guards
 # ---------------------------------------------------------------------------
 
