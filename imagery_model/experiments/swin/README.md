@@ -553,3 +553,60 @@ records, all 118,929 saved detections and the coverage manifests matched
 exactly. Assembly retained 99,110 detections at 0.13 and removed two
 seam duplicates. All four staged Parquet files were byte-identical
 (99,108 trees each).
+
+## Preparing two native batches in one call
+
+A complete block supplies eight windows to the model twice. With
+`--swin-native-blocks`, each group of eight crosses into the DLL once.
+The GPU still processes four windows at a time. While the first backbone
+is running, the CPU binds the next four windows to the input session,
+before asking the last session to read back the first results. The two
+dispatches share the same command queue and reuse the same buffers.
+
+The DLL writes the two sets of predictions to successive rows of each
+worker-owned output array. A failed dispatch or non-finite result
+discards both halves and retries all eight windows through standard
+DirectML. Each dispatch still checks the GPU budget. Other window counts
+and older DLLs use the existing path.
+
+### Measurements on the RX 6800 XT
+
+In an instrumented build of #446, binding inputs took 1.96 s over
+400 eight-window calls on 1,800 Amsterdam tiles. Another 1.70 s elapsed
+inside the model lock outside the native calls. The last DirectML session
+waits for preceding GPU work, so its elapsed time includes the backbone.
+
+We alternated the implementations in one warmed model over 48 eight-window
+inputs from Amsterdam. All nine output arrays matched exactly. Times are
+means per eight windows. The difference between elapsed time and process
+3D engine time includes host work and scheduling delays.
+
+| Implementation | Elapsed | GPU engine | Difference |
+| --- | ---: | ---: | ---: |
+| Two calls | 99.89 ms | 94.31 ms | 5.58 ms |
+| One call, original input timing | 99.36 ms | 93.98 ms | 5.37 ms |
+| One call, early second input | 99.08 ms | 95.04 ms | 4.04 ms |
+
+We repeated the 1,800-tile, 54-sheet Amsterdam test above in fresh CLI
+processes with `--profile`, alternating which build ran first. The control
+used the #446 DLL, which calls the original single-batch export. All
+compiled shaders were byte-identical. Each process used four workers,
+six prefetched blocks, one model thread and the cached v7 export.
+
+| Run | Build | Prediction loop | Predict process | Separate assembly |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | #446 | 47.37 s | 55.86 s | 8.14 s |
+| 2 | Paired | 42.46 s | 54.17 s | 3.70 s |
+| 3 | Paired | 43.14 s | 51.64 s | 3.69 s |
+| 4 | #446 | 45.16 s | 53.01 s | 3.87 s |
+
+Mean loop time fell from 46.26 to 42.80 s (7.5%). Including Python and
+model startup and process exit, prediction fell from 54.43 to 52.91 s
+(2.8%). Minimum local memory headroom was 13.3 GiB in every run.
+The first assembly was unusually slow. The change only affects prediction.
+Two pairs on a shared machine give a limited estimate of countrywide savings.
+
+All tile records, 118,929 detections and coverage manifests matched
+exactly. Assembly at 0.13 yielded four byte-identical Parquet files
+containing 99,108 trees each. Comparing the new DLL's two entry points
+on 22 eight-window inputs reproduced all nine raw arrays exactly.

@@ -1,5 +1,6 @@
 """Bulk prediction contracts that do not require a Windows GPU."""
 
+import ctypes as ct
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -33,12 +34,38 @@ def test_shader_trims_only_padding_and_returns_owned_rows(count):
         runner.outputs["center_logits"][:] = x[:, 0, 0, :1]
 
     runner._dispatch = dispatch
+    if count < 8:
+        runner._predict_pair = lambda *args: pytest.fail("partial batches need padding")
     order = np.arange(count, 0, -1, dtype=np.float32)
     x = np.broadcast_to(order[:, None, None, None], (count, 4, 512, 512))
     output = runner.run(x)["center_logits"]
     assert seen == order.tolist() + [0] * (-count % swin_native.BATCH)
     runner.outputs["center_logits"].fill(-1)
     np.testing.assert_array_equal(output, np.repeat(order[:, None], 2, axis=1))
+
+
+def test_paired_dispatch_writes_all_maps_in_order_to_private_memory():
+    runner = fake_runner()
+    runner.outputs["candidate_floor"] = np.empty(4, dtype=np.float32)
+    calls = []
+
+    def pair(address, outputs, sizes, count):
+        calls.append(count)
+        assert list(sizes) == [8, 4]  # per four-window dispatch
+        x = np.ctypeslib.as_array((ct.c_float * (8 * 4 * 512 * 512)).from_address(address))
+        values = x[::4 * 512 * 512]
+        for i, width in enumerate((2, 1)):
+            out = np.ctypeslib.as_array((ct.c_float * (8 * width)).from_address(outputs[i]))
+            out[:] = np.repeat(values + i, width)
+
+    runner._predict_pair = pair
+    order = np.arange(8, 0, -1, dtype=np.float32)
+    x = np.broadcast_to(order[:, None, None, None], (8, 4, 512, 512))
+    result = runner.run(x)
+    runner.run(x[::-1])
+    assert calls == [2, 2]
+    np.testing.assert_array_equal(result["center_logits"], np.repeat(order[:, None], 2, axis=1))
+    np.testing.assert_array_equal(result["candidate_floor"], order + 1)
 
 
 def test_optional_headroom_export():
@@ -58,7 +85,8 @@ def test_shader_rejects_nonfinite_results():
         runner.run(np.zeros((1, 4, 512, 512), np.float32))
 
 
-def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
+@pytest.mark.parametrize("paired", [False, True])
+def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys, paired):
     from tree_predictions.prediction_profile import PredictionProfile
 
     backend = point_predict.OnnxNetwork(None, tmp_path, "test")
@@ -72,7 +100,14 @@ def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
             raise RuntimeError("out of GPU memory")
         backend.swin.outputs["center_logits"].fill(1)
 
-    backend.swin._dispatch = dispatch
+    def failed_pair(*args):
+        events.append("pair")
+        return b"out of GPU memory"
+
+    if paired:
+        backend.swin._predict_pair = failed_pair
+    else:
+        backend.swin._dispatch = dispatch
     backend.swin.lib = SimpleNamespace(
         stop=lambda: events.append("stop"), swin_min_headroom=lambda: 420 * 2**20
     )
@@ -82,12 +117,14 @@ def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys):
         return [inputs["image"][:, 0, 0, 0]]
 
     backend.sessions[((30, 196), 512, True, True)] = SimpleNamespace(run=run), ["scores"]
-    x = torch.arange(6, dtype=torch.float32)[:, None, None, None].expand(6, 4, 512, 512)
+    count = 8 if paired else 6
+    x = torch.arange(count, dtype=torch.float32)[:, None, None, None].expand(count, 4, 512, 512)
     for _ in range(2):
         result = backend(x, (30, 196), ranked=True, sparse=True)
         torch.testing.assert_close(result["scores"], x[:, 0, 0, 0])
     backend.close_swin()
-    assert events == ["shader", "shader", "stop", ("sparse", 6), ("sparse", 6)]
+    native = ["pair"] if paired else ["shader", "shader"]
+    assert events == [*native, "stop", ("sparse", count), ("sparse", count)]
     assert "out of GPU memory" in capsys.readouterr().err
     assert backend.profile.report()["min_local_headroom_mib"] == 420
     assert backend.profile.calls == 2

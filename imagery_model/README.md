@@ -120,7 +120,9 @@ uv run --locked --group imagery --group train --group directml python -m tree_pr
 
 `--swin-native-blocks` runs all 24 transformer blocks in four native stages.
 It includes grid attention and fused MLPs automatically. Rebuild the library
-to include the QKV and normalization shaders. The GPU must support wave
+to include the QKV and normalization shaders and to prepare the next
+four windows while the GPU processes the first four. Older DLLs keep
+the original input timing. The GPU must support wave
 operations with at least 32 lanes. Unsupported hardware falls back to
 standard sparse DirectML.
 

@@ -522,17 +522,42 @@ struct Runner {
         }
     }
 
-    void run(float *pixels, float **outputs, size_t *sizes, size_t count) {
-        checkBudget(512ull << 20, true);
+    static constexpr size_t inputFloats = batch * 4 * 512 * 512;
+
+    void bindInput(float *pixels) {
         int64_t shape[] = {batch, 4, 512, 512};
-        auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, batch * 4 * 512 * 512, shape, 4);
+        auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, inputFloats, shape, 4);
         bindings.front().BindInput(image.c_str(), tensor);
+    }
+
+    void run(float *pixels, float **outputs, size_t *sizes, size_t count, bool pair) {
+        checkBudget(512ull << 20, true);
+        bindInput(pixels);
+        dispatch(pair ? pixels + inputFloats : nullptr, outputs, sizes, count, 0);
+        if (pair) {
+            checkBudget(512ull << 20, true);
+            dispatch(nullptr, outputs, sizes, count, 1);
+            // Both sets of results belong to the caller. Validate them before
+            // returning to Python so any error retries the entire request.
+            for (size_t k = 0; k < count; ++k)
+                for (size_t j = 0; j < 2 * sizes[k]; ++j)
+                    if (!std::isfinite(outputs[k][j]))
+                        throw std::runtime_error("Non-finite shader output");
+        }
+    }
+
+    void dispatch(float *next, float **outputs, size_t *sizes, size_t count, size_t offset) {
         Ort::RunOptions run;
         for (size_t i = 0; i < lists.size(); i++) {
             sessions[i].Run(run, bindings[i]);
             ID3D12CommandList *work[] = {lists[i].Get()};
             queue->ExecuteCommandLists(1, work);
         }
+        // Stage 0 has already submitted its work to our shared queue. Stage
+        // the next input while the backbone runs, before the final session
+        // waits for readback. Only the input binding changes here.
+        if (next)
+            bindInput(next);
         sessions.back().Run(run, bindings.back());
         auto maps = bindings.back().GetOutputValues();
         if (maps.size() != count)
@@ -542,7 +567,8 @@ struct Runner {
             if (type.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
                 type.GetElementCount() != sizes[i])
                 throw std::runtime_error("Wrong output size");
-            memcpy(outputs[i], maps[i].GetTensorData<float>(), sizes[i] * sizeof(float));
+            memcpy(outputs[i] + offset * sizes[i], maps[i].GetTensorData<float>(),
+                   sizes[i] * sizeof(float));
         }
     }
 };
@@ -568,13 +594,12 @@ start_swin_v1(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts,
         return error.c_str();
     }
 }
-extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, size_t *sizes,
-                                                     size_t count) {
+static const char *predictImpl(float *x, float **outputs, size_t *sizes, size_t count, bool pair) {
     std::lock_guard<std::mutex> lock(guard);
     try {
         if (!runner)
             throw std::runtime_error("Runner not initialized");
-        runner->run(x, outputs, sizes, count);
+        runner->run(x, outputs, sizes, count, pair);
         return nullptr;
     } catch (const std::exception &e) {
         if (runner)
@@ -582,6 +607,16 @@ extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, 
         error = e.what();
         return error.c_str();
     }
+}
+extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, size_t *sizes,
+                                                     size_t count) {
+    return predictImpl(x, outputs, sizes, count, false);
+}
+// Same per-dispatch float counts as predict. The caller supplies two
+// contiguous batches of input and twice that capacity in each output.
+extern "C" __declspec(dllexport) const char *predict_pair(float *x, float **outputs, size_t *sizes,
+                                                          size_t count) {
+    return predictImpl(x, outputs, sizes, count, true);
 }
 extern "C" __declspec(dllexport) UINT64 swin_min_headroom() {
     std::lock_guard<std::mutex> lock(guard);
