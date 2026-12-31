@@ -1,0 +1,38 @@
+# USLAX's LIDAR canopy-height lookup: its segment table's lookup surveys
+# (LA_COUNTY_2023) rasterised onto the position grid.
+# Run by the `canopy-uslax` [[cloud.job]] in ../trilogy.toml, after lidar-segments-uslax.
+# Written by tools/sync_canopy.py: edit raw/shared/canopy.py, not this.
+
+import staging_common;
+
+key uslax_lidar_segments_row string;
+root datasource uslax_lidar_segments (
+    segment_id: uslax_lidar_segments_row,
+)
+grain (uslax_lidar_segments_row)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uslax_lidar_segments.parquet`;
+
+root datasource uslax_canopy_height_rows (
+    canopy_cell: canopy_cell,
+    city: city,
+    canopy_crown_id: canopy_crown_id,
+    canopy_height_m: canopy_height_m,
+    canopy_crown_radius_m: canopy_crown_radius_m,
+    canopy_source: canopy_source,
+)
+grain (canopy_cell)
+file `./canopy_height_rows.py`
+where city = 'USLAX';
+
+datasource uslax_canopy_height (
+    canopy_cell,
+    city,
+    canopy_crown_id,
+    canopy_height_m,
+    canopy_crown_radius_m,
+    canopy_source,
+    canopy_staged_through,
+)
+grain (canopy_cell)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/uslax_canopy_height.parquet`:`gcs://trilogy_public_models/duckdb/staging/uslax_canopy_height.parquet`
+freshness by canopy_staged_through;
