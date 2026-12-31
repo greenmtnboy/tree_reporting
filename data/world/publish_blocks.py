@@ -59,10 +59,15 @@ fingerprints every city's rows block by block (`state-{hash}.parquet`, which
 the manifest names) and compares them with the last run's. A block that
 differs is rebuilt with the blocks around it, since a tree two cities publish
 can stand on either side of a block's edge, and every other block is carried
-over from the live manifest. The result is the full build's, but for two
-things the weekly full rebuild settles (`FULL_EVERY`): a vocabulary value no
-tree has any more stays, and a tree id two cities publish more than a block
-apart can be written twice (a full rebuild reports how many: `far_repeats`). A change to this script or to DuckDB is a full rebuild too.
+over from the live manifest. The result is the full build's, but for a
+vocabulary value no tree has any more, which stays, and a tree id two cities
+publish more than a block apart, which is written twice. Only an OpenStreetMap
+node moved that far between two cities' extracts could be one, until the city
+it left is extracted again (a full rebuild counts them: `far_repeats`, none of
+187.7 million trees on 2026-12-31). So no full rebuild is scheduled: one
+happens when there is nothing to compare with or carry over (`full_reason`),
+when this script or DuckDB changed, when most of the world changed
+(`FULL_SHARE`), or on `--full`.
 
 **A run that would lose a quarter of the published trees, or a city that was
 published, is refused** and the live manifest keeps serving (the same ratio
@@ -131,8 +136,6 @@ KEPT_RATIO = 0.75
 RETAIN_DAYS = 3
 #: DuckDB's memory limit where the container's own is not known.
 DEFAULT_MEMORY_LIMIT = "2500MB"
-#: How old the last full rebuild may be before a run is one.
-FULL_EVERY = timedelta(days=7)
 #: A run whose changed blocks and their surroundings hold more than this share
 #: of the trees rebuilds everything: it would read nearly as much anyway.
 FULL_SHARE = 0.7
@@ -766,7 +769,7 @@ def build_changed(con, out: Path, sources: dict[str, str], inputs: dict[str, int
     return Built(kept + blocks, vocab, carried | notable, state)
 
 
-def full_reason(live: dict | None, now: datetime) -> str | None:
+def full_reason(live: dict | None) -> str | None:
     """Why this run has to rebuild every block, or None."""
     if live is None:
         return "nothing is published"
@@ -775,8 +778,6 @@ def full_reason(live: dict | None, now: datetime) -> str | None:
         return "the live manifest has no fingerprints"
     if build["version"] != builder_version():
         return "the builder changed"
-    if now - datetime.fromisoformat(build["full_at"]) > FULL_EVERY:
-        return f"the last full rebuild was {build['full_at']}"
     return None
 
 
@@ -960,7 +961,7 @@ def main(argv: list[str] | None = None) -> int:
             return pinned(url, generation)
 
         repin = None if args.inputs_dir else partial(reread_live, record=True)
-        reason = "--full" if args.full else "--inputs-dir" if args.inputs_dir else full_reason(live, datetime.now(timezone.utc))
+        reason = "--full" if args.full else "--inputs-dir" if args.inputs_dir else full_reason(live)
         if not reason and bucket and any(f"{PREFIX}/{name}" not in listed for name in referenced(live)):
             reason = "a file the live manifest names is missing"
         built = None

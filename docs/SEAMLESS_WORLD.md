@@ -120,11 +120,14 @@ named by the manifest's `state`) and compares them with the last run's:
 
 Every block is rebuilt when there is no fingerprint to compare with, when the
 script or DuckDB changed, when a file the live manifest names is missing,
-when the changed blocks and their surroundings hold over 70% of the trees
-(`FULL_SHARE`), and once a week (`FULL_EVERY`). `--full` asks for it. The
-tests hold an incremental run to a full one's files. The one difference left
-is a tree id two cities publish more than a block apart, which a full rebuild
-counts as `far_repeats`.
+and when the changed blocks and their surroundings hold over 70% of the trees
+(`FULL_SHARE`). `--full` asks for it. None is scheduled: the tests hold an
+incremental run to a full one's files, and the one difference left in the
+trees is an id two cities publish more than a block apart. Ids are unique to
+a city or to a position, except OpenStreetMap's, so that takes a node moved
+kilometres into another city, and lasts until the city it left is extracted
+again. A full rebuild counts them as `far_repeats`: none of 187.7 million
+trees on 2026-12-31.
 
 Each run reports what it did as its `world_build` output: why it was full (or
 null), how many blocks changed and were rebuilt, and the seconds each step
