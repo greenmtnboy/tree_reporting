@@ -710,7 +710,7 @@ def _stripes(con, relation: str, crowns: int, per_stripe: int) -> list[Stripe]:
     cuts = con.execute(
         f"SELECT quantile_disc(CAST(floor(longitude / {SNAP_CELL_LON_DEG}) AS BIGINT), {[i / n for i in range(1, n)]})"
         f" FROM {relation} WHERE longitude IS NOT NULL"
-    ).fetchone()[0]
+    ).fetchall()[0][0]  # fetchone leaves the result open, which DuckDB 2 refuses
     edges: list[int | None] = [None, *sorted(set(cuts or [])), None]
     return list(zip(edges, edges[1:]))
 
