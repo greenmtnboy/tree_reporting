@@ -174,10 +174,57 @@ def rce_updated() -> datetime:
     return max(stamps)
 
 
-# --- LU: the national geoportal (INPA's buildings, addresses, ANF's trees) ---
+# --- LU: the national catalogue's files (the ANF's trees, the addresses) -----
+
+UDATA = "https://data.public.lu/api/1/datasets"
+
+
+def udata_geojson(dataset: str) -> tuple[str, datetime]:
+    """(address, when it was uploaded) of the catalogue entry's newest GeoJSON file.
+
+    Each upload has an address of its own, so it is looked up on every read.
+    The entry's `last_update` is not the file's date: it moves whenever any of
+    its links is touched."""
+    payload = get_json_with_retry(f"{UDATA}/{dataset}/", timeout=60)
+    files = [
+        (stamp, resource["url"])
+        for resource in payload.get("resources") or []
+        if (resource.get("format") or "").lower() == "geojson" and (stamp := iso_utc(resource.get("last_modified")))
+    ]
+    if not files:
+        raise RuntimeError(f"data.public.lu {dataset}: no dated GeoJSON file")
+    stamp, url = max(files)
+    return url, stamp
+
+
+def udata_features(dataset: str) -> tuple[list[dict], datetime]:
+    """Every feature of the catalogue entry's newest GeoJSON file, and its date."""
+    url, stamp = udata_geojson(dataset)
+    found = get_json_with_retry(url, timeout=300).get("features")
+    if not isinstance(found, list):
+        raise RuntimeError(f"{url}: no features array")
+    return found, stamp
+
+
+def anf_rows() -> pa.Table:
+    tables = []
+    for dataset in anf.LAYERS:
+        found, stamp = udata_features(dataset)
+        tables.append(register_table([(dataset, found)], lambda _, at=stamp: at))
+    return pa.concat_tables(tables)
+
+
+def anf_updated() -> datetime:
+    return max(udata_geojson(dataset)[1] for dataset in anf.LAYERS)
+
+
+# --- LU: the protected buildings (INPA), with the addresses that name them ---
+#
+# The buildings have no file to read instead: the catalogue's Shapefiles are
+# links to another of the geoportal's servers, and its INSPIRE export held 634
+# of the 2,132 properties published in December 2026.
 
 GEOPORTAL = "https://features.geoportail.lu/collections"
-UDATA = "https://data.public.lu/api/1/datasets"
 # The OGC API carries no edit date, so a collection's stamp is its catalogue
 # entry's.  The buildings are published under two: the INPA's own and the
 # INSPIRE Protected Sites export the geoportal regenerates from it.
@@ -185,7 +232,6 @@ INPA_DATASETS = (
     f"{UDATA}/geometries-des-immeubles-proteges-par-letat-luxembourgeois/",
     f"{UDATA}/inspire-annex-i-theme-protected-sites-protected-sites-cultural-monuments/",
 )
-ANF_DATASETS = (f"{UDATA}/arbres-remarquables/", f"{UDATA}/cormier-sorbus-domestica/")
 
 
 def udata_updated(datasets: tuple[str, ...]) -> datetime:
@@ -221,17 +267,23 @@ def geoportal_features(collection: str) -> list[dict]:
 
 
 def geoportail_rows() -> pa.Table:
-    dated = {collection: udata_updated(INPA_DATASETS) for collection, _ in inpa.REGISTERS}
-    dated |= dict.fromkeys((anf.REMARKABLE, anf.SERVICE_TREES), udata_updated(ANF_DATASETS))
-    collections = (*dated, inpa.ADDRESSES)
-    return pa.concat_tables(
-        register_table([(collection, geoportal_features(collection))], lambda _, c=collection: dated.get(c))
-        for collection in collections
+    stamp = udata_updated(INPA_DATASETS)
+    # The buildings first: when their server is down nothing else is fetched.
+    buildings = register_table(
+        [(collection, geoportal_features(collection)) for collection, _ in inpa.REGISTERS], lambda _: stamp
     )
+    # In the order the geoportal serves them: where a footprint holds one address
+    # on each of several streets, the first names it (`inpa.footprint_address`).
+    houses = sorted(
+        udata_features(inpa.ADDRESSES)[0], key=lambda f: str((f.get("properties") or {}).get("id_geoportail"))
+    )
+    # Undated: a new house is no reason to rebuild a commune's landmarks.
+    addresses = register_table([(inpa.ADDRESSES, houses)], lambda _: None)
+    return pa.concat_tables([buildings, addresses])
 
 
 def geoportail_updated() -> datetime:
-    return udata_updated((*INPA_DATASETS, *ANF_DATASETS))
+    return udata_updated(INPA_DATASETS)
 
 
 # --- BE: the Flemish heritage designations (Onroerend Erfgoed, Mercator) -----
@@ -378,6 +430,7 @@ class Portal:
 PORTALS = {
     "nrhp": Portal(nrhp_rows, nrhp_updated),
     "rce": Portal(rce_rows, rce_updated),
+    "anf": Portal(anf_rows, anf_updated),
     "geoportail": Portal(geoportail_rows, geoportail_updated),
     "erfgoed": Portal(erfgoed_rows, erfgoed_updated),
     "vicmap": Portal(vicmap_rows, vicmap_updated),

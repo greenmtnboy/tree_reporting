@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import io
+import json
 import re
 import sys
 import tomllib
@@ -19,7 +20,7 @@ STAGING_DIR = DATA_DIR / "register_staging"
 sys.path[:0] = [str(RAW_DIR), str(STAGING_DIR)]
 
 import portals  # noqa: E402
-from shared import nrhp, rce, registers  # noqa: E402
+from shared import anf, inpa, nrhp, rce, registers  # noqa: E402
 from shared.ingest import UpstreamUnavailable  # noqa: E402
 from shared.platforms.arcgis import iter_features  # noqa: E402
 
@@ -29,6 +30,8 @@ PORTAL_ADDRESSES = (
     "service.pdok.nl/rce/",
     "service.pdok.nl/kadaster/bestuurlijkegebieden",
     "features.geoportail.lu",
+    "data.public.lu/api/",
+    "download.data.public.lu",
     "mercator.vlaanderen.be",
     "opendata.maps.vic.gov.au",
     "POP/merimee",
@@ -167,13 +170,67 @@ def test_a_geoportal_read_cut_short_raises(monkeypatch):
         portals, "get_json_with_retry", lambda url, params, timeout: {"features": [{}], "numberMatched": 2, "links": []}
     )
     with pytest.raises(RuntimeError, match="1 of 2"):
-        portals.geoportal_features("419")
+        portals.geoportal_features("709/0")
 
 
 def test_the_catalogue_stamp_is_the_newest_dataset(monkeypatch):
     stamps = iter(["2026-12-12T16:05:14+00:00", "2026-11-26T02:02:30+00:00"])
     monkeypatch.setattr(portals, "get_json_with_retry", lambda url, timeout: {"last_update": next(stamps)})
-    assert portals.udata_updated(portals.ANF_DATASETS) == datetime(2026, 12, 12, 16, 5, 14, tzinfo=timezone.utc)
+    assert portals.udata_updated(portals.INPA_DATASETS) == datetime(2026, 12, 12, 16, 5, 14, tzinfo=timezone.utc)
+
+
+def catalogue(monkeypatch, files: dict[str, dict]) -> list[str]:
+    """Serve *files* (address -> payload) and, for any catalogue entry, two uploads and a link."""
+    asked = []
+
+    def get(url, params=None, timeout=None):
+        asked.append(url)
+        if url in files:
+            return files[url]
+        assert url.startswith(portals.UDATA), url
+        name = url.rstrip("/").rsplit("/", 1)[1]
+        return {"last_update": "2026-12-21T01:03:47+00:00", "resources": [
+            {"format": "pygeoapi", "url": "https://elsewhere/api", "last_modified": "2026-12-21T00:00:00+00:00"},
+            {"format": "geojson", "url": f"https://files/{name}/old", "last_modified": "2025-01-01T00:00:00+00:00"},
+            {"format": "geojson", "url": f"https://files/{name}/new", "last_modified": "2026-12-12T16:05:12+00:00"},
+        ]}
+
+    monkeypatch.setattr(portals, "get_json_with_retry", get)
+    return asked
+
+
+def test_luxembourgs_trees_are_read_from_the_newest_files_and_not_the_geoportal(monkeypatch):
+    trees = {name: {"type": "Feature", "properties": {"n": name},
+                    "geometry": {"type": "Point", "coordinates": [6.2, 49.8]}} for name in anf.LAYERS}
+    asked = catalogue(monkeypatch, {f"https://files/{n}/new": {"features": [f]} for n, f in trees.items()})
+    table = portals.anf_rows()
+    uploaded = datetime(2026, 12, 12, 16, 5, 12)
+    assert [(r["layer"], r["edited_at"]) for r in table.to_pylist()] == [(name, uploaded) for name in anf.LAYERS]
+    assert portals.anf_updated() == uploaded.replace(tzinfo=timezone.utc)
+    assert not any("geoportail" in url for url in asked)
+
+    stage(monkeypatch, "anf", [(name, [f]) for name, f in trees.items()], lambda _: uploaded.replace(tzinfo=timezone.utc))
+    assert anf.features(anf.REMARKABLE, (49.7, 49.9, 6.1, 6.3)) == [trees[anf.REMARKABLE]]
+    assert anf.modified_at() == uploaded.replace(tzinfo=timezone.utc)
+
+
+def test_a_catalogue_entry_that_lost_its_file_raises(monkeypatch):
+    monkeypatch.setattr(portals, "get_json_with_retry", lambda url, timeout: {"resources": [{"format": "shp.zip"}]})
+    with pytest.raises(RuntimeError, match="no dated GeoJSON"):
+        portals.anf_updated()
+
+
+def test_addresses_are_staged_in_the_geoportals_order_and_do_not_date_the_register(monkeypatch):
+    houses = [{"properties": {"id_geoportail": i}, "geometry": {"type": "Point", "coordinates": [6.1, 49.6]}}
+              for i in ("058F2", "029C1")]
+    catalogue(monkeypatch, {f"https://files/{inpa.ADDRESSES}/new": {"features": houses}})
+    monkeypatch.setattr(portals, "geoportal_features", lambda collection: [{"properties": {"name": collection}}])
+    rows = portals.geoportail_rows().to_pylist()
+    assert [r["feature"] for r in rows if r["layer"] == inpa.ADDRESSES] == [
+        json.dumps(h, separators=(",", ":")) for h in reversed(houses)]
+    stamps = {r["layer"]: r["edited_at"] for r in rows}
+    assert stamps == {"709/0": datetime(2026, 12, 21, 1, 3, 47), "709/1": datetime(2026, 12, 21, 1, 3, 47),
+                      inpa.ADDRESSES: None}
 
 
 def test_every_register_has_a_model_and_a_job_before_the_landmark_lane():

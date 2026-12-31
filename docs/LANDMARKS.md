@@ -59,7 +59,8 @@ and properties as the portal wrote them. `shared/registers.py` reads it.
 |---|---|---|
 | `nrhp` | US National Register (National Park Service) | `shared/nrhp.py` |
 | `rce` | Dutch rijksmonumenten and municipalities (PDOK) | `shared/rce.py` |
-| `geoportail` | Luxembourg's protected buildings, addresses and ANF trees | `shared/inpa.py`, `shared/anf.py` |
+| `geoportail` | Luxembourg's protected buildings (the geoportal), and its addresses (a data.public.lu file) | `shared/inpa.py` |
+| `anf` | Luxembourg's national tree layers (ANF, two data.public.lu files), a tree source ninety communes share | `shared/anf.py` |
 | `erfgoed` | Flemish designations (Onroerend Erfgoed) | `shared/onroerend_erfgoed.py` |
 | `vicmap` | Victorian Heritage Register and council areas | `shared/vicmap.py` |
 | `merimee` | France's protected buildings (Ministry of Culture) | `shared/merimee.py` |

@@ -1,5 +1,6 @@
-# Luxembourg's national geoportal: the protected buildings (INPA), the address
-# register that names them, and the State's tree layers (ANF), for every commune.
+# Luxembourg's protected buildings (INPA), from the national geoportal, and the
+# address register that names them, for every commune's landmarks. The State's
+# tree layers are anf_register.preql.
 import staging_common;
 
 root datasource geoportail_register_update_time (
