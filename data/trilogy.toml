@@ -361,7 +361,7 @@ memory_mb = 1024
 # take whatever is published. After the rollup on `always`, so the blocks are
 # cut once a day whatever moved, and delete the block files no manifest has
 # named for a few days.
-"world_tree_blocks.preql" = { after = ["raw/full_tree_publish.preql"], when = "always" }
+"world_tree_blocks.preql" = { after = ["raw/full_tree_publish.preql", "raw/world_trees.preql"], when = "always" }
 
 [[cloud.job]]
 key = "refresh-enrichment"
@@ -470,6 +470,17 @@ operation = "run"
 schedule = "0 0 6 * * *"
 timeout_seconds = 7200
 memory_mb = 14336
+
+# The listed trees that stand in no city, for the blocks above: a hundred rows,
+# rebuilt when the register or the enrichment table is.
+[[cloud.job]]
+key = "world-trees"
+name = "urban-tree-world-trees"
+entrypoint = "raw/world_trees.preql"
+operation = "refresh"
+schedule = "0 0 6 * * *"
+timeout_seconds = 900
+memory_mb = 1024
 
 # The aerial coverage inventory: one row per (label status, model run,
 # imagery version) with the photography's provider, year, flight dates and
@@ -49067,8 +49078,8 @@ timeout_seconds = 1800
 memory_mb = 2048
 
 # Wikipedia's list of individual trees, from Wikidata
-# (raw/shared/individual_trees.py): names for the trees of every city, read by
-# the tile jobs (docs/WORLD_TILES.md, "Notable trees"). A dozen requests.
+# (raw/shared/individual_trees.py), read by the tile jobs and by
+# urban-tree-world-trees (docs/WORLD_TILES.md, "Notable trees"). A dozen requests.
 [[cloud.job]]
 key = "register-individualtrees"
 name = "urban-tree-register-individualtrees"

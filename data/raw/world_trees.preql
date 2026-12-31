@@ -1,0 +1,64 @@
+# The trees that stand in no city: those of Wikipedia's list of individual
+# trees (shared/individual_trees.py) outside every territory, General Sherman
+# among them. The map draws them; nothing else reads them, so they are in no
+# city's count, rollup or chart (docs/WORLD_TILES.md, "Notable trees").
+#
+# The columns are a city's browser projection's (city_derived.preql,
+# `city_tree_browser`), which is what world/publish_blocks.py cuts into blocks.
+# `city` is a code no registry lists, so it is a concept of its own here: the
+# `city` key is the enum of the cities there are.
+import tree_enrichment_source;
+
+property <*>.world_trees_published_through datetime; # when the register or the enrichment table last published
+root datasource world_trees_update_time (
+    data_updated_through: world_trees_published_through
+)
+file `./world_trees.py#updated`;
+
+property tree_id.world_city string; # WORLD (individual_trees.NO_CITY)
+property tree_id.world_data_source string; # WIKIDATA (individual_trees.DATA_SOURCE)
+property tree_id.world_crown_width_m float; # null: the list gives no trunk to predict a crown from
+root datasource world_trees_listed (
+    tree_id,
+    city: world_city,
+    data_source: world_data_source,
+    species,
+    tree_name: ?tree_name,
+    significance: ?significance,
+    significance_source: ?significance_source,
+    latitude,
+    longitude,
+    plant_date: ?plant_date,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+    predicted_crown_width_m: ?world_crown_width_m,
+)
+grain (tree_id)
+file `./world_trees.py#rows`;
+
+# As city_derived.preql derives them; that file is a city's, with its key.
+auto world_display_name <- coalesce(nullif(trim(common_names[1]), ''), species);
+auto world_tree_form <- coalesce(tree_form, 'default');
+auto world_notable <- case when is_notable then true else null end;
+
+datasource world_tree_browser (
+    tree_id,
+    city: world_city,
+    data_source: world_data_source,
+    species,
+    tree_name: ?tree_name,
+    significance: ?significance,
+    significance_source: ?significance_source,
+    notable: ?world_notable,
+    display_name: world_display_name,
+    tree_form: world_tree_form,
+    plant_date: ?plant_date,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+    predicted_crown_width_m: ?world_crown_width_m,
+    latitude,
+    longitude,
+    prediction_inputs_published_through: world_trees_published_through,
+)
+grain (tree_id)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/world_tree_browser_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/world_tree_browser_v{data_version}.parquet`
+freshness by world_trees_published_through
+assert @kept(tree_id, 0.75);

@@ -2084,6 +2084,7 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Prunus cerifera": "Prunus cerasifera",
     "Quercus meuhlengergil": "Quercus muehlenbergii",
     "Quercus robar": "Quercus robur",
+    "Quercus robir": "Quercus robur",  # Wikipedia's list of individual trees
     "Syriga reticulata": "Syringa reticulata",
     # Northern Virginia (2026-11-06): Falls Church's inventory and Alexandria's
     # notable trees, read for the Fairfax imagery bundle.  POWO still answered

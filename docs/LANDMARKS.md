@@ -68,7 +68,7 @@ and properties as the portal wrote them. `shared/registers.py` reads it.
 | `pinellas` | Pinellas County's tree inventory (ArcGIS), for its twenty cities | `shared/county_layers.py` |
 | `batonrouge` | East Baton Rouge Parish's tree inventory (ArcGIS), for its four cities | `shared/county_layers.py` |
 | `sarasota` | Sarasota County's tree inventory (ArcGIS), for its four cities | `shared/county_layers.py` |
-| `individualtrees` | Wikipedia's list of individual trees, from Wikidata: names for trees, read by the world tiles (docs/WORLD_TILES.md, "Notable trees") | `shared/individual_trees.py` |
+| `individualtrees` | Wikipedia's list of individual trees, from Wikidata: the trees and their names, read by the world tiles and `raw/world_trees.preql` (docs/WORLD_TILES.md, "Notable trees") | `shared/individual_trees.py` |
 
 - **A city never calls these portals** (`tests/test_registers.py`). A field or
   layer a city needs and the copy lacks is added to

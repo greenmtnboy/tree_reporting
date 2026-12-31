@@ -384,6 +384,7 @@ export function sourceKind(tree: FixtureTree): string {
   if (source.startsWith('SATELLITE_')) return 'satellite'
   if (source.startsWith('OSM_')) return 'osm'
   if (source.startsWith('PREDICTED_')) return 'predicted'
+  if (source === 'WIKIDATA') return 'wikidata'
   return 'municipal'
 }
 

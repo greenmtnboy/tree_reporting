@@ -21,11 +21,13 @@ younger tree of the same genus beside it -- Milan's Platanus at Giardini
 Montanelli has an 8 cm plane 21 m away and nothing of its own 199 cm within
 30 m, and is left unlinked rather than named onto a sapling.
 
-**A register is metadata, never a tree.**  An unlinked row is dropped
+**A city's register is metadata, never a tree.**  An unlinked row is dropped
 (`notable_table`): a register's point is not a survey's, so a monument the
 inventory does not hold, or holds too far off to trust, is not added to the
 map as a new tree at the register's coordinates.  It comes back on its own
-when the inventory or the link rule finds its tree.
+when the inventory or the link rule finds its tree.  Wikipedia's individual
+trees are the exception (`link_worldwide`): one that is no inventory tree is
+added as its own (shared/tile_build.py add_notables).
 
 **The ids are the inventory partition's own.**  The caller passes the table the
 municipal ingest emits -- the same reader, the same filters, after
@@ -184,6 +186,21 @@ def link_to_inventory(
 
 # A point placed no better than this is a neighbourhood, not a tree.
 MAX_PRECISION_METRES = 60.0
+# Two records of one kind this close are one tree, however many more stand by.
+SAME_SPOT_METRES = 5.0
+UNKNOWN_SPECIES = frozenset({"Unknown", "Unknown deciduous", "Unknown evergreen"})
+
+
+def _stands_out(row: dict, kin: list[tuple], max_metres: float) -> tuple | None:
+    """The one of *kin* (distance, id, species; nearest first) that *row* can only be."""
+    same = [k for k in kin if k[2] == row["species"]]
+    near = same if same and same[0][0] <= max_metres else kin
+    if row["precision_m"] > MAX_PRECISION_METRES or not near or near[0][0] > max_metres:
+        return None
+    distance = near[0][0]
+    if len(near) > 1 and near[1][0] < max(2 * distance, distance + row["precision_m"]):
+        return None
+    return near[0]
 
 
 def link_worldwide(
@@ -203,26 +220,27 @@ def link_worldwide(
     chestnuts 7 m apart, and El Palo Alto 15 m from a 10-inch redwood and 22 m
     from another; naming the nearest would be a guess, so neither is linked.
 
+    Failing that, the nearest tree within SAME_SPOT_METRES of the point, if
+    its species is the same genus or not recorded: a second dot there would be
+    the same tree twice.  The caller adds a tree linked to nothing as its own.
+
     *register* rows carry `latitude`, `longitude`, `species` and `precision_m`;
     *trees* `tree_id`, `species`, `latitude` and `longitude`.
     """
     linked: dict[str, tuple[float, dict]] = {}
     for row in register:
-        if row["precision_m"] > MAX_PRECISION_METRES:
-            continue
         genus = genus_of(row["species"])
-        kin = sorted(
-            (_distance_m(row["latitude"], row["longitude"], t["latitude"], t["longitude"]), t["tree_id"], t["species"])
+        around = sorted(
+            (_distance_m(row["latitude"], row["longitude"], t["latitude"], t["longitude"]), t["tree_id"], t["species"] or "Unknown")
             for t in trees
-            if genus not in (None, "Unknown") and genus_of(t["species"]) == genus
         )
-        same = [k for k in kin if k[2] == row["species"]]
-        near = same if same and same[0][0] <= max_metres else kin
-        if not near or near[0][0] > max_metres:
+        kin = [a for a in around if genus not in (None, "Unknown") and genus_of(a[2]) == genus]
+        found = _stands_out(row, kin, max_metres) or next(
+            (a for a in around if a[0] <= SAME_SPOT_METRES and (a in kin or a[2] in UNKNOWN_SPECIES)), None
+        )
+        if found is None:
             continue
-        distance, tree_id, _ = near[0]
-        if len(near) > 1 and near[1][0] < max(2 * distance, distance + row["precision_m"]):
-            continue
+        distance, tree_id, _ = found
         if tree_id not in linked or distance < linked[tree_id][0]:
             linked[tree_id] = distance, row
     return {tree_id: row for tree_id, (_, row) in linked.items()}

@@ -441,7 +441,7 @@ import { applyMapUrlFilters, DBH_LEGEND, hasMapUrlFilters, MAP_FILTER_FIELDS, re
 import { dayOfYear, FOLIAGE_LEGEND_NOTE, FOLIAGE_PHASE_LABEL, foliagePhase, localMonths, speciesShadeSql } from '../lib/foliageSeason'
 import { MAP_DATE_PARAM, mapDateChoice, parseMapDate } from '../lib/mapDate'
 import { notableToken, TREES_AT_TOKEN, UNKNOWN_SHADE_COLOR } from '../workers/cityTables'
-import { blockKey, bookmarkAt, directoryIndex, type WorldDirectory } from '../workers/worldBlocks'
+import { blockKey, bookmarkAt, directoryIndex, NO_CITY, type WorldDirectory } from '../workers/worldBlocks'
 import { windowFloorAt } from '../workers/cityWindow'
 
 const { resolvedTheme } = useTheme()
@@ -1770,6 +1770,7 @@ async function showTreeCard(feature: GeoJSON.Feature, fallbackCoords: [number, n
   const safeId = String(id).replace(/'/g, "''")
   const cityBiome = getCityBiome(selectedCity.value).replace(/'/g, "''")
   const cityEcoregionId = getCityEcoregionId(selectedCity.value)
+  // The fit is to the bookmark's ecoregion, so a tree in no city has none.
   // The read names the table of the cell the tree stands in (the worker
   // loads it if it has been dropped), not the union of every cell held.
   const cardQuery = (from: string) => `
@@ -1788,6 +1789,7 @@ async function showTreeCard(feature: GeoJSON.Feature, fallbackCoords: [number, n
         tf.predicted_crown_width_m,
         tf.tree_form,
         CASE
+          WHEN CAST(tf.city AS VARCHAR) = '${NO_CITY}' THEN NULL
           WHEN se.native_ecoregions IS NULL OR len(se.native_ecoregions) = 0 THEN NULL
           WHEN list_contains(se.native_ecoregions, ${cityEcoregionId}) THEN 'Native here'
           WHEN EXISTS (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BLOCK_ZOOM, blockAt, blockCenter, blockFile, blockFromKey, blockKey, blockOfCell, bookmarkAt, directoryIndex,
+  BLOCK_ZOOM, blockAt, blockCenter, blockFile, blockFromKey, blockKey, blockOfCell, bookmarkAt, directoryIndex, NO_CITY,
   parseWorldManifest, tileHasBlocks, worldDirectory,
 } from './worldBlocks'
 import { CHUNK_ZOOM, chunkKey } from './cityPoints'
@@ -74,6 +74,18 @@ describe('world blocks', () => {
     expect(bookmarkAt(directory, index, gapLng, gapLat)).toBe('USBOS')
     // Half way to Vermont there is no bookmark, and the map keeps the one it had.
     expect(bookmarkAt(directory, index, -72.1, 43.4)).toBeNull()
+  })
+
+  it('never makes a bookmark of the trees that stand in no city', () => {
+    const json = manifestJson()
+    json.cities.push({ code: NO_CITY, name: 'Outside every city', center: [0, 0], trees: 3, blocks: 2, generation: 1 })
+    const lone: [number, number] = [-118.7514, 36.5817]
+    json.blocks.push([keyAt(lone), 1, 'eeeeeeeeeeeeeeee', [3, 1]], [keyAt(BOSTON, -1, 0), 2, 'ffffffffffffffff', [3, 2]])
+    const directory = worldDirectory(parseWorldManifest(json))
+    const index = directoryIndex(directory)
+    expect(bookmarkAt(directory, index, ...lone)).toBeNull()
+    // Beside a city it is still that city's surroundings.
+    expect(bookmarkAt(directory, index, ...blockCenter(keyAt(BOSTON, -1, 0)))).toBe('USBOS')
   })
 
   it('answers whether a tile holds any trees at every zoom', () => {

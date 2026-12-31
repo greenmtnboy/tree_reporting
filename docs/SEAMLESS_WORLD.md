@@ -16,7 +16,8 @@ match it.
 
 `publish-world-blocks` (`data/world/publish_blocks.py`, run by
 `data/world_tree_blocks.preql`) cuts every city's browser projection into
-blocks, once a day, after the projections:
+blocks, once a day, after the projections (and the few listed trees that stand
+in no city, `raw/world_trees.preql`, under the city code `WORLD`):
 
 ```
 gs://trilogy_public_models/duckdb/trees/world/v1/

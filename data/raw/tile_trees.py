@@ -15,7 +15,7 @@ The argument names the tile, the cities whose source files touch it and the
 canopy tables that do (tools/sync_tiles.py writes it). The work is
 shared/tile_build.py: the source rows inside the tile, the staged
 predictions no source tree absorbs, a LIDAR height for every row, and the
-name of any tree on Wikipedia's list of individual trees.
+trees on Wikipedia's list of individual trees.
 
 The staged predictions are read by range and pinned to one generation, so a
 file replaced halfway through a read is an error instead of two runs mixed. A
@@ -124,7 +124,7 @@ def tile_trees(args: tuple[str, ...]) -> pa.Table:
         con.execute("INSTALL httpfs; LOAD httpfs;")
         con.execute(f"SET temp_directory = '{(Path(work) / 'tmp').as_posix()}'")
         con.execute(f"SET memory_limit = '{memory_limit()}'")
-        table, counts = settle(con, x, y, sources, predictions, canopy, notables)
+        table, counts = settle(con, x, y, sources, predictions, canopy, notables, inputs.sources)
         con.close()
     tally.report(inputs.name)
     print(f"Tile {inputs.name}: " + ", ".join(f"{k} {v:,}" for k, v in counts.items()), file=sys.stderr)
