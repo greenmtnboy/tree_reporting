@@ -644,7 +644,7 @@ and how the worker reads them.
 
 It is a `run` job with a `call`, like the homepage feed, because Trilogy
 writes a target as one file (`TRILOGY_BUCKETED_OUTPUT_SPEC.md` is the ask).
-Three things follow from that and are the script's job instead of the
+Four things follow from that and are the script's job instead of the
 planner's:
 
 - **Ordering.** The script reads the projections by URL, and each city's
@@ -652,6 +652,9 @@ planner's:
   take whatever is published, once a day after `publish-full` (`always`).
 - **The guard.** A candidate under 75% of the live manifest's trees, or
   missing a published city, is refused; the live manifest keeps serving.
+- **What to rebuild.** Only the blocks whose trees changed since the last run,
+  by fingerprint, and all of them once a week (`SEAMLESS_WORLD.md`, "A run
+  rebuilds only what changed").
 - **Clean-up.** Blocks no manifest names are deleted after three days.
 
 A new city needs nothing here: it joins the world on the tick after its

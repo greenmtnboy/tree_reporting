@@ -24,6 +24,7 @@ gs://trilogy_public_models/duckdb/trees/world/v1/
   blocks/{key}-{hash}.parquet      one Web Mercator z12 tile of trees
   vocab-{hash}.parquet             every value of the string columns
   notable-{code}-{hash}.parquet    one city's notable trees: name and blurb
+  state-{hash}.parquet             each city's rows fingerprinted by block; the next run's, not the map's
 ```
 
 - **A block** is the z12 tile `key = x * 4096 + y`: the grid the desktop's
@@ -84,9 +85,10 @@ A block's name carries a hash of its bytes, and so do the vocabulary's and
 each notable file's.
 That buys four things:
 
-- Everything one manifest names is from one build. A reader never sees a
-  block from yesterday beside a vocabulary from today, which matters because
-  a block's strings are cast into ENUMs built from the vocabulary.
+- Everything one manifest names belongs together, whichever run wrote it: a
+  reader never sees a block beside a vocabulary that lacks its values, which
+  matters because a block's strings are cast into ENUMs built from the
+  vocabulary.
 - Blocks are immutable, served `max-age=31536000, immutable`. The bucket's
   default hour of caching, which makes a rebuilt city file look stale, does
   not apply; a revisit reads from the browser's cache.
@@ -100,6 +102,33 @@ Files no manifest names are deleted once they are three days old
 (`RETAIN_DAYS`), and never the files of the manifest being replaced. A tab
 keeps the manifest it opened with; if a block it names is gone it reads the
 manifest again and starts over (`resetWorld` in the worker).
+
+### A run rebuilds only what changed
+
+Nearly every projection is republished daily, for its watermark, with the
+trees it had, so a file's generation does not say whether its trees changed.
+Each run fingerprints every city's rows block by block (`state-{hash}.parquet`,
+named by the manifest's `state`) and compares them with the last run's:
+
+- A block that differs is rebuilt with the eight around it, since a tree two
+  cities publish can stand on either side of a block's edge. The rows of one
+  more ring are loaded to settle those repeats, and not written.
+- Every other block keeps its entry from the live manifest.
+- The vocabulary adds to the live one. A value no tree has any more stays
+  until the next full rebuild.
+- A projection whose generation did not move is not read at all.
+
+Every block is rebuilt when there is no fingerprint to compare with, when the
+script or DuckDB changed, when a file the live manifest names is missing,
+when the changed blocks and their surroundings hold over 70% of the trees
+(`FULL_SHARE`), and once a week (`FULL_EVERY`). `--full` asks for it. The
+tests hold an incremental run to a full one's files. The one difference left
+is a tree id two cities publish more than a block apart, which a full rebuild
+counts as `far_repeats`.
+
+Each run reports what it did as its `world_build` output: why it was full (or
+null), how many blocks changed and were rebuilt, and the seconds each step
+took.
 
 ### Guards
 
@@ -128,6 +157,7 @@ cd data
 uv run world/publish_blocks.py --dry-run --output-dir /tmp/world
 # From projections already on disk:
 uv run world/publish_blocks.py --dry-run --inputs-dir /path/to/projections --output-dir /tmp/world
+# Every block, not only those whose trees changed: add --full
 # Publish (GOOGLE_HMAC_KEY / GOOGLE_HMAC_SECRET):
 envx run -f ../.env -- uv run world/publish_blocks.py
 ```
