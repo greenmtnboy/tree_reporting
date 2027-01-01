@@ -453,11 +453,13 @@ memory_mb = 2048
 # city's `derived-{code}` job's, on that city's cron, so it reads whatever they
 # last published, as the rollup reads the cities.
 #
-# Two hours: a run grows with the map, and took 37 minutes at 135M trees
-# (2026-12-30). 4 GiB: the build is an on-disk DuckDB with a 2.5 GB memory
-# limit (WORLD_BLOCKS_MEMORY_LIMIT) that spills the rest. The run's reported
-# memory peak sits near the container's limit because it counts the file cache,
-# which the kernel takes back; it is not a reason to raise this. Scratch disk is
+# A run rebuilds the blocks whose trees changed, and every block once a week or
+# when the script changes. Two hours is for the full one: it grows with the
+# map, and took 37 minutes at 135M trees on two cores (2026-12-30).
+# 14336 is the size that runs on four cores. The build is an on-disk DuckDB
+# allowed half the container's memory (WORLD_BLOCKS_MEMORY_LIMIT overrides it)
+# that spills the rest. Each run reports its steps' seconds in its
+# `world_build` output: read that before changing this. Scratch disk is
 # the limit to watch: about 50 bytes a tree (the table and the block files)
 # plus a gigabyte or two for the strip being sorted, on a worker's 20 GB disk.
 [[cloud.job]]
@@ -467,7 +469,7 @@ entrypoint = "world_tree_blocks.preql"
 operation = "run"
 schedule = "0 0 6 * * *"
 timeout_seconds = 7200
-memory_mb = 4096
+memory_mb = 14336
 
 # The aerial coverage inventory: one row per (label status, model run,
 # imagery version) with the photography's provider, year, flight dates and
@@ -40944,6 +40946,22 @@ timeout_seconds = 3600
 memory_mb = 3072
 
 [[cloud.job]]
+key = "lidar-segments-uslax"
+name = "urban-tree-lidar-segments-uslax"
+entrypoint = "canopy_staging/uslax_lidar_segment_staging.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 8192
+
+[[cloud.job]]
+key = "canopy-uslax"
+name = "urban-tree-canopy-uslax"
+entrypoint = "canopy_staging/uslax_canopy_staging.preql"
+operation = "refresh"
+timeout_seconds = 3600
+memory_mb = 14336
+
+[[cloud.job]]
 key = "lidar-chm-dc-lidar-2024-00"
 name = "urban-tree-lidar-chm-dc-lidar-2024-00"
 entrypoint = "canopy_staging/lidar/dc_lidar_2024_chm_00.preql"
@@ -49024,6 +49042,17 @@ operation = "refresh"
 schedule = "0 0 21 * * SAT"
 timeout_seconds = 3600
 memory_mb = 4096
+
+# Luxembourg's trees, apart from its buildings: another server, ninety
+# communes' tree sources.
+[[cloud.job]]
+key = "register-anf"
+name = "urban-tree-register-anf"
+entrypoint = "register_staging/anf_register.preql"
+operation = "refresh"
+schedule = "0 15 21 * * SAT"
+timeout_seconds = 1800
+memory_mb = 1024
 
 [[cloud.job]]
 key = "register-erfgoed"

@@ -60,10 +60,13 @@ LIDAR_MEMORY = 4096
 # The segments: DC's 1.4M published segments page at 2,000 a request, and
 # growing a point cloud's takes ~3 s a square kilometre.
 SEGMENTS_TIMEOUT = 7200
-SEGMENTS_MEMORY = 4096
+SEGMENTS_MEMORY = {"USLAX": 8192}  # 10M points, four times the next largest table
+SEGMENTS_MEMORY_DEFAULT = 4096
 # The lookup rasterises every segment onto the ~2 m grid: Boston's 6.4M cells.
 CANOPY_TIMEOUT = 3600
-CANOPY_MEMORY = {"USBOS": 3072}
+# LA's table is held whole for the write: about 36M cells against
+# Amsterdam's 18M (an estimate; trim after the first build).
+CANOPY_MEMORY = {"USBOS": 3072, "USLAX": 14336}
 CANOPY_MEMORY_DEFAULT = 6144
 
 
@@ -232,7 +235,8 @@ def jobs_block() -> str:
                 key = f"lidar-chm-{survey.label.lower().replace('_', '-')}-{b:02d}"
                 out.append(job(key, f"canopy_staging/lidar/{chm_datasource(survey.label, b)}.preql",
                                LIDAR_TIMEOUT, LIDAR_MEMORY))
-        out.append(job(f"lidar-segments-{lc}", f"canopy_staging/{lc}_lidar_segment_staging.preql", SEGMENTS_TIMEOUT, SEGMENTS_MEMORY))
+        out.append(job(f"lidar-segments-{lc}", f"canopy_staging/{lc}_lidar_segment_staging.preql", SEGMENTS_TIMEOUT,
+                       SEGMENTS_MEMORY.get(code, SEGMENTS_MEMORY_DEFAULT)))
         out.append(job(f"canopy-{lc}", f"canopy_staging/{lc}_canopy_staging.preql", CANOPY_TIMEOUT,
                        CANOPY_MEMORY.get(code, CANOPY_MEMORY_DEFAULT)))
     out.append(JOBS_MARKERS[1])

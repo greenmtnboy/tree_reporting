@@ -280,3 +280,333 @@ tiles, with 29,041 at or above 0.13. Compared with the saved grid and MLP
 run, 130 rows differed after rounding. Score and confidence changes were
 at most 0.0001, and one crown width changed by 0.01 m. No position,
 species ranking or threshold decision changed.
+
+### CPU replay for sparse prediction
+
+We compared the host code from #432 with two changes. The decoder keeps
+rankings packed until it knows which peaks survived across seams. A complete
+block also normalizes the source image once, then copies overlapping windows
+into a reusable batch buffer. The partial case requested two opposite corner
+tiles and kept the original per-window normalization.
+
+Median milliseconds per block with one prediction worker, excluding GPU
+execution, imagery reads and Parquet writes.
+
+| Requested tiles | Torch threads | #432 | Packed rankings only | Final |
+| --- | ---: | ---: | ---: | ---: |
+| 9 | 1 | 121.67 | 90.63 | 64.14 |
+| 9 | 3 | 172.36 | 124.06 | 82.00 |
+| 2 | 3 | 77.81 | 50.86 | 53.97 |
+
+The test cycled three four-band Amsterdam crops for input preparation and
+replayed ten saved eight-window DirectML outputs in place of inference.
+These repeated samples measure CPU work only. Two warmups checked normalized
+inputs for exact equality. The timed comparisons randomized execution order
+over 20 complete or eight partial blocks per configuration. Every replay
+matched the #432 detection records exactly before rounding, including order.
+
+The machine was busy. With three threads, the middle half of full-block
+times spanned 125-771 ms on #432 and 49-457 ms with both changes. With one
+thread those ranges were 114-132 and 58-68 ms. Bulk workers can overlap
+CPU work with GPU execution, so a live run is needed to measure tiles/s.
+
+## Sparse trunk and crown predictions
+
+The v7 size heads use the same 3 × 3 neighborhoods as genus and species.
+In `sparse-v2`, each head reads the same 1,024 patches from one gather.
+The center head still scores the full grid. Only its scores are needed
+for peak selection across seams. A saturated batch still returns dense
+maps, which the decoder indexes by position in the original window.
+
+In the exported v7 graph, each size head previously ran a 128-channel
+3 × 3 convolution and a single-output 1 × 1 convolution on 200 × 200
+positions before cropping. Changing both to 32 × 32 candidate outputs
+removes 11.50 billion multiply-accumulates per 512 px window on the
+sparse path. Both heads retain the exact exported FP32 weights and biases.
+
+### Amsterdam results
+
+We compared main at `81302739` with this change using the RX 6800 XT,
+the v7 checkpoint above, the same native Swin blocks and one Torch thread.
+For the in-memory comparison we warmed each graph for three batches,
+then ran 11 complete blocks (99 tiles) twice in opposite orders.
+The 44 measured eight-window batches per mode included no dense retries.
+
+| Size heads | GPU ms / batch, pass 1 | GPU ms / batch, pass 2 | Mean elapsed ms / block |
+| --- | ---: | ---: | ---: |
+| Dense | 104.95 | 107.89 | 334.0 |
+| Sparse | 98.27 | 99.23 | 309.5 |
+
+Mean GPU time fell 7.2%. Elapsed time includes window preparation,
+stitching and decoding. All 11,183 detections had identical positions,
+scores, genus and species rankings, confidences and threshold decisions.
+Maximum absolute differences were below 0.000018 m for crown diameter
+and 0.000035 inches for trunk diameter.
+
+For the bulk comparison, use fresh copies of the same plan for each run
+and a cached ONNX export of each revision. Both revisions use
+`--swin-attention artifacts/swin --swin-native-blocks` with
+`--workers 4 --prefetch 6 --threads 1`. The 324-tile comparison includes
+startup, local imagery reads, prediction and Parquet writes.
+
+| Size heads | First pair, sparse first | Second pair, dense first | Mean |
+| --- | ---: | ---: | ---: |
+| Dense | 33.84 s | 39.37 s | 36.60 s |
+| Sparse | 34.60 s | 31.56 s | 33.08 s |
+
+The machine was shared and the faster mode changed between pairs.
+The 9.6% lower mean elapsed time is indicative. A dedicated longer run
+would give a better estimate of countrywide savings.
+
+Both modes wrote 33,927 detections, with the same 29,041 at or above
+0.13. Three saved crown widths differed by 0.01 m after rounding.
+All other saved fields matched. Each mode repeated its own results
+exactly. The 21-tile partial-block comparison matched all 1,780 rows.
+Trunk diameter is compared before export because these bulk Parquet
+files omit it.
+
+## Specializing the 384-channel projections
+
+Rebuild with `./native/swin/build.ps1`. In native-block mode the 18 Swin
+blocks at 32 × 32 now use [128 × 64 tiles](../../native/swin/wide384.hlsli)
+for the 384 → 1152 QKV projection and the 384 → 1536 MLP expansion.
+Each group reuses a strip of weights across twice as many rows, with
+eight rows and eight columns of accumulators per thread. The inner
+dimension still advances in groups of 16 in the original FP32 order.
+The other stages, attention output and MLP contraction use the existing
+64 × 64 kernel. No ONNX export or CLI changes are required for prediction.
+
+A build directory missing either `qkv384.dxil` or `expand384.dxil` uses
+the generic kernels for both. To compare with the same DLL, copy just the
+DLL and original shaders into a fresh control directory. Use the same
+v7 plan and artifacts as in the benchmark above.
+
+```powershell
+$control = New-Item -ItemType Directory -Path artifacts/swin-control
+Get-ChildItem artifacts/swin -File |
+    Where-Object { $_.Extension -in '.dll', '.dxil' -and $_.Name -notin 'qkv384.dxil', 'expand384.dxil' } |
+    Copy-Item -Destination $control.FullName
+uv run --locked --group imagery --group train --group directml python experiments/swin/benchmark.py `
+    --artifacts artifacts --plan $plan --year 2025 --blocks 36 --repeat 2 `
+    --work artifacts/swin --compare-native $control.FullName
+```
+
+### Amsterdam measurements
+
+We tested candidate kernels against the original shaders on the RX 6800 XT.
+On 4096-row synthetic inputs, median GPU time over seven rounds of 96
+dispatches fell from 0.253 to 0.233 ms for QKV and from 0.340 to 0.327 ms
+for expansion. Specializing all four projections with the same tile shape
+gave no overall improvement in the initial 99-tile check.
+
+For the 324-tile comparison, an experimental runner alternated three sets
+of command lists within one loaded model, using all six orders equally.
+Each mode processed 36 complete blocks in memory. The comparison excludes
+imagery reads, startup, output formatting, and Parquet writes.
+
+| Stage 3 projections | GPU ms / eight windows | Elapsed ms / block |
+| --- | ---: | ---: |
+| Original | 100.05 | 258.87 |
+| Larger QKV and expansion tiles | 98.10 | 252.82 |
+| Larger tiles plus prefetching for both residual projections | 97.97 | 252.22 |
+
+The two-projection version used 1.95% less GPU time. The extra shaders for
+the residual projections saved only another 0.13 ms per batch in this run.
+We kept the two simpler changes. The build script produced identical
+bytecode for the two selected shaders.
+All nine output arrays and all 33,927 detections matched across the three
+modes. The rebuilt bulk CLI matched the saved #438 Parquet rows exactly
+on 324 tiles and on a separate 21-tile partial-block sample.
+
+The separate-build comparison above ran twice, with the second pass
+reversing both mode and block order. The control used the same DLL with
+the two new shader files omitted. Both passes matched all decoded fields
+checked by the benchmark.
+
+| GPU ms per eight windows | Generic | Specialized |
+| --- | ---: | ---: |
+| Generic first | 98.23 | 97.35 |
+| Specialized first | 97.57 | 98.18 |
+
+Across 144 batches per mode this was a 0.13% reduction in GPU time.
+Elapsed time per block rose from 249.33 to 255.19 ms in this comparison.
+
+To reduce sensitivity to changes in GPU load, we repeated the 36-block
+test twice with both command lists in one runner. Each block ran both
+ways, alternating which mode went first and reversing the block sequence
+for the second pass. Both passes lowered GPU time by 1.3% (101.79 to
+100.46 ms and 102.99 to 101.65 ms per eight windows). The specialized
+path used less GPU time in 55 of 72 pairs. Mean elapsed block time fell
+from 276.28 to 273.09 ms. Every raw array and decoded record matched.
+The machine was shared. These results suggest a small GPU saving and
+leave the effect on complete Netherlands runs uncertain.
+
+## Fusing the first-stage feed-forward layers
+
+In native-block mode, the two 96-channel blocks now use
+[one shader](../../native/swin/fused96.hlsli) for expansion, GELU,
+contraction and the residual addition. Rebuild with
+`./native/swin/build.ps1`. The existing weights, ONNX export and prediction
+arguments work unchanged. If `fused96.dxil` is missing, the runner uses
+the original pair of projections. Other stages retain their own kernels.
+
+One workgroup handles 32 spatial rows and all 96 output channels. The
+192 threads each accumulate four channels for four rows. They expand
+96 hidden channels at a time, apply the existing FP32 GELU, then share
+those values through a 96 × 33 array in group memory. Each of the four
+iterations adds to the same output accumulators in the original channel
+order. This also eliminates the unused half tile from the contraction.
+
+At four windows per dispatch, the intermediate tensor used to contain
+4 × 128 × 128 × 384 FP32 values. Fusion removes one reusable 96 MiB
+buffer. Across both first-stage blocks it avoids writing and reading
+384 MiB of logical intermediate data per four windows. Cache behavior
+determines the actual change in memory traffic.
+
+To compare against #440, keep the two specialized 384-channel shaders
+in both builds. From `imagery_model`, use a fresh control directory and
+the v7 plan described above.
+
+```powershell
+$control = New-Item -ItemType Directory -Path artifacts/swin-split96
+Get-ChildItem artifacts/swin -File |
+    Where-Object { $_.Extension -in '.dll', '.dxil' -and $_.Name -ne 'fused96.dxil' } |
+    Copy-Item -Destination $control.FullName
+uv run --locked --group imagery --group train --group directml python experiments/swin/benchmark.py `
+    --artifacts artifacts --plan $plan --year 2025 --blocks 36 --repeat 2 `
+    --work artifacts/swin --compare-native $control.FullName
+```
+
+### Amsterdam measurements
+
+On the RX 6800 XT, we first timed the two projections inside a native
+model run with D3D12 timestamps. In a 20-batch comparison, the median
+time per first-stage MLP was 0.928 ms with the original kernels, 0.959 ms
+with a separate 96-column contraction and 0.599 ms with fusion.
+
+We then ran 36 blocks (324 tiles) twice, alternating the order of the two
+command lists within the same model, reversing the block sequence for
+the second pass. Both modes processed 144 eight-window batches each.
+The elapsed block measurement includes decoding and excludes model
+startup, imagery reads and Parquet output.
+
+| Paired measurement | Original | Fused |
+| --- | ---: | ---: |
+| Median first-stage MLP per four windows | 0.916 ms | 0.599 ms |
+| Mean model GPU time per eight windows | 92.02 ms | 91.56 ms |
+| Mean elapsed time per block | 325.61 ms | 324.36 ms |
+
+All nine raw output arrays and all 33,927 decoded detections matched
+exactly on both passes. The GPU savings for the full model were 0.75%
+and 0.24% respectively. The elapsed time changed in opposite directions
+between passes on the shared workstation.
+
+The separate control directory above exercises the rebuilt DLL with the
+original two dispatches. In two passes with the order reversed, mean GPU
+time fell from 91.73 to 89.88 ms per eight windows. Mean elapsed time
+rose from 386.44 to 404.89 ms per block, with opposite results in the
+two passes. These tests establish a reduction in first-stage GPU work.
+They do not establish a speedup for a complete prediction job.
+
+The rebuilt CLI matched the previously saved Parquet rows exactly on all
+324 tiles, including 29,041 detections at or above 0.13, and on 21 partial
+tiles with 1,780 detections. The other compiled shaders were unchanged.
+
+### Bulk runs with the sheet reader fix
+
+Both builds included #440 and #442. We built the native runner from
+`79a4c54f` and again with fusion. All shared DXIL files were byte-identical.
+On the same RX 6800 XT, we ran the bulk CLI in four fresh processes and
+output directories. Each used the cached v7 ONNX export and the same
+1,800 Amsterdam tiles spanning 54 local PDOK 2025 sheets. We sampled
+200 complete 3 × 3 blocks at even intervals in plan order, with a
+64-pixel context margin.
+
+Prediction time covers process startup through exit, including imagery
+reads and Parquet writes, with `--device dml --swin-native-blocks`,
+the corresponding `--swin-attention` directory and
+`--workers 4 --prefetch 6 --threads 1`. After all predictions finished,
+we timed each `assemble --threshold 0.13` separately using the same
+local copy of the enrichment table. Totals sum the two commands and
+exclude planning, model export and publication.
+
+| Run order | Build | Predict | Assemble | Total | Peak handles |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Main | 72.86 s | 19.10 s | 91.96 s | 453 |
+| 2 | Fused | 73.35 s | 15.70 s | 89.05 s | 455 |
+| 3 | Fused | 84.38 s | 14.99 s | 99.36 s | 453 |
+| 4 | Main | 108.10 s | 12.46 s | 120.57 s | 450 |
+
+The first pair differed by 0.49 s in prediction. Under heavier workstation
+load in the reverse pair, CPU utilization reached 100% during the final
+main run. The difference between runs of the same build exceeded the
+first-pair gap. These results do not establish a wall-clock speedup
+for a countrywide job.
+
+Process handles sampled roughly twice per second peaked at 450–455
+per run, with no sustained growth. These counts include all process
+handles. The local imagery regression test separately verifies that
+prefetch closes each raster it opens.
+
+Every run completed all 1,800 tiles without skips or errors. All tile
+records, all 118,929 saved detections and the coverage manifests matched
+exactly. Assembly retained 99,110 detections at 0.13 and removed two
+seam duplicates. All four staged Parquet files were byte-identical
+(99,108 trees each).
+
+## Preparing two native batches in one call
+
+A complete block supplies eight windows to the model twice. With
+`--swin-native-blocks`, each group of eight crosses into the DLL once.
+The GPU still processes four windows at a time. While the first backbone
+is running, the CPU binds the next four windows to the input session,
+before asking the last session to read back the first results. The two
+dispatches share the same command queue and reuse the same buffers.
+
+The DLL writes the two sets of predictions to successive rows of each
+worker-owned output array. A failed dispatch or non-finite result
+discards both halves and retries all eight windows through standard
+DirectML. Each dispatch still checks the GPU budget. Other window counts
+and older DLLs use the existing path.
+
+### Measurements on the RX 6800 XT
+
+In an instrumented build of #446, binding inputs took 1.96 s over
+400 eight-window calls on 1,800 Amsterdam tiles. Another 1.70 s elapsed
+inside the model lock outside the native calls. The last DirectML session
+waits for preceding GPU work, so its elapsed time includes the backbone.
+
+We alternated the implementations in one warmed model over 48 eight-window
+inputs from Amsterdam. All nine output arrays matched exactly. Times are
+means per eight windows. The difference between elapsed time and process
+3D engine time includes host work and scheduling delays.
+
+| Implementation | Elapsed | GPU engine | Difference |
+| --- | ---: | ---: | ---: |
+| Two calls | 99.89 ms | 94.31 ms | 5.58 ms |
+| One call, original input timing | 99.36 ms | 93.98 ms | 5.37 ms |
+| One call, early second input | 99.08 ms | 95.04 ms | 4.04 ms |
+
+We repeated the 1,800-tile, 54-sheet Amsterdam test above in fresh CLI
+processes with `--profile`, alternating which build ran first. The control
+used the #446 DLL, which calls the original single-batch export. All
+compiled shaders were byte-identical. Each process used four workers,
+six prefetched blocks, one model thread and the cached v7 export.
+
+| Run | Build | Prediction loop | Predict process | Separate assembly |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | #446 | 47.37 s | 55.86 s | 8.14 s |
+| 2 | Paired | 42.46 s | 54.17 s | 3.70 s |
+| 3 | Paired | 43.14 s | 51.64 s | 3.69 s |
+| 4 | #446 | 45.16 s | 53.01 s | 3.87 s |
+
+Mean loop time fell from 46.26 to 42.80 s (7.5%). Including Python and
+model startup and process exit, prediction fell from 54.43 to 52.91 s
+(2.8%). Minimum local memory headroom was 13.3 GiB in every run.
+The first assembly was unusually slow. The change only affects prediction.
+Two pairs on a shared machine give a limited estimate of countrywide savings.
+
+All tile records, 118,929 detections and coverage manifests matched
+exactly. Assembly at 0.13 yielded four byte-identical Parquet files
+containing 99,108 trees each. Comparing the new DLL's two entry points
+on 22 eight-window inputs reproduced all nine raw arrays exactly.

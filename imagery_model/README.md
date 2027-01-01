@@ -16,6 +16,56 @@ The public prediction CI exercises the last public runtime when a private reposi
 
 The existing `urban_tree_ml` module paths for all three commands are also supported. Keep existing checkpoints, evaluation outputs, and bulk prediction sets under `imagery_model/artifacts/`. Start the training curator from the models checkout using the same artifact directory.
 
+## Local imagery reads
+
+Bulk prediction reads the border of a block from the surrounding sheets.
+With the usual 64 px margin, it requests 64 px strips and 64 x 64 px
+corners on the original tile grid. When reading all bands of a warped
+dataset could change the resampling, it crops the full tile instead.
+The assembled four-band image occupies 10.6 MiB for a 3 x 3 block, down
+from a 25 MiB backing array. Downloaded tiles still enter the disk cache
+at full size.
+
+A sheet is opened for each read and closed after it. Keeping up to four
+readers open per thread fetched blocks faster on their own but halved a
+whole run's speed: over the same 3,600 Amsterdam tiles on 2025 PDOK imagery
+(2026-12-31, two passes in opposite orders), 109 and 97 seconds with the
+readers kept against 55 and 54 without, on about twice the CPU time and
+5 GB of memory instead of 2. Time a whole `predict` run before changing how
+imagery is read.
+
+Two passes over the same 64 blocks of 2025 Dutch PDOK imagery reduced
+elapsed time per block from 345 to 226 ms and from 386 to 227 ms. Each
+pass used six concurrent fetches, eight read threads and four groups of
+16 consecutive blocks, alternating which version ran first. Timings are
+the total fetch time divided by the block count on a busy workstation.
+All pixels, coverage fractions and source manifests matched. Inference
+and output writes were excluded, and the readers were still kept open.
+
+### Sharing borders between local blocks
+
+Local prefetch keeps up to 64 MiB of read-only strips across all workers.
+Each tile at the edge of a block contributes the sides that another block
+can request. A corner can come from either adjoining strip. Reuse requires
+the same source ids and paths in mosaic order, CRS, exact tile origin,
+pixel grid and band order. A miss follows the normal read path. The cache
+is cleared at the end of the run and never stores remote sources.
+
+The prototype compared six groups of consecutive blocks from the Dutch
+2025 PDOK plan against #434. Each group started with an empty border cache.
+The comparison alternated which version ran first, with six concurrent
+fetches and eight read threads. Times are elapsed milliseconds per block.
+
+| Sample | #434 | Shared borders | Border reads avoided |
+| --- | ---: | ---: | ---: |
+| Four groups of 16 blocks | 244 | 208 | 273 of 1,024 |
+| Two groups of 32 blocks | 367 | 292 | 293 of 1,024 |
+
+All 128 input images, coverage fractions, source manifests and city
+assignments matched. Workstation load varied across groups. The combined
+fetch stage used 12% less CPU time and 18% less elapsed time. These timings
+exclude model inference and output writes.
+
 ## Experimental sparse classification
 
 For a bulk plan made with a run checkpoint and the default 64 px margin, add
@@ -32,13 +82,19 @@ This prototype supports DirectML run checkpoints with 512 px chips, stride 2
 and a 5-cell peak kernel. Releases use their own decoder. Dense prediction
 remains the default. The first sparse run exports a separate FP32 ONNX graph.
 
-Centers, crowns and trunk diameters still use every cell. The sparse graph
-classifies 1,024 candidate positions per window, including near ties.
-The normal block decoder resolves peaks across window seams. If the candidate
-list fills above the score floor, the batch runs again densely. If a retained
-peak lacks a classification, the whole block runs again densely. Both retries
-are logged to stderr. Class confidences can round differently in the output
-Parquet, and nearly tied classes can change order.
+The center head scores every cell. The sparse graph gathers 1,024 candidate
+patches per window, including near ties. Genus, species, trunk diameter and
+crown width share these patches. The block decoder resolves peaks across
+window seams before looking up their sizes and rankings. A full 3 x 3 tile block
+normalizes each source pixel once and shares it across overlapping windows.
+When some windows can be skipped, only the needed windows are normalized.
+
+If all 1,024 slots in any window score at or above the score floor, the batch
+runs again densely. If a retained peak lacks a classification, the whole block
+runs again densely. Both retries are logged to stderr. Compared with dense
+inference, sizes and class confidences can round differently, and nearly
+tied classes can change order. The first run after upgrading exports a
+new `sparse-v2` graph because the size maps now use the candidate layout.
 
 On Windows, every `bulk_predict` step opts itself out of power throttling.
 Windows 11 can otherwise confine a run with no visible window to the
@@ -64,7 +120,9 @@ uv run --locked --group imagery --group train --group directml python -m tree_pr
 
 `--swin-native-blocks` runs all 24 transformer blocks in four native stages.
 It includes grid attention and fused MLPs automatically. Rebuild the library
-to include the QKV and normalization shaders. The GPU must support wave
+to include the QKV and normalization shaders and to prepare the next
+four windows while the GPU processes the first four. Older DLLs keep
+the original input timing. The GPU must support wave
 operations with at least 32 lanes. Unsupported hardware falls back to
 standard sparse DirectML.
 
@@ -93,6 +151,40 @@ Different FP32 summation orders can change a close peak or class ranking.
 The decoder uses the same thresholds and tie rules throughout. No extra
 pass runs for close scores. For comparisons, keep results in separate
 directories. See [benchmark results and memory requirements](experiments/swin/README.md).
+
+### Profiling a bulk run
+
+Add `--profile` to the `predict` command above. It prints one line starting
+with `predict profile ` followed by JSON on stderr. No per-tile traces or
+extra files are written. Use fresh copies of the same plan for comparisons.
+
+| Field | Scope |
+| --- | --- |
+| `tiles`, `elapsed_s`, `tiles_per_s` | New records by status and successful tiles per second over the predict command, including model setup, cleanup and optional sync. A resumed run excludes previously finished tiles. |
+| `loop_s`, `loop_tiles_per_s`, `loop_cpu_s` | Prediction loop through the last Parquet write. CPU seconds sum all process threads and can exceed elapsed time. |
+| `gpu_3d_s`, `gpu_3d_pct` | Running time of the busiest Windows 3D engine for this process over the loop, in seconds and as a percentage of loop time. Other processes, copy engines and separate compute engines are excluded. |
+| `min_local_headroom_mib` | Smallest remaining DXGI local memory budget sampled before native dispatches. Rebuild the DLL to report it. The runner requires 512 MiB of headroom at dispatch. |
+| `onnx_calls` | Serialized ONNX calls including retries. One call can issue multiple native dispatches. |
+
+`stage_s` contains elapsed seconds summed over workers. Stages overlap
+and some enclose others. Only observed stages appear.
+
+- `prefetch` measures imagery reads on the fetch pool. `image_wait`
+  measures time workers spent waiting for those results.
+- `records` includes input preparation, inference, stitching, decoding,
+  record construction and any synchronous reads. It includes failed attempts.
+- Within `records`, `model_wait` measures time workers spent acquiring the
+  ONNX lock. `model` measures the time holding it, including transfers.
+  `model_gap` sums the gaps from one lock release to the next acquisition,
+  excluding startup and the tail after the last call.
+- `write` measures Parquet part writes including the final flush.
+
+A long `model_wait` and short `model_gap` mean workers are already queued
+for inference. With long gaps, check `image_wait` before moving more work
+to the GPU. Gaps describe the host submission path. The engine counter
+measures scheduled time and cannot tell how much shader capacity is free.
+Missing GPU readings are `null`, including when no 3D activity was detected.
+Compare overall tiles per second and saved outputs to judge a change.
 
 ## Install and select a release
 

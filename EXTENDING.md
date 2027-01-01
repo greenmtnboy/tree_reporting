@@ -57,7 +57,7 @@ Everything later in this guide that names a registry (`CITY_TERRITORY`,
 Then the checks:
 
 ```bash
-cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb<2" --with requests python -m pytest tests -q
+cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb>=2" --with requests python -m pytest tests -q
 cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql
 cd data && trilogy refresh --dry-run osm_staging/{code}_osm_staging.preql
 ```
@@ -67,8 +67,8 @@ anything missing. Each dry run must report **exactly one** asset; more means
 an import reaches too far.
 
 Run `trilogy` at the same floor as the tests (`uv run --no-project --with
-"pytrilogy[cli]>=0.3.419" --with "duckdb<2" --with pyarrow --with requests
-trilogy ...`), not whatever an old virtualenv has on `PATH`: 0.3.401 answers
+"pytrilogy[cli]>=0.3.419" --with "duckdb>=2" --with pyarrow --with requests
+trilogy ...`, plus `--with tzdata` on Windows), not whatever an old virtualenv has on `PATH`: 0.3.401 answers
 a dry run of a never-built city with "No stale assets found", which reads
 like a pass.
 
@@ -720,7 +720,7 @@ Refresh before you deploy either way.
 ## After adding a city
 
 ```bash
-cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb<2" --with requests python -m pytest tests -q
+cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb>=2" --with requests python -m pytest tests -q
 cd data/raw && uv run tools/sync_app_models.py --check                          # tree_info.preql reads the new city
 cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql        # one asset
 cd data && trilogy refresh --dry-run osm_staging/{code}_osm_staging.preql     # one asset

@@ -98,7 +98,7 @@ jobs:
       # module fixtures (minutes of planning, in places) are built once.
       run: >
         uv run --no-project
-        --with pytest --with pytest-xdist --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb<2" --with requests --with tifffile --with pyproj
+        --with pytest --with pytest-xdist --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb>=2" --with requests --with tifffile --with pyproj
         python -m pytest tests -q -n 4 --dist loadfile --durations 25
 
   rendering-tests:

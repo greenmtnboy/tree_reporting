@@ -1,10 +1,8 @@
 """Time whole-model inference on the same eight-window batches without competing for VRAM."""
 
 import argparse
-import ctypes as ct
 import gc
 import json
-import os
 import time
 from pathlib import Path
 
@@ -14,47 +12,8 @@ import torch
 
 from tree_predictions import bulk_predict as bulk
 from tree_predictions import point_predict as point
+from tree_predictions.gpu_time import GpuTime
 from tree_predictions.swin_native import Swin
-
-
-class GpuTime:
-    """Per-process engine running time in Windows 100 ns units."""
-
-    def __init__(self):
-        self.pdh = ct.WinDLL("pdh.dll")
-        self.query = ct.c_void_p()
-        self.raw = (ct.c_longlong * 8)()
-        self.counters = []
-        self.check(self.pdh.PdhOpenQueryW(None, 0, ct.byref(self.query)))
-        path = rf"\GPU Engine(pid_{os.getpid()}_*)\Running Time"
-        buf = ct.create_unicode_buffer(65536)
-        length = ct.c_uint32(len(buf))
-        self.check(self.pdh.PdhExpandWildCardPathW(None, path, buf, ct.byref(length), 0))
-        for key in buf[: length.value].split("\0"):
-            if key.lower().endswith("_engtype_3d)\\running time"):
-                counter = ct.c_void_p()
-                self.check(self.pdh.PdhAddEnglishCounterW(self.query, key, 0, ct.byref(counter)))
-                self.counters.append(counter)
-        if not self.counters:
-            raise RuntimeError(f"No GPU engine counters under {path}")
-
-    @staticmethod
-    def check(rc):
-        if rc:
-            raise RuntimeError(f"PDH error {rc & 0xFFFFFFFF:x}")
-
-    def close(self):
-        self.check(self.pdh.PdhCloseQuery(self.query))
-
-    def read(self):
-        self.check(self.pdh.PdhCollectQueryData(self.query))
-        total = 0
-        for c in self.counters:
-            self.check(self.pdh.PdhGetRawCounterValue(c, None, self.raw))
-            if (self.raw[0] & 0xFFFFFFFF) not in (0, 1):
-                raise RuntimeError("Invalid GPU counter")
-            total += self.raw[2]
-        return total / 10000
 
 
 class Replay:
@@ -141,6 +100,12 @@ def main():
         action="store_true",
         help="Compare grid attention with full native Swin blocks",
     )
+    compare_modes.add_argument(
+        "--compare-native",
+        type=Path,
+        metavar="DIR",
+        help="Compare a baseline native build in DIR with the native build in --work",
+    )
     args = parser.parse_args()
     torch.set_num_threads(3)
     plan = json.loads(args.plan.read_text())
@@ -178,25 +143,25 @@ def main():
     backend = pred.onnx
     if pred.config["model"]["backbone"] != "swin_small":
         raise ValueError("Expected the Swin-Small architecture")
-    source = args.work / f"{backend.digest}-512px-r30x196-top5-sparse-v1.onnx"
+    backend.cache_dir = args.work
     windows = point.context_windows(inputs[0][0], 512, 64)[:8].astype(np.float32)
     windows *= pred.input_scale
     sample = torch.from_numpy(windows).sub_(pred.mean).div_(pred.std).contiguous().numpy()
-    if not source.exists():
-        backend._export(source, (30, 196), torch.from_numpy(sample), True, sparse=True)
+    source = backend.graph_path((30, 196), torch.from_numpy(sample), True, sparse=True)
     baseline = []
     results = []
 
     def measure(mode, reverse):
         runner = None
-        if mode in ("shader", "mlp", "grid", "native"):
+        native = mode in ("native", "baseline")
+        if native or mode in ("shader", "mlp", "grid"):
             runner = Swin(
-                args.work,
+                args.compare_native if mode == "baseline" else args.work,
                 source,
                 backend.adapter,
                 mlp=mode != "shader",
-                grid_attention=mode in ("grid", "native"),
-                blocks=mode == "native",
+                grid_attention=native or mode == "grid",
+                blocks=native,
             )
             run = runner.run
         else:
@@ -279,6 +244,8 @@ def main():
             modes = ["mlp", "grid"]
         if args.native_blocks:
             modes = ["grid", "native"]
+        if args.compare_native:
+            modes = ["baseline", "native"]
         if trial % 2:
             modes.reverse()
         for mode in modes:

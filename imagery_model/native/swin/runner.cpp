@@ -48,6 +48,7 @@ struct Runner {
     ComPtr<ID3D12CommandAllocator> commands;
     std::vector<ComPtr<ID3D12GraphicsCommandList>> lists;
     ComPtr<ID3D12PipelineState> expand, contract, qkvProjection;
+    ComPtr<ID3D12PipelineState> qkv384, expand384, fused96;
     std::array<ComPtr<ID3D12PipelineState>, 4> norms;
     std::array<ComPtr<ID3D12Resource>, 24> weights;
     std::array<ComPtr<ID3D12Resource>, 24> biases;
@@ -61,10 +62,16 @@ struct Runner {
     ComPtr<IDXGIAdapter3> adapter;
     static constexpr int batch = 4;
 
-    void checkBudget(UINT64 reserve) {
+    // Reuse the existing DXGI samples. Exclude setup from the dispatch minimum.
+    UINT64 minHeadroom = UINT64_MAX;
+
+    void checkBudget(UINT64 reserve, bool dispatch = false) {
         DXGI_QUERY_VIDEO_MEMORY_INFO memory{};
         check(adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &memory));
-        if (memory.CurrentUsage + reserve > memory.Budget)
+        const auto free = memory.Budget > memory.CurrentUsage ? memory.Budget - memory.CurrentUsage : 0;
+        if (dispatch && free < minHeadroom)
+            minHeadroom = free;
+        if (free < reserve)
             throw std::runtime_error("Insufficient local GPU memory budget for Swin attention");
     }
 
@@ -114,6 +121,14 @@ struct Runner {
             if (!features.WaveOps || features.WaveLaneCountMin < 32 || !gridAttention)
                 throw std::runtime_error("Native stages need grid attention and at least 32 wave lanes");
             load("qkv.dxil", qkvProjection);
+            if (std::filesystem::exists(path / "fused96.dxil"))
+                load("fused96.dxil", fused96);
+            // Older shader directories can still use the generic projections.
+            if (std::filesystem::exists(path / "qkv384.dxil") &&
+                std::filesystem::exists(path / "expand384.dxil")) {
+                load("qkv384.dxil", qkv384);
+                load("expand384.dxil", expand384);
+            }
             for (int i = 0; i < 4; i++)
                 load("norm" + std::to_string(96 << i) + ".dxil", norms[i]);
         }
@@ -288,7 +303,9 @@ struct Runner {
         auto &skip = buffer("skip" + key, shape);
         auto &attn = buffer("attention" + key, shape);
         auto &qkv = buffer("qkv" + key, {rows, 3 * width});
-        auto &hidden = buffer("hidden" + key, {rows, 4 * width});
+        const bool fuse = width == 96 && fused96;
+        // The fused kernel keeps its hidden activations in group shared memory.
+        auto *hidden = fuse ? nullptr : &buffer("hidden" + key, {rows, 4 * width});
         const auto blockBytes = (4 * width * width + 8 * width) * sizeof(float);
         const auto mlpBytes = (8 * width * width + 5 * width) * sizeof(float);
         // Upload before opening the replay list. The copy and replay lists
@@ -335,13 +352,19 @@ struct Runner {
         };
         auto project = [&](ID3D12PipelineState *state, Ort::Value &x, Ort::Value &y,
                            UINT k, UINT n, Ort::Value *residual = nullptr) {
+            // Only stage 3 widens 384 channels. Keep the residual paths
+            // on their 64-row tiles, including the 1536 -> 384 contraction.
+            const bool wide = k == 384 && qkv384 && !residual &&
+                              (n == 3 * k || n == 4 * k);
+            if (wide)
+                state = n == 3 * k ? qkv384.Get() : expand384.Get();
             bind(state, x, y);
             if (residual)
                 list->SetComputeRootUnorderedAccessView(4, address(*residual));
             params(k * n, n);
             UINT dims[] = {k, n};
             list->SetComputeRoot32BitConstants(3, 2, dims, 0);
-            list->Dispatch((n + 63) / 64, rows / 64, 1);
+            list->Dispatch((n + 63) / 64, rows / (wide ? 128 : 64), 1);
             list->ResourceBarrier(1, &barrier);
         };
         for (int j = 0; j < count; ++j) {
@@ -359,9 +382,19 @@ struct Runner {
             list->ResourceBarrier(1, &barrier);
             project(contract.Get(), attn, skip, width, width, &features);
             normalize(skip);
-            project(expand.Get(), norm, hidden, width, 4 * width);
             // The previous features have been consumed by the first residual.
-            project(contract.Get(), hidden, features, 4 * width, width, &skip);
+            if (fuse) {
+                bind(fused96.Get(), norm, features);
+                list->SetComputeRootUnorderedAccessView(4, address(skip));
+                // Bind W1 and b1. The shader indexes W2 and b2 in the same
+                // packed allocation. Advance over both projections together.
+                params(4 * width * width, 4 * width + 4 * width * width + width);
+                list->Dispatch(1, rows / 32, 1);
+                list->ResourceBarrier(1, &barrier);
+            } else {
+                project(expand.Get(), norm, *hidden, width, 4 * width);
+                project(contract.Get(), *hidden, features, 4 * width, width, &skip);
+            }
             if (ptr != biasAddress)
                 throw std::runtime_error("Invalid block parameter offset");
         }
@@ -489,17 +522,42 @@ struct Runner {
         }
     }
 
-    void run(float *pixels, float **outputs, size_t *sizes, size_t count) {
-        checkBudget(512ull << 20);
+    static constexpr size_t inputFloats = batch * 4 * 512 * 512;
+
+    void bindInput(float *pixels) {
         int64_t shape[] = {batch, 4, 512, 512};
-        auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, batch * 4 * 512 * 512, shape, 4);
+        auto tensor = Ort::Value::CreateTensor<float>(cpu, pixels, inputFloats, shape, 4);
         bindings.front().BindInput(image.c_str(), tensor);
+    }
+
+    void run(float *pixels, float **outputs, size_t *sizes, size_t count, bool pair) {
+        checkBudget(512ull << 20, true);
+        bindInput(pixels);
+        dispatch(pair ? pixels + inputFloats : nullptr, outputs, sizes, count, 0);
+        if (pair) {
+            checkBudget(512ull << 20, true);
+            dispatch(nullptr, outputs, sizes, count, 1);
+            // Both sets of results belong to the caller. Validate them before
+            // returning to Python so any error retries the entire request.
+            for (size_t k = 0; k < count; ++k)
+                for (size_t j = 0; j < 2 * sizes[k]; ++j)
+                    if (!std::isfinite(outputs[k][j]))
+                        throw std::runtime_error("Non-finite shader output");
+        }
+    }
+
+    void dispatch(float *next, float **outputs, size_t *sizes, size_t count, size_t offset) {
         Ort::RunOptions run;
         for (size_t i = 0; i < lists.size(); i++) {
             sessions[i].Run(run, bindings[i]);
             ID3D12CommandList *work[] = {lists[i].Get()};
             queue->ExecuteCommandLists(1, work);
         }
+        // Stage 0 has already submitted its work to our shared queue. Stage
+        // the next input while the backbone runs, before the final session
+        // waits for readback. Only the input binding changes here.
+        if (next)
+            bindInput(next);
         sessions.back().Run(run, bindings.back());
         auto maps = bindings.back().GetOutputValues();
         if (maps.size() != count)
@@ -509,7 +567,8 @@ struct Runner {
             if (type.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
                 type.GetElementCount() != sizes[i])
                 throw std::runtime_error("Wrong output size");
-            memcpy(outputs[i], maps[i].GetTensorData<float>(), sizes[i] * sizeof(float));
+            memcpy(outputs[i] + offset * sizes[i], maps[i].GetTensorData<float>(),
+                   sizes[i] * sizeof(float));
         }
     }
 };
@@ -535,13 +594,12 @@ start_swin_v1(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts,
         return error.c_str();
     }
 }
-extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, size_t *sizes,
-                                                     size_t count) {
+static const char *predictImpl(float *x, float **outputs, size_t *sizes, size_t count, bool pair) {
     std::lock_guard<std::mutex> lock(guard);
     try {
         if (!runner)
             throw std::runtime_error("Runner not initialized");
-        runner->run(x, outputs, sizes, count);
+        runner->run(x, outputs, sizes, count, pair);
         return nullptr;
     } catch (const std::exception &e) {
         if (runner)
@@ -549,6 +607,20 @@ extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, 
         error = e.what();
         return error.c_str();
     }
+}
+extern "C" __declspec(dllexport) const char *predict(float *x, float **outputs, size_t *sizes,
+                                                     size_t count) {
+    return predictImpl(x, outputs, sizes, count, false);
+}
+// Same per-dispatch float counts as predict. The caller supplies two
+// contiguous batches of input and twice that capacity in each output.
+extern "C" __declspec(dllexport) const char *predict_pair(float *x, float **outputs, size_t *sizes,
+                                                          size_t count) {
+    return predictImpl(x, outputs, sizes, count, true);
+}
+extern "C" __declspec(dllexport) UINT64 swin_min_headroom() {
+    std::lock_guard<std::mutex> lock(guard);
+    return runner ? runner->minHeadroom : UINT64_MAX;
 }
 extern "C" __declspec(dllexport) void stop() {
     std::lock_guard<std::mutex> lock(guard);

@@ -45,6 +45,7 @@ import json
 import math
 import os
 import re
+from collections import OrderedDict
 from dataclasses import dataclass
 from functools import lru_cache
 import sys
@@ -508,6 +509,95 @@ def tile_items(items_at_point: list[Any], bounds: dict[str, float], stac_url: st
     return list(by_id.values())
 
 
+def _outer_edges(position, tiles, pixels, margin):
+    """The strips of an interior tile that another block might request."""
+    from rasterio.windows import Window
+
+    c, r = position
+    if not margin or not (0 <= c < tiles and 0 <= r < tiles):
+        return
+    if c == 0:
+        yield Window(0, 0, margin, pixels)
+    if c == tiles - 1:
+        yield Window(pixels - margin, 0, margin, pixels)
+    if r == 0:
+        yield Window(0, 0, pixels, margin)
+    if r == tiles - 1:
+        yield Window(0, pixels - margin, pixels, margin)
+
+
+class LocalSheets:
+    """Share read-only border pixels across a bulk run.
+
+    It does not keep the sheets open: readers held between reads made a run
+    take twice as long, on twice the CPU time and 5 GB instead of 2 (README,
+    "Local imagery reads").
+    """
+
+    # One 3 x 3 block contributes at most 24 four-band 512 x 64 strips.
+    BORDER_BYTES = 64 * 1024**2
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._closed = False
+        self._strips = OrderedDict()
+        self._border_bytes = 0
+
+    @staticmethod
+    def tile_key(candidates, crs, west, north, pixels, resolution_m, bands):
+        # Grid arithmetic can differ slightly between blocks. Never round a
+        # coordinate or reuse a mosaic with a different set of source sheets.
+        ordered = sorted(candidates, key=lambda item: item.id)
+        sources = tuple((item.id, item.assets["image"].href) for item in ordered)
+        if any("://" in path or path.startswith("/vsi") for _, path in sources):
+            return None
+        return crs, west, north, pixels, resolution_m, tuple(bands), sources
+
+    def remember_strip(self, key, window, image):
+        if key is None or image.nbytes > self.BORDER_BYTES:
+            return
+        # A view would retain a full tile, including on the all-band fallback.
+        if not image.flags.owndata:
+            image = image.copy()
+        image.setflags(write=False)
+        with self._lock:
+            if self._closed or (key, window) in self._strips:
+                return
+            self._strips[key, window] = image
+            self._border_bytes += image.nbytes
+            while self._border_bytes > self.BORDER_BYTES:
+                _, old = self._strips.popitem(last=False)
+                self._border_bytes -= old.nbytes
+
+    def remember_edges(self, key, edges, image):
+        for edge in edges:
+            self.remember_strip(key, edge, image[(slice(None), *edge.toslices())])
+
+    def cached_border(self, key, window, pixels):
+        """A corner can be sliced from either of its two bordering strips."""
+        from rasterio.windows import Window
+
+        x, y, w, h = window.flatten()
+        if w == pixels or h == pixels:
+            strips = (window,)
+        else:
+            strips = (Window(0, y, pixels, h), Window(x, 0, w, pixels))
+        with self._lock:
+            for strip in strips:
+                image = self._strips.get((key, strip))
+                if image is not None:
+                    self._strips.move_to_end((key, strip))
+                    row, col = y - strip.row_off, x - strip.col_off
+                    return image[:, row:row + h, col:col + w]
+        return None
+
+    def close(self):
+        with self._lock:
+            self._closed = True
+            self._strips.clear()
+            self._border_bytes = 0
+
+
 def read_tile(
     items: list[Any],
     *,
@@ -517,8 +607,13 @@ def read_tile(
     pixels: int,
     resolution_m: float,
     bands: list[int],
+    window=None,
 ):
-    """(image uint8 [bands, pixels, pixels], valid mask, ids of items used)."""
+    """Return uint8 imagery, coverage and source ids for a tile or a window within it.
+
+    Keep the full tile's warp grid even for a strip so its resampling matches
+    the same pixels read as part of a complete tile.
+    """
     import numpy as np
     import rasterio
     from rasterio.enums import ColorInterp, Resampling
@@ -526,13 +621,13 @@ def read_tile(
     from rasterio.vrt import WarpedVRT
 
     transform = from_origin(west, north, resolution_m, resolution_m)
-    image = np.zeros((len(bands), pixels, pixels), dtype=np.uint8)
-    valid = np.zeros((pixels, pixels), dtype=bool)
+    shape = (pixels, pixels) if window is None else (window.height, window.width)
+    image = valid = None
     used: list[str] = []
     # Centre and context tiles share a cache. An overlap must resolve to the
     # same acquisition whichever path first requests the tile.
     for item in sorted(items, key=lambda candidate: candidate.id):
-        if valid.all():
+        if valid is not None and valid.all():
             break
         with rasterio.open(item.assets["image"].href) as source:
             # No-nodata RGB+NIR sources return all_valid read_masks even outside
@@ -545,19 +640,32 @@ def read_tile(
                 source, crs=crs, transform=transform, width=pixels, height=pixels, **nodata,
                 resampling=Resampling.bilinear, add_alpha=alpha is None,
             ) as warped:
-                data = warped.read(bands)
-                mask = (warped.read(alpha or warped.count) > 0)
-                mask &= np.all(warped.read_masks(bands) > 0, axis=0)
+                # When all VRT bands are requested, GDAL can resample a
+                # subwindow directly and change the bilinear weights. Read
+                # those tiles whole and crop afterwards. RGB+NIR with a
+                # generated fifth alpha band uses the usual block reads.
+                full = window is not None and len(bands) >= warped.count
+                region = None if full else window
+                data = warped.read(bands, window=region)
+                mask = warped.read(alpha or warped.count, window=region) > 0
+                mask &= np.all(warped.read_masks(bands, window=region) > 0, axis=0)
+                if full:
+                    rows, cols = window.toslices()
+                    data, mask = data[:, rows, cols], mask[rows, cols]
         # Most local windows sit wholly inside one sheet. Avoid gathering
         # and scattering all four bands through a boolean index in that case.
-        if not used and mask.all():
-            image[:] = data
-            return image, mask, [item.id]
+        if image is None:
+            if mask.all():
+                return data.astype(np.uint8, copy=False), mask, [item.id]
+            image = np.zeros((len(bands), *shape), dtype=np.uint8)
+            valid = np.zeros(shape, dtype=bool)
         fill = mask & ~valid
         if fill.any():
             image[:, fill] = data[:, fill]
             valid |= fill
             used.append(item.id)
+    if image is None:
+        return np.zeros((len(bands), *shape), dtype=np.uint8), np.zeros(shape, dtype=bool), []
     return image, valid, used
 
 
@@ -714,18 +822,24 @@ def cached_tile(tif_path: Path, manifest_path: Path):
 
 
 def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixels: int,
-                   resolution_m: float, bands: list[int], stac_url: str, lookup: BlockItems | None = None):
+                   resolution_m: float, bands: list[int], stac_url: str,
+                   lookup: BlockItems | None = None, window=None,
+                   sheets: LocalSheets | None = None, edges=()):
     """The cached grid tile at (west, north) of *cache_dir*'s year, read and cached
     when missing; zeros where that year has no imagery.  *lookup*, of that
-    year, answers the item search instead of STAC."""
+    year, answers the item search instead of STAC. A window requests just
+    the strip or corner used by the block. Disk cache entries stay whole."""
     import numpy as np
+
+    def crop(image):
+        return image if window is None else image[(slice(None), *window.toslices())]
 
     epsg = int(crs.removeprefix("EPSG:"))
     stem = cache_dir / f"{point_chip_id(epsg, west, north)}_{round(resolution_m * 100)}cm"
     tif_path, manifest_path = stem.with_name(stem.name + ".tif"), stem.with_name(stem.name + ".manifest.json")
     hit = cached_tile(tif_path, manifest_path)
     if hit is not None:
-        return hit[0]
+        return crop(hit[0])
     collection = imagery_collection(stac_url)
     year = int(cache_dir.name.removeprefix(collection))
     affine = [resolution_m, 0.0, west, 0.0, -resolution_m, north]
@@ -733,17 +847,34 @@ def neighbour_tile(cache_dir: Path, *, crs: str, west: float, north: float, pixe
     candidates = (lookup.meeting(bounds) if lookup is not None and lookup.year == year
                   else year_items(bounds, year, stac_url))
     if not candidates:
-        return np.zeros((len(bands), pixels, pixels), dtype=np.uint8)
+        shape = (pixels, pixels) if window is None else (window.height, window.width)
+        return np.zeros((len(bands), *shape), dtype=np.uint8)
+    cache = caches_windows(stac_url)
+    key = None
+    if sheets is not None and not cache:
+        key = sheets.tile_key(candidates, crs, west, north, pixels, resolution_m, bands)
+        if window is not None and key is not None:
+            hit = sheets.cached_border(key, window, pixels)
+            if hit is not None:
+                return hit
     image, valid, used = read_tile(
         candidates, crs=crs, west=west, north=north, pixels=pixels, resolution_m=resolution_m, bands=bands,
+        window=None if cache else window,
     )
-    if used and caches_windows(stac_url):
+    if not cache:
+        if sheets is not None:
+            if window is None:
+                sheets.remember_edges(key, edges, image)
+            elif pixels in (window.width, window.height):
+                sheets.remember_strip(key, window, image)
+        return image
+    if used:
         write_cached_tile(tif_path, image, crs=crs, west=west, north=north,
                           resolution_m=resolution_m, valid=valid)
         manifest = tile_manifest(year, crs, west, north, resolution_m, float(valid.mean()), candidates, used,
                                  collection)
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return image
+    return crop(image)
 
 
 _READ_POOL = None
@@ -830,7 +961,7 @@ def context_image(image, cache_dir: Path, *, crs: str, west: float, north: float
 
 def block_image(images: dict[tuple[int, int], Any], cache_dir: Path, *, crs: str, west: float, north: float,
                 tiles: int, pixels: int, margin: int, resolution_m: float, bands: list[int], stac_url: str,
-                lookup: BlockItems | None = None):
+                lookup: BlockItems | None = None, sheets: LocalSheets | None = None):
     """A block of *tiles* x *tiles* grid tiles whose north-west corner is
     (west, north), with *margin* pixels of the tiles around it:
     [bands, tiles * pixels + 2 * margin, ...].
@@ -840,24 +971,43 @@ def block_image(images: dict[tuple[int, int], Any], cache_dir: Path, *, crs: str
     read from the cache (``neighbour_tile``).
     """
     import numpy as np
+    from rasterio.windows import Window
 
     tile_m = pixels * resolution_m
-    positions = [(c, r) for r in range(-1, tiles + 1) for c in range(-1, tiles + 1)]
-    missing = [p for p in positions if p not in images]
+    side = tiles * pixels + 2 * margin
+    axis = range(-1, tiles + 1) if margin else range(tiles)
+    positions = [(c, r) for r in axis for c in axis]
+
+    def window(c, r):
+        if 0 <= c < tiles and 0 <= r < tiles:
+            return None
+        return Window(
+            pixels - margin if c < 0 else 0, pixels - margin if r < 0 else 0,
+            pixels if 0 <= c < tiles else margin, pixels if 0 <= r < tiles else margin,
+        )
 
     def read(position: tuple[int, int]):
         c, r = position
         return neighbour_tile(
             cache_dir, crs=crs, west=west + c * tile_m, north=north - r * tile_m,
             pixels=pixels, resolution_m=resolution_m, bands=bands, stac_url=stac_url, lookup=lookup,
+            window=window(c, r), sheets=sheets, edges=_outer_edges(position, tiles, pixels, margin),
         )
 
-    found = {**images, **dict(zip(missing, read_pool().map(read, missing)))}
+    missing = [p for p in positions if p not in images]
+    found = dict(zip(missing, read_pool().map(read, missing)))
+    for (c, r), tile in images.items():
+        win = window(c, r)
+        found[c, r] = tile if win is None else tile[(slice(None), *win.toslices())]
     first = next(iter(found.values()))
-    canvas = np.zeros((first.shape[0], (tiles + 2) * pixels, (tiles + 2) * pixels), dtype=first.dtype)
-    for (c, r), tile in found.items():
-        canvas[:, (r + 1) * pixels:(r + 2) * pixels, (c + 1) * pixels:(c + 2) * pixels] = tile
-    return canvas[:, pixels - margin:(tiles + 1) * pixels + margin, pixels - margin:(tiles + 1) * pixels + margin]
+    canvas = np.empty((first.shape[0], side, side), dtype=first.dtype)
+    for c, r in positions:
+        tile = found[c, r]
+        x, y = max(0, margin + c * pixels), max(0, margin + r * pixels)
+        height = pixels if 0 <= r < tiles else margin
+        width = pixels if 0 <= c < tiles else margin
+        canvas[:, y:y + height, x:x + width] = tile
+    return canvas
 
 
 def render_png(image) -> bytes:
@@ -958,7 +1108,9 @@ def _local_maxima(center, radius: int):
     return center == pooled
 
 
-def decode_ranked(maps: dict[str, Any], *, limit: int, nms_kernel: int, min_score: float) -> list[dict[str, Any]]:
+def decode_ranked(
+    maps: dict[str, Any], *, limit: int, nms_kernel: int, min_score: float, classes=None,
+) -> list[dict[str, Any]]:
     """``evaluation._decode_batch`` for one block of ``ranked_maps``: the same
     peaks, order and record fields."""
     import numpy as np
@@ -974,6 +1126,8 @@ def decode_ranked(maps: dict[str, Any], *, limit: int, nms_kernel: int, min_scor
     at = {
         key: value[0].numpy()[..., ys, xs] for key, value in maps.items() if key != "center_logits"
     }
+    if classes is not None:
+        at.update(classes.gather(ys, xs))
     crown = at.get("crown_log1p")
     radii = np.expm1(np.clip(crown, 0, 6.22)).tolist() if crown is not None else [None] * len(keep)
     # Evaluation converts DBH to a Python float before expm1, but keeps crown in float32.
@@ -1022,6 +1176,7 @@ class OnnxNetwork:
         # Blocks are predicted on several threads (bulk_predict's --workers);
         # a DirectML session takes one run at a time.
         self.lock = threading.Lock()
+        self.profile = None
 
     def _export(
         self, path: Path, region: tuple[int, int] | None, sample, ranked: bool = False,
@@ -1069,7 +1224,7 @@ class OnnxNetwork:
         name = "full" if region is None else f"r{region[0]}x{region[1]}"
         name += f"-top{TOP_SPECIES}" if ranked else ""
         if sparse:
-            name += "-sparse-v1"
+            name += "-sparse-v2"
         path = self.cache_dir / f"{self.digest}-{side}px-{name}.onnx"
         if not path.exists():
             self._export(path, region, sample, ranked, sparse=sparse)
@@ -1105,15 +1260,18 @@ class OnnxNetwork:
         self, tensor, region: tuple[int, int] | None = None, *, ranked: bool = False,
         sparse: bool = False,
     ) -> dict[str, Any]:
-        """Return dense maps or, for sparse ranking, packed taxon maps and their indices."""
+        """Return dense maps or packed sizes and rankings with their candidate indices."""
         import torch
 
         array = tensor.contiguous().numpy()
-        with self.lock:
+        with self.profile.model(self.lock) if self.profile else self.lock:
             if self.swin is not None and sparse and ranked and region == self.swin.region:
                 try:
                     return {k: torch.from_numpy(v) for k, v in self.swin.run(array).items()}
                 except (RuntimeError, OSError, MemoryError) as error:
+                    # Read the final budget sample before destroying the native runner.
+                    if self.profile:
+                        self.profile.capture_headroom(self.swin)
                     # Recompute the entire batch, including earlier dispatches.
                     self.swin.close()
                     self.swin = None
@@ -1130,6 +1288,34 @@ def supports_sparse_classification(predictor, margin: int) -> bool:
         and predictor.chip_pixels == 512 and predictor.stride == 2
         and margin == 64 and predictor.config["evaluation"]["nms_kernel"] == 5
     )
+
+
+def _onnx_maps(onnx, tensor, region, ranked, sparse_floor):
+    if sparse_floor is not None:
+        maps = onnx(tensor, region, ranked=True, sparse=True)
+        if (maps["candidate_floor"].numpy() < sparse_floor).all():
+            return maps
+        print("Sparse candidate capacity reached, retrying batch densely", file=sys.stderr)
+    return onnx(tensor, region, ranked=True) if ranked else onnx(tensor, region)
+
+
+def _normalized_batches(image, predictor, core, n):
+    """Normalize a complete block once and stream row-major windows to DirectML.
+
+    The caller consumes each CPU batch synchronously before the buffer is reused.
+    """
+    import torch
+
+    pixels = predictor.chip_pixels
+    rows = WINDOW_BATCH // n
+    scaled = torch.from_numpy(image).to(dtype=torch.float32, copy=True)
+    scaled.mul_(predictor.input_scale).sub_(predictor.mean).div_(predictor.std)
+    windows = scaled.unfold(1, pixels, core).unfold(2, pixels, core).permute(1, 2, 0, 3, 4)
+    buffer = scaled.new_empty((min(rows, n), *windows.shape[1:]))
+    for start in range(0, n, rows):
+        chunk = windows[start:start + rows]
+        batch = buffer[:len(chunk)].copy_(chunk).flatten(0, 1)
+        yield list(range(start * n, start * n + len(batch))), batch
 
 
 class Predictor:
@@ -1191,14 +1377,7 @@ class Predictor:
         scaled *= self.input_scale
         tensor = torch.from_numpy(scaled).sub_(self.mean).div_(self.std).to(self.device)
         if self.onnx is not None:
-            if sparse_floor is not None:
-                from tree_predictions.sparse_classification import unpack
-
-                maps = unpack(self.onnx(tensor, region, ranked=True, sparse=True), sparse_floor)
-                if maps is not None:
-                    return maps
-                print("Sparse candidate capacity reached, retrying batch densely", file=sys.stderr)
-            return self.onnx(tensor, region, ranked=True) if ranked else self.onnx(tensor, region)
+            return _onnx_maps(self.onnx, tensor, region, ranked, sparse_floor)
         with torch.inference_mode():
             if region is None:
                 return self.network(tensor)
@@ -1256,23 +1435,35 @@ class Predictor:
         ranked = getattr(self, "ranks_on_gpu", False) and getattr(self, "onnx", None) is not None
         options = {"ranked": True} if ranked else {}
         floor = max(min_score, 1e-6)
+        classes = None
         if sparse:
+            from tree_predictions.sparse_classification import BlockClasses
+
             if not supports_sparse_classification(self, margin):
                 raise ValueError("sparse classification needs ranked 64 px bulk inference")
+            classes = BlockClasses(n, core // stride)
             options["sparse_floor"] = floor
 
+        complete = len(needed) == n * n
+
         def batches():
+            if classes is not None and complete and WINDOW_BATCH % n == 0:
+                for indices, tensor in _normalized_batches(image, self, core, n):
+                    maps = _onnx_maps(self.onnx, tensor, region, True, floor)
+                    yield indices, classes.add(indices, maps)
+                return
             for k in range(0, len(needed), WINDOW_BATCH):
                 indices = needed[k:k + WINDOW_BATCH]
                 windows = context_windows(image, pixels, margin, indices=indices)
-                yield indices, self._forward(windows, region, **options)
+                maps = self._forward(windows, region, **options)
+                yield indices, classes.add(indices, maps) if classes is not None else maps
 
         stitched = _stitch_batches(batches(), n, block_cells, ring, region[0], margin // stride,
-                                   complete=len(needed) == n * n)
+                                   complete=complete)
         side = block_cells + 2 * ring
         cap = int(self.config["evaluation"]["max_detections_per_chip"])
         records: dict[tuple[int, int], list[dict[str, Any]]] = {position: [] for position in chip_ids}
-        decoded = (decode_ranked(stitched, limit=side * side, min_score=floor,
+        decoded = (decode_ranked(stitched, limit=side * side, min_score=floor, classes=classes,
                                  nms_kernel=int(self.config["evaluation"]["nms_kernel"]))
                    if ranked else self._decode(stitched, "", limit=side * side, min_score=floor))
         for record in decoded:
@@ -1381,7 +1572,8 @@ def _from_wgs84(crs: str):
 
 
 def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path, year: int | None,
-              stac_url: str, epsg_hint: int | None = None, lookup: BlockItems | None = None) -> TileImagery:
+              stac_url: str, epsg_hint: int | None = None, lookup: BlockItems | None = None,
+              sheets: LocalSheets | None = None, edges=()) -> TileImagery:
     """The grid tile nearest a point: from the window cache, else read from NAIP
     and cached (``predict_tile`` says how *epsg_hint* and *year* choose).
     *lookup*, of *year*, answers the item searches instead of STAC."""
@@ -1438,6 +1630,10 @@ def load_tile(predictor: "Predictor", lat: float, lon: float, *, artifacts: Path
             candidates, crs=crs, west=west, north=north, pixels=predictor.chip_pixels,
             resolution_m=predictor.resolution_m, bands=predictor.bands,
         )
+        if sheets is not None:
+            key = sheets.tile_key(candidates, crs, west, north, predictor.chip_pixels,
+                                  predictor.resolution_m, predictor.bands)
+            sheets.remember_edges(key, edges, image)
         valid_fraction = float(valid.mean())
         manifest = tile_manifest(year, crs, west, north, predictor.resolution_m, valid_fraction, candidates, used,
                                  collection)
@@ -1615,6 +1811,7 @@ def fetch_block(
     envelopes: dict[str, Box],
     territory: dict[str, tuple[Box, ...]],
     epsg_hint: int | None = None,
+    sheets: LocalSheets | None = None,
 ) -> FetchedBlock:
     """Everything ``predict_block`` reads for a block: each wanted tile (all at
     once, on read_pool), the city each belongs to, and the block's image with
@@ -1632,7 +1829,8 @@ def fetch_block(
     def load(position: tuple[int, int]) -> TileImagery:
         lat, lon = wanted[position]
         return load_tile(predictor, lat, lon, artifacts=artifacts, year=year, stac_url=stac_url,
-                         epsg_hint=epsg_hint, lookup=lookup)
+                         epsg_hint=epsg_hint, lookup=lookup, sheets=sheets,
+                         edges=_outer_edges(position, tiles, predictor.chip_pixels, margin))
 
     loaded = dict(zip(positions, read_pool().map(load, positions)))
     cities = {
@@ -1648,7 +1846,7 @@ def fetch_block(
         {position: tile.image for position, tile in loaded.items()}, first.cache_dir, crs=first.crs,
         west=first.west - column * tile_m, north=first.north + row * tile_m, tiles=tiles,
         pixels=predictor.chip_pixels, margin=margin, resolution_m=predictor.resolution_m,
-        bands=predictor.bands, stac_url=stac_url, lookup=lookup,
+        bands=predictor.bands, stac_url=stac_url, lookup=lookup, sheets=sheets,
     )
     return FetchedBlock(loaded, cities, image)
 

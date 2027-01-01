@@ -43,7 +43,7 @@ pnpm bench:tiles     # time to settle after each zoom and pan, and how long tile
 pnpm bench:dashboard # the summary dashboard's first open on a phone: bytes per file, renderer memory, time until its queries stop
 
 # data, from data/raw
-uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb<2" --with requests --with tifffile --with pyproj python -m pytest tests -q      # offline once DuckDB's spatial extension is cached; run after touching models or the job table
+uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb>=2" --with requests --with tifffile --with pyproj python -m pytest tests -q      # offline once DuckDB's spatial extension is cached; run after touching models or the job table
 cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql   # must report exactly one asset
 ```
 
@@ -80,7 +80,7 @@ The reference for each is `docs/DATA_PIPELINE.md`.
 - `docs/LANDMARKS.md`: landmark sources, schema, staging and building.
 - `docs/POSITION_CORRECTION.md`: moving trees out of buildings and roads with Overture; the pilot's numbers; what the language would need to own it.
 - `docs/WORLD_TILES.md`: the world tiles: sources, predictions and heights settled per z11 tile, and the city files read back from them.
-- `docs/TREE_HEIGHT.md`: `height_m`, the best known height: an inventory's recorded height where it has one, else LIDAR canopy surveys (Boston's metro and Washington, DC); crowns are a grid lookup, never a source; match rates per source.
+- `docs/TREE_HEIGHT.md`: `height_m`, the best known height: an inventory's recorded height where it has one, else LIDAR canopy surveys (Boston's metro, Washington, DC, Los Angeles and Amsterdam's surroundings); crowns are a grid lookup, never a source; match rates per source.
 - `docs/MULTI_STEM.md`: multi-stem trees publish the combined diameter; how each source records them, the conversions, `stem_count`, and what will read it.
 - `docs/BORDER_DEDUP.md`: trees two neighbouring inventories both record. Where the cities are polygons the clip settles it by position; the model block still runs for Melbourne, whose councils share a model. The planner bugs it waited on, what the language would need.
 - `docs/TESTING.md`: the dashboard query sweep, what the chat resolves against, the chat benchmark.

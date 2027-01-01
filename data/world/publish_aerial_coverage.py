@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb<2"]
+# dependencies = ["duckdb>=2"]
 # ///
 
 """Publish the inventory of the aerial imagery our tree detections come from.

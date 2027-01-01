@@ -51,6 +51,52 @@ staged. Two things were checked and left out (2026-11-29):
 The flight stops at the District line, so the county cities around DC
 publish no height.
 
+## Los Angeles
+
+The fourth survey, from a layer of high points:
+
+| Survey | Layer | Crowns | Shape | Units |
+|---|---|---|---|---|
+| `LA_COUNTY_2023` | [Tree Canopy Tops 2023](https://www.arcgis.com/home/item.html?id=a81b2f106dbf4d48967d9be4a619de75) (LA County Public Works, off LARIAC-7; [terms](https://egis-lacounty.hub.arcgis.com/pages/terms-of-use) allow copying, adapting and redistributing) | ~9.8M inside the city of 44.5M in the county | treetop, a fixed 3 m circle | metres |
+
+The points are the high points of the county's 2023 surface model where the
+imagery is green, over 6 ft and off its building footprints. They are read
+inside Los Angeles's own boundary (`CanopyLayer.territory`), so the cities it
+surrounds (Santa Monica, Beverly Hills, West Hollywood) take no height from it;
+the layer covers them, and each needs only its own boundary read.
+
+Measured 2026-12-30 on one downtown square kilometre against the USGS 2023
+point cloud, over 779 street trees (Bureau of Street Services). "Chance" is the
+same trees moved 18 m each way; "right" is the share of matched trees whose
+height is within 2 m of the cloud's highest vegetation-like return within 2 m:
+
+| Circle | Matched | Chance | Right |
+|---|---:|---:|---:|
+| 2 m | 42% | 6% | 93% |
+| **3 m** | **56%** | **12%** | **91%** |
+| 4 m | 65% | 20% | 88% |
+| 5 m | 71% | 26% | 85% |
+| the layer's `Radius`, read as feet | 73% | 42% | 79% |
+
+`Radius` is not read: it follows the size of the sink basin the model found
+(about `5 * sqrt(Accum_1 + 1)`), not a crown, and its unit is undocumented. No
+rule scaled from it beat a plain circle. Four other neighbourhoods matched
+41-49% at 3 m, against 5-19% for trees moved 25 m each way.
+
+What follows from it:
+
+- **`height_crown_radius_m` is 3 for every Los Angeles tree**, a match radius
+  and not a crown. The `shaded` gate therefore never fires there; the band
+  still does. LA's inventory carries no diameter, so few of its trees reach
+  either gate or the height fits.
+- **Leafless trees are missing**: the imagery is from winter, and the county
+  says so itself.
+- **"Tree Canopy Tops 2024" is not a replacement**: 328k points, none in
+  Koreatown.
+- The fallback is the USGS cloud itself (`CA_LosAngeles_1_B23`, 96% of the
+  city). Its trees and buildings share class 1 and its points carry no colour,
+  so it needs imagery for the NDVI rule below.
+
 ## Point-cloud surveys: crowns we grow
 
 Neither the 2024 DC flight nor AHN publishes crowns, only classified points,
@@ -116,7 +162,7 @@ The lookup is the world tile's (`attach_heights` in
 `data/raw/shared/canopy.py`, the staging models are
 `data/canopy_staging/{code}_lidar_segment_staging.preql` and
 `{code}_canopy_staging.preql` (`lidar-segments-{code}` and `canopy-{code}`, for
-USBOS, USWAS and NLAMS), and the tests are
+USBOS, USLAX, USWAS and NLAMS), and the tests are
 `data/raw/tests/test_tree_height.py` and `test_point_clouds.py`.
 
 ## Recorded height: the inventory's own

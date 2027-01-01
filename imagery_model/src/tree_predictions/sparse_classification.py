@@ -1,8 +1,8 @@
-"""Opt-in FP32 taxonomy heads for the ranked ONNX block predictor.
+"""Opt-in FP32 size and taxonomy heads for the ranked ONNX block predictor.
 
-The original network still computes every center, DBH and crown. Only the
-two classification heads operate on packed 3x3 patches. This module is
-loaded lazily so ordinary prediction commands do not need torch at import.
+The center head stays dense for peak finding. DBH, crown and taxonomy
+share one set of packed 3x3 patches. This module loads lazily so ordinary
+prediction commands do not need torch at import.
 """
 
 from copy import deepcopy
@@ -29,11 +29,17 @@ class SparseHeads(nn.Module):
         self.network = deepcopy(network).eval()
         self.genus = self.network.genus_head
         self.species = self.network.species_head
+        self.dbh = self.network.dbh_head
+        self.crown = self.network.crown_head
+        # forward_region crops every head. Only one identity output is
+        # needed for the shared patches. The other placeholders are discarded.
+        self.network.dbh_head = nn.Identity()
+        self.network.crown_head = None
         self.network.genus_head = nn.Identity()
         self.network.species_head = nn.Identity()
 
     @staticmethod
-    def _classify(head, patches):
+    def _apply_head(head, patches):
         # A stride of three visits the center of each disjoint 3x3 patch.
         conv, norm, activation = head[0]
         features = F.conv2d(patches, conv.weight, conv.bias, stride=3)
@@ -66,27 +72,71 @@ class SparseHeads(nn.Module):
         gathered = features.flatten(2).gather(2, pixels)
         patches = gathered.reshape(batch, channels, PACK_SIDE, PACK_SIDE, 3, 3)
         patches = patches.transpose(3, 4).reshape(batch, channels, 3 * PACK_SIDE, 3 * PACK_SIDE)
-        out["genus_logits"] = self._classify(self.genus, patches)
-        out["species_logits"] = self._classify(self.species, patches)
+        out["dbh_log1p"] = self._apply_head(self.dbh, patches).squeeze(1)
+        if self.crown is not None:
+            out["crown_log1p"] = self._apply_head(self.crown, patches).squeeze(1)
+        out["genus_logits"] = self._apply_head(self.genus, patches)
+        out["species_logits"] = self._apply_head(self.species, patches)
         return out
 
 
-def unpack(maps, floor: float):
-    """Restore the normal ranked layout, or request a dense batch on saturation."""
-    lowest = maps.pop("candidate_floor").numpy()
-    if not np.all(lowest < floor):
-        return None
-    indices = maps.pop("candidate_index").numpy().astype(np.int32)
-    side = maps["center_logits"].shape[-1]
-    y, x = np.divmod(indices, side - 2 * RING)
-    y += RING
-    x += RING
-    for key in ("genus_id", "genus_confidence", "species_id", "species_confidence"):
-        values = maps[key].numpy()
-        # -1 cannot be a taxon id. A missed peak in the final records forces
-        # a dense retry, while peaks in the outer ring are discarded as usual.
-        full = np.full((*values.shape[:-2], side, side), -1, dtype=values.dtype)
-        for i in range(len(values)):
-            full[i][..., y[i], x[i]] = values[i].reshape(*values.shape[1:-2], -1)
-        maps[key] = torch.from_numpy(full)
-    return maps
+TAXON_MAPS = ("genus_id", "genus_confidence", "species_id", "species_confidence")
+CANDIDATE_MAPS = (*TAXON_MAPS, "dbh_log1p", "crown_log1p")
+
+
+class BlockClasses:
+    """Hold window-local sizes and rankings until the stitched center map has been decoded."""
+
+    def __init__(self, n: int, core: int):
+        self.n = n
+        self.core = core
+        self.batches = []
+
+    def add(self, indices, maps):
+        """Keep candidate maps (including dense retries) out of stitching."""
+        rows = np.full(self.n * self.n, -1, dtype=np.int32)
+        rows[indices] = np.arange(len(indices))
+        candidates = maps.get("candidate_index")
+        classes = {key: maps[key].numpy() for key in CANDIDATE_MAPS if key in maps}
+        self.batches.append((rows, candidates, classes))
+        return {
+            key: value
+            for key, value in maps.items()
+            if key not in classes and key not in ("candidate_index", "candidate_floor")
+        }
+
+    def gather(self, ys, xs):
+        """Gather each size or ranking at the retained peaks in its source window."""
+        # Ring peaks participate in suppression, but are discarded before publication.
+        # Never wrap their negative coordinates onto a neighbouring window.
+        row, y = np.divmod(ys - RING, self.core)
+        col, x = np.divmod(xs - RING, self.core)
+        inside = (row >= 0) & (row < self.n) & (col >= 0) & (col < self.n)
+        windows = np.where(inside, row * self.n + col, 0)
+        result = {
+            key: np.full((*v.shape[1:-2], len(ys)), -1, dtype=v.dtype)
+            for key, v in self.batches[0][2].items()
+        }
+        for rows, candidates, classes in self.batches:
+            batch = rows[windows]
+            peaks = np.flatnonzero(inside & (batch >= 0))
+            if not len(peaks):
+                continue
+            b = batch[peaks]
+            if candidates is None:
+                # A dense retry returned full maps including the outer ring.
+                iy, ix = y[peaks] + RING, x[peaks] + RING
+            else:
+                # One temporary slot per core cell, instead of a dense map per rank.
+                indices = candidates.numpy().astype(np.int32)
+                slots = np.full((len(indices), self.core**2), -1, dtype=np.int16)
+                slots[np.arange(len(indices))[:, None], indices] = np.arange(
+                    CAPACITY, dtype=np.int16
+                )
+                slot = slots[b, y[peaks] * self.core + x[peaks]]
+                valid = slot >= 0
+                peaks, b = peaks[valid], b[valid]
+                iy, ix = np.divmod(slot[valid], PACK_SIDE)
+            for key, values in classes.items():
+                result[key][..., peaks] = values[b, ..., iy, ix].T
+        return result

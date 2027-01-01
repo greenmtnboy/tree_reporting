@@ -38,6 +38,9 @@ LOSANGELES_OPENDATA = "LA Bureau of Street Services"
 label = "LA GeoHub (Trees, Bureau of Street Services)"
 url = "https://www.arcgis.com/home/item.html?id=266c6255b1fc4ae8b8f100d8696e1fa4"
 
+[[tree_sources]]
+label = "Tree height: LA County Public Works, Tree Canopy Tops 2023 (LARIAC-7 LiDAR)"
+url = "https://www.arcgis.com/home/item.html?id=a81b2f106dbf4d48967d9be4a619de75"
 
 [[landmark_sources]]
 label = "No landmark dataset in production yet (empty placeholder parquet)"

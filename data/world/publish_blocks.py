@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb>=1.4,<2"]
+# dependencies = ["duckdb>=2"]
 # ///
 
 """Publish the map's trees as geo blocks: one parquet per Web Mercator z12 tile.
@@ -10,6 +10,7 @@
     gs://trilogy_public_models/duckdb/trees/world/v1/blocks/{key}-{hash}.parquet
     gs://trilogy_public_models/duckdb/trees/world/v1/vocab-{hash}.parquet
     gs://trilogy_public_models/duckdb/trees/world/v1/notable-{code}-{hash}.parquet
+    gs://trilogy_public_models/duckdb/trees/world/v1/state-{hash}.parquet
 
 Run by the `publish-world-blocks` [[cloud.job]] (`world_tree_blocks.preql`
 `call`s this script) after the browser projections. The map reads these and
@@ -52,6 +53,17 @@ with `x-goog-if-generation-match` on the generation this run read. Files no
 manifest still names are deleted once they are RETAIN_DAYS old, which is
 longer than any open tab's manifest stays in use.
 
+**A run rebuilds only the blocks whose trees changed.** Nearly every projection
+is republished daily, for its watermark, with the trees it had; so each run
+fingerprints every city's rows block by block (`state-{hash}.parquet`, which
+the manifest names) and compares them with the last run's. A block that
+differs is rebuilt with the blocks around it, since a tree two cities publish
+can stand on either side of a block's edge, and every other block is carried
+over from the live manifest. The result is the full build's, but for two
+things the weekly full rebuild settles (`FULL_EVERY`): a vocabulary value no
+tree has any more stays, and a tree id two cities publish more than a block
+apart can be written twice (a full rebuild reports how many: `far_repeats`). A change to this script or to DuckDB is a full rebuild too.
+
 **A run that would lose a quarter of the published trees, or a city that was
 published, is refused** and the live manifest keeps serving (the same ratio
 `@kept` holds every city parquet to; never a row floor).
@@ -59,6 +71,8 @@ published, is refused** and the live manifest keeps serving (the same ratio
 Locally, against the published projections, writing nothing to the bucket:
 
     uv run world/publish_blocks.py --dry-run --output-dir /tmp/world
+
+`--full` rebuilds every block.
 """
 
 from __future__ import annotations
@@ -69,8 +83,13 @@ import json
 import os
 import sys
 import tempfile
+import time
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -110,8 +129,17 @@ KEPT_RATIO = 0.75
 #: How long a block no manifest names is kept. A tab holds the manifest it
 #: opened with; it re-reads it when a block it names is gone.
 RETAIN_DAYS = 3
-#: DuckDB's memory limit for the build; the job's container has 4 GiB.
+#: DuckDB's memory limit where the container's own is not known.
 DEFAULT_MEMORY_LIMIT = "2500MB"
+#: How old the last full rebuild may be before a run is one.
+FULL_EVERY = timedelta(days=7)
+#: A run whose changed blocks and their surroundings hold more than this share
+#: of the trees rebuilds everything: it would read nearly as much anyway.
+FULL_SHARE = 0.7
+#: Projections fingerprinted, and blocks written, at a time.
+WORKERS = 4
+#: The block number a city's notable text is fingerprinted under.
+NOTABLE_BLOCK = -1
 #: The blocks are sorted a strip of the world at a time, whole blocks of about
 #: this many trees together. Sorting all 67 million at once filled the
 #: worker's scratch disk (2026-12-14, 11.2 GiB spilled); a strip's sort spills
@@ -199,6 +227,43 @@ def vocab_name(digest: str) -> str:
 
 def notable_name(code: str, digest: str) -> str:
     return f"notable-{code.lower()}-{digest}.parquet"
+
+
+def state_name(digest: str) -> str:
+    return f"state-{digest}.parquet"
+
+
+def optional(value: str, name: str) -> str:
+    """*value* as the nullable Parquet column *name*, whatever the table holds.
+
+    DuckDB 2 writes a column REQUIRED when its table's statistics have no
+    null, so a file's bytes, and its name, would change with rows it does not
+    hold. The CASE hides those statistics. `tree_id`, its test, is never null."""
+    return name if name == "tree_id" else f"CASE WHEN tree_id IS NOT NULL THEN {value} END AS {name}"
+
+
+def builder_version() -> str:
+    """What the blocks' bytes and the fingerprints depend on besides the trees."""
+    import duckdb
+
+    return hashlib.sha256(Path(__file__).read_bytes() + duckdb.__version__.encode()).hexdigest()[:16]
+
+
+@dataclass
+class Report:
+    """What a run did and how long each step took, for its output."""
+
+    facts: dict = field(default_factory=dict)
+    seconds: dict[str, float] = field(default_factory=dict)
+
+    @contextmanager
+    def step(self, name: str):
+        started = time.monotonic()
+        try:
+            yield
+        finally:
+            self.seconds[name] = round(self.seconds.get(name, 0) + time.monotonic() - started, 1)
+            log(f"{name}: {self.seconds[name]:.1f} s")
 
 
 # ---------------------------------------------------------------------------
@@ -298,6 +363,16 @@ def morton_sql(x: str, y: str, bits: int) -> str:
     )
 
 
+def memory_limit() -> str:
+    """DuckDB's memory limit: half the container's, whose file cache wants the rest."""
+    if set_by_hand := os.environ.get("WORLD_BLOCKS_MEMORY_LIMIT"):
+        return set_by_hand
+    try:
+        return f"{int(Path('/sys/fs/cgroup/memory.max').read_text()) // 2_000_000}MB"
+    except (OSError, ValueError):  # no container, or one without a limit ("max")
+        return DEFAULT_MEMORY_LIMIT
+
+
 def connect(workdir: Path):
     import duckdb
 
@@ -307,7 +382,7 @@ def connect(workdir: Path):
     # DuckDB sizes itself to the host's memory, not the container's: without a
     # limit the sort over the world's rows is what gets the job killed. Past
     # the limit it spills to the temp directory above.
-    con.execute(f"SET memory_limit = '{os.environ.get('WORLD_BLOCKS_MEMORY_LIMIT', DEFAULT_MEMORY_LIMIT)}'")
+    con.execute(f"SET memory_limit = '{memory_limit()}'")
     return con
 
 
@@ -326,78 +401,180 @@ def gone(exc: Exception) -> bool:
     )
 
 
-def load_rows(con, sources: dict[str, str], repin=None) -> dict[str, int]:
+def reread(con, code: str, source: str, read: Callable, repin=None) -> None:
+    """`read(con, code, source)` in one transaction, at the live source when the pinned one is gone."""
+    for attempt in range(REPIN_ATTEMPTS + 1):
+        con.execute("BEGIN TRANSACTION")
+        try:
+            read(con, code, source)
+        except Exception as exc:
+            con.execute("ROLLBACK")
+            if repin is None or attempt == REPIN_ATTEMPTS or not gone(exc):
+                raise
+            source = repin(code)
+            continue
+        con.execute("COMMIT")
+        return
+
+
+def load_rows(con, sources: dict[str, str], repin=None, *, wanted: bool = False) -> dict[str, int]:
     """Every source's positioned rows into `staged`, with their block and their
     z-order key in it.
     Returns the rows read per city code.
 
     *repin(code)* -> source, when given, is asked for a city's live source
     when its pinned one is gone (see REPIN_ATTEMPTS); each city's rows load in
-    one transaction, so a read that fails part way leaves nothing behind."""
+    one transaction, so a read that fails part way leaves nothing behind.
+
+    *wanted* loads only the trees in the blocks of the table `wanted`, and
+    every notable row."""
     con.execute(
         "CREATE OR REPLACE TABLE staged ("
         + ", ".join(f"{name} {kind}" for name, kind in COLUMNS)
         + ", block INTEGER, morton INTEGER)"
     )
     con.execute(
-        "CREATE OR REPLACE TABLE notable_staged (" + ", ".join(f"{name} {kind}" for name, kind in NOTABLE_COLUMNS) + ")"
+        "CREATE OR REPLACE TABLE notable_staged (" + ", ".join(f"{name} {kind}" for name, kind in NOTABLE_COLUMNS)
+        + ", block INTEGER)"
     )
+    load = partial(load_source, wanted=True) if wanted else load_source
     read: dict[str, int] = {}
     for code, source in sources.items():
-        for attempt in range(REPIN_ATTEMPTS + 1):
-            con.execute("BEGIN TRANSACTION")
-            try:
-                load_source(con, code, source)
-            except Exception as exc:
-                con.execute("ROLLBACK")
-                if repin is None or attempt == REPIN_ATTEMPTS or not gone(exc):
-                    raise
-                source = repin(code)
-                continue
-            con.execute("COMMIT")
-            break
+        reread(con, code, source, load, repin)
         read[code] = con.execute("SELECT count(*) FROM staged WHERE city = ?", [code]).fetchone()[0]
     return read
 
 
-def load_source(con, code: str, source: str) -> None:
-    """One projection's rows into `staged` and its notable rows into `notable_staged`."""
-    x, y = tile_sql("longitude", "latitude", INDEX_ZOOM)
+def projection_columns(con, code: str, source: str) -> set[str]:
     have = {row[0] for row in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{source}')").fetchall()}
     missing = [name for name, _ in COLUMNS if name not in have and name not in OPTIONAL_COLUMNS]
     if missing:
         raise PublishError(f"{code}: projection lacks {missing}")
-    select = ", ".join(
-        f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in COLUMNS
+    return have
+
+
+def positioned_sql(source: str, have: set[str], columns: Iterable[tuple[str, str]], where: str = "") -> str:
+    """The projection's rows that have a position, as *columns*, with their z20 tile (`xt`, `yt`)."""
+    x, y = tile_sql("longitude", "latitude", INDEX_ZOOM)
+    select = ", ".join(f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in columns)
+    return (
+        f"SELECT {select}, {x} AS xt, {y} AS yt FROM read_parquet('{source}') "
+        f"WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL{where}"
     )
-    shift = INDEX_ZOOM - BLOCK_ZOOM
+
+
+BLOCK_SHIFT = INDEX_ZOOM - BLOCK_ZOOM
+#: The block of a z20 tile.
+BLOCK_SQL = f"(xt >> {BLOCK_SHIFT}) * {2 ** BLOCK_ZOOM} + (yt >> {BLOCK_SHIFT})"
+
+
+def load_source(con, code: str, source: str, *, wanted: bool = False) -> None:
+    """One projection's rows into `staged` and its notable rows into `notable_staged`."""
+    have = projection_columns(con, code, source)
     con.execute(
-        f"INSERT INTO staged SELECT * EXCLUDE (xt, yt), (xt >> {shift}) * {2 ** BLOCK_ZOOM} + (yt >> {shift}) AS block, "
-        f"{morton_sql('xt', 'yt', shift)} AS morton "
-        f"FROM (SELECT {select}, {x} AS xt, {y} AS yt FROM read_parquet('{source}') "
-        "WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL)"
+        f"INSERT INTO staged SELECT * EXCLUDE (xt, yt), {BLOCK_SQL} AS block, {morton_sql('xt', 'yt', BLOCK_SHIFT)} AS morton "
+        f"FROM ({positioned_sql(source, have, COLUMNS)})"
+        + (f" WHERE {BLOCK_SQL} IN (SELECT block FROM wanted)" if wanted else "")
     )
     if "notable" in have:
-        notable = ", ".join(
-            f"CAST({name if name in have else 'NULL'} AS {kind}) AS {name}" for name, kind in NOTABLE_COLUMNS
-        )
         con.execute(
-            f"INSERT INTO notable_staged SELECT {notable} FROM read_parquet('{source}') "
-            "WHERE notable AND latitude IS NOT NULL AND longitude IS NOT NULL AND tree_id IS NOT NULL"
+            f"INSERT INTO notable_staged SELECT * EXCLUDE (xt, yt), {BLOCK_SQL} AS block "
+            f"FROM ({positioned_sql(source, have, NOTABLE_COLUMNS, ' AND notable')})"
         )
 
 
-def build_world(con) -> None:
+# ---------------------------------------------------------------------------
+# What changed
+# ---------------------------------------------------------------------------
+
+STATE_COLUMNS = "city VARCHAR, block INTEGER, rows BIGINT, fingerprint VARCHAR"
+
+
+def fingerprint_sql(columns: Iterable[tuple[str, str]]) -> str:
+    """A group's rows as one number, whatever order they are read in."""
+    return f"CAST(sum(CAST(hash({', '.join(name for name, _ in columns)}) AS HUGEINT)) AS VARCHAR)"
+
+
+def fingerprint_source(con, code: str, source: str) -> None:
+    """One projection's fingerprints into `state`, reading it once and keeping no row."""
+    have = projection_columns(con, code, source)
+    con.execute(
+        f"INSERT INTO state SELECT city, {BLOCK_SQL} AS block, count(*), {fingerprint_sql(COLUMNS)} "
+        f"FROM ({positioned_sql(source, have, COLUMNS)}) GROUP BY ALL"
+    )
+    if "notable" in have:
+        con.execute(
+            f"INSERT INTO state SELECT city, {NOTABLE_BLOCK}, count(*), {fingerprint_sql(NOTABLE_COLUMNS)} "
+            f"FROM ({positioned_sql(source, have, NOTABLE_COLUMNS, ' AND notable')}) GROUP BY ALL"
+        )
+
+
+def fingerprint_staged(con) -> None:
+    """`state` from the rows a full build loaded: what `fingerprint_source` answers for each."""
+    con.execute(f"CREATE OR REPLACE TABLE state ({STATE_COLUMNS})")
+    con.execute(f"INSERT INTO state SELECT city, block, count(*), {fingerprint_sql(COLUMNS)} FROM staged GROUP BY 1, 2")
+    con.execute(
+        f"INSERT INTO state SELECT city, {NOTABLE_BLOCK}, count(*), {fingerprint_sql(NOTABLE_COLUMNS)} "
+        "FROM notable_staged GROUP BY 1"
+    )
+
+
+def fingerprint_sources(con, sources: dict[str, str], unchanged: set[str], repin=None) -> None:
+    """`state` for every source: read from each, or copied from `live_state` for the *unchanged*."""
+    con.execute(f"CREATE OR REPLACE TABLE state ({STATE_COLUMNS})")
+    for code in sorted(unchanged):
+        con.execute("INSERT INTO state SELECT * FROM live_state WHERE city = ?", [code])
+
+    def scan(item: tuple[str, str]) -> None:
+        with con.cursor() as cursor:
+            reread(cursor, *item, fingerprint_source, repin)
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        list(pool.map(scan, [(code, source) for code, source in sources.items() if code not in unchanged]))
+
+
+def with_neighbours(blocks: Iterable[int]) -> set[int]:
+    """*blocks* and the eight around each."""
+    side = 2 ** BLOCK_ZOOM
+    return {
+        ((key // side + dx) % side) * side + key % side + dy
+        for key in blocks for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+        if 0 <= key % side + dy < side
+    }
+
+
+def changed_blocks(con) -> set[int]:
+    """The blocks some city's trees changed in since `live_state`."""
+    return {row[0] for row in con.execute(f"""
+        SELECT DISTINCT block FROM live_state l FULL JOIN state s USING (city, block)
+        WHERE block <> {NOTABLE_BLOCK} AND (l.rows IS DISTINCT FROM s.rows OR l.fingerprint IS DISTINCT FROM s.fingerprint)
+    """).fetchall()}
+
+
+def set_table(con, name: str, blocks: set[int]) -> None:
+    con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT unnest(?::INTEGER[]) AS block", [sorted(blocks)])
+
+
+def build_world(con) -> int:
     """`world`: `staged` with one row per tree id.
 
     A tree id two cities publish is one tree (an OpenStreetMap node inside
     two territories); the first city by code keeps it, so a rebuild keeps
     the same one. Few rows are repeated, so they are found by a hash of the
-    id and only they are ranked: ranking every row would sort the world."""
+    id and only they are ranked: ranking every row would sort the world.
+
+    Returns how many ids are repeated in blocks that do not touch, the
+    repeats `build_changed` cannot see."""
     con.execute("""
         CREATE OR REPLACE TEMP TABLE repeated AS
         SELECT hash(tree_id) AS h FROM staged GROUP BY 1 HAVING count(*) > 1
     """)
+    side = 2 ** BLOCK_ZOOM
+    far = con.execute(f"""
+        SELECT count(*) FROM (
+            SELECT tree_id FROM staged WHERE hash(tree_id) IN (SELECT h FROM repeated) GROUP BY 1
+            HAVING max(block // {side}) - min(block // {side}) > 1 OR max(block % {side}) - min(block % {side}) > 1)
+    """).fetchone()[0]
     con.execute("""
         DELETE FROM staged WHERE rowid IN (
             SELECT row FROM (
@@ -410,6 +587,7 @@ def build_world(con) -> None:
     con.execute("DROP TABLE repeated")
     con.execute("DROP TABLE IF EXISTS world")
     con.execute("ALTER TABLE staged RENAME TO world")
+    return far
 
 
 def strips(blocks: list[dict], rows: int) -> list[list[dict]]:
@@ -425,18 +603,23 @@ def strips(blocks: list[dict], rows: int) -> list[list[dict]]:
     return runs
 
 
-def write_files(con, out: Path) -> tuple[list[dict], str, str]:
+def write_files(con, out: Path, live_vocab: str | None = None) -> tuple[list[dict], str, dict[str, str]]:
     """The block files, the vocabulary and each city's notable file into
     `out`, named by content. Returns the blocks (`key`, `rows`, `hash`,
     `cities`), the vocabulary's name and the notable files' names by city
-    code (only cities with a notable tree)."""
+    code (only cities with a notable tree).
+
+    With *live_vocab*, the live vocabulary's address, `world` is the rebuilt
+    blocks alone (the table `rebuilt`): the vocabulary adds to the live one,
+    and a notable row outside them is kept if `live_notable` has it."""
     (out / "blocks").mkdir(parents=True, exist_ok=True)
+
     def written(name: str) -> str:
         if name in BLOCK_TYPES:
-            return f"CAST({name} AS {BLOCK_TYPES[name]}) AS {name}"
+            return optional(f"CAST({name} AS {BLOCK_TYPES[name]})", name)
         if name in BLOCK_ROUNDED:
-            return f"round({name}, {BLOCK_ROUNDED[name]}) AS {name}"
-        return name
+            return optional(f"round({name}, {BLOCK_ROUNDED[name]})", name)
+        return optional(name, name)
 
     names = ", ".join(written(name) for name, _ in COLUMNS)
     options = f"FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {ROW_GROUP_SIZE}"
@@ -450,19 +633,23 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
         entry["rows"] += rows
         entry["cities"][city] = rows
 
-    scratch = out / "blocks" / "_writing.parquet"
+    def write_block(entry: dict) -> None:
+        scratch = out / "blocks" / f"_writing-{entry['key']}.parquet"
+        with con.cursor() as cursor:
+            cursor.execute(
+                f"COPY (SELECT {names} FROM strip WHERE block = {entry['key']} ORDER BY morton, tree_id) "
+                f"TO '{scratch.as_posix()}' ({block_options})"
+            )
+        entry["hash"] = hashlib.sha256(scratch.read_bytes()).hexdigest()[:16]
+        scratch.replace(out / block_name(entry["key"], entry["hash"]))
+
     for strip in strips(list(by_block.values()), STRIP_ROWS):
         con.execute(
             "CREATE OR REPLACE TABLE strip AS SELECT * FROM world "
             f"WHERE block BETWEEN {strip[0]['key']} AND {strip[-1]['key']} ORDER BY block, morton, tree_id"
         )
-        for entry in strip:
-            con.execute(
-                f"COPY (SELECT {names} FROM strip WHERE block = {entry['key']} ORDER BY morton, tree_id) "
-                f"TO '{scratch.as_posix()}' ({block_options})"
-            )
-            entry["hash"] = hashlib.sha256(scratch.read_bytes()).hexdigest()[:16]
-            scratch.replace(out / block_name(entry["key"], entry["hash"]))
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            list(pool.map(write_block, strip))
     con.execute("DROP TABLE IF EXISTS strip")
 
     vocab_scratch = out / "_vocab.parquet"
@@ -470,6 +657,8 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
         f"SELECT '{column}' AS kind, {column} AS value FROM world WHERE {column} IS NOT NULL GROUP BY 2"
         for column in VOCAB_COLUMNS
     )
+    if live_vocab:
+        union = f"{union} UNION SELECT kind, value FROM read_parquet('{live_vocab}')"
     con.execute(f"COPY (SELECT kind, value FROM ({union}) ORDER BY kind, value) TO '{vocab_scratch.as_posix()}' ({options})")
     vocab = vocab_name(hashlib.sha256(vocab_scratch.read_bytes()).hexdigest()[:16])
     vocab_scratch.replace(out / vocab)
@@ -481,11 +670,14 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     con.execute(
         f"CREATE OR REPLACE TEMP TABLE notable_kept AS SELECT {notable_names} "
         "FROM notable_staged n JOIN world w USING (tree_id, city) WHERE w.notable"
+        + (f" UNION ALL SELECT {notable_names} FROM notable_staged n SEMI JOIN live_notable USING (tree_id, city) "
+           "WHERE n.block NOT IN (SELECT block FROM rebuilt)" if live_vocab else "")
     )
+    notable_written = ", ".join(optional(name, name) for name, _ in NOTABLE_COLUMNS)
     notable: dict[str, str] = {}
     for (code,) in con.execute("SELECT DISTINCT city FROM notable_kept ORDER BY 1").fetchall():
         con.execute(
-            f"COPY (SELECT * FROM notable_kept WHERE city = '{code}' ORDER BY tree_id) "
+            f"COPY (SELECT {notable_written} FROM notable_kept WHERE city = '{code}' ORDER BY tree_id) "
             f"TO '{notable_scratch.as_posix()}' ({options})"
         )
         notable[code] = notable_name(code, hashlib.sha256(notable_scratch.read_bytes()).hexdigest()[:16])
@@ -493,12 +685,119 @@ def write_files(con, out: Path) -> tuple[list[dict], str, str]:
     return list(by_block.values()), vocab, notable
 
 
+@dataclass
+class Built:
+    """A candidate's parts: every block of the world, those in `out` and those the live manifest has."""
+
+    blocks: list[dict]
+    vocab: str
+    notable: dict[str, str]
+    state: str
+
+
+def write_state(con, out: Path) -> str:
+    scratch = out / "_state.parquet"
+    con.execute(f"COPY (SELECT * FROM state ORDER BY city, block) TO '{scratch.as_posix()}' (FORMAT parquet, COMPRESSION zstd)")
+    name = state_name(hashlib.sha256(scratch.read_bytes()).hexdigest()[:16])
+    scratch.replace(out / name)
+    return name
+
+
+def build_all(con, out: Path, sources: dict[str, str], repin, report: Report) -> Built:
+    with report.step("load"):
+        read = load_rows(con, sources, repin)
+    with report.step("fingerprint"):
+        fingerprint_staged(con)
+    with report.step("dedup"):
+        report.facts["far_repeats"] = build_world(con)
+    with report.step("write"):
+        blocks, vocab, notable = write_files(con, out)
+        state = write_state(con, out)
+    report.facts |= {"rows_read": sum(read.values()), "blocks_rebuilt": len(blocks)}
+    return Built(blocks, vocab, notable, state)
+
+
+def live_blocks(live: dict) -> list[dict]:
+    """The live manifest's blocks as `write_files` describes them."""
+    codes = [c["code"] for c in live["cities"]]
+    return [
+        {"key": key, "rows": rows, "hash": digest,
+         "cities": {codes[i]: n for i, n in zip(cities[0::2], cities[1::2])}}
+        for key, rows, digest, cities in live["blocks"]
+    ]
+
+
+def build_changed(con, out: Path, sources: dict[str, str], inputs: dict[str, int | None], live: dict,
+                  live_file: Callable[[str], str], repin, reread_live, report: Report) -> Built | None:
+    """The live world with the blocks that changed rebuilt; None when too much of it did.
+
+    *live_file(name)* is where a live file is read. *repin* records the
+    generation it answers and *reread_live* does not: a projection replaced
+    after its fingerprints were taken has to look changed to the next run."""
+    with report.step("fingerprint"):
+        con.execute(f"CREATE OR REPLACE TABLE live_state AS SELECT * FROM read_parquet('{live_file(live['state'])}')")
+        published = {c["code"]: c["generation"] for c in live["cities"]}
+        unchanged = {code for code in sources if inputs.get(code) and inputs[code] == published.get(code)}
+        fingerprint_sources(con, sources, unchanged, repin)
+        changed = changed_blocks(con)
+    rebuilt = with_neighbours(changed)
+    # One ring further: whether a tree at the edge of `rebuilt` is another city's too.
+    set_table(con, "rebuilt", rebuilt)
+    set_table(con, "wanted", with_neighbours(rebuilt))
+    share = con.execute(f"""
+        SELECT coalesce(sum(rows) FILTER (block IN (SELECT block FROM wanted)) / sum(rows), 0)
+        FROM state WHERE block <> {NOTABLE_BLOCK}
+    """).fetchone()[0]
+    report.facts |= {"cities_read": len(sources) - len(unchanged), "blocks_changed": len(changed), "share_loaded": round(share, 3)}
+    if share > FULL_SHARE:
+        return None
+
+    touched = {row[0] for row in con.execute(f"""
+        SELECT city FROM state WHERE block IN (SELECT block FROM wanted)
+        UNION
+        SELECT city FROM live_state l FULL JOIN state s USING (city, block)
+        WHERE block = {NOTABLE_BLOCK} AND l.fingerprint IS DISTINCT FROM s.fingerprint
+    """).fetchall()}
+    with report.step("load"):
+        read = load_rows(con, {code: source for code, source in sources.items() if code in touched}, reread_live, wanted=True)
+        texts = [live_file(c["notable"]) for c in live["cities"] if c["code"] in touched and c.get("notable")]
+        con.execute("CREATE OR REPLACE TABLE live_notable (tree_id VARCHAR, city VARCHAR)")
+        if texts:
+            con.execute(f"INSERT INTO live_notable SELECT tree_id, city FROM read_parquet({texts})")
+    with report.step("dedup"):
+        build_world(con)
+        con.execute("DELETE FROM world WHERE block NOT IN (SELECT block FROM rebuilt)")
+    with report.step("write"):
+        blocks, vocab, notable = write_files(con, out, live_file(live["vocab"]))
+        state = write_state(con, out)
+    report.facts |= {"rows_read": sum(read.values()), "blocks_rebuilt": len(blocks)}
+    kept = [block for block in live_blocks(live) if block["key"] not in rebuilt]
+    carried = {c["code"]: c["notable"] for c in live["cities"] if c.get("notable") and c["code"] not in touched}
+    return Built(kept + blocks, vocab, carried | notable, state)
+
+
+def full_reason(live: dict | None, now: datetime) -> str | None:
+    """Why this run has to rebuild every block, or None."""
+    if live is None:
+        return "nothing is published"
+    build = live.get("build")
+    if not live.get("state") or not build:
+        return "the live manifest has no fingerprints"
+    if build["version"] != builder_version():
+        return "the builder changed"
+    if now - datetime.fromisoformat(build["full_at"]) > FULL_EVERY:
+        return f"the last full rebuild was {build['full_at']}"
+    return None
+
+
 def build_manifest(cities: list[dict], blocks: list[dict], vocab: str, notable: dict[str, str],
-                   inputs: dict[str, int | None], generated_at: str) -> dict:
+                   inputs: dict[str, int | None], generated_at: str, state: str | None = None,
+                   full_at: str | None = None) -> dict:
     """The manifest: what the map fetches first.
 
     `blocks` rows are `[key, rows, hash, [city index, rows, ...]]`, the city
-    index into `cities`; a block's file is `blocks/{key}-{hash}.parquet`."""
+into `cities`; a block's file is `blocks/{key}-{hash}.parquet`. `state` and
+    `build` are the next run's (`build_changed`), not the map's."""
     trees: dict[str, int] = {}
     count: dict[str, int] = {}
     for block in blocks:
@@ -516,6 +815,8 @@ def build_manifest(cities: list[dict], blocks: list[dict], vocab: str, notable: 
         "block_zoom": BLOCK_ZOOM,
         "columns": [name for name, _ in COLUMNS],
         "vocab": vocab,
+        "state": state,
+        "build": {"version": builder_version(), "full_at": full_at or generated_at},
         "trees": sum(block["rows"] for block in blocks),
         "cities": [
             {"code": c["code"], "name": c["name"], "center": c["coordinates"], "trees": trees[c["code"]],
@@ -569,20 +870,13 @@ def content_of(manifest: dict) -> dict:
 
 def referenced(manifest: dict | None) -> set[str]:
     """Object names (under PREFIX) a manifest points at: blocks, the
-    vocabulary and each city's notable file (a manifest of 2026-11-16 named
+    vocabulary, the fingerprints and each city's notable file (a manifest of 2026-11-16 named
     one world file at the top level instead)."""
     if manifest is None:
         return set()
     notable = {c["notable"] for c in manifest["cities"] if c.get("notable")}
-    files = {manifest["vocab"]} | notable | ({manifest["notable"]} if manifest.get("notable") else set())
+    files = {manifest["vocab"]} | notable | {manifest[k] for k in ("notable", "state") if manifest.get(k)}
     return {block_name(b[0], b[2]) for b in manifest["blocks"]} | files
-
-
-def parquet_rows(path: Path) -> int:
-    """A parquet file's row count, from its footer."""
-    import duckdb
-
-    return duckdb.sql(f"SELECT count(*) FROM read_parquet('{path.as_posix()}')").fetchone()[0]
 
 
 def dumps(manifest: dict) -> bytes:
@@ -607,12 +901,12 @@ def snapshot_inputs(cities: list[dict], bucket: Bucket | None) -> dict[str, int 
 
 
 def stale_objects(listed: dict[str, dict], keep: set[str], now: datetime) -> list[str]:
-    """Blocks, vocabularies and notable files no kept manifest names, old enough to delete."""
+    """Blocks, vocabularies, notable files and fingerprints no kept manifest names, old enough to delete."""
     cutoff = now - timedelta(days=RETAIN_DAYS)
     stale = []
     for name, meta in listed.items():
         relative = name.removeprefix(f"{PREFIX}/")
-        if not relative.startswith(("blocks/", "vocab-", "notable-")) or not relative.endswith(".parquet"):
+        if not relative.startswith(("blocks/", "vocab-", "notable-", "state-")) or not relative.endswith(".parquet"):
             continue
         if relative not in keep and meta["modified"] < cutoff:
             stale.append(name)
@@ -625,10 +919,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, help="keep the built files here (the layout under world/v1/)")
     parser.add_argument("--inputs-dir", type=Path,
                         help="read {code}_tree_browser_v2.parquet from this directory instead of the bucket")
+    parser.add_argument("--full", action="store_true", help="rebuild every block, not only those whose trees changed")
     parser.add_argument("--force", action="store_true", help="publish a candidate the kept-ratio guard refuses")
     args = parser.parse_args(argv)
 
     started = now_iso()
+    report = Report()
     client = HmacClient.from_env()
     if client is None and not args.dry_run:
         raise PublishError("GOOGLE_HMAC_KEY / GOOGLE_HMAC_SECRET are not set")
@@ -659,33 +955,48 @@ def main(argv: list[str] | None = None) -> int:
         out = args.output_dir or workdir / "out"
         out.mkdir(parents=True, exist_ok=True)
         con = connect(workdir)
-        repin = None
-        if not args.inputs_dir:
-            def repin(code: str) -> str:
-                # The city was republished after the listing: read (and record) the live generation.
-                url = projection_url(code)
-                generation = head_generation(url)
-                if generation is None:
-                    raise PublishError(f"{code}: {url} was deleted during the run")
-                log(f"{code}: generation {inputs[code]} was replaced during the run; reading {generation}")
+        report.facts["memory_limit"], report.facts["threads"] = con.execute(
+            "SELECT current_setting('memory_limit'), current_setting('threads')").fetchone()
+
+        def reread_live(code: str, *, record: bool = False) -> str:
+            # The city was republished after the listing: read the live generation.
+            url = projection_url(code)
+            generation = head_generation(url)
+            if generation is None:
+                raise PublishError(f"{code}: {url} was deleted during the run")
+            log(f"{code}: generation {inputs[code]} was replaced during the run; reading {generation}")
+            if record:
                 inputs[code] = generation
-                return pinned(url, generation)
-        read = load_rows(con, sources, repin)
-        build_world(con)
-        blocks, vocab, notable = write_files(con, out)
+            return pinned(url, generation)
+
+        repin = None if args.inputs_dir else partial(reread_live, record=True)
+        reason = "--full" if args.full else "--inputs-dir" if args.inputs_dir else full_reason(live, datetime.now(timezone.utc))
+        if not reason and bucket and any(f"{PREFIX}/{name}" not in listed for name in referenced(live)):
+            reason = "a file the live manifest names is missing"
+        built = None
+        if not reason:
+            built = build_changed(con, out, sources, inputs, live, lambda name: f"{PUBLIC_HOST}/{BUCKET}/{PREFIX}/{name}",
+                                  repin, reread_live, report)
+            if built is None:
+                reason = f"{report.facts['share_loaded']:.0%} of the trees are in or around changed blocks"
+        if built is None:
+            log(f"full rebuild: {reason}")
+            built = build_all(con, out, sources, repin, report)
+        report.facts["full"] = reason
         con.close()
 
-        manifest = build_manifest(cities, blocks, vocab, notable, inputs, started)
+        blocks = built.blocks
+        manifest = build_manifest(cities, blocks, built.vocab, built.notable, inputs, started, built.state,
+                                  started if reason else live["build"]["full_at"])
         validate(manifest, live, force=args.force)
         body = dumps(manifest)
         (out / "manifest.json").write_bytes(body)
-        duplicates = sum(read.values()) - manifest["trees"]
+        report.facts |= {"trees": manifest["trees"], "blocks": len(blocks)}
         log(
-            f"candidate: {manifest['trees']:,} trees in {len(blocks):,} blocks from {len(manifest['cities'])} cities "
-            f"({duplicates:,} rows another city also publishes dropped), "
-            f"{sum((out / block_name(b['key'], b['hash'])).stat().st_size for b in blocks) / 1e6:.0f} MB of blocks, "
-            f"{sum(parquet_rows(out / name) for name in notable.values())} notable trees in {len(notable)} cities' files, "
-            f"manifest {len(body):,} bytes"
+            f"candidate: {manifest['trees']:,} trees in {len(blocks):,} blocks from {len(manifest['cities'])} cities, "
+            f"{report.facts['blocks_rebuilt']:,} blocks rebuilt "
+            f"({sum(p.stat().st_size for p in (out / 'blocks').iterdir()) / 1e6:.0f} MB), "
+            f"notable files for {len(built.notable)} cities, manifest {len(body):,} bytes"
         )
 
         public_url = f"{PUBLIC_HOST}/{BUCKET}/{MANIFEST}"
@@ -702,8 +1013,9 @@ def main(argv: list[str] | None = None) -> int:
                 bucket.put(f"{PREFIX}/{name}", (out / name).read_bytes(),
                            content_type="application/vnd.apache.parquet", cache_control=IMMUTABLE_CACHE_CONTROL)
 
-            with ThreadPoolExecutor(max_workers=8) as pool:
+            with report.step("upload"), ThreadPoolExecutor(max_workers=8) as pool:
                 list(pool.map(upload, new))
+            report.facts["files_uploaded"] = len(new)
             log(f"uploaded {len(new):,} of {len(wanted):,} files; the rest were already published")
             generation = bucket.put(MANIFEST, body, content_type="application/json",
                                     cache_control=MANIFEST_CACHE_CONTROL, if_generation_match=live_generation)
@@ -715,6 +1027,7 @@ def main(argv: list[str] | None = None) -> int:
                 bucket.delete(name, listed[name]["generation"])
             if stale:
                 log(f"deleted {len(stale):,} files no manifest has named for {RETAIN_DAYS} days")
+        print(f"::trilogy-output name=world_build kind=json value={json.dumps(report.facts | {'seconds': report.seconds})}", flush=True)
         print(f"::trilogy-output name=world_manifest kind=link value={public_url}", flush=True)
     return 0
 

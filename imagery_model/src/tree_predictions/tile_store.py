@@ -201,8 +201,9 @@ class PartWriter:
     """Collects tile records and writes them as parts. Use as a context manager:
     what is still in hand is written however the block ends."""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, *, write=write_part):
         self.directory = directory
+        self.write = write
         self.records: dict[Key, dict[str, Any]] = {}
         self.since = time.monotonic()
 
@@ -217,7 +218,7 @@ class PartWriter:
 
     def flush(self) -> None:
         if self.records:
-            write_part(self.directory, self.records)
+            self.write(self.directory, self.records)
             self.records = {}
 
     def __enter__(self) -> PartWriter:
