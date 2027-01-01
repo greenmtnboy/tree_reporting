@@ -10,11 +10,23 @@
 # what it built), so this is a separate statement, on the same tick, ordered
 # after both producers by the same derived edges the predictions job uses.
 #
-# Both inputs are reached through their `_source.preql` root views; this file
-# imports no model and builds nothing.
+# This file imports no model and builds nothing. The enrichment table is
+# reached through its `_source.preql` root view. The rollup is declared here
+# with the two columns this check is about: `validate datasource` first samples
+# a datasource's types by grouping every row on every declared column, and over
+# the fourteen of `full_tree_info_source.preql` that spilled 12.8 GiB at 192M
+# trees and filled the worker's disk (2027-01-01). The name is the published
+# one, which is what orders this job after `publish-full`.
 
-import full_tree_info_source;
+import tree_common;
 import tree_enrichment_source;
+
+root datasource full_tree_info (
+    tree_id: tree_id,
+    city: city,
+)
+grain (tree_id)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/full_tree_info_v{data_version}.parquet`;
 
 validate datasource full_tree_info;
 validate datasource tree_enrichment;
