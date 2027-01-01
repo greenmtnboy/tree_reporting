@@ -24,7 +24,13 @@ The census publishes no size and no planting date.  Rows whose id contains
 "loadtesting" are the survey app's test data and are dropped.  Some ids are
 repeated: such a row, or one with no id, is keyed by its position instead, and
 rows that then share a point are dropped unless they are one tree recorded
-twice (`drop_stacked_coordinates`).
+twice (`drop_stacked_coordinates`).  Measured on July 2026: 702,109 rows, 1,093
+of test data, 2,827 keyed by position, 3,288 outside the boundary, 697,650 kept.
+
+**About 84,000 trees (12%) share a point with others**, up to 131 at one.  They
+are kept: the ids there are one locator code and a running number (`...DLD001` to
+`...DLD131`) over mixed species, so the surveyor logged a group of trees from one
+GPS fix.  Each is a real tree whose own position the census does not hold.
 """
 
 import io

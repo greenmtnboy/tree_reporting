@@ -7146,8 +7146,10 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # removes 14 duplicates for 3 hidden trees; past it the sample is thin, so
     # 10 m.
     "ILTLV": 10,
-    # NOT YET CALIBRATED: default; measure after the first build.
-    "INBLR": 10,
+    # Calibrated 2026-12-31 on 8,533 OSM trees against 697,650 census trees: the
+    # 6->8 m step removes 416 more duplicates and hides 324 more real trees, 8->10 m
+    # only 298 for 328.
+    "INBLR": 8,
     # Calibrated 2026-11-15 before the first build, on a local Overpass
     # extract (40,356 nodes) against the Comune's 255,075-row inventory:
     # planting spacing p50 5.5 m; mutual-NN 99.7% under 2 m, 90.4% at 2-5 m,

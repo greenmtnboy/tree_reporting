@@ -961,6 +961,7 @@ SPECIES_MISSPELLINGS: dict[str, str] = {
     "Erythina standleyana": "Erythrina standleyana",
     "Flacouratia inermis": "Flacourtia inermis",
     "Hydristele wendlandiana": "Hydriastele wendlandiana",
+    "Phyllanthus polyphykkus": "Phyllanthus polyphyllus",
     # --- Kleve, Viersen, Xanten (species_audit.py --map --parquet, WCVP: no such name) ---
     "Calocedrus decurrenns": "Calocedrus decurrens",  # Kleve
     "Cercis siliqastrum": "Cercis siliquastrum",  # Kleve
