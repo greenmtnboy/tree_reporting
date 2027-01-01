@@ -313,7 +313,9 @@ entrypoint = "raw/full_tree_publish.preql"
 operation = "refresh"
 schedule = "0 0 6 * * *"
 timeout_seconds = 1800
-memory_mb = 2048
+# 135M trees (2026-12-30) filled the 3 GB container 2048 gives, and 188M were
+# killed in it a day later.
+memory_mb = 4096
 
 # The ecoregion dimension: one global source, nothing city-scoped, so it is
 # independent of everything else in the tick.
