@@ -58,6 +58,8 @@ without stating them, is not one: free display is not selling.
 | "Vergers communaux TUTTI FRUTTI" (Luxembourg, features.geoportail.lu collection 2603) | 2026-12-15 | 88 orchard polygons in the south's communes with a count of trees per fruit; no single tree has a position. |
 | Ville de Luxembourg `Hosted/30K_TREES` (maps.vdl.lu) | 2026-12-15 | 164 planting sites of the city's "30,000 trees" campaign, as polygons with a count per species (`Cerisiers`, 35); no single tree has a position. |
 | LiDAR 2019 and 2024 - Arbres (Luxembourg, ACT, CC0) | 2026-12-14 | Detected crowns, not surveyed trees: model training data, and a height lookup at most (docs/TREE_HEIGHT.md), never a tree source. |
+| Mumbai, Thane, Pimpri-Chinchwad, Satara (India) tree censuses | 2026-12-30 | Censuses were taken (Mumbai's 2018 count is cited as 2,975,283 trees), but only reports and totals were found, no per-tree file. |
+| Delhi, Chennai, Hyderabad, Chandigarh, Ahmedabad, Nagpur, Surat, Kolkata, Jaipur, Indore, Kochi, Mysuru (India) | 2026-12-30 | No municipal per-tree layer on ArcGIS Online or in web searches. Ahmedabad's `Ahmedabad Urban Ecology - Tree records` (item `d08c3aadb6a1418c93e529361d2f260d`) is a personal account's 67 trees. |
 
 ## Parked for territory
 

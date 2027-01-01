@@ -85,9 +85,9 @@ def test_every_tile_and_city_has_its_job(world):
         assert key == f"tile-{row['x']}-{row['y']}"
         assert TileInputs.parse(row["inputs"]) == inputs
         assert job["parameters"] == {"x": row["x"], "y": row["y"], "inputs": row["inputs"]}
-        predicted = set(PREDICTED_DATA_SOURCES) & set(inputs.sources)
-        assert job["memory_mb"] == (sync_tiles.TILE_MEMORY_PREDICTED if predicted else sync_tiles.TILE_MEMORY)
-        assert row["memory_mb"] == (str(sync_tiles.TILE_MEMORY_PREDICTED) if predicted else "")
+        large = (set(PREDICTED_DATA_SOURCES) | {"INPNQ"}) & set(inputs.sources)
+        assert job["memory_mb"] == (sync_tiles.TILE_MEMORY_PREDICTED if large else sync_tiles.TILE_MEMORY)
+        assert row["memory_mb"] == (str(sync_tiles.TILE_MEMORY_PREDICTED) if large else "")
     for city in world.cities:
         city_job, source_job = jobs.get(f"city-{city.lc}"), jobs.get(f"source-{city.lc}")
         assert source_job and source_job["entrypoint"] == f"raw/{city.lc}/{city.slug}_tree_info.preql"

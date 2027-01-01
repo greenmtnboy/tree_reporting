@@ -94,6 +94,10 @@ BOUNDARY_PARQUETS: dict[str, tuple[str, str]] = {
         "boundaries_il_b6fdea146373.parquet",
         "ILHOD ILTLV",
     ),
+    "IN": (
+        "boundaries_in_f45ae843573e.parquet",
+        "INBLR INPNQ",
+    ),
     "KR": (
         "boundaries_kr_7baf7d49abad.parquet",
         "KRDAE KRGOY KRGUR KRGWC KRHNM KRNYJ KRSEL KRUJB",

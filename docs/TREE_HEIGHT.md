@@ -208,7 +208,7 @@ Wired on 2026-12-16 (counts are trees with a positive value at the source):
 |---|---|
 | Australia | Sydney (`TreeHeight`, 49.6k), Latrobe (`height_m`, 61.1k), Adelaide (`Height (Inspection)`, 5.8k), Bassendean (`height_metre`, 11.8k), Cockburn (`Approx_Height_m`, 73.9k), Colac Otway (`Height_m`, 3.3k), Geelong (`height`, 191.5k), Glen Eira (`Height`, 59.1k), Port Phillip (`height`, 44.4k), Perth (`TREE_HEIGHT`, 2.4k) |
 | New Zealand | Christchurch (`Height`, 134k), Wellington (`height`, 13.8k) |
-| Asia | Taipei (`TreeHeight`, 174.8k), Tokyo (`樹高(m)` / `height`, 228k) |
+| Asia | Pune (`height_m`, 4.0M, from 2019), Taipei (`TreeHeight`, 174.8k), Tokyo (`樹高(m)` / `height`, 228k) |
 | Europe | Frankfurt (`Baumhöhe`, 166.5k), Leipzig (`baumhoehe`, 175.9k), Geneva (`HAUTEUR_TOTALE`, 137.9k), Luxembourg (`BAUMHOEHE`, 24k), Madrid (`ALTURA_TOTAL`, 797.9k), Milan (`h_m`, 254.2k), Bordeaux (`hauteur`, 60.2k), Lyon (`hauteurtotale_m`, 106.2k), Rennes (`hauteur`, 49.6k), Strasbourg (`si_hauteur`, 81.5k), Nijmegen (`HOOGTE_EXACT`, 65.8k), Belfast (`Height`, 46.5k), Basingstoke (`Height`, 51.9k), Fareham (`HEIGHT`, 22.7k), Nottingham (`Height_m`, 43.8k) |
 | South America | Buenos Aires (`altura_arbol`, 365.9k) |
 | Canada | Medicine Hat (`HEIGHT_M`, 24.3k), Oakville (`HEIGHT`, 157k), Penticton (`HEIGHT`, 6.5k), Surrey (`HEIGHT_M`, 1.4k) |

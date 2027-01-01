@@ -942,6 +942,38 @@ SPECIES_SYNONYMS: dict[str, str] = {
 # `Celtis`/`Cercis occidentalis`, `Pinus`/`Prunus nigra` and
 # `Malus`/`Taxus baccata`.  Add an entry only with that check behind it.
 SPECIES_MISSPELLINGS: dict[str, str] = {
+    # --- Pune's census (WCVP: no such name; each value looked up by hand) ---
+    "Psidium gaujava": "Psidium guajava",
+    "Holoptelia integrifolia": "Holoptelea integrifolia",
+    "Vitex nigundo": "Vitex negundo",
+    "Chrysaldocarpus lutescens": "Dypsis lutescens",
+    "Syzygium samarangens": "Syzygium samarangense",
+    "Crataeva tapia": "Crateva tapia",
+    "Sreculia urens": "Sterculia urens",
+    "Joanesia princeps": "Joannesia princeps",
+    "Alangium salvifolium": "Alangium salviifolium",
+    "Gardenia gummifea": "Gardenia gummifera",
+    # --- Bengaluru's census (species_audit.py --parquet, WCVP: no such name) ---
+    # The Ptychosperma, Citrus and last four are its own typos with no other
+    # city's name to pair with, or with a synonym; each value was looked up in
+    # WCVP by hand.
+    "Artocarpus altitilis": "Artocarpus altilis",
+    "Enterolobium contortisiliqum": "Enterolobium contortisiliquum",
+    "Melaleuca bracteate": "Melaleuca bracteata",
+    "Plumaria alba": "Plumeria alba",
+    "Plumeri obtusa": "Plumeria obtusa",
+    "Syzygium samarangese": "Syzygium samarangense",
+    "Tabernaemontana divericata": "Tabernaemontana divaricata",
+    "Techoma stans": "Tecoma stans",
+    "Vitex negunda": "Vitex negundo",
+    "Ptychosperma macarthuri": "Ptychosperma macarthurii",
+    "Cirtus grandis": "Citrus maxima",
+    "Duadanga grandiflora": "Duabanga grandiflora",
+    "Erythina standleyana": "Erythrina standleyana",
+    "Flacouratia inermis": "Flacourtia inermis",
+    "Hydristele wendlandiana": "Hydriastele wendlandiana",
+    "Neolomarckia": "Neolamarckia",
+    "Phyllanthus polyphykkus": "Phyllanthus polyphyllus",
     # --- Kleve, Viersen, Xanten (species_audit.py --map --parquet, WCVP: no such name) ---
     "Calocedrus decurrenns": "Calocedrus decurrens",  # Kleve
     "Cercis siliqastrum": "Cercis siliquastrum",  # Kleve

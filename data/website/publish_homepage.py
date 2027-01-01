@@ -135,6 +135,7 @@ COUNTRIES = {
     "HK": "Hong Kong",
     "IE": "Ireland",
     "IL": "Israel",
+    "IN": "India",
     "IT": "Italy",
     "JP": "Japan",
     "KR": "South Korea",

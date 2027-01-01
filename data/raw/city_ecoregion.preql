@@ -170,6 +170,8 @@ select * from (values
     ('IEFIN', 651),
     ('ILHOD', 791),
     ('ILTLV', 791),
+    ('INBLR', 298),
+    ('INPNQ', 296),
     ('ITMIL', 675),
     ('JPTYO', 682),
     ('KRDAE', 655),

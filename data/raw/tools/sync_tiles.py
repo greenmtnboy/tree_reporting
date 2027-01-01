@@ -59,8 +59,9 @@ NOTE = "# Written by tools/sync_tiles.py: edit {what}, not this.\n"
 TILE_SCHEDULE = "0 0 1 * * *"
 TILE_TIMEOUT = 3600
 # A tile with a city that publishes predictions holds up to 2.9 million rows
-# (Prince George's, 2026-12-15); every other tile is an inventory's few
-# thousand to a few hundred thousand.
+# (Prince George's, 2026-12-15), and a city whose own job needs as much holds
+# them without any (Pune's census puts 1.9 million trees in one tile); every
+# other tile is an inventory's few thousand to a few hundred thousand.
 TILE_MEMORY_PREDICTED = 8192
 TILE_MEMORY = 2048
 
@@ -249,15 +250,20 @@ select x, y, inputs, memory order by x asc, y asc;
 """
 
 
+def large_cities(world: World) -> set[str]:
+    """The cities whose tiles get `TILE_MEMORY_PREDICTED`."""
+    return {c.code for c in world.cities if c.predicted or c.job("city")["memory_mb"] >= TILE_MEMORY_PREDICTED}
+
+
 def tile_rows(world: World) -> list[dict[str, str]]:
     """A row a tile job: its parameters, and its memory where it differs."""
-    predicted = {c.code for c in world.cities if c.predicted}
+    large = large_cities(world)
     return [
         {
             "x": str(x),
             "y": str(y),
             "inputs": inputs.argument(),
-            "memory_mb": str(TILE_MEMORY_PREDICTED) if predicted & set(inputs.sources) else "",
+            "memory_mb": str(TILE_MEMORY_PREDICTED) if large & set(inputs.sources) else "",
         }
         for (x, y), inputs in world.tiles.items()
     ]

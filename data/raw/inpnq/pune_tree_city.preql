@@ -1,0 +1,93 @@
+# Pune's published parquet: its trees in the 6 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit pune_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.inpnq_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource inpnq_tile_files (
+    data_updated_through: inpnq_tiles_published_through
+)
+file `../tile_probe.py`('INPNQ:z11_1443_916,z11_1443_917,z11_1444_916,z11_1444_917,z11_1445_916,z11_1445_917');
+
+root datasource inpnq_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1443_916_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1443_917_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1444_916_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1444_917_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1445_916_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1445_917_v{data_version}.parquet`
+];
+
+key inpnq_z11_1443_916_row string;
+root datasource z11_1443_916 (
+    tree_id: inpnq_z11_1443_916_row,
+)
+grain (inpnq_z11_1443_916_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1443_916_v{data_version}.parquet`;
+
+key inpnq_z11_1443_917_row string;
+root datasource z11_1443_917 (
+    tree_id: inpnq_z11_1443_917_row,
+)
+grain (inpnq_z11_1443_917_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1443_917_v{data_version}.parquet`;
+
+key inpnq_z11_1444_916_row string;
+root datasource z11_1444_916 (
+    tree_id: inpnq_z11_1444_916_row,
+)
+grain (inpnq_z11_1444_916_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1444_916_v{data_version}.parquet`;
+
+key inpnq_z11_1444_917_row string;
+root datasource z11_1444_917 (
+    tree_id: inpnq_z11_1444_917_row,
+)
+grain (inpnq_z11_1444_917_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1444_917_v{data_version}.parquet`;
+
+key inpnq_z11_1445_916_row string;
+root datasource z11_1445_916 (
+    tree_id: inpnq_z11_1445_916_row,
+)
+grain (inpnq_z11_1445_916_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1445_916_v{data_version}.parquet`;
+
+key inpnq_z11_1445_917_row string;
+root datasource z11_1445_917 (
+    tree_id: inpnq_z11_1445_917_row,
+)
+grain (inpnq_z11_1445_917_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1445_917_v{data_version}.parquet`;
+
+partial datasource pune_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    inpnq_published_data_updated_through: inpnq_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'INPNQ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/inpnq_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/inpnq_tree_info_v{data_version}.parquet`
+where city = 'INPNQ'
+freshness by inpnq_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);

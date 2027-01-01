@@ -1,0 +1,117 @@
+# Bengaluru's published parquet: its trees in the 9 world tiles its
+# ground touches (docs/WORLD_TILES.md). What every consumer reads.
+# Written by tools/sync_tiles.py: edit bengaluru_tree_info.preql or city.toml, not this.
+
+import ..tile_common;
+
+property <*>.inblr_tiles_published_through datetime; # when the newest of the city's tiles was published
+root datasource inblr_tile_files (
+    data_updated_through: inblr_tiles_published_through
+)
+file `../tile_probe.py`('INBLR:z11_1464_948,z11_1464_949,z11_1464_950,z11_1465_948,z11_1465_949,z11_1465_950,z11_1466_948,z11_1466_949,z11_1466_950');
+
+root datasource inblr_tiles extends world_tile_trees ()
+file [
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1464_948_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1464_949_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1464_950_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1465_948_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1465_949_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1465_950_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1466_948_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1466_949_v{data_version}.parquet`,
+    f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1466_950_v{data_version}.parquet`
+];
+
+key inblr_z11_1464_948_row string;
+root datasource z11_1464_948 (
+    tree_id: inblr_z11_1464_948_row,
+)
+grain (inblr_z11_1464_948_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1464_948_v{data_version}.parquet`;
+
+key inblr_z11_1464_949_row string;
+root datasource z11_1464_949 (
+    tree_id: inblr_z11_1464_949_row,
+)
+grain (inblr_z11_1464_949_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1464_949_v{data_version}.parquet`;
+
+key inblr_z11_1464_950_row string;
+root datasource z11_1464_950 (
+    tree_id: inblr_z11_1464_950_row,
+)
+grain (inblr_z11_1464_950_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1464_950_v{data_version}.parquet`;
+
+key inblr_z11_1465_948_row string;
+root datasource z11_1465_948 (
+    tree_id: inblr_z11_1465_948_row,
+)
+grain (inblr_z11_1465_948_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1465_948_v{data_version}.parquet`;
+
+key inblr_z11_1465_949_row string;
+root datasource z11_1465_949 (
+    tree_id: inblr_z11_1465_949_row,
+)
+grain (inblr_z11_1465_949_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1465_949_v{data_version}.parquet`;
+
+key inblr_z11_1465_950_row string;
+root datasource z11_1465_950 (
+    tree_id: inblr_z11_1465_950_row,
+)
+grain (inblr_z11_1465_950_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1465_950_v{data_version}.parquet`;
+
+key inblr_z11_1466_948_row string;
+root datasource z11_1466_948 (
+    tree_id: inblr_z11_1466_948_row,
+)
+grain (inblr_z11_1466_948_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1466_948_v{data_version}.parquet`;
+
+key inblr_z11_1466_949_row string;
+root datasource z11_1466_949 (
+    tree_id: inblr_z11_1466_949_row,
+)
+grain (inblr_z11_1466_949_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1466_949_v{data_version}.parquet`;
+
+key inblr_z11_1466_950_row string;
+root datasource z11_1466_950 (
+    tree_id: inblr_z11_1466_950_row,
+)
+grain (inblr_z11_1466_950_row)
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tiles/z11_1466_950_v{data_version}.parquet`;
+
+partial datasource bengaluru_tree_info (
+    tree_id,
+    city,
+    species,
+    ?tree_name,
+    ?plant_date,
+    ?diameter_at_breast_height,
+    ?latitude,
+    ?longitude,
+    ?submission_photo_url,
+    ?cultivar,
+    ?crown_width_m,
+    ?height_m,
+    ?significance,
+    ?significance_source,
+    cluster_id,
+    merged_sources,
+    ?merged_tree_ids,
+    reported_missing,
+    data_source,
+    inblr_published_data_updated_through: inblr_tiles_published_through,
+)
+grain (tree_id)
+complete where city = 'INBLR'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/inblr_tree_info_v{data_version}.parquet`:f`gcs://trilogy_public_models/duckdb/trees/inblr_tree_info_v{data_version}.parquet`
+where city = 'INBLR'
+freshness by inblr_tiles_published_through
+assert @sources_kept(tree_id, 0.75)
+assert @predictions_kept(tree_id, 0.25);
