@@ -225,7 +225,7 @@ def test_a_recorded_height_is_kept_under_a_crown(tile):
 def test_the_tile_has_one_schema(tile):
     rows, counts, _ = tile
     assert counts == {
-        "sources": 2, "predictions": 3, "absorbed": 2, "with height": 3, "with LIDAR height": 2,
+        "sources": 2, "predictions": 3, "absorbed": 2, "with height": 3, "with LIDAR height": 2, "listed": 0,
     }
 
 

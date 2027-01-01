@@ -67,11 +67,58 @@ model and the imagery tools read the per-city files as before.
   only the cities a survey covers publish `height_crown_radius_m`
   (`has_heights` in `tools/sync_tiles.py`).
 
+- **Notable trees.** A source tree that is one of Wikipedia's [individual
+  trees](https://en.wikipedia.org/wiki/List_of_individual_trees) takes its
+  name and description, and one no source holds is added (see "Notable trees" below).
+
 What changes in the values: an inventory tree no longer lists the predictions
 it absorbed in `merged_sources`/`merged_tree_ids`; a prediction is matched
 against the source trees' published (corrected) positions rather than their
 raw ones; and a height is the crown over the published tree, not the best
 crown over any member of its cluster.
+
+## Notable trees
+
+A city's own register of notable trees is a partition of its model
+(`EXTENDING.md`, "Notable registers"). Wikipedia's list covers the world a
+tree or two a city, so it is joined here, by ground, and no city is wired for
+it.
+
+- **The register.** `register-individualtrees` (Saturday) reads the page's
+  "Living" tables for which trees and their species, and each tree's Wikidata
+  item for its point, name and description, into
+  `staging/individualtrees_register_staging.parquet`
+  (`raw/shared/individual_trees.py`). Wikidata is CC0 and none of the page's
+  prose is copied; the card links the article.
+- **The point.** Wikidata's stated precision is often a default, so a point is
+  as good as the better of what it states and the digits it is written in. One
+  known to a kilometre (two decimals) is left out; everything finer is in.
+- **The link** (`link_worldwide` in `raw/shared/notable.py`). The nearest
+  source tree of the same species within 30 m (of the genus when none of the
+  species is), and only if it stands out: the next like it is twice as far, and
+  farther than the point's own precision past the first. Failing that, a tree
+  within 5 m of the same genus, or with no species recorded, is the same tree;
+  one without a species takes the list's. Predictions are never named.
+- **One that is no source tree is added** (`add_notables`), as an OpenStreetMap
+  node would be: `wikidata-{item}`, `data_source` `WIKIDATA`, in the city whose
+  ground it stands on. It joins before predictions are absorbed, so the crown a
+  model saw there is dropped for it. This is where the list differs from a
+  city's own register, whose unmatched rows are dropped.
+- **Outside every city** no tile covers the ground, so `world-trees`
+  (`raw/world_trees.preql`, in the core's tick) publishes the rest as
+  `world_tree_browser_v2.parquet`, shaped like a city's browser projection, and
+  the block publisher reads it as one. Its `city` is `WORLD`, which no registry
+  lists: the map draws the trees and keeps its bookmark, and they are in no
+  city's count, dashboard or chat scope. A reported correction to one has no
+  city to be published by.
+- **A city comes first.** A name or blurb the tree already has (a city's
+  register, an approved report) is kept.
+- **The watermark.** A tile with a listed tree on its ground is stale when
+  the register is staged again, which it is when the page or an item changed;
+  the other tiles never are. A tree taken off the list keeps its name until the
+  tile next rebuilds for another reason. Before the register's first run a
+  tile builds without it; a read that fails is a failed tile, not one with its
+  names gone.
 
 ## Staging
 
@@ -96,13 +143,14 @@ of `tile-{x}-{y}` publishes at once.
 | job | cron | reads | writes |
 |---|---|---|---|
 | `source-{code}` | the city's own | its sources | `{code}_tree_source_v2` |
-| `tile-{x}-{y}` | daily | sources, staged tile, canopy | `tiles/z11_{x}_{y}_v2` |
+| `tile-{x}-{y}` | daily | sources, staged tile, canopy, the individual trees | `tiles/z11_{x}_{y}_v2` |
 | `city-{code}` | daily | its tiles | `{code}_tree_info_v2` |
 | `derived-{code}` | daily | `{code}_tree_info_v2` | the four derived files |
 
 Tiles, cities and derived share one cron, so the platform orders them by what
-they read and write. A tile is stale when a source, its staged predictions
-or a canopy table it reads moved; a city when one of its tiles did.
+they read and write. A tile is stale when a source, its staged predictions,
+a canopy table it reads or, with a listed tree on its ground, the register
+of them moved; a city when one of its tiles did.
 
 ### One model, a job a tile
 

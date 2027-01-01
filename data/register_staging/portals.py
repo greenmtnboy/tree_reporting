@@ -15,17 +15,20 @@ import csv
 import io
 import re
 import sys
+import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.parse import quote
 
 import pyarrow as pa
+import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "raw"))
-from shared import anf, county_layers, inpa, kreis_wesel_trees, krzn_trees, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
-from shared.ingest import get_json_with_retry, get_with_retry, head_with_retry  # noqa: E402
+from shared import anf, county_layers, individual_trees, inpa, kreis_wesel_trees, krzn_trees, merimee, nrhp, onroerend_erfgoed, rce, vicmap  # noqa: E402
+from shared.ingest import DEFAULT_HEADERS, UpstreamUnavailable, get_json_with_retry, get_with_retry, head_with_retry  # noqa: E402
 from shared.platforms.arcgis import (  # noqa: E402
     FeatureLayer,
     coded_value_domain,
@@ -421,6 +424,92 @@ def county_updated(register: str) -> datetime:
     return layer_last_edit(_county_layer(register))
 
 
+# --- Everywhere: the individual trees Wikipedia lists, from Wikidata ----------
+
+WIKIPEDIA = "https://en.wikipedia.org"
+WIKIDATA_API = "https://www.wikidata.org/w/api.php"
+# What one request may name, on both wikis.
+WIKI_BATCH = 50
+WIKI_TRIES = 8
+
+
+def _wiki(url: str, **params) -> dict:
+    """One API answer. Wikimedia limits an address by the minute and says when
+    the next one opens; a blind backoff lands in the middle of each."""
+    params = {"format": "json", "formatversion": 2, **params}
+    for _ in range(WIKI_TRIES):
+        response = requests.get(url, params=params, headers=DEFAULT_HEADERS, timeout=60)
+        if response.status_code != 429:
+            break
+        after = response.headers.get("Retry-After", "")
+        time.sleep(min(int(after) if after.isdigit() else 30, 60) + 1)
+    if response.status_code == 429 or response.status_code >= 500:
+        raise UpstreamUnavailable(f"{url} returned HTTP {response.status_code}")
+    response.raise_for_status()
+    payload = response.json()
+    if "error" in payload:
+        raise RuntimeError(f"{url}: {payload['error']}")
+    return payload
+
+
+def _batches(values: list[str]) -> Iterator[str]:
+    for start in range(0, len(values), WIKI_BATCH):
+        yield "|".join(values[start:start + WIKI_BATCH])
+
+
+def _articles(titles: list[str]) -> dict[str, tuple[str, str]]:
+    """Each title's article, through redirects, and its Wikidata item. A
+    redirect to a section is left out: the item is the whole article's."""
+    found: dict[str, tuple[str, str]] = {}
+    for batch in _batches(titles):
+        query = _wiki(f"{WIKIPEDIA}/w/api.php", action="query", titles=batch, prop="pageprops",
+                      ppprop="wikibase_item", redirects=1)["query"]
+        items = {p["title"]: p["pageprops"]["wikibase_item"] for p in query["pages"] if p.get("pageprops")}
+        normal = {n["from"]: n["to"] for n in query.get("normalized", [])}
+        redirects = {r["from"]: None if r.get("tofragment") else r["to"] for r in query.get("redirects", [])}
+        for title in batch.split("|"):
+            article = normal.get(title, title)
+            article = redirects.get(article, article)
+            if article in items:
+                found[title] = article, items[article]
+    return found
+
+
+def individualtrees_features() -> list[dict]:
+    page = _wiki(f"{WIKIPEDIA}/w/api.php", action="query", titles=individual_trees.PAGE, prop="revisions",
+                 rvprop="content", rvslots="main")["query"]["pages"][0]
+    listed = individual_trees.parse_list(page["revisions"][0]["slots"]["main"]["content"])
+    articles = _articles([row.article for row in listed])
+    entities: dict[str, dict] = {}
+    for batch in _batches(sorted({item for _, item in articles.values()})):
+        entities |= _wiki(WIKIDATA_API, action="wbgetentities", ids=batch, languages="en",
+                          props="info|labels|descriptions|claims")["entities"]
+    trees = individual_trees.features(
+        (row, f"{WIKIPEDIA}/wiki/{quote(article.replace(' ', '_'))}", entities[item])
+        for row in listed if row.article in articles
+        for article, item in [articles[row.article]]
+    )
+    print(f"individual trees: {len(trees)} of {len(listed)} listed are standing trees Wikidata places", file=sys.stderr)
+    return trees
+
+
+def _wikidata_edit(tree: dict) -> datetime | None:
+    return iso_utc(tree["properties"]["modified"])
+
+
+def individualtrees_rows() -> pa.Table:
+    return register_table([(individual_trees.LAYER, individualtrees_features())], _wikidata_edit)
+
+
+def individualtrees_updated() -> datetime:
+    """The newest edit to the page or to a listed tree's item. Reads what the
+    rows do, a dozen requests: nothing smaller says that an item changed."""
+    page = _wiki(f"{WIKIPEDIA}/w/api.php", action="query", titles=individual_trees.PAGE, prop="revisions",
+                 rvprop="timestamp")["query"]["pages"][0]
+    edits = [_wikidata_edit(tree) for tree in individualtrees_features()]
+    return max(t for t in (iso_utc(page["revisions"][0]["timestamp"]), *edits) if t)
+
+
 @dataclass(frozen=True)
 class Portal:
     rows: Callable[[], pa.Table]
@@ -439,4 +528,5 @@ PORTALS = {
     "pinellas": Portal(lambda: county_rows("pinellas"), lambda: county_updated("pinellas")),
     "batonrouge": Portal(lambda: county_rows("batonrouge"), lambda: county_updated("batonrouge")),
     "sarasota": Portal(lambda: county_rows("sarasota"), lambda: county_updated("sarasota")),
+    "individualtrees": Portal(individualtrees_rows, individualtrees_updated),
 }

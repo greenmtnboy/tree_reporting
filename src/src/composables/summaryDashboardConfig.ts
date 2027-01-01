@@ -153,13 +153,14 @@ export const TREE_FORM_LABELS: Record<string, string> = {
   shrub: 'Shrub',
 }
 
-export const SOURCE_KIND_ORDER = ['municipal', 'osm', 'community', 'satellite', 'predicted'] as const
+export const SOURCE_KIND_ORDER = ['municipal', 'osm', 'community', 'satellite', 'predicted', 'wikidata'] as const
 export const SOURCE_KIND_LABELS: Record<string, string> = {
   municipal: 'City inventory',
   osm: 'OpenStreetMap',
   community: 'Community reports',
   satellite: 'Aerial imagery, reviewed',
   predicted: 'Aerial imagery, predicted',
+  wikidata: 'Wikidata',
 }
 
 function bucketQuery(field: string): string {

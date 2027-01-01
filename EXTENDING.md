@@ -649,7 +649,10 @@ map. It is worth a look while surveying the portal, but a city ships without
 one; Milan (`itmil/milan_monumental_trees.py`, a national register) and Boston
 (`usbos/treeboston_big_old_trees.py`, a volunteer sheet) are the two patterns.
 
-**A register is metadata, never a source of trees.** Its points are map pins,
+A tree on Wikipedia's list of individual trees needs nothing here: the world
+tiles name it, or add it, in any city (docs/WORLD_TILES.md, "Notable trees").
+
+**A city's register is metadata, not a source of trees.** Its points are map pins,
 not a survey: three of Milan's 13 sit within 2 m of a *different* tree. So:
 
 - **Link, never grid-match.** The ingest links each row to one inventory row

@@ -68,7 +68,7 @@ file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/tree_ro
 # from the predictions table, which is never in the browser's scope). A chart
 # groups by them; nothing can filter another summary by them, because no
 # other summary carries them.
-property tree_id.source_kind string; # 'municipal', 'osm', 'community', 'satellite' (a reviewed imagery detection) or 'predicted' (an unreviewed one)
+property tree_id.source_kind string; # 'municipal', 'osm', 'community', 'satellite' (a reviewed imagery detection), 'predicted' (an unreviewed one) or 'wikidata' (one of Wikipedia's individual trees)
 property tree_id.crown_class int; # crown width class, 1-5: under 3 m, 3-5, 5-8, 8-12, 12 m and over; null where the tree has no observed or estimated crown
 
 auto source_kind_label <- case source_kind
@@ -77,6 +77,7 @@ auto source_kind_label <- case source_kind
     when 'community' then 'Community'
     when 'satellite' then 'Imagery, reviewed'
     when 'predicted' then 'Imagery, predicted'
+    when 'wikidata' then 'Wikidata'
 end;
 auto crown_class_label <- case crown_class
     when 1 then 'Under 3 m'

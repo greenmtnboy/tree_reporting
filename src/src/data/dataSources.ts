@@ -413,6 +413,8 @@ export const DATA_SOURCE_LABELS: Record<string, string> = {
   NOTABLE_AUBAL: 'City of Ballarat - Exceptional Tree Register',
   NOTABLE_USBOS: 'Tree Boston - Big Old Trees',
   NOTABLE_LULUX: 'Luxembourg City and ANF - Remarkable trees',
+  // One label everywhere, in a city or out of them (data/raw/shared/individual_trees.py).
+  WIKIDATA: "Wikidata, from Wikipedia's list of individual trees",
 }
 
 /** True for the approved-community-submission sources (`COMMUNITY_<CITY>`). */
