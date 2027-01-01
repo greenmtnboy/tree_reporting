@@ -145,6 +145,7 @@
   "ILHOD": { "name": "Hod HaSharon", "center": [34.895, 32.155] },
   "ILTLV": { "name": "Tel Aviv", "center": [34.78, 32.08] },
   "INBLR": { "name": "Bengaluru", "center": [77.5946, 12.9716] },
+  "INPNQ": { "name": "Pune", "center": [73.8567, 18.5204] },
   "ITMIL": { "name": "Milan", "center": [9.19, 45.4642] },
   "JPTYO": { "name": "Tokyo", "center": [139.6917, 35.6895] },
   "KRDAE": { "name": "Daegu", "center": [128.6014, 35.8714] },

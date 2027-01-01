@@ -897,6 +897,12 @@ const CITY_DASHBOARD_CONTEXT: Record<
     biome: 'Tropical & Subtropical Dry Broadleaf Forests',
     realm: 'indo_malay',
   },
+  INPNQ: {
+    ecoregionId: 296, // Narmada Valley dry deciduous forests
+    usdaZone: 11,
+    biome: 'Tropical & Subtropical Dry Broadleaf Forests',
+    realm: 'indo_malay',
+  },
   ITMIL: {
     ecoregionId: 675, // Po Basin mixed forests
     usdaZone: 8,

@@ -316,6 +316,8 @@ property <*>.iltlv_data_updated_through datetime; # when Tel Aviv data is throug
 property <*>.iltlv_osm_data_updated_through datetime; # GCS publication time of Tel Aviv's staged OSM parquet
 property <*>.inblr_data_updated_through datetime; # when Bengaluru data is through
 property <*>.inblr_osm_data_updated_through datetime; # GCS publication time of Bengaluru's staged OSM parquet
+property <*>.inpnq_data_updated_through datetime; # when Pune data is through
+property <*>.inpnq_osm_data_updated_through datetime; # GCS publication time of Pune's staged OSM parquet
 property <*>.itmil_data_updated_through datetime; # when Milan data is through
 property <*>.itmil_osm_data_updated_through datetime; # GCS publication time of Milan's staged OSM parquet
 property <*>.jptyo_data_updated_through datetime; # when Tokyo data is through

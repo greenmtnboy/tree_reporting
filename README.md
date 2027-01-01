@@ -242,6 +242,7 @@ Currently has data from the following cities:
 - [Grand Junction, Colorado](https://greenmtnboy.github.io/tree_reporting/#/?city=USGJT)
 - [Seoul, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRSEL)
 - [Bengaluru, India](https://greenmtnboy.github.io/tree_reporting/#/?city=INBLR)
+- [Pune, India](https://greenmtnboy.github.io/tree_reporting/#/?city=INPNQ)
 - [Goyang, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRGOY)
 - [Namyangju, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRNYJ)
 - [Hanam, South Korea](https://greenmtnboy.github.io/tree_reporting/#/?city=KRHNM)
@@ -517,6 +518,7 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Grand Junction | City of Grand Junction GIS and Parks Forestry - Trees (CC0 1.0) | https://www.arcgis.com/home/item.html?id=cef93c83233749eb9265914aca06b35c |
 | Seoul | Seoul Metropolitan Government - Seoul Street Tree Locations, Seoul Open Data Plaza OA-23040 (no restriction on use) | https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do |
 | Bengaluru | Bruhat Bengaluru Mahanagara Palike - Bengaluru Tree Census Data, via OpenCity (public domain) | https://data.opencity.in/dataset/bengaluru-tree-census-data |
+| Pune | Pune Municipal Corporation - Pune Tree Census 2019, via OpenCity (public domain) | https://data.opencity.in/dataset/pune-tree-census-2019 |
 | York Region | Regional Municipality of York - Street Trees (York Region Open Data Licence) | https://insights-york.opendata.arcgis.com/datasets/york::street-trees |
 | Whitby | Town of Whitby - Trees (Open Government Licence - The Corporation of the Town of Whitby) | https://www.arcgis.com/home/item.html?id=5be6efcf4f264639874bf07009f155d2 |
 | Salem | City of Salem - City Trees (resale prohibited by the City; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=e5397978d59f46ec96f72a1dfc660919 |
@@ -795,6 +797,7 @@ Every tree row carries a `data_source` column identifying which of the above it 
 | Grand Junction | National Park Service - National Register of Historic Places | https://www.nps.gov/subjects/nationalregister/data-downloads.htm |
 | Seoul | Seoul Metropolitan Government - Protected and Veteran Trees, Seoul Open Data Plaza OA-1323 (no restriction on use) | https://data.seoul.go.kr/dataList/OA-1323/S/1/datasetView.do |
 | Bengaluru | OpenStreetMap contributors - named historic and heritage sites in Bengaluru (ODbL) | https://www.openstreetmap.org/copyright |
+| Pune | OpenStreetMap contributors - named historic and heritage sites in Pune (ODbL) | https://www.openstreetmap.org/copyright |
 | York Region | Regional Municipality of York - Heritage Properties (no licence stated; displayed with attribution only, not licensed for reuse) | https://storymaps.arcgis.com/stories/b20c80927bea4b56896e535eb1bc9a45 |
 | Whitby | Town of Whitby - Parks and Open Spaces; Town Facilities (Open Government Licence - The Corporation of the Town of Whitby) | https://geohub-whitby.hub.arcgis.com/ |
 | Salem | City of Salem - Historic Buildings (resale prohibited by the City; displayed with attribution only, not licensed for reuse) | https://www.arcgis.com/home/item.html?id=a49aaabfe16945ad90053f340b2c96bf |

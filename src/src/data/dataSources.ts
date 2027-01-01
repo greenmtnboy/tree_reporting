@@ -149,6 +149,7 @@ export const DATA_SOURCE_LABELS: Record<string, string> = {
   HOD_HASHARON_OPENDATA: 'Hod HaSharon Open Data',
   TEL_AVIV_OPENDATA: 'Tel Aviv Open Data',
   BENGALURU_OPENDATA: 'BBMP Tree Census',
+  PUNE_OPENDATA: 'PMC Tree Census',
   MILAN_OPENDATA: 'Milan Open Data',
   TOKYO_OPENDATA: 'Tokyo Open Data',
   DAEGU_OPENDATA: 'Daegu Open Data',

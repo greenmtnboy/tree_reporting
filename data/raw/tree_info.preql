@@ -931,6 +931,12 @@ root partial datasource bengaluru_tree_info extends app_city_trees (
 complete where city = 'INBLR'
 file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/inblr_tree_info_v{data_version}.parquet`;
 
+root partial datasource pune_tree_info extends app_city_trees (
+    height_m: ?height_m,
+)
+complete where city = 'INPNQ'
+file f`https://storage.googleapis.com/trilogy_public_models/duckdb/trees/inpnq_tree_info_v{data_version}.parquet`;
+
 root partial datasource milan_tree_info extends app_city_trees (
     height_m: ?height_m,
 )

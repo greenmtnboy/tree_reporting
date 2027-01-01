@@ -185,6 +185,7 @@ MUNICIPAL_DATA_SOURCES: dict[str, tuple[str, ...]] = {
     "ILHOD": ("HOD_HASHARON_OPENDATA",),
     "ILTLV": ("TEL_AVIV_OPENDATA",),
     "INBLR": ("BENGALURU_OPENDATA",),
+    "INPNQ": ("PUNE_OPENDATA",),
     "ITMIL": ("MILAN_OPENDATA",),
     "JPTYO": ("TOKYO_OPENDATA",),
     "KRDAE": ("DAEGU_OPENDATA",),
@@ -1939,6 +1940,7 @@ OSM_DATA_SOURCES: dict[str, str] = {
     "ILHOD": "OSM_ILHOD",
     "ILTLV": "OSM_ILTLV",
     "INBLR": "OSM_INBLR",
+    "INPNQ": "OSM_INPNQ",
     "ITMIL": "OSM_ITMIL",
     "JPTYO": "OSM_JPTYO",
     "KRDAE": "OSM_KRDAE",
@@ -2817,6 +2819,7 @@ CITY_BOUNDS: dict[str, tuple[float, float, float, float]] = {
     "ILHOD": (32.1, 32.19, 34.84, 34.95),
     "ILTLV": (32.01, 32.16, 34.72, 34.87),
     "INBLR": (12.8, 13.18, 77.42, 77.82),
+    "INPNQ": (18.35, 18.66, 73.7, 74.05),
     "ITMIL": (45.38, 45.54, 9.03, 9.29),
     "JPTYO": (35.48, 35.9, 138.93, 139.95),
     "KRDAE": (35.6, 36.34, 128.34, 128.91),
@@ -4318,6 +4321,12 @@ CITY_TERRITORY: dict[str, tuple[Box, ...]] = {
     # this rectangle is its envelope. The relation is the ground of the 198 BBMP
     # wards the census is tagged with (98% of either lies in the other).
     "INBLR": ((12.8334, 13.1427, 77.4598, 77.7841),),
+    # The city's polygon: the Corporation's 58 wards of 2022, after the villages
+    # merged in 2021, digitised from its ward maps (MIT, boundaries/inpnq.json); this
+    # rectangle is its envelope. OpenStreetMap has no relation for the Corporation.
+    # 99.7% of the census stands inside. The cantonment in the middle is its own
+    # government and a hole in the line.
+    "INPNQ": ((18.3853, 18.6219, 73.7319, 74.0184),),
     "ITMIL": ((45.38, 45.54, 9.03, 9.29),),
     "JPTYO": ((35.48, 35.9, 138.93, 139.95),),
     # The municipality's polygon: OpenStreetMap relation 2395674 (ODbL,
@@ -7150,6 +7159,11 @@ DEDUP_CELL_METRES: dict[str, int] = {
     # 6->8 m step removes 416 more duplicates and hides 324 more real trees, 8->10 m
     # only 298 for 328.
     "INBLR": 8,
+    # Calibrated 2027-01-01 on 8,189 OSM trees against 3,997,615 census trees:
+    # mutual-NN 97.3% under 2 m, 86.2% at 2-5 m, 69.9% at 5-10 m. The 8->10 m step
+    # removes 340 more duplicates and hides 161 more real trees; 10->14 m only 257
+    # for 199.
+    "INPNQ": 10,
     # Calibrated 2026-11-15 before the first build, on a local Overpass
     # extract (40,356 nodes) against the Comune's 255,075-row inventory:
     # planting spacing p50 5.5 m; mutual-NN 99.7% under 2 m, 90.4% at 2-5 m,
@@ -9733,6 +9747,7 @@ OSM_CITY_NAMES: dict[str, str] = {
     "ILHOD": "Hod HaSharon",
     "ILTLV": "Tel Aviv",
     "INBLR": "Bengaluru",
+    "INPNQ": "Pune",
     "ITMIL": "Milan",
     "JPTYO": "Tokyo",
     "KRDAE": "Daegu",

@@ -167,6 +167,7 @@ select * from (values
     ('ILHOD', 'IL'),
     ('ILTLV', 'IL'),
     ('INBLR', 'IN'),
+    ('INPNQ', 'IN'),
     ('ITMIL', 'IT'),
     ('JPTYO', 'JP'),
     ('KRDAE', 'KR'),

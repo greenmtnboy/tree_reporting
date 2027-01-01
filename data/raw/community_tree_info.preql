@@ -157,6 +157,7 @@ property <*>.iefin_community_data_updated_through datetime; # when approved comm
 property <*>.ilhod_community_data_updated_through datetime; # when approved community submissions for ILHOD are through
 property <*>.iltlv_community_data_updated_through datetime; # when approved community submissions for ILTLV are through
 property <*>.inblr_community_data_updated_through datetime; # when approved community submissions for INBLR are through
+property <*>.inpnq_community_data_updated_through datetime; # when approved community submissions for INPNQ are through
 property <*>.itmil_community_data_updated_through datetime; # when approved community submissions for ITMIL are through
 property <*>.jptyo_community_data_updated_through datetime; # when approved community submissions for JPTYO are through
 property <*>.krdae_community_data_updated_through datetime; # when approved community submissions for KRDAE are through
