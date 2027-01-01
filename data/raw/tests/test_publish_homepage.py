@@ -34,6 +34,7 @@ CITIES = [
 def collection() -> dict:
     return {
         "city_trees": {"USSFO": 100, "CAVAN": 60, "GBLON": 40},
+        "city_predicted": {"USSFO": 45, "CAVAN": 0, "GBLON": 0},
         "species_city": {
             "Platanus x hispanica": {"USSFO": 30, "GBLON": 25},
             "Acer rubrum": {"USSFO": 20, "CAVAN": 30},
@@ -71,6 +72,7 @@ def test_a_built_feed_passes_validation():
 def test_totals_and_counts():
     s = feed()["stats"]
     assert s["total_trees"] == 200
+    assert [c["predicted"] for c in s["cities"]] == [45, 0, 0, 0]
     assert s["city_count"] == 4
     assert s["cities_with_data"] == 3
     assert s["country_count"] == 3
@@ -129,6 +131,36 @@ def test_validation_refuses_a_broken_candidate(break_it):
     break_it(f)
     with pytest.raises(ph.PublishError):
         ph.validate(f)
+
+
+@pytest.mark.parametrize("invalid", [None, -1, 0.5, True, 101])
+def test_rejects_invalid_prediction_counts(invalid):
+    candidate = feed()
+    candidate["stats"]["cities"][0]["predicted"] = invalid
+    with pytest.raises(ph.PublishError, match="bad city row"):
+        ph.validate(candidate)
+
+
+def test_counts_predictions_in_the_same_scan_as_inventories(tmp_path, monkeypatch):
+    import duckdb
+
+    with duckdb.connect() as con:
+        con.execute("""COPY (SELECT * FROM (VALUES
+            ('USSFO', 'Acer rubrum', 'OSM_USSFO'),
+            ('USSFO', 'Acer rubrum', 'PREDICTED_USSFO'),
+            ('USSFO', NULL, 'PREDICTED_USSFO'),
+            ('USSFO', NULL, 'REVIEWED_USSFO')
+        ) t(city, species, data_source)) TO ? (FORMAT PARQUET)""", [str(tmp_path / "trees.parquet")])
+        con.execute("""COPY (SELECT 'Acer rubrum' AS species, 'rubrum' AS species_epithet,
+                       ['Red maple'] AS common_names) TO ? (FORMAT PARQUET)""", [str(tmp_path / "names.parquet")])
+        monkeypatch.setattr(ph, "connect", lambda: con)
+        monkeypatch.setattr(ph, "pinned", lambda url, gen: (tmp_path / gen).as_posix())
+        monkeypatch.setattr(ph, "city_ecoregions", lambda *args: {})
+        inputs = {"USSFO": "trees.parquet", "enrichment": "names.parquet", "ecoregions": "unused"}
+        counts = ph.collect(CITIES[:1], inputs, None)
+    assert counts["city_trees"] == {"USSFO": 4}
+    assert counts["city_predicted"] == {"USSFO": 2}
+    assert counts["species_city"] == {"Acer rubrum": {"USSFO": 2}}
 
 
 def test_a_previously_published_city_that_vanished_fails_the_run():

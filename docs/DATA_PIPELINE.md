@@ -221,6 +221,9 @@ download links and the globe's field notes move without a website deploy. The
 contract (schema version 1) is the website's `docs/.vitepress/theme/homepage-feed.ts`
 and `scripts/build_homepage.py`; the publisher ports its rules.
 
+- Each city row includes `trees` and its unverified aerial subset `predicted`.
+  The publisher counts both in one scan, including unnamed trees. The website
+  subtracts `predicted` from `trees` for the inventory and reviewed count.
 - **It counts the city parquets, never the rollup**, which lags any city that
   republished since the core last ran. Every input is read at the generation
   a bucket listing returned at the start of the run, so a city republishing
