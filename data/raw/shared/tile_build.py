@@ -389,7 +389,7 @@ def settle(
     # without takes the crown over the tree as published, like a prediction.
     con.execute("UPDATE tile SET height_crown_radius_m = NULL")
     attach_heights(con, canopy_files, bounds)
-    table = con.execute(f"SELECT {columns} FROM tile ORDER BY tree_id").fetch_arrow_table()
+    table = con.execute(f"SELECT {columns} FROM tile ORDER BY tree_id").to_arrow_table()
     counts = {
         "sources": con.execute(f"SELECT count(*) FROM src WHERE {inside}").fetchone()[0],
         "predictions": con.execute("SELECT count(*) FROM pred").fetchone()[0],

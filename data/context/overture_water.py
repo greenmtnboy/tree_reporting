@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb>=1.4,<2"]
+# dependencies = ["duckdb>=2"]
 # ///
 
 """Publish a standard water source around every city, in stable world tiles.
@@ -214,6 +214,8 @@ def connect(workdir: Path | None = None, *, remote: bool = True):
 
     con = duckdb.connect(str(workdir / "water.duckdb") if workdir else ":memory:")
     con.execute("INSTALL spatial; LOAD spatial;")
+    # Longitude first, as Overture is; DuckDB 2 writes no GeoJSON until told.
+    con.execute("SET geometry_always_xy = true")
     if remote:
         con.execute("INSTALL httpfs; LOAD httpfs;")
         # Overture's bucket is public: an anonymous secret, so credentials in

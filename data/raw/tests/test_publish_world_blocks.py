@@ -327,6 +327,19 @@ def notable_files(manifest: dict) -> dict:
     return {c["code"]: c["notable"] for c in manifest["cities"]}
 
 
+def test_no_column_is_required_because_this_table_has_no_null_in_it(con, world):
+    """DuckDB 2 takes REQUIRED from table statistics; a file's bytes may not depend on other rows."""
+    manifest, out, _ = world
+    files = [out / name for name in notable_files(manifest).values() if name]
+    files += sorted((out / "blocks").glob("*.parquet"))
+    assert len(files) > 2
+    for file in files:
+        required = {name for (name,) in con.execute(
+            f"SELECT name FROM parquet_schema('{file.as_posix()}') WHERE repetition_type = 'REQUIRED' AND num_children IS NULL"
+        ).fetchall()}
+        assert required <= {"tree_id"}, file.name
+
+
 def test_a_block_carries_the_notable_bit_true_or_null_never_false(con, world):
     manifest, out, _ = world
     flags = dict(con.execute(

@@ -24,7 +24,7 @@ export or answers the data request.
 Run from `data/raw`:
 
     uv run --no-project --with pyarrow --with requests --with shapely \
-        --with "pytrilogy>=0.3.439" --with "duckdb<2" \
+        --with "pytrilogy>=0.3.439" --with "duckdb>=2" \
         python tools/fairfax_source_bundle.py --out <new bundle directory>
 
 The output directory must not exist; a rebuild is a new version.

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["duckdb>=1.4,<2"]
+# dependencies = ["duckdb>=2"]
 # ///
 
 """Publish the map's trees as geo blocks: one parquet per Web Mercator z12 tile.
@@ -231,6 +231,15 @@ def notable_name(code: str, digest: str) -> str:
 
 def state_name(digest: str) -> str:
     return f"state-{digest}.parquet"
+
+
+def optional(value: str, name: str) -> str:
+    """*value* as the nullable Parquet column *name*, whatever the table holds.
+
+    DuckDB 2 writes a column REQUIRED when its table's statistics have no
+    null, so a file's bytes, and its name, would change with rows it does not
+    hold. The CASE hides those statistics. `tree_id`, its test, is never null."""
+    return name if name == "tree_id" else f"CASE WHEN tree_id IS NOT NULL THEN {value} END AS {name}"
 
 
 def builder_version() -> str:
@@ -607,10 +616,10 @@ def write_files(con, out: Path, live_vocab: str | None = None) -> tuple[list[dic
 
     def written(name: str) -> str:
         if name in BLOCK_TYPES:
-            return f"CAST({name} AS {BLOCK_TYPES[name]}) AS {name}"
+            return optional(f"CAST({name} AS {BLOCK_TYPES[name]})", name)
         if name in BLOCK_ROUNDED:
-            return f"round({name}, {BLOCK_ROUNDED[name]}) AS {name}"
-        return name
+            return optional(f"round({name}, {BLOCK_ROUNDED[name]})", name)
+        return optional(name, name)
 
     names = ", ".join(written(name) for name, _ in COLUMNS)
     options = f"FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {ROW_GROUP_SIZE}"
@@ -664,10 +673,11 @@ def write_files(con, out: Path, live_vocab: str | None = None) -> tuple[list[dic
         + (f" UNION ALL SELECT {notable_names} FROM notable_staged n SEMI JOIN live_notable USING (tree_id, city) "
            "WHERE n.block NOT IN (SELECT block FROM rebuilt)" if live_vocab else "")
     )
+    notable_written = ", ".join(optional(name, name) for name, _ in NOTABLE_COLUMNS)
     notable: dict[str, str] = {}
     for (code,) in con.execute("SELECT DISTINCT city FROM notable_kept ORDER BY 1").fetchall():
         con.execute(
-            f"COPY (SELECT * FROM notable_kept WHERE city = '{code}' ORDER BY tree_id) "
+            f"COPY (SELECT {notable_written} FROM notable_kept WHERE city = '{code}' ORDER BY tree_id) "
             f"TO '{notable_scratch.as_posix()}' ({options})"
         )
         notable[code] = notable_name(code, hashlib.sha256(notable_scratch.read_bytes()).hexdigest()[:16])
