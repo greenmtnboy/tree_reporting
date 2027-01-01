@@ -541,12 +541,10 @@ def test_a_full_rebuild_counts_the_repeats_an_incremental_one_cannot_see(con, tm
 
 def test_when_a_run_rebuilds_everything(world):
     manifest = {**world[0], "state": "state-0123456789abcdef.parquet"}
-    at = datetime.fromisoformat(AT)
-    assert pb.full_reason(manifest, at + timedelta(days=1)) is None
-    assert pb.full_reason(None, at)
-    assert pb.full_reason({k: v for k, v in manifest.items() if k not in ("state", "build")}, at)
-    assert pb.full_reason({**manifest, "build": {**manifest["build"], "version": "another"}}, at)
-    assert pb.full_reason(manifest, at + pb.FULL_EVERY + timedelta(hours=1))
+    assert pb.full_reason(manifest) is None
+    assert pb.full_reason(None)
+    assert pb.full_reason({k: v for k, v in manifest.items() if k not in ("state", "build")})
+    assert pb.full_reason({**manifest, "build": {**manifest["build"], "version": "another"}})
 
 
 def test_the_fingerprints_are_kept_while_a_manifest_names_them(world):
