@@ -467,22 +467,24 @@ def collect(cities: list[dict], generations: dict[str, int | None], live: dict |
     files = {pinned(city_url(code), gen): code for code, gen in published.items()}
     file_list = ", ".join(f"'{url}'" for url in files)
     sentinel_sql = ", ".join("'" + s.replace("'", "''") + "'" for s in SENTINELS)
-    # One scan of two projected columns does every count on the page: city
-    # totals by file, and (species, city) pairs for diversity, the leaders and
-    # the per-city catalogue counts the globe's field notes come from.
+    # Count each file's total and aerial subset together, including unnamed trees.
+    # Keep the species grouping intact for the catalogue and field notes.
     rows = con.execute(
         f"""
-        SELECT filename, city, species, count(*) AS n
+        SELECT filename, city, species, count(*) AS n,
+               count(*) FILTER (WHERE starts_with(data_source, 'PREDICTED_')) AS predicted
         FROM read_parquet([{file_list}], filename = true, union_by_name = true)
         GROUP BY ALL
         """
     ).fetchall()
 
     city_trees: dict[str, int] = defaultdict(int)
+    city_predicted: dict[str, int] = defaultdict(int)
     species_city: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     sentinels = set(SENTINELS)
-    for filename, city, species, n in rows:
+    for filename, city, species, n, predicted in rows:
         city_trees[files[filename]] += n
+        city_predicted[files[filename]] += predicted
         if species is not None and species not in sentinels:
             species_city[species][city] += n
     for code in published:
@@ -503,6 +505,7 @@ def collect(cities: list[dict], generations: dict[str, int | None], live: dict |
     log(f"queried {len(published)} city files, {len(species_city):,} distinct species")
     return {
         "city_trees": dict(city_trees),
+        "city_predicted": dict(city_predicted),
         "species_city": {s: dict(c) for s, c in species_city.items()},
         "enrichment": enrichment,
         "regions": regions,
@@ -525,6 +528,7 @@ def build_feed(cities: list[dict], collected: dict, generated_at: str) -> dict:
             "name": c["name"],
             "country": c["country"],
             "trees": int(city_trees.get(c["code"], 0)),
+            "predicted": collected["city_predicted"].get(c["code"], 0),
             "ecoregion": collected["regions"].get(c["code"]),
         }
         for c in cities
@@ -675,6 +679,7 @@ def validate(feed: dict) -> None:
         check(
             _CODE.match(c.get("code") or "") is not None and _text(c.get("name")) and _text(c.get("country"))
             and _count(c.get("trees"))
+            and _count(c.get("predicted")) and c["predicted"] <= c["trees"]
             and (eco is None or (_text(eco.get("name")) and eco.get("match") in ("contains", "nearby"))),
             f"bad city row {c.get('code')}",
         )
