@@ -340,6 +340,7 @@ A chat panel to use with LLMs (bring your own API key or use a test key) lets yo
 | Arlington, MA | Town of Arlington GIS - Public Shade Trees (no licence stated; displayed with attribution only) | https://www.arcgis.com/home/item.html?id=dc385c1084d1432ebc792ffcb20bcfa4 |
 | Boston (Arboretum) | Arnold Arboretum / Harvard GIS | https://gis.arboretum.harvard.edu/ |
 | Boston (Northeastern) | Northeastern University Arboretum Viewer (ArcGIS Online) | https://experience.arcgis.com/experience/81872a0c5c044ba5a70613cc1086bff3 |
+| Everywhere (notable trees) | Wikidata (CC0), for the trees on Wikipedia's List of individual trees | https://en.wikipedia.org/wiki/List_of_individual_trees |
 | Boston (notable trees) | Tree Boston - Big Old Trees of Boston (volunteer registry) | https://treeboston.org/bot/ |
 | Burlington VT | City of Burlington GIS - Tree Sites | https://maps.burlingtonvt.gov/ |
 | Washington, DC | Open Data DC - Urban Forestry Street Trees | https://opendata.dc.gov/datasets/DCGIS::urban-forestry-street-trees |

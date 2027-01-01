@@ -119,7 +119,8 @@ assert @kept_by(species, city, 0.75);
 # Where each tree came from, as a kind rather than a dataset name. The labels
 # follow one convention (DATA_SOURCES in shared/ingest.py; tree_dedup.preql's
 # `source_class` reads it the same way): `COMMUNITY_{code}`, `OSM_{code}`,
-# `SATELLITE_{code}`, `PREDICTED_{code}`, and anything else is a municipal
+# `SATELLITE_{code}`, `PREDICTED_{code}`, `WIKIDATA` (a listed tree the world
+# tile added, shared/individual_trees.py), and anything else is a municipal
 # dataset. The browser's scope has no tree-level `data_source` string to
 # derive this from, so its root binds `source_kind` as a stored column.
 auto source_kind <- case
@@ -127,6 +128,7 @@ auto source_kind <- case
     when substring(data_source, 1, 10) = 'SATELLITE_' then 'satellite'
     when substring(data_source, 1, 4) = 'OSM_' then 'osm'
     when substring(data_source, 1, 10) = 'PREDICTED_' then 'predicted'
+    when data_source = 'WIKIDATA' then 'wikidata'
     else 'municipal'
 end;
 

@@ -18,6 +18,8 @@
 export const BLOCK_ZOOM = 12
 const BLOCKS_PER_AXIS = 2 ** BLOCK_ZOOM
 export const WORLD_MANIFEST_FORMAT = 1
+/** The `city` of a tree that stands in none (data/world/publish_blocks.py); it is never a bookmark. */
+export const NO_CITY = 'WORLD'
 
 export type WorldCity = {
   code: string
@@ -146,7 +148,7 @@ export function worldDirectory(manifest: WorldManifest): WorldDirectory {
   const blocks: number[] = []
   for (const block of manifest.blocks.values()) {
     let city = -1, most = -1
-    for (let i = 0; i + 1 < block.cities.length; i += 2) if (block.cities[i + 1] > most) { city = block.cities[i]; most = block.cities[i + 1] }
+    for (let i = 0; i + 1 < block.cities.length; i += 2) if (block.cities[i + 1] > most && manifest.cities[block.cities[i]]?.code !== NO_CITY) { city = block.cities[i]; most = block.cities[i + 1] }
     blocks.push(block.key, block.rows, city)
   }
   return { id: manifest.id, trees: manifest.trees, cities: manifest.cities, blocks }
@@ -166,7 +168,7 @@ export function bookmarkAt(directory: WorldDirectory, index: Map<number, number>
       for (let dy = -r; dy <= r; dy += 1) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue
         const at = index.get(blockKey(x + dx, y + dy))
-        if (at !== undefined && directory.blocks[at + 1] > bestRows) { best = directory.blocks[at + 2]; bestRows = directory.blocks[at + 1] }
+        if (at !== undefined && directory.blocks[at + 2] >= 0 && directory.blocks[at + 1] > bestRows) { best = directory.blocks[at + 2]; bestRows = directory.blocks[at + 1] }
       }
     }
     if (best >= 0) return directory.cities[best]?.code ?? null

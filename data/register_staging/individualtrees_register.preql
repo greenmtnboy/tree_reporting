@@ -1,0 +1,18 @@
+# Wikipedia's "List of individual trees" with each tree's Wikidata record
+# (raw/shared/individual_trees.py). The world tiles read it, not a city: a
+# listed tree names the inventory tree it is, wherever it stands
+# (docs/WORLD_TILES.md, "Notable trees").
+import staging_common;
+
+root datasource individualtrees_register_update_time (
+    data_updated_through: register_updated_through
+)
+file `./register_rows.py#updated`('individualtrees');
+
+root datasource individualtrees_register_rows extends register_rows (
+)
+file `./register_rows.py#rows`('individualtrees');
+
+datasource individualtrees_register_staging extends register_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/individualtrees_register_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/individualtrees_register_staging.parquet`;

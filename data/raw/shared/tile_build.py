@@ -8,7 +8,9 @@ here so tests can run it over fixture files. A tile's rows are
   through unchanged (two cities' inventories are never merged here);
 * its staged predictions, given the city whose territory holds them and
   dropped where a source tree shares a dedup cell with them;
-* and, for every one of them, the LIDAR crown over its published position.
+* for every one of them, the LIDAR crown over its published position;
+* and the trees Wikipedia lists by name: the name and why it matters on the
+  source tree each one is, or a row of its own where there is none.
 
 A tile's staged predictions, `z11_{x}_{y}_predicted_staging.parquet` in the
 jobs bucket (imagery_model bulk_predict upload), one row per detection, one
@@ -47,6 +49,7 @@ from typing import Any, Iterable, Mapping, Sequence
 import pyarrow as pa
 import requests
 
+from shared import individual_trees
 from shared.city_derived import DATA_VERSION, TREES_BASE_URL
 from shared.ingest import (
     SNAP_CELL_LAT_DEG,
@@ -60,9 +63,12 @@ from shared.ingest import (
     in_city_territory,
     normalize_species,
     report_species_cleanup,
+    staging_modified_at,
     staging_url,
 )
-from shared.world_tiles import MARGIN, tile_bounds
+from shared.notable import UNKNOWN_SPECIES, link_worldwide
+from shared.registers import object_name, staged_features
+from shared.world_tiles import MARGIN, parse_tile, tile_bounds
 
 # --- The tile's columns ------------------------------------------------------
 #
@@ -245,7 +251,7 @@ def prediction_rows(
 
 
 def prediction_table(rows: list[dict[str, Any]]) -> pa.Table:
-    """*rows* (prediction_rows) as a table of the tile's schema."""
+    """*rows* (prediction_rows, add_notables) as a table of the tile's schema."""
     columns = {}
     for name, kind in TILE_COLUMNS.items():
         values = [row.get(name) for row in rows]
@@ -360,6 +366,104 @@ def attach_heights(con, canopy_files: Sequence[str], bounds: tuple[float, float,
     )
 
 
+# --- Notable trees -----------------------------------------------------------
+
+
+def _register_box(x: int, y: int) -> tuple[float, float, float, float]:
+    """The tile and its margin, as shared.registers takes a box. Two tiles see
+    the same listed tree and the same source trees around it, so they agree on
+    which one it is even when that stands across the edge."""
+    south, north, west, east = tile_bounds(x, y)
+    return south - MARGIN, north + MARGIN, west - MARGIN, east + MARGIN
+
+
+def _register_published() -> datetime | None:
+    published = staging_modified_at(object_name(individual_trees.REGISTER))
+    return published if published.timestamp() > 0 else None
+
+
+def staged_notables(x: int, y: int) -> list[dict[str, Any]]:
+    """The listed trees in and around the tile; none before the register's
+    first run. A failed read raises: a tile built without them would publish
+    its trees with their names gone."""
+    published = _register_published()
+    if published is None:
+        return []
+    rows = []
+    for tree in staged_features(individual_trees.REGISTER, individual_trees.LAYER, _register_box(x, y)):
+        rows.append({**individual_trees.placed(tree), "published": published})
+    return rows
+
+
+def notables_published_at(x: int, y: int) -> datetime | None:
+    """When the register was staged, for a tile with a listed tree in or around
+    it; None for every other, so a new copy rebuilds a few tiles and not all.
+    An edit's own date would not do: the tile's sources have usually been
+    published since."""
+    return _register_published() if staged_notables(x, y) else None
+
+
+def add_notables(con, notables: Sequence[Mapping[str, Any]], cities: Sequence[str]) -> None:
+    """Put the listed trees into table `src`, before anything reads it: each
+    one's name and description on the source tree it is
+    (shared.notable.link_worldwide), and one that is none of them as a tree of
+    its own, of the city whose ground it stands on. It then counts as any
+    source tree does: a prediction in its cell is absorbed.
+
+    A city's own register or an approved report comes first: a value already
+    there is kept, and a blurb keeps its source; a species is given only to a
+    tree without one. Predictions are never named, their ids change with a run."""
+    if not notables:
+        return
+    # Past the farthest runner-up a link is measured against (90 m).
+    reach, reach_lon = 0.001, 0.002
+    near = " OR ".join(
+        f"(latitude BETWEEN {n['latitude'] - reach!r} AND {n['latitude'] + reach!r}"
+        f" AND longitude BETWEEN {n['longitude'] - reach_lon!r} AND {n['longitude'] + reach_lon!r})"
+        for n in notables
+    )
+    names = ("tree_id", "species", "latitude", "longitude")
+    found = con.execute(
+        f"SELECT tree_id, species, cast(latitude as double), cast(longitude as double) FROM src WHERE {near}"
+    ).fetchall()
+    linked = link_worldwide(list(notables), [dict(zip(names, row)) for row in found])
+    for tree_id, notable in linked.items():
+        con.execute(
+            "UPDATE src SET tree_name = coalesce(tree_name, $name),"
+            " significance = coalesce(significance, $text),"
+            " significance_source = CASE WHEN significance IS NULL AND $text IS NOT NULL THEN $source"
+            " ELSE significance_source END,"
+            f" species = CASE WHEN species IS NULL OR list_contains({_sql_list(sorted(UNKNOWN_SPECIES))}, species)"
+            " THEN coalesce($species, species) ELSE species END WHERE tree_id = $id",
+            {"id": tree_id, "name": notable["name"], "text": notable["description"], "source": notable["article"],
+             "species": notable["species"]},
+        )
+    taken = {notable["tree_id"] for notable in linked.values()}
+    rows = []
+    for notable in notables:
+        city = claimant(notable["latitude"], notable["longitude"], cities)
+        if notable["tree_id"] in taken or city is None:
+            continue
+        rows.append({
+            "tree_id": notable["tree_id"],
+            "city": city,
+            "species": notable["species"] or "Unknown",
+            "tree_name": notable["name"],
+            "latitude": notable["latitude"],
+            "longitude": notable["longitude"],
+            "significance": notable["description"],
+            "significance_source": notable["article"] if notable["description"] else None,
+            "cluster_id": notable["tree_id"],
+            "merged_sources": individual_trees.DATA_SOURCE,
+            "reported_missing": False,
+            "data_source": individual_trees.DATA_SOURCE,
+            "published_data_updated_through": notable["published"],
+        })
+    con.register("listed_in", prediction_table(rows))
+    con.execute("INSERT INTO src SELECT * FROM listed_in")
+    con.unregister("listed_in")
+
+
 def settle(
     con,
     x: int,
@@ -367,11 +471,15 @@ def settle(
     source_files: Sequence[str],
     predictions: pa.Table,
     canopy_files: Sequence[str],
+    notables: Sequence[Mapping[str, Any]] = (),
+    cities: Sequence[str] = (),
 ) -> tuple[pa.Table, dict[str, int]]:
-    """The tile's rows, and counts of what went where."""
+    """The tile's rows, and counts of what went where. *cities* are those a
+    listed tree no source holds can belong to."""
     bounds = tile_bounds(x, y)
     south, north, west, east = bounds
     load_sources(con, source_files, bounds)
+    add_notables(con, notables, cities)
     con.register("pred_in", predictions)
     con.execute("CREATE OR REPLACE TABLE pred AS SELECT * FROM pred_in")
     con.unregister("pred_in")
@@ -397,6 +505,9 @@ def settle(
         "with height": con.execute("SELECT count(*) FROM tile WHERE height_m IS NOT NULL").fetchone()[0],
         "with LIDAR height": con.execute(
             "SELECT count(*) FROM tile WHERE height_crown_radius_m IS NOT NULL"
+        ).fetchone()[0],
+        "listed": con.execute(
+            f"SELECT count(*) FROM tile WHERE data_source = '{individual_trees.DATA_SOURCE}'"
         ).fetchone()[0],
     }
     return table.cast(TILE_SCHEMA), counts
@@ -469,7 +580,8 @@ def input_urls(inputs: TileInputs) -> dict[str, str]:
 
 def newest_input(inputs: TileInputs) -> datetime:
     """The tile's watermark: the newest of its inputs that exist."""
-    times = [t for t in (last_modified(u) for u in input_urls(inputs).values()) if t is not None]
+    stamps = [*(last_modified(u) for u in input_urls(inputs).values()), notables_published_at(*parse_tile(inputs.name))]
+    times = [t for t in stamps if t is not None]
     return max(times, default=datetime(1970, 1, 1, tzinfo=timezone.utc))
 
 

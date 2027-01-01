@@ -24,7 +24,9 @@ at the start of the run. The bucket keeps no old generations, so a city
 republished while this run reads 404s at the listed one; that city is read at
 its live generation instead, and the manifest records that one. No portal, no rollup, no rebuild. The projections
 already carry the display name, the growth form and the predictions, so a
-block is the same row shape cut along a different line.
+block is the same row shape cut along a different line. One more projection of
+that shape holds the trees that stand in no city (`NO_CITY`,
+data/raw/world_trees.preql); it is read, guarded and listed as a city's is.
 
 What it writes:
 
@@ -145,6 +147,9 @@ NOTABLE_BLOCK = -1
 #: worker's scratch disk (2026-12-14, 11.2 GiB spilled); a strip's sort spills
 #: about a gigabyte however many trees the map holds.
 STRIP_ROWS = 4_000_000
+#: The entry of the trees in no city. The map lists no such city, so over them
+#: it keeps the bookmark it had.
+NO_CITY = {"code": "WORLD", "name": "Outside every city", "country": None, "coordinates": [0.0, 0.0]}
 MANIFEST_CACHE_CONTROL = "public,max-age=300"
 IMMUTABLE_CACHE_CONTROL = "public,max-age=31536000,immutable"
 
@@ -930,7 +935,7 @@ def main(argv: list[str] | None = None) -> int:
         raise PublishError("GOOGLE_HMAC_KEY / GOOGLE_HMAC_SECRET are not set")
     bucket = Bucket(client) if client else None
 
-    cities = load_cities()
+    cities = [*load_cities(), NO_CITY]
     listed = bucket.listing(f"{PREFIX}/") if bucket else {}
     live, live_generation = read_live(bucket, listed)
     log(f"live manifest: generation {live_generation or 'none'}"
