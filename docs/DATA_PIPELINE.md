@@ -63,7 +63,7 @@ per city, three independent schedules
   landmarks-{code}   no cron, by hand       landmark_staging/{code}_landmarks_staging.preql
   refresh-landmarks-{code}  weekly, Sun before 15:00, a minute each for a
                      live portal; Dutch and Luxembourg cities that read a
-                     staged register share 06:00
+                     staged register share 03:01
                                             raw/{code}/{slug}_landmarks.preql
 
 per country staged whole (OSM_COUNTRY_EXTRACTS: NL, LU)

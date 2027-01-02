@@ -2314,7 +2314,7 @@ entrypoint = "raw/lubau/boulaide_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2325,7 +2325,7 @@ entrypoint = "raw/lubch/bech_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2336,7 +2336,7 @@ entrypoint = "raw/lubdf/berdorf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2347,7 +2347,7 @@ entrypoint = "raw/lubee/beaufort_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2358,7 +2358,7 @@ entrypoint = "raw/lubet/bettembourg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2369,7 +2369,7 @@ entrypoint = "raw/lubiw/biwer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2380,7 +2380,7 @@ entrypoint = "raw/lubke/beckerich_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2391,7 +2391,7 @@ entrypoint = "raw/lubre/bertrange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2402,7 +2402,7 @@ entrypoint = "raw/lubsn/bissen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2413,7 +2413,7 @@ entrypoint = "raw/lubtf/bettendorf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2424,7 +2424,7 @@ entrypoint = "raw/lubus/bous_waldbredimus_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2435,7 +2435,7 @@ entrypoint = "raw/lubuu/bourscheid_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2446,7 +2446,7 @@ entrypoint = "raw/lubzf/betzdorf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2457,7 +2457,7 @@ entrypoint = "raw/lucel/clervaux_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2468,7 +2468,7 @@ entrypoint = "raw/lucns/consdorf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2479,7 +2479,7 @@ entrypoint = "raw/lucol/colmar_berg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2490,7 +2490,7 @@ entrypoint = "raw/luctn/contern_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2501,7 +2501,7 @@ entrypoint = "raw/ludde/differdange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2512,7 +2512,7 @@ entrypoint = "raw/ludie/diekirch_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2523,7 +2523,7 @@ entrypoint = "raw/ludip/dippach_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2534,7 +2534,7 @@ entrypoint = "raw/ludlm/dalheim_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2545,7 +2545,7 @@ entrypoint = "raw/ludud/dudelange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2556,7 +2556,7 @@ entrypoint = "raw/luech/echternach_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2567,7 +2567,7 @@ entrypoint = "raw/luede/erpeldange_sur_sure_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2578,7 +2578,7 @@ entrypoint = "raw/luess/esch_sur_sure_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2589,7 +2589,7 @@ entrypoint = "raw/luett/ettelbruck_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2600,7 +2600,7 @@ entrypoint = "raw/luezd/vallee_de_l_ernz_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2611,7 +2611,7 @@ entrypoint = "raw/luezt/esch_sur_alzette_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2622,7 +2622,7 @@ entrypoint = "raw/lufee/feulen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2633,7 +2633,7 @@ entrypoint = "raw/lufls/larochette_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2644,7 +2644,7 @@ entrypoint = "raw/luflw/flaxweiler_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2655,7 +2655,7 @@ entrypoint = "raw/lufrs/frisange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2666,7 +2666,7 @@ entrypoint = "raw/lufsb/fischbach_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2677,7 +2677,7 @@ entrypoint = "raw/lugar/garnich_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2688,7 +2688,7 @@ entrypoint = "raw/lugrb/groussbus_wal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2699,7 +2699,7 @@ entrypoint = "raw/lugsd/goesdorf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2710,7 +2710,7 @@ entrypoint = "raw/lugvc/grevenmacher_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2721,7 +2721,7 @@ entrypoint = "raw/luhab/habscht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2732,7 +2732,7 @@ entrypoint = "raw/luhel/helperknapp_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2743,7 +2743,7 @@ entrypoint = "raw/luhes/hesperange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2754,7 +2754,7 @@ entrypoint = "raw/luhfn/heffingen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2765,7 +2765,7 @@ entrypoint = "raw/lujeu/mersch_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2776,7 +2776,7 @@ entrypoint = "raw/lujgg/junglinster_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2787,7 +2787,7 @@ entrypoint = "raw/lukay/kayl_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2798,7 +2798,7 @@ entrypoint = "raw/lukhl/kehlen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2809,7 +2809,7 @@ entrypoint = "raw/lukii/kiischpelt_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2820,7 +2820,7 @@ entrypoint = "raw/lukop/kopstal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2831,7 +2831,7 @@ entrypoint = "raw/lukrh/koerich_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2842,7 +2842,7 @@ entrypoint = "raw/lukrj/kaerjeng_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2853,7 +2853,7 @@ entrypoint = "raw/luldl/leudelange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2864,7 +2864,7 @@ entrypoint = "raw/lulel/ell_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2875,7 +2875,7 @@ entrypoint = "raw/lulin/lintgen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2886,7 +2886,7 @@ entrypoint = "raw/lulng/lenningen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2897,7 +2897,7 @@ entrypoint = "raw/lulux/luxembourg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2908,7 +2908,7 @@ entrypoint = "raw/lulwr/lorentzweiler_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2919,7 +2919,7 @@ entrypoint = "raw/lumbs/mondorf_les_bains_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2930,7 +2930,7 @@ entrypoint = "raw/lumdc/mondercange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2941,7 +2941,7 @@ entrypoint = "raw/lumme/mamer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2952,7 +2952,7 @@ entrypoint = "raw/lumrt/mertert_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2963,7 +2963,7 @@ entrypoint = "raw/lumrz/mertzig_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2974,7 +2974,7 @@ entrypoint = "raw/lumtn/manternach_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2985,7 +2985,7 @@ entrypoint = "raw/lunan/niederanven_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -2996,7 +2996,7 @@ entrypoint = "raw/lunou/nommern_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3007,7 +3007,7 @@ entrypoint = "raw/luprh/parc_hosingen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3018,7 +3018,7 @@ entrypoint = "raw/luprz/preizerdaul_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3029,7 +3029,7 @@ entrypoint = "raw/luptn/petange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3040,7 +3040,7 @@ entrypoint = "raw/luptt/putscheid_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3051,7 +3051,7 @@ entrypoint = "raw/lurbh/rambrouch_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3062,7 +3062,7 @@ entrypoint = "raw/lurdn/redange_attert_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3073,7 +3073,7 @@ entrypoint = "raw/lurei/reisdorf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3084,7 +3084,7 @@ entrypoint = "raw/lurem/remich_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3095,7 +3095,7 @@ entrypoint = "raw/lurkm/reckange_sur_mess_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3106,7 +3106,7 @@ entrypoint = "raw/luroe/roeser_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3117,7 +3117,7 @@ entrypoint = "raw/lursp/rosport_mompach_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3128,7 +3128,7 @@ entrypoint = "raw/lurum/rumelange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3139,7 +3139,7 @@ entrypoint = "raw/lusan/sanem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3150,7 +3150,7 @@ entrypoint = "raw/lusbd/stadtbredimus_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3161,7 +3161,7 @@ entrypoint = "raw/lusch/schengen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3172,7 +3172,7 @@ entrypoint = "raw/luscr/schieren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3183,7 +3183,7 @@ entrypoint = "raw/lusel/saeul_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3194,7 +3194,7 @@ entrypoint = "raw/lusfg/schifflange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3205,7 +3205,7 @@ entrypoint = "raw/luskk/steinfort_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3216,7 +3216,7 @@ entrypoint = "raw/lussg/lac_de_la_haute_sure_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3227,7 +3227,7 @@ entrypoint = "raw/luste/steinsel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3238,7 +3238,7 @@ entrypoint = "raw/lustg/schuttrange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3249,7 +3249,7 @@ entrypoint = "raw/lustn/strassen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3260,7 +3260,7 @@ entrypoint = "raw/luswl/sandweiler_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3271,7 +3271,7 @@ entrypoint = "raw/lutdl/tandel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3282,7 +3282,7 @@ entrypoint = "raw/lutro/troisvierges_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3293,7 +3293,7 @@ entrypoint = "raw/luusl/useldange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3304,7 +3304,7 @@ entrypoint = "raw/luvia/vianden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3315,7 +3315,7 @@ entrypoint = "raw/luvic/vichten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3326,7 +3326,7 @@ entrypoint = "raw/luwei/weiswampach_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3337,7 +3337,7 @@ entrypoint = "raw/luwet/weiler_la_tour_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3348,7 +3348,7 @@ entrypoint = "raw/luwil/wiltz_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3359,7 +3359,7 @@ entrypoint = "raw/luwlb/waldbillig_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3370,7 +3370,7 @@ entrypoint = "raw/luwlf/walferdange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3381,7 +3381,7 @@ entrypoint = "raw/luwlg/wormeldange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3392,7 +3392,7 @@ entrypoint = "raw/luwng/wincrange_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3403,7 +3403,7 @@ entrypoint = "raw/luwns/winseler_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3436,7 +3436,7 @@ entrypoint = "raw/nlaac/alphen_chaam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3447,7 +3447,7 @@ entrypoint = "raw/nlaah/aa_en_hunze_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3458,7 +3458,7 @@ entrypoint = "raw/nlaam/aalsmeer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3469,7 +3469,7 @@ entrypoint = "raw/nlabl/alblasserdam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3480,7 +3480,7 @@ entrypoint = "raw/nlack/achtkarspelen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3491,7 +3491,7 @@ entrypoint = "raw/nlaer/almere_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3502,7 +3502,7 @@ entrypoint = "raw/nlalk/alkmaar_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3513,7 +3513,7 @@ entrypoint = "raw/nlalm/almelo_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3524,7 +3524,7 @@ entrypoint = "raw/nlalt/altena_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3535,7 +3535,7 @@ entrypoint = "raw/nlame/amersfoort_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3546,7 +3546,7 @@ entrypoint = "raw/nlaml/ameland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3566,7 +3566,7 @@ entrypoint = "raw/nlamv/amstelveen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3577,7 +3577,7 @@ entrypoint = "raw/nlape/apeldoorn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3588,7 +3588,7 @@ entrypoint = "raw/nlapn/alphen_aan_den_rijn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3599,7 +3599,7 @@ entrypoint = "raw/nlarn/arnhem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3610,7 +3610,7 @@ entrypoint = "raw/nlass/assen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3621,7 +3621,7 @@ entrypoint = "raw/nlast/asten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3632,7 +3632,7 @@ entrypoint = "raw/nlawd/albrandswaard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3643,7 +3643,7 @@ entrypoint = "raw/nlbaa/baarn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3654,7 +3654,7 @@ entrypoint = "raw/nlbar/barneveld_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3665,7 +3665,7 @@ entrypoint = "raw/nlbck/bronckhorst_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3676,7 +3676,7 @@ entrypoint = "raw/nlbee/beekdaelen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3687,7 +3687,7 @@ entrypoint = "raw/nlbel/boekel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3698,7 +3698,7 @@ entrypoint = "raw/nlbeq/beek_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3709,7 +3709,7 @@ entrypoint = "raw/nlber/berg_en_dal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3720,7 +3720,7 @@ entrypoint = "raw/nlbev/beverwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3731,7 +3731,7 @@ entrypoint = "raw/nlbey/bergeijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3742,7 +3742,7 @@ entrypoint = "raw/nlbgn/bergen_nh_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3753,7 +3753,7 @@ entrypoint = "raw/nlbla/blaricum_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3764,7 +3764,7 @@ entrypoint = "raw/nlbll/bladel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3775,7 +3775,7 @@ entrypoint = "raw/nlbmd/bloemendaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3786,7 +3786,7 @@ entrypoint = "raw/nlbnn/beuningen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3797,7 +3797,7 @@ entrypoint = "raw/nlbns/baarle_nassau_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3808,7 +3808,7 @@ entrypoint = "raw/nlboo/borger_odoorn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3819,7 +3819,7 @@ entrypoint = "raw/nlbor/borsele_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3830,7 +3830,7 @@ entrypoint = "raw/nlbrd/breda_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3841,7 +3841,7 @@ entrypoint = "raw/nlbre/borne_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3852,7 +3852,7 @@ entrypoint = "raw/nlbrm/brummen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3863,7 +3863,7 @@ entrypoint = "raw/nlbrn/brunssum_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3874,7 +3874,7 @@ entrypoint = "raw/nlbrr/barendrecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3885,7 +3885,7 @@ entrypoint = "raw/nlbrw/bodegraven_reeuwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3896,7 +3896,7 @@ entrypoint = "raw/nlbrx/bergen_l_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3907,7 +3907,7 @@ entrypoint = "raw/nlbsl/beesel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3918,7 +3918,7 @@ entrypoint = "raw/nlbst/best_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3929,7 +3929,7 @@ entrypoint = "raw/nlbuk/bunnik_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3940,7 +3940,7 @@ entrypoint = "raw/nlbun/bunschoten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3951,7 +3951,7 @@ entrypoint = "raw/nlbur/buren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3962,7 +3962,7 @@ entrypoint = "raw/nlbxt/boxtel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3973,7 +3973,7 @@ entrypoint = "raw/nlbzm/bergen_op_zoom_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3984,7 +3984,7 @@ entrypoint = "raw/nlcas/castricum_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -3995,7 +3995,7 @@ entrypoint = "raw/nlcoe/coevorden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4006,7 +4006,7 @@ entrypoint = "raw/nlcpi/capelle_aan_den_ijssel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4017,7 +4017,7 @@ entrypoint = "raw/nlcrk/cranendonck_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4028,7 +4028,7 @@ entrypoint = "raw/nlcub/culemborg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4039,7 +4039,7 @@ entrypoint = "raw/nldal/dalfsen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4050,7 +4050,7 @@ entrypoint = "raw/nldan/dantumadiel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4061,7 +4061,7 @@ entrypoint = "raw/nldbi/de_bilt_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4072,7 +4072,7 @@ entrypoint = "raw/nldeu/deurne_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4083,7 +4083,7 @@ entrypoint = "raw/nldev/deventer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4094,7 +4094,7 @@ entrypoint = "raw/nldfm/de_fryske_marren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4105,7 +4105,7 @@ entrypoint = "raw/nldhr/den_helder_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4116,7 +4116,7 @@ entrypoint = "raw/nldij/dijk_en_waard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4127,7 +4127,7 @@ entrypoint = "raw/nldim/diemen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4138,7 +4138,7 @@ entrypoint = "raw/nldlf/delft_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4149,7 +4149,7 @@ entrypoint = "raw/nldoe/doesburg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4160,7 +4160,7 @@ entrypoint = "raw/nldoi/doetinchem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4171,7 +4171,7 @@ entrypoint = "raw/nldon/dongen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4182,7 +4182,7 @@ entrypoint = "raw/nldor/dordrecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4193,7 +4193,7 @@ entrypoint = "raw/nldre/drechterland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4204,7 +4204,7 @@ entrypoint = "raw/nldrm/drimmelen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4215,7 +4215,7 @@ entrypoint = "raw/nldro/dronten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4226,7 +4226,7 @@ entrypoint = "raw/nldru/druten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4237,7 +4237,7 @@ entrypoint = "raw/nldui/duiven_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4248,7 +4248,7 @@ entrypoint = "raw/nlede/ede_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4259,7 +4259,7 @@ entrypoint = "raw/nleem/eemsdelta_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4270,7 +4270,7 @@ entrypoint = "raw/nlees/eemnes_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4281,7 +4281,7 @@ entrypoint = "raw/nleez/bernheze_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4292,7 +4292,7 @@ entrypoint = "raw/nleij/eijsden_margraten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4314,7 +4314,7 @@ entrypoint = "raw/nlelb/elburg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4325,7 +4325,7 @@ entrypoint = "raw/nlemm/emmen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4336,7 +4336,7 @@ entrypoint = "raw/nlenk/enkhuizen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4347,7 +4347,7 @@ entrypoint = "raw/nlens/enschede_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4358,7 +4358,7 @@ entrypoint = "raw/nlepe/epe_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4369,7 +4369,7 @@ entrypoint = "raw/nlerm/ermelo_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4380,7 +4380,7 @@ entrypoint = "raw/nlesu/echt_susteren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4391,7 +4391,7 @@ entrypoint = "raw/nlett/etten_leur_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4402,7 +4402,7 @@ entrypoint = "raw/nlevo/edam_volendam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4413,7 +4413,7 @@ entrypoint = "raw/nlgba/gemert_bakel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4424,7 +4424,7 @@ entrypoint = "raw/nlgen/gennep_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4435,7 +4435,7 @@ entrypoint = "raw/nlgiz/gilze_en_rijen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4446,7 +4446,7 @@ entrypoint = "raw/nlgoe/goes_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4457,7 +4457,7 @@ entrypoint = "raw/nlgof/goeree_overflakkee_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4468,7 +4468,7 @@ entrypoint = "raw/nlgoi/goirle_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4479,7 +4479,7 @@ entrypoint = "raw/nlgom/geldrop_mierlo_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4490,7 +4490,7 @@ entrypoint = "raw/nlgoo/gooise_meren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4501,7 +4501,7 @@ entrypoint = "raw/nlgor/gorinchem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4512,7 +4512,7 @@ entrypoint = "raw/nlgou/gouda_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4534,7 +4534,7 @@ entrypoint = "raw/nlgtb/geertruidenberg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4545,7 +4545,7 @@ entrypoint = "raw/nlgul/gulpen_wittem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4556,7 +4556,7 @@ entrypoint = "raw/nlhaa/haarlem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4567,7 +4567,7 @@ entrypoint = "raw/nlhag/s_gravenhage_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4578,7 +4578,7 @@ entrypoint = "raw/nlhar/harlingen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4589,7 +4589,7 @@ entrypoint = "raw/nlhbg/hardenberg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4600,7 +4600,7 @@ entrypoint = "raw/nlhdb/halderberge_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4611,7 +4611,7 @@ entrypoint = "raw/nlhde/heerde_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4622,7 +4622,7 @@ entrypoint = "raw/nlhel/hellendoorn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4633,7 +4633,7 @@ entrypoint = "raw/nlhen/heerlen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4644,7 +4644,7 @@ entrypoint = "raw/nlhes/heusden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4655,7 +4655,7 @@ entrypoint = "raw/nlhez/heeze_leende_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4666,7 +4666,7 @@ entrypoint = "raw/nlhgl/hengelo_o_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4677,7 +4677,7 @@ entrypoint = "raw/nlhia/hendrik_ido_ambacht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4688,7 +4688,7 @@ entrypoint = "raw/nlhil/hillegom_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4699,7 +4699,7 @@ entrypoint = "raw/nlhke/heemskerk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4710,7 +4710,7 @@ entrypoint = "raw/nlhkh/haaksbergen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4721,7 +4721,7 @@ entrypoint = "raw/nlhkn/hollands_kroon_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4732,7 +4732,7 @@ entrypoint = "raw/nlhlm/helmond_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4743,7 +4743,7 @@ entrypoint = "raw/nlhlo/heiloo_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4754,7 +4754,7 @@ entrypoint = "raw/nlhms/heemstede_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4765,7 +4765,7 @@ entrypoint = "raw/nlhoe/hoeksche_waard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4776,7 +4776,7 @@ entrypoint = "raw/nlhog/het_hogeland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4787,7 +4787,7 @@ entrypoint = "raw/nlhou/houten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4798,7 +4798,7 @@ entrypoint = "raw/nlhov/hoogeveen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4809,7 +4809,7 @@ entrypoint = "raw/nlhrd/harderwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4820,7 +4820,7 @@ entrypoint = "raw/nlhrl/haarlemmermeer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4831,7 +4831,7 @@ entrypoint = "raw/nlhrn/hoorn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4842,7 +4842,7 @@ entrypoint = "raw/nlhrv/heerenveen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4853,7 +4853,7 @@ entrypoint = "raw/nlhsa/horst_aan_de_maas_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4864,7 +4864,7 @@ entrypoint = "raw/nlhtb/s_hertogenbosch_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4875,7 +4875,7 @@ entrypoint = "raw/nlhtm/hattem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4886,7 +4886,7 @@ entrypoint = "raw/nlhtw/hof_van_twente_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4897,7 +4897,7 @@ entrypoint = "raw/nlhui/huizen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4908,7 +4908,7 @@ entrypoint = "raw/nlhul/hulst_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4919,7 +4919,7 @@ entrypoint = "raw/nlhum/heumen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4930,7 +4930,7 @@ entrypoint = "raw/nlhvk/hilvarenbeek_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4941,7 +4941,7 @@ entrypoint = "raw/nlhvs/hilversum_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4952,7 +4952,7 @@ entrypoint = "raw/nlhxg/hardinxveld_giessendam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4963,7 +4963,7 @@ entrypoint = "raw/nliji/ijsselstein_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4974,7 +4974,7 @@ entrypoint = "raw/nlikl/dinkelland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4985,7 +4985,7 @@ entrypoint = "raw/nlkaa/kaag_en_braassem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -4996,7 +4996,7 @@ entrypoint = "raw/nlkai/krimpen_aan_den_ijssel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5007,7 +5007,7 @@ entrypoint = "raw/nlkam/kampen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5018,7 +5018,7 @@ entrypoint = "raw/nlker/kerkrade_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5029,7 +5029,7 @@ entrypoint = "raw/nlkll/berkelland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5040,7 +5040,7 @@ entrypoint = "raw/nlkol/koggenland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5051,7 +5051,7 @@ entrypoint = "raw/nlkpl/kapelle_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5062,7 +5062,7 @@ entrypoint = "raw/nlkri/krimpenerwaard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5073,7 +5073,7 @@ entrypoint = "raw/nlkwk/katwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5084,7 +5084,7 @@ entrypoint = "raw/nllaa/laarbeek_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5095,7 +5095,7 @@ entrypoint = "raw/nllaf/landgraaf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5106,7 +5106,7 @@ entrypoint = "raw/nllam/landsmeer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5117,7 +5117,7 @@ entrypoint = "raw/nllan/land_van_cuijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5128,7 +5128,7 @@ entrypoint = "raw/nllar/laren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5139,7 +5139,7 @@ entrypoint = "raw/nllch/lochem_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5150,7 +5150,7 @@ entrypoint = "raw/nlldd/leiderdorp_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5161,7 +5161,7 @@ entrypoint = "raw/nlldl/leudal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5172,7 +5172,7 @@ entrypoint = "raw/nlleu/leusden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5183,7 +5183,7 @@ entrypoint = "raw/nlley/lelystad_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5194,7 +5194,7 @@ entrypoint = "raw/nllid/leiden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5205,7 +5205,7 @@ entrypoint = "raw/nllir/lingewaard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5216,7 +5216,7 @@ entrypoint = "raw/nllos/losser_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5227,7 +5227,7 @@ entrypoint = "raw/nlloz/loon_op_zand_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5238,7 +5238,7 @@ entrypoint = "raw/nllpk/lopik_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5249,7 +5249,7 @@ entrypoint = "raw/nllsg/lansingerland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5260,7 +5260,7 @@ entrypoint = "raw/nllsv/leidschendam_voorburg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5271,7 +5271,7 @@ entrypoint = "raw/nllte/aalten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5282,7 +5282,7 @@ entrypoint = "raw/nllwr/leeuwarden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5293,7 +5293,7 @@ entrypoint = "raw/nlmaa/maashorst_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5304,7 +5304,7 @@ entrypoint = "raw/nlmdd/midden_drenthe_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5315,7 +5315,7 @@ entrypoint = "raw/nlmdf/midden_delfland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5326,7 +5326,7 @@ entrypoint = "raw/nlmdl/middelburg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5337,7 +5337,7 @@ entrypoint = "raw/nlmdm/medemblik_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5348,7 +5348,7 @@ entrypoint = "raw/nlmdr/maasdriel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5359,7 +5359,7 @@ entrypoint = "raw/nlmei/meierijstad_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5370,7 +5370,7 @@ entrypoint = "raw/nlmep/meppel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5381,7 +5381,7 @@ entrypoint = "raw/nlmgw/maasgouw_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5392,7 +5392,7 @@ entrypoint = "raw/nlmid/midden_groningen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5403,7 +5403,7 @@ entrypoint = "raw/nlmnt/montfoort_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5414,7 +5414,7 @@ entrypoint = "raw/nlmoe/moerdijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5425,7 +5425,7 @@ entrypoint = "raw/nlmol/molenlanden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5436,7 +5436,7 @@ entrypoint = "raw/nlmoo/mook_en_middelaar_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5447,7 +5447,7 @@ entrypoint = "raw/nlmrn/meerssen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5458,7 +5458,7 @@ entrypoint = "raw/nlmsl/maassluis_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5469,7 +5469,7 @@ entrypoint = "raw/nlmst/maastricht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5480,7 +5480,7 @@ entrypoint = "raw/nlmtl/montferland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5491,7 +5491,7 @@ entrypoint = "raw/nlnbn/nissewaard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5502,7 +5502,7 @@ entrypoint = "raw/nlnbw/neder_betuwe_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5513,7 +5513,7 @@ entrypoint = "raw/nlnij/nijmegen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5524,7 +5524,7 @@ entrypoint = "raw/nlnkk/nijkerk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5535,7 +5535,7 @@ entrypoint = "raw/nlnoa/noardeast_fryslan_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5546,7 +5546,7 @@ entrypoint = "raw/nlnoo/noordwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5557,7 +5557,7 @@ entrypoint = "raw/nlnop/noordoostpolder_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5568,7 +5568,7 @@ entrypoint = "raw/nlnoq/noord_beveland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5579,7 +5579,7 @@ entrypoint = "raw/nlnov/noordenveld_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5590,7 +5590,7 @@ entrypoint = "raw/nlnrw/nederweert_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5601,7 +5601,7 @@ entrypoint = "raw/nlnue/nuenen_gerwen_en_nederwetten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5612,7 +5612,7 @@ entrypoint = "raw/nlnun/nunspeet_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5623,7 +5623,7 @@ entrypoint = "raw/nlnwg/nieuwegein_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5634,7 +5634,7 @@ entrypoint = "raw/nlnwk/nieuwkoop_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5645,7 +5645,7 @@ entrypoint = "raw/nloat/oude_ijsselstreek_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5656,7 +5656,7 @@ entrypoint = "raw/nlobk/olst_wijhe_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5667,7 +5667,7 @@ entrypoint = "raw/nlodw/oudewater_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5678,7 +5678,7 @@ entrypoint = "raw/nloge/oegstgeest_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5689,7 +5689,7 @@ entrypoint = "raw/nloih/oirschot_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5700,7 +5700,7 @@ entrypoint = "raw/nloiw/oisterwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5711,7 +5711,7 @@ entrypoint = "raw/nlolb/oldebroek_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5722,7 +5722,7 @@ entrypoint = "raw/nlolz/oldenzaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5733,7 +5733,7 @@ entrypoint = "raw/nlomd/roermond_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5744,7 +5744,7 @@ entrypoint = "raw/nlomm/ommen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5755,7 +5755,7 @@ entrypoint = "raw/nlool/ooststellingwerf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5766,7 +5766,7 @@ entrypoint = "raw/nloos/oosterhout_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5777,7 +5777,7 @@ entrypoint = "raw/nlopt/oost_gelre_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5788,7 +5788,7 @@ entrypoint = "raw/nloss/oss_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5799,7 +5799,7 @@ entrypoint = "raw/nlosz/oostzaan_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5810,7 +5810,7 @@ entrypoint = "raw/nloud/ouder_amstel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5821,7 +5821,7 @@ entrypoint = "raw/nlout/opsterland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5832,7 +5832,7 @@ entrypoint = "raw/nlove/overbetuwe_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5843,7 +5843,7 @@ entrypoint = "raw/nlowi/oldambt_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5854,7 +5854,7 @@ entrypoint = "raw/nlpap/papendrecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5865,7 +5865,7 @@ entrypoint = "raw/nlpee/peel_en_maas_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5876,7 +5876,7 @@ entrypoint = "raw/nlpek/pekela_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5887,7 +5887,7 @@ entrypoint = "raw/nlpin/pijnacker_nootdorp_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5898,7 +5898,7 @@ entrypoint = "raw/nlptn/putten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5909,7 +5909,7 @@ entrypoint = "raw/nlpum/purmerend_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5920,7 +5920,7 @@ entrypoint = "raw/nlqct/eersel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5931,7 +5931,7 @@ entrypoint = "raw/nlqdg/lisse_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5942,7 +5942,7 @@ entrypoint = "raw/nlqds/raalte_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5953,7 +5953,7 @@ entrypoint = "raw/nlrcp/rucphen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5964,7 +5964,7 @@ entrypoint = "raw/nlrdm/reusel_de_mierden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5975,7 +5975,7 @@ entrypoint = "raw/nlrew/reimerswaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5986,7 +5986,7 @@ entrypoint = "raw/nlrhd/rheden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -5997,7 +5997,7 @@ entrypoint = "raw/nlrhe/rhenen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6008,7 +6008,7 @@ entrypoint = "raw/nlrid/ridderkerk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6019,7 +6019,7 @@ entrypoint = "raw/nlrih/rijssen_holten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6030,7 +6030,7 @@ entrypoint = "raw/nlrnk/renkum_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6041,7 +6041,7 @@ entrypoint = "raw/nlroe/roerdalen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6052,7 +6052,7 @@ entrypoint = "raw/nlroo/roosendaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6063,7 +6063,7 @@ entrypoint = "raw/nlrtm/rotterdam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6074,7 +6074,7 @@ entrypoint = "raw/nlrve/de_ronde_venen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6085,7 +6085,7 @@ entrypoint = "raw/nlrwd/renswoude_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6096,7 +6096,7 @@ entrypoint = "raw/nlrys/rijswijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6107,7 +6107,7 @@ entrypoint = "raw/nlrzd/rozendaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6118,7 +6118,7 @@ entrypoint = "raw/nlsbc/stede_broec_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6129,7 +6129,7 @@ entrypoint = "raw/nlsbr/son_en_breugel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6140,7 +6140,7 @@ entrypoint = "raw/nlsch/schagen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6151,7 +6151,7 @@ entrypoint = "raw/nlsci/schiedam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6162,7 +6162,7 @@ entrypoint = "raw/nlsew/steenwijkerland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6173,7 +6173,7 @@ entrypoint = "raw/nlsig/sittard_geleen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6184,7 +6184,7 @@ entrypoint = "raw/nlsim/simpelveld_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6195,7 +6195,7 @@ entrypoint = "raw/nlsin/sint_michielsgestel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6206,7 +6206,7 @@ entrypoint = "raw/nlsld/sliedrecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6217,7 +6217,7 @@ entrypoint = "raw/nlsls/sluis_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6228,7 +6228,7 @@ entrypoint = "raw/nlsml/smallingerland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6239,7 +6239,7 @@ entrypoint = "raw/nlsmo/schiermonnikoog_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6250,7 +6250,7 @@ entrypoint = "raw/nlsoe/soest_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6261,7 +6261,7 @@ entrypoint = "raw/nlsom/someren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6272,7 +6272,7 @@ entrypoint = "raw/nlsrp/scherpenzeel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6283,7 +6283,7 @@ entrypoint = "raw/nlste/steenbergen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6294,7 +6294,7 @@ entrypoint = "raw/nlsth/staphorst_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6305,7 +6305,7 @@ entrypoint = "raw/nlsti/stein_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6316,7 +6316,7 @@ entrypoint = "raw/nlstk/stadskanaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6327,7 +6327,7 @@ entrypoint = "raw/nlsud/sudwest_fryslan_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6338,7 +6338,7 @@ entrypoint = "raw/nlsvt/stichtse_vecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6349,7 +6349,7 @@ entrypoint = "raw/nlswd/schouwen_duiveland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6360,7 +6360,7 @@ entrypoint = "raw/nltbb/tubbergen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6371,7 +6371,7 @@ entrypoint = "raw/nltex/texel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6382,7 +6382,7 @@ entrypoint = "raw/nltey/teylingen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6393,7 +6393,7 @@ entrypoint = "raw/nltho/tholen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6404,7 +6404,7 @@ entrypoint = "raw/nltie/tiel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6415,7 +6415,7 @@ entrypoint = "raw/nltlb/tilburg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6426,7 +6426,7 @@ entrypoint = "raw/nltno/tynaarlo_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6437,7 +6437,7 @@ entrypoint = "raw/nltnz/terneuzen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6448,7 +6448,7 @@ entrypoint = "raw/nltsl/terschelling_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6459,7 +6459,7 @@ entrypoint = "raw/nltwt/twenterand_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6470,7 +6470,7 @@ entrypoint = "raw/nltyt/tytsjerksteradiel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6481,7 +6481,7 @@ entrypoint = "raw/nluit/uithoorn_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6492,7 +6492,7 @@ entrypoint = "raw/nlurk/urk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6514,7 +6514,7 @@ entrypoint = "raw/nlutg/uitgeest_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6525,7 +6525,7 @@ entrypoint = "raw/nlutr/utrechtse_heuvelrug_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6536,7 +6536,7 @@ entrypoint = "raw/nlval/valkenswaard_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6547,7 +6547,7 @@ entrypoint = "raw/nlvdh/veldhoven_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6558,7 +6558,7 @@ entrypoint = "raw/nlvdl/voerendaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6569,7 +6569,7 @@ entrypoint = "raw/nlvdm/veendam_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6580,7 +6580,7 @@ entrypoint = "raw/nlvee/veenendaal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6591,7 +6591,7 @@ entrypoint = "raw/nlvel/velsen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6602,7 +6602,7 @@ entrypoint = "raw/nlven/venlo_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6613,7 +6613,7 @@ entrypoint = "raw/nlver/veere_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6624,7 +6624,7 @@ entrypoint = "raw/nlvgt/vught_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6635,7 +6635,7 @@ entrypoint = "raw/nlvij/vijfheerenlanden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6646,7 +6646,7 @@ entrypoint = "raw/nlvla/vlaardingen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6657,7 +6657,7 @@ entrypoint = "raw/nlvli/vlissingen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6668,7 +6668,7 @@ entrypoint = "raw/nlvlk/valkenburg_aan_de_geul_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6679,7 +6679,7 @@ entrypoint = "raw/nlvll/vlieland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6690,7 +6690,7 @@ entrypoint = "raw/nlvls/vaals_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6701,7 +6701,7 @@ entrypoint = "raw/nlvnr/venray_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6712,7 +6712,7 @@ entrypoint = "raw/nlvoo/voorne_aan_zee_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6723,7 +6723,7 @@ entrypoint = "raw/nlvos/voorschoten_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6734,7 +6734,7 @@ entrypoint = "raw/nlvrs/voorst_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6745,7 +6745,7 @@ entrypoint = "raw/nlwaa/waalre_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6756,7 +6756,7 @@ entrypoint = "raw/nlwad/waddinxveen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6767,7 +6767,7 @@ entrypoint = "raw/nlwbd/wijk_bij_duurstede_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6778,7 +6778,7 @@ entrypoint = "raw/nlwch/wijchen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6789,7 +6789,7 @@ entrypoint = "raw/nlwdb/woudenberg_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6800,7 +6800,7 @@ entrypoint = "raw/nlwdh/waadhoeke_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6811,7 +6811,7 @@ entrypoint = "raw/nlwes/westerwolde_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6822,7 +6822,7 @@ entrypoint = "raw/nlwet/westland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6833,7 +6833,7 @@ entrypoint = "raw/nlwev/westervoort_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6844,7 +6844,7 @@ entrypoint = "raw/nlwgw/wageningen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6855,7 +6855,7 @@ entrypoint = "raw/nlwid/wierden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6866,7 +6866,7 @@ entrypoint = "raw/nlwim/wijdemeren_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6877,7 +6877,7 @@ entrypoint = "raw/nlwlk/waalwijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6888,7 +6888,7 @@ entrypoint = "raw/nlwmw/west_maas_en_waal_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6899,7 +6899,7 @@ entrypoint = "raw/nlwod/de_wolden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6910,7 +6910,7 @@ entrypoint = "raw/nlwoe/woensdrecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6921,7 +6921,7 @@ entrypoint = "raw/nlwom/wormerland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6932,7 +6932,7 @@ entrypoint = "raw/nlwor/woerden_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6943,7 +6943,7 @@ entrypoint = "raw/nlwrt/weert_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6954,7 +6954,7 @@ entrypoint = "raw/nlwsb/west_betuwe_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6965,7 +6965,7 @@ entrypoint = "raw/nlwss/wassenaar_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6976,7 +6976,7 @@ entrypoint = "raw/nlwst/westerkwartier_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6987,7 +6987,7 @@ entrypoint = "raw/nlwsw/weststellingwerf_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -6998,7 +6998,7 @@ entrypoint = "raw/nlwtl/waterland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7009,7 +7009,7 @@ entrypoint = "raw/nlwtv/westerveld_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7020,7 +7020,7 @@ entrypoint = "raw/nlwtw/winterswijk_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7031,7 +7031,7 @@ entrypoint = "raw/nlzbq/opmeer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7042,7 +7042,7 @@ entrypoint = "raw/nlzdp/zuidplas_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7053,7 +7053,7 @@ entrypoint = "raw/nlzdv/zandvoort_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7064,7 +7064,7 @@ entrypoint = "raw/nlzev/zevenaar_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7075,7 +7075,7 @@ entrypoint = "raw/nlzew/zeewolde_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7086,7 +7086,7 @@ entrypoint = "raw/nlzit/zeist_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7097,7 +7097,7 @@ entrypoint = "raw/nlzlb/zaltbommel_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7108,7 +7108,7 @@ entrypoint = "raw/nlzou/zoeterwoude_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7119,7 +7119,7 @@ entrypoint = "raw/nlzst/zaanstad_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7130,7 +7130,7 @@ entrypoint = "raw/nlztm/zoetermeer_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7141,7 +7141,7 @@ entrypoint = "raw/nlzud/zundert_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7152,7 +7152,7 @@ entrypoint = "raw/nlzut/zutphen_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7163,7 +7163,7 @@ entrypoint = "raw/nlzwa/zwartewaterland_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7174,7 +7174,7 @@ entrypoint = "raw/nlzwi/zwijndrecht_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
@@ -7185,7 +7185,7 @@ entrypoint = "raw/nlzwo/zwolle_landmarks.preql"
 operation = "refresh"
 # Reads the staged register, not its portal, so every Dutch and Luxembourg
 # city that does shares this tick, ahead of the 15:00 union.
-schedule = "0 0 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 
