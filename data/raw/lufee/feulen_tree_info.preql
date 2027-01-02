@@ -64,8 +64,8 @@ root partial datasource lufee_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUFEE' and lufee_source = 'OSM_LUFEE'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lufee_osm_staging.parquet`
-where (raw_latitude >= 49.8326 and raw_latitude < 49.8914 and raw_longitude >= 5.9854 and raw_longitude < 6.0691);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUFEE' and (raw_latitude >= 49.8326 and raw_latitude < 49.8914 and raw_longitude >= 5.9854 and raw_longitude < 6.0691);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

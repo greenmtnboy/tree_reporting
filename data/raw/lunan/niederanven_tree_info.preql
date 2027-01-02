@@ -64,8 +64,8 @@ root partial datasource lunan_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUNAN' and lunan_source = 'OSM_LUNAN'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lunan_osm_staging.parquet`
-where (raw_latitude >= 49.6229 and raw_latitude < 49.6863 and raw_longitude >= 6.1427 and raw_longitude < 6.2896);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUNAN' and (raw_latitude >= 49.6229 and raw_latitude < 49.6863 and raw_longitude >= 6.1427 and raw_longitude < 6.2896);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

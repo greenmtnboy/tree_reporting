@@ -50,8 +50,8 @@ root partial datasource lukii_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUKII' and lukii_source = 'OSM_LUKII'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lukii_osm_staging.parquet`
-where (raw_latitude >= 49.9369 and raw_latitude < 50.02 and raw_longitude >= 5.9638 and raw_longitude < 6.0609);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUKII' and (raw_latitude >= 49.9369 and raw_latitude < 50.02 and raw_longitude >= 5.9638 and raw_longitude < 6.0609);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

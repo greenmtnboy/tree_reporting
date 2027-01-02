@@ -64,8 +64,8 @@ root partial datasource lurbh_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LURBH' and lurbh_source = 'OSM_LURBH'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lurbh_osm_staging.parquet`
-where (raw_latitude >= 49.7905 and raw_latitude < 49.8887 and raw_longitude >= 5.7393 and raw_longitude < 5.9076);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LURBH' and (raw_latitude >= 49.7905 and raw_latitude < 49.8887 and raw_longitude >= 5.7393 and raw_longitude < 5.9076);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

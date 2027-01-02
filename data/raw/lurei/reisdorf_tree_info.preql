@@ -64,8 +64,8 @@ root partial datasource lurei_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUREI' and lurei_source = 'OSM_LUREI'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lurei_osm_staging.parquet`
-where (raw_latitude >= 49.8462 and raw_latitude < 49.8992 and raw_longitude >= 6.2286 and raw_longitude < 6.3144);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUREI' and (raw_latitude >= 49.8462 and raw_latitude < 49.8992 and raw_longitude >= 6.2286 and raw_longitude < 6.3144);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

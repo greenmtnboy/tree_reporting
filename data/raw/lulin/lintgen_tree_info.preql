@@ -50,8 +50,8 @@ root partial datasource lulin_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LULIN' and lulin_source = 'OSM_LULIN'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lulin_osm_staging.parquet`
-where (raw_latitude >= 49.704 and raw_latitude < 49.7446 and raw_longitude >= 6.0995 and raw_longitude < 6.1849);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LULIN' and (raw_latitude >= 49.704 and raw_latitude < 49.7446 and raw_longitude >= 6.0995 and raw_longitude < 6.1849);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

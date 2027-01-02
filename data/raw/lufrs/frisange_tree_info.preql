@@ -50,8 +50,8 @@ root partial datasource lufrs_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUFRS' and lufrs_source = 'OSM_LUFRS'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lufrs_osm_staging.parquet`
-where (raw_latitude >= 49.4866 and raw_latitude < 49.5409 and raw_longitude >= 6.13 and raw_longitude < 6.2407);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUFRS' and (raw_latitude >= 49.4866 and raw_latitude < 49.5409 and raw_longitude >= 6.13 and raw_longitude < 6.2407);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

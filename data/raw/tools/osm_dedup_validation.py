@@ -47,6 +47,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from shared.ingest import CITY_BOUNDS, staging_url  # noqa: E402
+from shared.osm import osm_country, staging_name  # noqa: E402
 
 TREES_URL = "https://storage.googleapis.com/trilogy_public_models/duckdb/trees"
 
@@ -108,10 +109,12 @@ def load(city_code: str, osm_path: str | None = None, inventory_path: str | None
     """
     con = duckdb.connect()
     con.execute("install httpfs; load httpfs;")
-    staged = osm_path or f"{staging_url(f'{city_code.lower()}_osm_staging.parquet')}?cb=1"
+    staged = osm_path or f"{staging_url(staging_name(city_code))}?cb=1"
+    # A country's object holds every city of it; a local file is this city's.
+    own = f"city = '{city_code}' AND" if osm_country(city_code) and not osm_path else ""
     osm = con.execute(
         f"SELECT latitude, longitude, osm_ref FROM read_parquet('{staged}') "
-        "WHERE latitude IS NOT NULL AND longitude IS NOT NULL"
+        f"WHERE {own} latitude IS NOT NULL AND longitude IS NOT NULL"
     ).fetchnumpy()
     if inventory_path:
         published, anchors_only = inventory_path, ""

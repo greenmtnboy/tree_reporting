@@ -24,7 +24,8 @@ data/
     tools/                workstation-only scripts: the scaffolder, the audit,
                           the calibrators, the two model fits (see its README)
     tests/                `pytest tests -q` from data/raw; offline, seconds
-  osm_staging/            one thin model per city over the shared osm_rows.py
+  osm_staging/            one thin model per city over the shared osm_rows.py, or
+                          one per country staged whole (osm_country_rows.py)
   overture_staging/       one thin model per opted-in city over the shared
                           overture_snap_rows.py: the position lookup
   landmark_staging/       the curated-CSV landmark publishers
@@ -45,6 +46,8 @@ Every job is a `[[cloud.job]]` in `data/trilogy.toml`, deployed by
 ```
 per city, three independent schedules
   osm-{code}         weekly, staggered      osm_staging/{code}_osm_staging.preql
+                     (not in a country
+                     staged whole)
   overture-{code}    weekly poll, monthly   overture_staging/{code}_overture_staging.preql
                      rebuild (opted-in
                      cities only)
@@ -60,6 +63,9 @@ per city, three independent schedules
   landmarks-{code}   no cron, by hand       landmark_staging/{code}_landmarks_staging.preql
   refresh-landmarks-{code}  weekly, Sun 03:00-04:20, 2 min apart
                                             raw/{code}/{slug}_landmarks.preql
+
+per country staged whole (OSM_COUNTRY_EXTRACTS: NL, LU)
+  osm-{country}      weekly, SAT 02:00      osm_staging/{country}_osm_staging.preql
 
 per national register
   register-{name}    weekly, SAT 20:00-22:30
@@ -296,6 +302,13 @@ Every tree row carries `data_source`. The value list is `DATA_SOURCES` in
   `circumference` without a unit above 10 is read as centimetres. A
   city-unique column goes in `OSM_EXTRA_NULL_COLUMNS` and the city's own
   staging model.
+  **A country with many cities is one extract** (`OSM_COUNTRY_EXTRACTS`): one
+  job reads Geofabrik's file of the country, gives each tree to the city whose
+  territory holds it, and publishes `staging/{country}_osm_staging.parquet`,
+  which each city reads `where city = '{CODE}'`. All its cities go stale
+  together when it publishes. To move a country there: add it to the table,
+  write its model and job, stage its first object (`osm_extract.py {COUNTRY}`),
+  delete its cities' `[jobs.osm]` and staging models, run `sync_cities.py`.
 - **Satellite** (`SATELLITE_{CODE}`, `SATELLITE_DATA_SOURCES`, opt-in by
   `satellite = true` in the city's manifest, as `PREDICTED_{CODE}` is by
   `predicted = true`; EXTENDING.md "Imagery partitions"): reviewed
@@ -350,7 +363,8 @@ and only there:
 - **The OSM extract keeps the nodes inside the polygon** (`in_city_territory`
   in `shared/osm.py`); the model's read of the staged extract filters by the
   envelope only (`tools/sync_osm_territory.py`). No model carries a polygon.
-  After adding or changing a boundary file, force the `osm-{code}` and then
+  After adding or changing a boundary file, force the `osm-{code}` (or
+  `osm-{country}`, once for all of them) and then
   the `source-{code}` job of the town and of every neighbour that gave up
   ground to it (`EXTENDING.md`, "Register the code").
 - **A worker reads the polygons from one parquet per country**, not the files: the cloud
@@ -518,8 +532,8 @@ Staleness is decided by the freshness probes, which watch the source data,
 so a model change does not rebuild anything on its own. Force a city with
 `trilogy refresh raw/{code}/{slug}_tree_info.preql -f {slug}_tree_info`,
 then republish the rollup with `trilogy cloud jobs run urban-tree-full
---wait`. For a new column every partition maps: fire the `osm-{code}` jobs
-two at a time (the city model reads the staged OSM parquet by column), force
+--wait`. For a new column every partition maps: fire the `osm-{country}` jobs, and
+the `osm-{code}` jobs two at a time (the city model reads the staged OSM parquet by column), force
 each city with San Francisco first (it heads the rollup's file list), then
 run `urban-tree-full`. DuckDB's multi-file scan takes its schema from the
 first file and raises on a later file that lacks a column.

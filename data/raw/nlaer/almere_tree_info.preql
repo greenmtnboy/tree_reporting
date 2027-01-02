@@ -67,8 +67,8 @@ root partial datasource nlaer_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLAER' and nlaer_source = 'OSM_NLAER'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlaer_osm_staging.parquet`
-where (raw_latitude >= 52.3023 and raw_latitude < 52.5837 and raw_longitude >= 5.0604 and raw_longitude < 5.3793);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLAER' and (raw_latitude >= 52.3023 and raw_latitude < 52.5837 and raw_longitude >= 5.0604 and raw_longitude < 5.3793);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

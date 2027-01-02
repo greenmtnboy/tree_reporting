@@ -50,8 +50,8 @@ root partial datasource lurkm_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LURKM' and lurkm_source = 'OSM_LURKM'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lurkm_osm_staging.parquet`
-where (raw_latitude >= 49.5357 and raw_latitude < 49.5867 and raw_longitude >= 5.9607 and raw_longitude < 6.0498);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LURKM' and (raw_latitude >= 49.5357 and raw_latitude < 49.5867 and raw_longitude >= 5.9607 and raw_longitude < 6.0498);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

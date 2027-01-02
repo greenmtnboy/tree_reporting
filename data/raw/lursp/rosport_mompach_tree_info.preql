@@ -64,8 +64,8 @@ root partial datasource lursp_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LURSP' and lursp_source = 'OSM_LURSP'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lursp_osm_staging.parquet`
-where (raw_latitude >= 49.7312 and raw_latitude < 49.8224 and raw_longitude >= 6.3912 and raw_longitude < 6.5309);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LURSP' and (raw_latitude >= 49.7312 and raw_latitude < 49.8224 and raw_longitude >= 6.3912 and raw_longitude < 6.5309);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

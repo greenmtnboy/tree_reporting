@@ -42,17 +42,24 @@ Schema (every key is required unless marked optional):
     [[tree_sources]] / [[landmark_sources]]   # attribution rows: label, url?, note?
     [jobs.city] / [jobs.osm] / [jobs.landmarks]
         schedule, timeout_seconds, memory_mb, comment? (lines inside the block)
+                                      # no [jobs.osm] in a country staged whole
+                                      # (shared.osm.OSM_COUNTRY_EXTRACTS)
 """
 
 from __future__ import annotations
 
 import re
+import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 RAW = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAW))
+
+from shared.osm import osm_country  # noqa: E402
+
 MANIFEST = "city.toml"
 
 HEADER = (
@@ -121,7 +128,10 @@ def validate(city: City) -> None:
         raise ValueError(f"{city.path}: directory is not {city.lc}")
     if city["data_freshness"] not in ("probe", "model", "none"):
         raise ValueError(f"{city.path}: data_freshness is probe, model or none")
-    for kind in ("city", "osm", "landmarks"):
+    country = osm_country(city.code)
+    if country and "osm" in city["jobs"]:
+        raise ValueError(f"{city.path}: [jobs.osm] is not read; osm-{country.lower()} stages all of {country}")
+    for kind in ("city", "landmarks") if country else ("city", "osm", "landmarks"):
         job = city["jobs"].get(kind)
         if not job or not {"schedule", "timeout_seconds", "memory_mb"} <= set(job):
             raise ValueError(f"{city.path}: [jobs.{kind}] needs schedule, timeout_seconds, memory_mb")

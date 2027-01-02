@@ -64,8 +64,8 @@ root partial datasource lumrt_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUMRT' and lumrt_source = 'OSM_LUMRT'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lumrt_osm_staging.parquet`
-where (raw_latitude >= 49.6923 and raw_latitude < 49.7427 and raw_longitude >= 6.4448 and raw_longitude < 6.5172);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUMRT' and (raw_latitude >= 49.6923 and raw_latitude < 49.7427 and raw_longitude >= 6.4448 and raw_longitude < 6.5172);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

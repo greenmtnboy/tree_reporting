@@ -64,8 +64,8 @@ root partial datasource luwng_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUWNG' and luwng_source = 'OSM_LUWNG'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/luwng_osm_staging.parquet`
-where (raw_latitude >= 49.9869 and raw_latitude < 50.1306 and raw_longitude >= 5.8189 and raw_longitude < 6.0318);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUWNG' and (raw_latitude >= 49.9869 and raw_latitude < 50.1306 and raw_longitude >= 5.8189 and raw_longitude < 6.0318);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

@@ -64,8 +64,8 @@ root partial datasource lubuu_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUBUU' and lubuu_source = 'OSM_LUBUU'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lubuu_osm_staging.parquet`
-where (raw_latitude >= 49.8651 and raw_latitude < 49.9553 and raw_longitude >= 6.0113 and raw_longitude < 6.1318);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUBUU' and (raw_latitude >= 49.8651 and raw_latitude < 49.9553 and raw_longitude >= 6.0113 and raw_longitude < 6.1318);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

@@ -67,8 +67,8 @@ root partial datasource nlhum_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLHUM' and nlhum_source = 'OSM_NLHUM'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlhum_osm_staging.parquet`
-where (raw_latitude >= 51.7521 and raw_latitude < 51.8101 and raw_longitude >= 5.7297 and raw_longitude < 5.8935);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLHUM' and (raw_latitude >= 51.7521 and raw_latitude < 51.8101 and raw_longitude >= 5.7297 and raw_longitude < 5.8935);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

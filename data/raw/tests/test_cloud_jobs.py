@@ -34,6 +34,7 @@ CONFIG = DATA_DIR / "trilogy.toml"
 sys.path.insert(0, str(RAW_DIR))
 
 from shared.ingest import MUNICIPAL_DATA_SOURCES, OSM_DATA_SOURCES  # noqa: E402
+from shared.osm import OSM_COUNTRY_EXTRACTS, osm_country  # noqa: E402
 
 
 @cache
@@ -62,6 +63,8 @@ def jobs_by_key() -> dict[str, dict]:
 
 
 CITY_CODES = sorted(MUNICIPAL_DATA_SOURCES)
+# The cities with an OSM extract of their own, and who stages each city's trees.
+OWN_OSM_EXTRACT = sorted(code for code in OSM_DATA_SOURCES if not osm_country(code))
 
 
 def test_job_keys_are_unique():
@@ -88,9 +91,10 @@ def test_every_osm_city_has_an_extract_job(code: str):
     The staging parquet is the only thing the city model reads; nothing else
     writes it now that extraction is scheduled rather than hand-run.
     """
-    job = jobs_by_key().get(f"osm-{code.lower()}")
+    extract = (osm_country(code) or code).lower()
+    job = jobs_by_key().get(f"osm-{extract}")
     assert job is not None, (
-        f"{code} is in OSM_DATA_SOURCES but has no `osm-{code.lower()}` "
+        f"{code} is in OSM_DATA_SOURCES but has no `osm-{extract}` "
         "[[cloud.job]]; nothing would ever publish its staging parquet"
     )
     assert job["operation"] == "refresh"
@@ -167,6 +171,8 @@ def test_osm_extract_jobs_never_fire_together():
     for job in jobs():
         if not job["key"].startswith("osm-") or not job.get("schedule"):
             continue
+        if job["key"].removeprefix("osm-").upper() in OSM_COUNTRY_EXTRACTS:
+            continue  # Geofabrik's file, not Overpass
         _sec, minute, hour, _dom, _month, dow = job["schedule"].split()
         slots[(dow, hour, minute)].append(job["key"])
     clashes = {slot: keys for slot, keys in slots.items() if len(keys) > 1}
@@ -245,7 +251,23 @@ def staging_model(code: str) -> Path:
     return STAGING_DIR / f"{code.lower()}_osm_staging.preql"
 
 
-@pytest.mark.parametrize("code", sorted(OSM_DATA_SOURCES))
+@pytest.mark.parametrize("country", sorted(OSM_COUNTRY_EXTRACTS))
+def test_a_country_staged_whole_has_no_city_extracts(country: str):
+    """One job and one object for all of it: a city model left beside them
+    would go on asking Overpass for trees nothing reads."""
+    lc = country.lower()
+    assert sorted(p.name for p in STAGING_DIR.glob(f"{lc}*_osm_staging.preql")) == [f"{lc}_osm_staging.preql"]
+    assert [key for key in jobs_by_key() if key.startswith(f"osm-{lc}")] == [f"osm-{lc}"]
+    assert jobs_by_key()[f"osm-{lc}"]["entrypoint"] == f"osm_staging/{lc}_osm_staging.preql"
+    # Not `statements`: it would cut `#rows` off as a comment.
+    text = (STAGING_DIR / f"{lc}_osm_staging.preql").read_text(encoding="utf-8")
+    assert f"file `./osm_country_rows.py#rows`('{country}')" in text
+    assert f"file `./osm_country_rows.py#updated`('{country}')" in text
+    # staging_common brings Overpass's clock, which would keep it stale.
+    assert "import staging_common;" not in text
+
+
+@pytest.mark.parametrize("code", OWN_OSM_EXTRACT)
 def test_every_staging_model_pushes_down_its_city(code: str):
     """The `where` is what tells the shared extract script which city to fetch.
 
@@ -270,7 +292,14 @@ def test_every_staging_model_pushes_down_its_city(code: str):
     )
 
 
-@pytest.mark.parametrize("code", sorted(OSM_DATA_SOURCES))
+def test_a_country_staged_whole_has_no_extra_columns():
+    """Its one object has one set of columns."""
+    from shared.osm import OSM_EXTRA_NULL_COLUMNS
+
+    assert not [code for code in OSM_EXTRA_NULL_COLUMNS if osm_country(code)]
+
+
+@pytest.mark.parametrize("code", OWN_OSM_EXTRACT)
 def test_extra_osm_columns_are_declared_in_the_model(code: str):
     """A column added to the OSM rows must also be declared on the partition.
 

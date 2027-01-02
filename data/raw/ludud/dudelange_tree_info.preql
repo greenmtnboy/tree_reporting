@@ -64,8 +64,8 @@ root partial datasource ludud_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUDUD' and ludud_source = 'OSM_LUDUD'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/ludud_osm_staging.parquet`
-where (raw_latitude >= 49.4528 and raw_latitude < 49.5071 and raw_longitude >= 6.0474 and raw_longitude < 6.1281);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUDUD' and (raw_latitude >= 49.4528 and raw_latitude < 49.5071 and raw_longitude >= 6.0474 and raw_longitude < 6.1281);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

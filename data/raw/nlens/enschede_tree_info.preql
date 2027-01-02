@@ -67,8 +67,8 @@ root partial datasource nlens_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLENS' and nlens_source = 'OSM_NLENS'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlens_osm_staging.parquet`
-where (raw_latitude >= 52.1612 and raw_latitude < 52.2856 and raw_longitude >= 6.7558 and raw_longitude < 6.9812);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLENS' and (raw_latitude >= 52.1612 and raw_latitude < 52.2856 and raw_longitude >= 6.7558 and raw_longitude < 6.9812);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

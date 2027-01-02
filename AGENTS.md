@@ -51,7 +51,7 @@ cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql   # must 
 
 The reference for each is `docs/DATA_PIPELINE.md`.
 
-- **Each city is an independent pipeline** (`osm-{code}`, `source-{code}`, `city-{code}` over its world tiles, `derived-{code}` after it, `landmarks-{code}` and `refresh-landmarks-{code}` jobs, plus `overture-{code}` where opted in); the daily core reads only published parquets and never a portal. A city model's imports decide its job's bundle, so the dry run above must show one asset.
+- **Each city is an independent pipeline** (`osm-{code}`, or one `osm-{country}` for a country staged whole, `source-{code}`, `city-{code}` over its world tiles, `derived-{code}` after it, `landmarks-{code}` and `refresh-landmarks-{code}` jobs, plus `overture-{code}` where opted in); the daily core reads only published parquets and never a portal. A city model's imports decide its job's bundle, so the dry run above must show one asset.
 - **A missing job is silent**: nothing errors when a city has no schedule. `data/raw/tests/test_cloud_jobs.py` is what catches it.
 - **The frontend's model bundle and the enrichment job's file set are different on purpose.** Putting a second tree source in the browser's scope changes join types and chart answers.
 - **Every tree row's `species` is a scientific name**, normalised centrally by `enforce_tree_schema`; common names come only from the enrichment table. Sentinels (`Unknown`, `Palm`, ...) are hardcoded, never enriched.

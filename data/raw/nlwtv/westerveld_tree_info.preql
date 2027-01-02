@@ -67,8 +67,8 @@ root partial datasource nlwtv_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLWTV' and nlwtv_source = 'OSM_NLWTV'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlwtv_osm_staging.parquet`
-where (raw_latitude >= 52.7293 and raw_latitude < 52.9277 and raw_longitude >= 6.1198 and raw_longitude < 6.4801);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLWTV' and (raw_latitude >= 52.7293 and raw_latitude < 52.9277 and raw_longitude >= 6.1198 and raw_longitude < 6.4801);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

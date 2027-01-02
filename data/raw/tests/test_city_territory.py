@@ -35,6 +35,7 @@ from shared.ingest import (  # noqa: E402
     territory_city,
     territory_family,
 )
+from shared.osm import osm_country, staging_name  # noqa: E402
 
 
 def test_every_city_has_a_territory_and_nothing_else_does():
@@ -386,7 +387,7 @@ def _osm_models() -> dict[str, Path]:
 
     return {
         code: path for code, path in city_models().items()
-        if f"{code.lower()}_osm_staging.parquet" in path.read_text(encoding="utf-8")
+        if staging_name(code) in path.read_text(encoding="utf-8")
     }
 
 
@@ -416,6 +417,8 @@ def test_the_territory_reaches_the_composed_osm_partition(code):
         assert (f"ref:local.raw_latitude >= {lat_min} and ref:local.raw_latitude < {lat_max} and "
                 f"ref:local.raw_longitude >= {lon_min} and ref:local.raw_longitude < {lon_max}") in rendered
     assert rendered.count(" or ") == len(city_territory(code)) - 1
+    # A country's object holds every city of it.
+    assert ("ref:local.city = " in rendered and code in rendered) == bool(osm_country(code)), rendered
     # A polygon is applied by the extract (shared/osm.py), never in a model:
     # a model carrying one ships every town's corners in the cloud bundle.
     assert "geo_contains" not in city_territory_where(code)
