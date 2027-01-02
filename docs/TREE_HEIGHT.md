@@ -97,6 +97,45 @@ What follows from it:
   city). Its trees and buildings share class 1 and its points carry no colour,
   so it needs imagery for the NDVI rule below.
 
+## Luxembourg City
+
+`LU_ACT_2024` is the cadastre's (ACT) [LiDAR 2024 - Arbres](https://data.public.lu/en/datasets/lidar-2024-arbres/):
+24.9M trees segmented from the national flight of 28 February to 30 April 2024
+(over 30 points a square metre, mostly leaf-off), CC0. It is staged **for
+review only** (`lookup=False`): `lidar-segments-lulux` feeds the imagery
+curator, there is no `canopy-lulux`, and no tree on the map takes a height
+from it.
+
+It is published as zips of one compressed table, 3 to 6.5 GB each, which
+cannot be read in part. `shared/gdb_table.py` decodes the point table as it
+downloads (about four minutes, nothing on disk) and keeps the crowns in the
+city's bounding box: 1,006,907 of them.
+The download host (`download.data.public.lu`) answers while the portal is down.
+
+**`crown_mean` is a radius.** The portal describes a crown width, but over
+13,611 of the survey's own crown polygons the equal-area radius is 0.90 of
+`crown_mean` (correlation 0.998). The staged circle is `crown_mean`, so it is
+about 10% wider than the polygon's equal-area circle.
+
+Against the city's trees (2027-01-02), a tree counting as matched when it is
+inside a crown's circle, and chance being the same trees moved 60 m:
+
+| Trees | In a crown | By chance |
+|---|---|---|
+| City register (23,701) | 74% | 23% |
+| OpenStreetMap (6,004) | 69% | 14% |
+
+There is no offset between the two (median under 0.1 m). On the 17,462 matched
+register trees the survey's height correlates 0.80 with the register's own and
+65% are within 3 m; the register is lower (median 10.0 m against 12.5 m).
+
+Small young trees are mostly missing from it: in a recently planted park few of
+the register's trees have a crown.
+
+To give the map these heights, drop `lookup=False`, run `tools/sync_canopy.py`
+and follow "Rolling it out". Another commune needs its own layer entry with its
+code as the `territory`.
+
 ## Point-cloud surveys: crowns we grow
 
 Neither the 2024 DC flight nor AHN publishes crowns, only classified points,

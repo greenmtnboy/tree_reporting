@@ -93,6 +93,7 @@ FEET_TO_METRES = 0.3048
 # surveys, so the table is rebuilt when this moves: bump it when a city adds a
 # survey, a portal republishes one, or the rasteriser below changes.
 CANOPY_STAGED_THROUGH: dict[str, datetime] = {
+    "LULUX": datetime(2027, 1, 2, tzinfo=timezone.utc),
     "NLAMS": datetime(2026, 12, 18, tzinfo=timezone.utc),
     "USBOS": datetime(2026, 12, 18, tzinfo=timezone.utc),
     "USLAX": datetime(2026, 12, 30, tzinfo=timezone.utc),
@@ -147,6 +148,24 @@ class CanopyLayer:
 
 
 @dataclass(frozen=True)
+class GeodatabaseLayer:
+    """A published crown segmentation that is only a download: one point table
+    in a zipped File Geodatabase, read as it streams (shared/gdb_table.py) and
+    kept where it falls in the owner's bounding box."""
+
+    label: str
+    url: str
+    territory: str
+    crs: str
+    id_field: str
+    height_field: str  # metres
+    radius_field: str  # metres
+    survey_year: int
+    licence: str
+    lookup: bool = True
+
+
+@dataclass(frozen=True)
 class PointCloudSurvey:
     """One flight's classified point cloud: where its tiles are and how to
     read vegetation out of them.  The segments are grown by
@@ -171,7 +190,39 @@ class PointCloudSurvey:
     lookup: bool = True
 
 
-CANOPY_LAYERS: dict[str, tuple[CanopyLayer, ...]] = {
+CANOPY_LAYERS: dict[str, tuple[CanopyLayer | GeodatabaseLayer, ...]] = {
+    "LULUX": (
+        # The cadastre's (ACT) "LiDAR 2024 - Arbres": 24.9M trees segmented
+        # from the national flight of 28 February to 30 April 2024, over 30
+        # points a square metre.  CC0.  The download host answers while the
+        # portals in front of it do not.
+        #
+        # `crown_mean` is a RADIUS, though the portal calls it a crown width:
+        # over 13,611 of the survey's own crown polygons the equal-area radius
+        # is 0.90 of it (correlation 0.998), and its double would be 1.8.
+        #
+        # Every value is a string.  Some rows are published more than once, as
+        # exact copies (3,000 of the file's first 24,824 rows are 1,000 trees),
+        # and the odd one has no geometry but does have its `luref_x`/`luref_y`.
+        # Neither happens in Luxembourg City's box: 1,006,907 rows, all
+        # distinct, all with a point.
+        #
+        # For review only: the city's trees take no height from it until its
+        # match rate is measured (docs/TREE_HEIGHT.md, "Luxembourg City").
+        GeodatabaseLayer(
+            label="LU_ACT_2024",
+            url="https://download.data.public.lu/resources/lidar-2024-arbres/"
+            "20261001-120042/act2024-lidar-trees-points.gdb.zip",
+            territory="LULUX",
+            crs="EPSG:2169",
+            id_field="tree_uuid",
+            height_field="tree_height",
+            radius_field="crown_mean",
+            survey_year=2024,
+            licence="CC0 1.0 (Administration du cadastre et de la topographie)",
+            lookup=False,
+        ),
+    ),
     "USBOS": (
         CanopyLayer(
             label="BOSTON_LIDAR_2024",
@@ -347,7 +398,13 @@ def canopy_owners() -> tuple[str, ...]:
     return tuple(sorted({*CANOPY_LAYERS, *(s.owner for s in POINT_CLOUD_SURVEYS.values())}))
 
 
-def owner_layers(owner: str) -> tuple[CanopyLayer, ...]:
+def lookup_owners() -> tuple[str, ...]:
+    """The owners whose segments give the map's trees a height; the others'
+    are staged for review alone, with no lookup model or job."""
+    return tuple(owner for owner in canopy_owners() if lookup_sources(owner))
+
+
+def owner_layers(owner: str) -> tuple[CanopyLayer | GeodatabaseLayer, ...]:
     return CANOPY_LAYERS.get(owner, ())
 
 
@@ -523,7 +580,7 @@ def _layer_pages(source: CanopyLayer):
             yield page, cell
 
 
-def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
+def fetch_layer_segments(source: CanopyLayer | GeodatabaseLayer) -> pa.Table:
     """One layer's crowns as centroid, height and radius, in metres.
 
     A polygon layer is asked for its centroids (`returnCentroid`), so neither
@@ -531,6 +588,8 @@ def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
     it arrives: Los Angeles' millions of points as Python lists would not fit
     the worker.
     """
+    if isinstance(source, GeodatabaseLayer):
+        return fetch_geodatabase_segments(source)
     if (source.radius_field is None) == (source.fixed_radius_m is None):
         raise ValueError(f"{source.label}: give radius_field or fixed_radius_m, one of them")
     height_scale = {"ft": FEET_TO_METRES, "m": 1.0}[source.height_unit]
@@ -572,6 +631,58 @@ def fetch_layer_segments(source: CanopyLayer) -> pa.Table:
         read += parts[-1].num_rows
         print(f"{source.label}: {read} crowns read", file=sys.stderr)
     return pa.concat_tables(parts) if parts else SEGMENT_SCHEMA.empty_table()
+
+
+def fetch_geodatabase_segments(source: GeodatabaseLayer) -> pa.Table:
+    """One downloaded layer's crowns in its territory's bounding box, in metres."""
+    import numpy as np
+    from pyproj import Transformer
+
+    from shared.gdb_table import iter_point_rows, zip_entry_chunks
+
+    boundary = city_boundary(source.territory)
+    if boundary is None:
+        raise ValueError(f"{source.label}: {source.territory} has no boundary to read the layer inside")
+    lat0, lat1, lon0, lon1 = boundary.box
+    # Every corner projected, so the box holds all of the territory's.
+    west, south, east, north = Transformer.from_crs("EPSG:4326", source.crs, always_xy=True).transform_bounds(
+        lon0, lat0, lon1, lat1)
+
+    def inside(x: float, y: float) -> bool:
+        return west <= x <= east and south <= y <= north
+
+    crowns: dict[str, tuple[float, float, float, float]] = {}
+    repeats = 0
+    for row in iter_point_rows(zip_entry_chunks(source.url, ".gdbtable"), inside):
+        x, y = row["x"], row["y"]
+        if x is None:
+            x, y = _as_float(row["luref_x"]), _as_float(row["luref_y"])
+            if x is None or y is None or not inside(x, y):
+                continue
+        height, radius = _as_float(row[source.height_field]), _as_float(row[source.radius_field])
+        if height is None or radius is None:
+            continue
+        crown = (round(x, 3), round(y, 3), round(height, 2), round(radius, 2))
+        key = row[source.id_field]
+        if crowns.setdefault(key, crown) != crown:
+            raise RuntimeError(f"{source.label}: {key} names two different crowns")
+        repeats += 1
+    repeats -= len(crowns)
+    print(f"{source.label}: {len(crowns)} crowns read, {repeats} repeated rows dropped", file=sys.stderr)
+    if not crowns:
+        return SEGMENT_SCHEMA.empty_table()
+    x, y, height, radius = np.array(list(crowns.values())).T
+    lon, lat = Transformer.from_crs(source.crs, "EPSG:4326", always_xy=True).transform(x, y)
+    n = len(crowns)
+    return pa.table({
+        "segment_id": [f"{source.label}-{key.removeprefix('tree_')}" for key in crowns],
+        "segment_source": [source.label] * n,
+        "survey_year": [source.survey_year] * n,
+        "latitude": lat,
+        "longitude": lon,
+        "height_m": height,
+        "radius_m": radius,
+    }, schema=SEGMENT_SCHEMA)
 
 
 def build_segment_table(owner: str, *, point_cloud_segments=None) -> pa.Table:

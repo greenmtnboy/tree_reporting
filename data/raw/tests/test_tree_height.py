@@ -44,6 +44,7 @@ from shared.canopy import (  # noqa: E402
     crown_radius_ft,
     segment_staging_name,
     height_staging_name,
+    lookup_owners,
     lookup_sources,
 )
 from shared.ingest import SNAP_CELL_LAT_DEG, SNAP_CELL_LON_DEG, snap_cell_for  # noqa: E402
@@ -174,8 +175,8 @@ def height_cities() -> list[str]:
 
 def test_surveyed_and_staging_agree():
     owners = set(canopy_owners())
-    assert set(height_cities()) == owners | set(CANOPY_STAGED_WITH)
-    assert set(CANOPY_STAGED_WITH.values()) <= owners, "a city reads a table nothing builds"
+    assert set(height_cities()) == set(lookup_owners()) | set(CANOPY_STAGED_WITH)
+    assert set(CANOPY_STAGED_WITH.values()) <= set(lookup_owners()), "a city reads a table nothing builds"
     assert not set(CANOPY_STAGED_WITH) & owners, "a city both builds a table and reads another's"
     assert set(CANOPY_STAGED_THROUGH) == owners, "every owner's crowns need a watermark"
     assert set(LIDAR_STAGED_THROUGH) == set(POINT_CLOUD_SURVEYS), "every point cloud needs a watermark"
@@ -201,10 +202,12 @@ def test_every_owner_stages_its_crowns_before_its_lookup(code: str):
     assert segment_staging_name(code) in model
     job = jobs_by_key().get(f"lidar-segments-{lower}")
     assert job and job["entrypoint"] == f"canopy_staging/{lower}_lidar_segment_staging.preql"
+    if code not in lookup_owners():
+        assert f"canopy-{lower}" not in jobs_by_key(), f"{code}'s lookup reads no survey"
+        return
     # The lookup names the segment table by the datasource name lidar-segments-{code} writes.
     lookup = statements(DATA_DIR / "canopy_staging" / f"{lower}_canopy_staging.preql")
     assert f"root datasource {lower}_lidar_segments (" in lookup and f"datasource {lower}_lidar_segments (" in model
-    assert lookup_sources(code), f"{code}'s lookup reads no survey"
 
 
 @pytest.mark.parametrize("label", sorted(POINT_CLOUD_SURVEYS))
@@ -255,7 +258,7 @@ def test_a_survey_with_no_crowns_fails_the_table(monkeypatch):
         build_segment_table("USBOS")
 
 
-@pytest.mark.parametrize("code", sorted({*canopy_owners(), *CANOPY_STAGED_WITH}))
+@pytest.mark.parametrize("code", sorted({*lookup_owners(), *CANOPY_STAGED_WITH}))
 def test_a_height_city_is_fully_wired(code: str):
     lower = code.lower()
     city_file = next((RAW_DIR / lower).glob("*_tree_city.preql")).read_text(encoding="utf-8")
