@@ -61,7 +61,9 @@ per city, three independent schedules
                                                {code}_tree_vocab_v{n}.parquet
                                                {code}_tree_review_v{n}.parquet
   landmarks-{code}   no cron, by hand       landmark_staging/{code}_landmarks_staging.preql
-  refresh-landmarks-{code}  weekly, Sun 03:00-04:20, 2 min apart
+  refresh-landmarks-{code}  weekly, Sun before 15:00, a minute each for a
+                     live portal; Dutch and Luxembourg cities that read a
+                     staged register share 03:01
                                             raw/{code}/{slug}_landmarks.preql
 
 per country staged whole (OSM_COUNTRY_EXTRACTS: NL, LU)

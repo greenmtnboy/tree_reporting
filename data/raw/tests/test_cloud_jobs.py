@@ -474,8 +474,9 @@ def test_every_landmark_model_has_its_own_refresh_job():
 
     Each `raw/{code}/{slug}_landmarks.preql` declares its city's published
     parquet, so it is the refresh entrypoint for that city; a model with no job
-    never republishes.  The jobs are staggered so none share a schedule row
-    (a shared row is one tick, whose state prologue probes the whole tree).
+    never republishes.  The jobs that read a live portal are staggered, so no
+    two share a schedule row; a city that reads only a staged register asks no
+    server anything, and those of a country share one tick.
     """
     models = {
         path.relative_to(DATA_DIR).as_posix()
@@ -489,8 +490,29 @@ def test_every_landmark_model_has_its_own_refresh_job():
         f"landmark models with no refresh job: {sorted(models - refreshed)}; "
         f"jobs with no model: {sorted(refreshed - models)}"
     )
-    slots = [job["schedule"] for job in landmark_jobs]
-    assert len(set(slots)) == len(slots), "two landmark jobs share a slot"
+    staged = re.compile(r"landmarks_probe\.py#(rce|inpa)`")
+    slots = [
+        job["schedule"] for job in landmark_jobs
+        if not staged.search((DATA_DIR / job["entrypoint"]).read_text(encoding="utf-8"))
+    ]
+    assert len(set(slots)) == len(slots), "two landmark jobs that read a portal share a slot"
+
+
+@pytest.mark.parametrize("country", sorted(OSM_COUNTRY_EXTRACTS))
+def test_the_cities_with_no_portal_share_a_tick_after_their_osm_extract(country: str):
+    """Nothing they read has a slot to keep, so they are one schedule row, on
+    the day their country's extract publishes and after it."""
+    lone = re.compile(r"file `\./")
+    crons = {
+        job["schedule"] for key, job in jobs_by_key().items()
+        if key.startswith(f"source-{country.lower()}")
+        and not lone.search((DATA_DIR / job["entrypoint"]).read_text(encoding="utf-8"))
+    }
+    assert len(crons) == 1, crons
+    _, minute, hour, _, _, days = crons.pop().split()
+    extract = jobs_by_key()[f"osm-{country.lower()}"]["schedule"].split()
+    assert extract[5] in days.split(",")
+    assert (int(hour), int(minute)) > (int(extract[2]), int(extract[1]))
 
 
 def test_the_core_shares_one_cron():

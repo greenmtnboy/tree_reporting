@@ -37,19 +37,19 @@ label = "Rijksdienst voor het Cultureel Erfgoed - Rijksmonumenten via PDOK (CC B
 url = "https://service.pdok.nl/rce/ps-ch/wfs/v1_0?request=GetCapabilities&service=WFS"
 
 [jobs.city]
-schedule = "0 33 8 * * THU,SUN"
+schedule = "0 0 4 * * SAT,WED"
 timeout_seconds = 1800
 memory_mb = 2048
 schedule_note = """
-The day after this city's OSM extract and three days later: one cron per
-extract hour, a dozen Dutch municipalities a tick.
+No portal of its own: one tick for every such city of the country, after the
+country's OSM extract (osm-nl, osm-lu: SAT 02:00) and again midweek.
 """
 
 [jobs.landmarks]
-schedule = "0 21 6 * * SUN"
+schedule = "0 1 3 * * SUN"
 timeout_seconds = 900
 memory_mb = 2048
 schedule_note = """
-A free Sunday minute; every one must land before the 12:00
-union (tests/test_cloud_jobs.py).
+Reads the staged register, not its portal, so every Dutch and Luxembourg
+city that does shares this tick, ahead of the 15:00 union.
 """
