@@ -1,0 +1,5 @@
+# Publishes the arborary.world atlas: country maps, city profiles and the
+# largest trees. Run by the `publish-website-atlas` [[cloud.job]] in
+# trilogy.toml after the homepage and species feeds it takes its cities and
+# species from. At the root of data/ for the reason website_homepage.preql is.
+call `./website/publish_atlas.py`;

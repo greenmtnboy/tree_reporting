@@ -357,6 +357,9 @@ memory_mb = 1024
 # was skipped behind it. It reads whatever is published when they finish.
 "website_homepage.preql" = { after = ["raw/full_tree_publish.preql", "raw/tree_enrichment.preql", "raw/ecoregion_info.preql"], when = "always" }
 "website_species.preql" = { after = ["raw/full_tree_publish.preql", "raw/tree_enrichment.preql", "raw/ecoregion_info.preql"], when = "always" }
+# The atlas takes its cities from the homepage feed and its species from the
+# species release, so it follows both.
+"website_atlas.preql" = { after = ["website_homepage.preql", "website_species.preql"], when = "always" }
 # The world's geo blocks are cut from the browser projections, which the
 # script reads by URL; each city's `derived-{code}` job publishes its own, on
 # that city's cron, so nothing in the core tick produces them and the blocks
@@ -557,6 +560,20 @@ operation = "run"
 schedule = "0 0 6 * * *"
 timeout_seconds = 1800
 memory_mb = 2048
+
+# The country maps, city profiles and largest trees arborary.world ships
+# (website/publish_atlas.py), so a site deploy never scans the city parquets.
+# It reads every tree once, and stops early when no input changed. The
+# Netherlands and the United States hold 84 million trees each; a country's
+# map is half a gigabyte while it is drawn, and DuckDB takes half the rest.
+[[cloud.job]]
+key = "publish-website-atlas"
+name = "urban-tree-website-atlas"
+entrypoint = "website_atlas.preql"
+operation = "run"
+schedule = "0 0 6 * * *"
+timeout_seconds = 5400
+memory_mb = 8192
 
 # Independent of the city data jobs. Only this job needs the private reader.
 [[cloud.job]]
