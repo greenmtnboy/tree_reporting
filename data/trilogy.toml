@@ -40856,6 +40856,14 @@ memory_mb = 3072
 # watermarks in raw/shared/canopy.py are moved by hand.
 
 [[cloud.job]]
+key = "lidar-segments-lulux"
+name = "urban-tree-lidar-segments-lulux"
+entrypoint = "canopy_staging/lulux_lidar_segment_staging.preql"
+operation = "refresh"
+timeout_seconds = 7200
+memory_mb = 4096
+
+[[cloud.job]]
 key = "lidar-chm-nl-ahn5-2023-00"
 name = "urban-tree-lidar-chm-nl-ahn5-2023-00"
 entrypoint = "canopy_staging/lidar/nl_ahn5_2023_chm_00.preql"

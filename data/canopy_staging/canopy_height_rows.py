@@ -21,12 +21,12 @@ import pyarrow as pa
 from trilogy.io import Filter, run
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "raw"))
-from shared.canopy import build_height_table, canopy_owners  # noqa: E402
+from shared.canopy import build_height_table, lookup_owners  # noqa: E402
 from shared.ingest import required_city  # noqa: E402
 
 
 def canopy_height_rows(filters: tuple[Filter, ...] = ()) -> pa.Table:
-    code = required_city(filters, "canopy_height_rows.py", canopy_owners(),
+    code = required_city(filters, "canopy_height_rows.py", lookup_owners(),
                          "add a survey to CANOPY_LAYERS or POINT_CLOUD_SURVEYS in raw/shared/canopy.py")
     return build_height_table(code)
 

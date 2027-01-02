@@ -9,7 +9,8 @@ From the registries in shared/canopy.py this writes, in data/canopy_staging/:
                                   one per owner: its segment table, every
                                   survey's segments, published to
                                   staging/{code}_lidar_segments.parquet
-  {code}_canopy_staging.preql     one per owner: its height lookup, the
+  {code}_canopy_staging.preql     one per owner with a lookup survey: its
+                                  height lookup, the
                                   segments of its lookup surveys on the snap
                                   grid, published to staging/{code}_canopy_height.parquet
 
@@ -40,6 +41,7 @@ from shared.canopy import (  # noqa: E402
     chm_staging_name,
     segment_staging_name,
     height_staging_name,
+    lookup_owners,
     lookup_sources,
     owner_layers,
     owner_point_clouds,
@@ -237,8 +239,9 @@ def jobs_block() -> str:
                                LIDAR_TIMEOUT, LIDAR_MEMORY))
         out.append(job(f"lidar-segments-{lc}", f"canopy_staging/{lc}_lidar_segment_staging.preql", SEGMENTS_TIMEOUT,
                        SEGMENTS_MEMORY.get(code, SEGMENTS_MEMORY_DEFAULT)))
-        out.append(job(f"canopy-{lc}", f"canopy_staging/{lc}_canopy_staging.preql", CANOPY_TIMEOUT,
-                       CANOPY_MEMORY.get(code, CANOPY_MEMORY_DEFAULT)))
+        if code in lookup_owners():
+            out.append(job(f"canopy-{lc}", f"canopy_staging/{lc}_canopy_staging.preql", CANOPY_TIMEOUT,
+                           CANOPY_MEMORY.get(code, CANOPY_MEMORY_DEFAULT)))
     out.append(JOBS_MARKERS[1])
     return "".join(out)
 
@@ -250,7 +253,8 @@ def planned() -> dict[Path, str]:
             for b in range(survey.batches):
                 files[LIDAR / f"{chm_datasource(survey.label, b)}.preql"] = batch_model(survey.label, b, survey.batches)
         files[STAGING / f"{code.lower()}_lidar_segment_staging.preql"] = segment_model(code)
-        files[STAGING / f"{code.lower()}_canopy_staging.preql"] = canopy_model(code)
+        if code in lookup_owners():
+            files[STAGING / f"{code.lower()}_canopy_staging.preql"] = canopy_model(code)
     toml = TOML.read_text(encoding="utf-8")
     start, end = toml.index(JOBS_MARKERS[0]), toml.index(JOBS_MARKERS[1]) + len(JOBS_MARKERS[1])
     files[TOML] = toml[:start] + jobs_block() + toml[end:]
