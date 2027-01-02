@@ -756,3 +756,67 @@ median elapsed times for eight windows in memory were 287.46 and 273.92 ms
 at batch four, and 173.52 and 178.05 ms at batch one. Each run timed ten
 inputs after warmup. Smaller batches changed some FP32 outputs by up to
 1.42e-5 and were only tested under load. The production batch stays at four.
+
+## Choosing a native dispatch size under GPU load
+
+With `--swin-native-blocks`, pass `--swin-batch-size 2` or
+`--swin-batch-size 1` to `bulk_predict predict` to reduce the number of
+windows processed together by the GPU. Four remains the default.
+The older DLL still supports four. Rebuild with `./native/swin/build.ps1`
+before selecting one or two. No model re-export is needed.
+
+The decoder still supplies eight windows for a full call. The runner
+issues one, two or four pairs of dispatches, writing each pair into its
+own output rows. A failure in any pair retries the whole request through
+standard sparse DirectML. All sizes use FP32. The choice of batch can
+change rounding, peak selection and rankings. Use a consistent batch
+size across a run when comparing results.
+
+To compare on a particular GPU, use the local plan and model described
+above. The second pass reverses the model order and the input blocks.
+The benchmark checks paired output against single dispatches at each
+size before comparing decoded detections to the four-window baseline.
+
+```powershell
+uv run --locked --group imagery --group train --group directml python experiments/swin/benchmark.py `
+    --artifacts artifacts --plan $plan --year 2025 --work artifacts/swin `
+    --compare-batches --blocks 11 --repeat 2
+```
+
+### Full Amsterdam jobs on the RX 6800 XT
+
+Each size ran in a fresh CLI process with the same 1,800 tiles, v7 model,
+four workers, six prefetched blocks and one model thread. All 400 calls
+per job used native blocks. The four-window control used #462. The
+smaller batches used the rebuilt DLL. The GPU was shared with other
+applications. These results describe one pass in the order shown.
+A machine with more free GPU memory may favor a larger batch.
+
+| Windows | Model | Prediction loop | Tiles/s | Predict process | Assembly |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 125.72 s | 127.70 s | 14.10 | 137.52 s | 5.01 s |
+| 2 | 63.95 s | 67.16 s | 26.80 | 77.83 s | 4.47 s |
+| 1 | 76.06 s | 78.65 s | 22.89 | 90.73 s | 4.80 s |
+
+All three runs saved 118,929 detections. At both smaller sizes one
+0.1135 detection shifted by one output cell, below the 0.13 assembly
+threshold. At batch one, two lower-ranked species also swapped places
+in one detection. Coverage and all 99,108 assembled tree IDs, coordinates,
+species and genera matched across the three runs.
+
+Compared with four, two windows changed 136 assembled rows and one
+window changed 172. The largest absolute differences were 0.0001 in
+score or confidence and 0.01 m in crown width. Nine crowns changed
+at batch two and six at batch one.
+
+In a separate in-memory check, the rebuilt four-window runner matched
+all nine raw outputs from #462 on 22 eight-window inputs. We timed the
+same inputs in both orders (4, 2, 1 then 1, 2, 4), dropping one warmup
+for each size in each pass. Median elapsed time per eight windows was
+296.45 ms at four, 131.33 ms at two and 154.94 ms at one.
+
+Compare sparse results by pixel index before interpreting raw numeric
+differences. One of 180,224 candidate locations changed at two windows,
+and 859 common locations changed slot. The largest center logit delta
+was 2.87e-6 at two and 1.34e-5 at one. A change in slot order can put
+unrelated trees at the same array offset.
