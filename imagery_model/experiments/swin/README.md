@@ -560,7 +560,7 @@ A complete block supplies eight windows to the model twice. With
 `--swin-native-blocks`, each group of eight crosses into the DLL once.
 The GPU still processes four windows at a time. While the first backbone
 is running, the CPU binds the next four windows to the input session,
-before asking the last session to read back the first results. The two
+before submitting the first prediction heads. The two
 dispatches share the same command queue and reuse the same buffers.
 
 The DLL writes the two sets of predictions to successive rows of each
@@ -610,3 +610,59 @@ All tile records, 118,929 detections and coverage manifests matched
 exactly. Assembly at 0.13 yielded four byte-identical Parquet files
 containing 99,108 trees each. Comparing the new DLL's two entry points
 on 22 eight-window inputs reproduced all nine raw arrays exactly.
+
+## Reading back two native batches together
+
+With `--swin-native-blocks`, the first eight-window call uses the
+original CPU readback path to validate the actual shapes of the exported
+maps. Subsequent pairs use GPU output tensors and two recorded copies
+into consecutive regions of a reusable readback buffer. The DirectML
+queue always copies the first batch before reusing its output tensors.
+
+The CPU waits for the first backbone's recorded command lists to finish
+before replaying them. This lets it submit the second batch while the
+first prediction heads and copy are running. After the second copy, the
+CPU maps the buffer once and fills each worker's arrays in window order.
+Single and padded batches retain their original path. The native benchmark
+reverses the warmup input and checks every map against two four-window
+calls before timing.
+
+### Choosing a queue on the RX 6800 XT
+
+An instrumented build rotated three implementations through the same
+120 trials of eight windows each, reversing the order every three trials.
+All nine output maps matched in every trial.
+
+| Readback | Mean per call | Median paired change from original |
+| --- | ---: | ---: |
+| Original | 113.22 ms | 0.00 ms |
+| Packed on the DirectML queue | 108.71 ms | -0.69 ms |
+| Packed with a separate queue for the first copy | 108.82 ms | -0.72 ms |
+
+Slow outliers affected the means. The separate queue beat the existing
+queue in 64 of 120 trials, with no clear advantage overall. Keeping the
+copies on the DirectML queue avoids cross-queue synchronization.
+
+### Full prediction and assembly
+
+We repeated the 1,800-tile Amsterdam test in four fresh processes using
+the same v7 export, compiled shaders, worker settings and `--profile` as
+above. The control used the native runner from #449.
+
+| Run | Build | Model | Prediction loop | Predict process | Separate assembly |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Control | 46.68 s | 56.93 s | 105.63 s | 17.12 s |
+| 2 | Packed | 48.95 s | 52.26 s | 68.54 s | 6.51 s |
+| 3 | Packed | 50.38 s | 54.62 s | 67.99 s | 6.63 s |
+| 4 | Control | 72.17 s | 77.71 s | 112.07 s | 18.27 s |
+
+The first packed run spent longer in the model despite finishing the
+loop sooner. Image waits, startup and even the unchanged assembly step
+varied substantially. Local GPU memory headroom changed from 6.6 GiB
+in the first two runs to 13.3 GiB in the last two. These runs verify
+the full pipeline but give no reliable estimate of countrywide savings.
+
+Each run completed 400 eight-window calls with no fallback or skipped
+tiles. All tile records, 118,929 detections and coverage manifests
+matched exactly. Assembly at 0.13 produced four byte-identical Parquet
+files containing 99,108 trees each.
