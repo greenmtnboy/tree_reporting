@@ -41,7 +41,8 @@ Everything later in this guide that names a registry (`CITY_TERRITORY`,
 2. **Find a landmark source** and write `{slug}_landmarks.py` plus its probe: a call to
    `../landmarks_probe.py` where the register is on a platform it reads, a
    `{slug}_landmarks_probe.py` of its own only where none fits (Landmarks below).
-3. **Bootstrap the OSM staging object**: `uv run osm_extract.py {CODE}`.
+3. **Bootstrap the OSM staging object**: `uv run osm_extract.py {CODE}`, or the
+   country (`NL`, `LU`) where it is staged whole (`OSM_COUNTRY_EXTRACTS`).
    The extract raises on an empty answer, because an over-budget Overpass
    answers 200 with no elements. A town nobody has mapped trees in really is
    empty: confirm it with a control box (a mapped neighbour) in the same
@@ -82,7 +83,8 @@ the lowercase code: `frpar_tree_info_v{n}.parquet`.
 ## The shape you are adding to
 
 Each city is an independent pipeline of three jobs in `data/trilogy.toml`:
-`osm-{code}` (weekly Overpass extract to a staging parquet), `city-{code}`
+`osm-{code}` (weekly Overpass extract to a staging parquet; one `osm-{country}`
+for all of the Netherlands or Luxembourg), `city-{code}`
 (the refresh: portal plus community plus staged OSM, deduplicated, published
 as `trees/{code}_tree_info_v{n}.parquet`) and `landmarks-{code}` (no cron
 when the source is a curated CSV). A daily core reads only published
@@ -258,6 +260,9 @@ trilogy cloud jobs run urban-tree-osm-{code} --force {code}_osm_staging --wait
 trilogy cloud jobs run urban-tree-source-{code} --force {slug}_tree_source --wait
 ```
 
+In a country staged whole the first line is run once, for the country:
+`urban-tree-osm-nl --force nl_osm_staging`.
+
 A city that gives up more than a quarter of its OSM trees is refused by its
 own guards (Antwerp's rectangle held 6,816 and its boundary holds 1,219):
 measure the drop first, then add `--skip-validation` with the same datasource
@@ -413,7 +418,8 @@ so a new city's target must publish every column of
 city file, and `test_browser_bundle.py` keeps it that way. `full_tree_publish.preql` gets one line in its file list
 (`test_rollup_reads_every_city`). `osm_staging/{code}_osm_staging.preql` is
 the thin per-city extract model over the shared `osm_rows.py`, selected by
-`where city = '{CODE}'`. `OSM_DATA_SOURCES` and the dedup grid come from the
+`where city = '{CODE}'` (a city of a country staged whole has none).
+`OSM_DATA_SOURCES` and the dedup grid come from the
 manifest (`dedup_cell_metres`: start at 10, then measure); the sync writes
 both. A city-unique column (`borough`) must
 be declared on the OSM partition too (`OSM_EXTRA_NULL_COLUMNS`).
@@ -432,7 +438,7 @@ is missing; `test_cloud_jobs.py` is the check.
   over a few weeks and move to daily only if the portal moves daily. Twice
   weekly is the floor regardless, because approvals and the weekly OSM
   extract also make the parquet stale.
-- Pick an OSM minute nothing else uses; extracts are thirty minutes apart
+- No `[jobs.osm]` in a country staged whole. Elsewhere pick an OSM minute nothing else uses; extracts are thirty minutes apart
   and never concurrent (`test_osm_extract_jobs_never_fire_together`).
   Overpass answers an over-budget request with a 200 that looks like a city
   with no trees.

@@ -47,8 +47,8 @@ root partial datasource nlams_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLAMS' and nlams_source = 'OSM_NLAMS'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlams_osm_staging.parquet`
-where (raw_latitude >= 52.2779 and raw_latitude < 52.4311 and raw_longitude >= 4.7287 and raw_longitude < 5.1077);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLAMS' and (raw_latitude >= 52.2779 and raw_latitude < 52.4311 and raw_longitude >= 4.7287 and raw_longitude < 5.1077);
 
 root partial datasource amsterdam_raw_tree_info extends tree_partition (
     data_source: nlams_source,

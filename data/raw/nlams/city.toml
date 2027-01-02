@@ -40,11 +40,6 @@ schedule = "0 20 11 * * *"
 timeout_seconds = 1800
 memory_mb = 2048
 
-[jobs.osm]
-schedule = "0 0 3 * * WED"
-timeout_seconds = 2400
-memory_mb = 2048
-
 [jobs.landmarks]
 schedule = "0 2 4 * * SUN"
 timeout_seconds = 900

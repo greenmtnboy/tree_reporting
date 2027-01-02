@@ -58,6 +58,7 @@ SRC = REPO / "src" / "src"
 sys.path.insert(0, str(RAW))
 
 from shared.ingest import territory_where  # noqa: E402
+from shared.osm import osm_country  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from city_manifest import dumps  # noqa: E402
 
@@ -423,10 +424,11 @@ def build(args) -> Edits:
     e.write_file(city / f"{slug}_tree_info.py", TREE_INGEST.format(**fields), what="tree ingest (stub)")
     e.write_file(city / f"{slug}_update_time.py", UPDATE_TIME.format(**fields), what="freshness probe (stub)")
     e.write_file(city / f"{slug}_landmarks.preql", LANDMARK_MODEL.format(**fields), what="landmark model (stub)")
-    e.write_file(
-        DATA / "osm_staging" / f"{lc}_osm_staging.preql",
-        OSM_STAGING_MODEL.format(**fields), what="OSM staging model",
-    )
+    if not osm_country(code):  # else its country's one extract covers it
+        e.write_file(
+            DATA / "osm_staging" / f"{lc}_osm_staging.preql",
+            OSM_STAGING_MODEL.format(**fields), what="OSM staging model",
+        )
 
     # --- the manifest --------------------------------------------------------
     # Everything the shared registries hold for a city; tools/sync_cities.py
@@ -491,6 +493,8 @@ def build(args) -> Edits:
             },
         },
     }
+    if osm_country(code):
+        del manifest["jobs"]["osm"]
     e.write_file(city / "city.toml", dumps(manifest), what="city manifest")
     return e
 
@@ -586,6 +590,8 @@ def main() -> None:
         [sys.executable, str(Path(__file__).with_name("sync_cities.py"))],
         check=True,
     )
+    country = osm_country(args.code)
+    extract = country or args.code
     print(f"""
 {args.code} scaffolded.  What is left is the part that needs judgement:
 
@@ -594,7 +600,7 @@ def main() -> None:
       Socrata ones).
   2. Find a landmark source and write {args.slug}_landmarks.py + its probe.
   3. Bootstrap the OSM staging object:
-       cd data/raw && uv run osm_extract.py {args.code}
+       cd data/raw && uv run osm_extract.py {extract}
   4. CALIBRATE the dedup cell size -- do not ship the placeholder:
        uv run tools/osm_dedup_validation.py --city {args.code}
      then set dedup_cell_metres (and dedup_note) in raw/{args.code.lower()}/city.toml.
@@ -607,7 +613,7 @@ Then check the wiring:
 
   cd data/raw && uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.554" --with "duckdb>=2" --with requests python -m pytest tests -q
   cd data && trilogy refresh --dry-run raw/{args.code.lower()}/{args.slug}_tree_info.preql
-  cd data && trilogy refresh --dry-run osm_staging/{args.code.lower()}_osm_staging.preql
+  cd data && trilogy refresh --dry-run osm_staging/{extract.lower()}_osm_staging.preql
 
 Each dry run must report exactly ONE asset; more means an import reaches too far.
 """)

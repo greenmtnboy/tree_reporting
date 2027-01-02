@@ -1,0 +1,68 @@
+# The concepts and templates every OSM staging model shares, without a
+# freshness probe: staging_common.preql adds Overpass's for the city models,
+# and a country model ({country}_osm_staging.preql) names its own. A country
+# model must not import staging_common: two probes on osm_extracted_through
+# would keep it stale on every firing.
+
+key tree_id string;
+property tree_id.city string;
+property tree_id.data_source string;
+property tree_id.species string;
+property tree_id.cultivar string; # from the node's cultivar tag, or quoted in its species tag
+property tree_id.crown_width_m float; # from the node's diameter_crown tag, metres
+property tree_id.tree_name string;
+property tree_id.plant_date date;
+property tree_id.latitude float;
+property tree_id.longitude float;
+property tree_id.diameter_at_breast_height float;
+property tree_id.submission_photo_url string;
+property tree_id.osm_ref string; # municipal inventory id where the node carries a ref tag
+
+property <*>.osm_extracted_through datetime; # how far the OSM data read is current: Overpass's osm_base, or a country file's publication
+
+# The two datasources every extract model declares.  A city's model extends
+# them, adding its `file` and `where city = '<CODE>'` -- and `borough` where
+# its city partitions carry one (see cobog_osm_staging.preql).
+template datasource osm_rows (
+    tree_id: tree_id,
+    city: city,
+    data_source: data_source,
+    species: ?species,
+    cultivar: ?cultivar,
+    crown_width_m: ?crown_width_m,
+    tree_name: ?tree_name,
+    plant_date: ?plant_date,
+    latitude: ?latitude,
+    longitude: ?longitude,
+    diameter_at_breast_height: ?diameter_at_breast_height,
+    submission_photo_url: ?submission_photo_url,
+    osm_ref: ?osm_ref,
+)
+grain (tree_id);
+
+# An Overpass answer can be cut short (a timeout or a memory limit comes back
+# as a 200 with a truncated body and a `remark`), and an extract that lost a
+# quarter of its city's nodes since the last one is that, not OSM: it is
+# refused and the staged parquet kept.  The same guard as raw/core.preql's
+# `kept`, declared here because nothing in this directory imports raw/.
+def kept(key, pct) -> count(key) >= pct * prior(count(key));
+
+template datasource osm_staging (
+    tree_id,
+    city,
+    data_source,
+    ?species,
+    ?cultivar,
+    ?crown_width_m,
+    ?tree_name,
+    ?plant_date,
+    ?latitude,
+    ?longitude,
+    ?diameter_at_breast_height,
+    ?submission_photo_url,
+    ?osm_ref,
+    osm_extracted_through,
+)
+grain (tree_id)
+freshness by osm_extracted_through
+assert @kept(tree_id, 0.75);

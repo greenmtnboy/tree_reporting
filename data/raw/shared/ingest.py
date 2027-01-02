@@ -3818,7 +3818,7 @@ def city_territory_where(city_code: str) -> str:
     the nodes `in_city_territory` (shared/osm.py), and so does every ingest.
     No model carries the polygon (it would ship every town's corners in the
     cloud bundle), so a staged extract cut before a boundary changed holds
-    the old line until it is re-extracted; force the town's `osm-{code}` job
+    the old line until it is re-extracted; force its `osm-{code}` or `osm-{country}` job
     after changing a boundary file, as for any territory change."""
     return territory_where(CITY_TERRITORY[city_code])
 

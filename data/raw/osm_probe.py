@@ -12,7 +12,8 @@
 
 Emits the GCS publication time of `{code}_osm_staging.parquet`, which only moves
 when an extraction is republished -- that is the moment the city's Parquet
-becomes stale.  Never Overpass's own `osm_base` timestamp: it advances every
+becomes stale.  For a city of a country staged whole it is the country's
+object (`shared.osm.staging_name`).  Never Overpass's own `osm_base` timestamp: it advances every
 minute and would rebuild the city on every tick.  A missing object emits the
 epoch (sits out the run) rather than raising.  Each city's call is its own
 source to Trilogy (its own watermark), however many share this file.
@@ -26,11 +27,12 @@ from trilogy.io import run
 
 sys.path.insert(0, str(Path(__file__).parent))
 from shared.ingest import freshness_table, staging_modified_at  # noqa: E402
+from shared.osm import staging_name  # noqa: E402
 
 
 def osm_staging_freshness(args: tuple[str, ...]) -> pa.Table:
     (city_code,) = args
-    name = f"{city_code.lower()}_osm_staging.parquet"
+    name = staging_name(city_code)
     return freshness_table(city_code, lambda: staging_modified_at(name), label=f"{city_code} OSM staging")
 
 

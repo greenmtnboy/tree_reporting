@@ -1,0 +1,21 @@
+# OpenStreetMap trees for every city in the Netherlands, from Geofabrik's file of the
+# country, run by the `osm-nl` [[cloud.job]] in ../trilogy.toml.  Each Dutch
+# city reads its own rows of the object (raw/shared/osm.py,
+# OSM_COUNTRY_EXTRACTS); sorted by city, so that read skips the rest.
+
+import staging_templates;
+
+root datasource nl_osm_update_time (
+    data_updated_through: osm_extracted_through
+)
+file `./osm_country_rows.py#updated`('NL');
+
+root datasource nl_osm_rows extends osm_rows (
+)
+file `./osm_country_rows.py#rows`('NL');
+
+datasource nl_osm_staging extends osm_staging (
+)
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`:`gcs://trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+order by city asc, tree_id asc
+storage (row_group_size = 16384);

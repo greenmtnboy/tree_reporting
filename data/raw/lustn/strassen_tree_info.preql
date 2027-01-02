@@ -50,8 +50,8 @@ root partial datasource lustn_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUSTN' and lustn_source = 'OSM_LUSTN'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lustn_osm_staging.parquet`
-where (raw_latitude >= 49.6055 and raw_latitude < 49.6583 and raw_longitude >= 6.0458 and raw_longitude < 6.1038);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUSTN' and (raw_latitude >= 49.6055 and raw_latitude < 49.6583 and raw_longitude >= 6.0458 and raw_longitude < 6.1038);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

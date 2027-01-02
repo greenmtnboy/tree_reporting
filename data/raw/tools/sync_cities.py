@@ -283,7 +283,8 @@ def job_entry(c: City, kind: str, key: str, name: str, entrypoint: str, *,
 
 def trilogy_toml(text: str, cities: list[City]) -> str:
     for kind in ("landmarks", "city", "osm"):
-        text = put(text, f"{kind} jobs", "#", "".join(job(c, kind) for c in cities))
+        # A city with no [jobs.osm] is in its country's one extract.
+        text = put(text, f"{kind} jobs", "#", "".join(job(c, kind) for c in cities if kind in c["jobs"]))
     return text
 
 

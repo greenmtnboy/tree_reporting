@@ -32,6 +32,7 @@ from shared.ingest import (  # noqa: E402
     SATELLITE_DATA_SOURCES,
     community_source_for,
 )
+from shared.osm import staging_name  # noqa: E402
 
 ENUM_RE = re.compile(r"key (\w+_source) enum<string>\[(.*?)\];", re.S)
 COMPLETE_RE = re.compile(r"complete where city = '(\w+)' and (\w+_source) = '(\w+)'")
@@ -240,17 +241,18 @@ def test_osm_city_is_fully_wired(code: str):
     lower = code.lower()
     text = city_models()[code].read_text(encoding="utf-8")
     assert f"'{OSM_DATA_SOURCES[code]}'" in text
-    assert f"{lower}_osm_staging.parquet" in text, (
+    staged = staging_name(code)  # its country's, where that is staged whole
+    assert staged in text, (
         f"{code} declares an OSM source label but no staging datasource"
     )
     # Staged in GCS, never a repo-relative path.  The probe's watermark is the
     # object's Last-Modified; a committed copy would be read at its mtime, which
     # git does not preserve, so every fresh clone would look like new data and
     # the city would rebuild on every tick.
-    assert f"file `./{lower}_osm_staging.parquet`" not in text, (
+    assert f"file `./{staged}`" not in text, (
         f"{code} reads its OSM staging parquet from the repo; it belongs in GCS"
     )
-    assert f"staging/{lower}_osm_staging.parquet`" in text, (
+    assert f"staging/{staged}`" in text, (
         f"{code}'s OSM staging datasource must point at the GCS staging prefix"
     )
     column = f"{lower}_osm_data_updated_through"

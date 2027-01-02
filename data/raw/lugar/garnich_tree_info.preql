@@ -64,8 +64,8 @@ root partial datasource lugar_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUGAR' and lugar_source = 'OSM_LUGAR'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lugar_osm_staging.parquet`
-where (raw_latitude >= 49.5912 and raw_latitude < 49.6417 and raw_longitude >= 5.8928 and raw_longitude < 5.9723);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUGAR' and (raw_latitude >= 49.5912 and raw_latitude < 49.6417 and raw_longitude >= 5.8928 and raw_longitude < 5.9723);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

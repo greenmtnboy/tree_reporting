@@ -64,8 +64,8 @@ root partial datasource lurem_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUREM' and lurem_source = 'OSM_LUREM'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lurem_osm_staging.parquet`
-where (raw_latitude >= 49.5342 and raw_latitude < 49.5615 and raw_longitude >= 6.3391 and raw_longitude < 6.3818);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUREM' and (raw_latitude >= 49.5342 and raw_latitude < 49.5615 and raw_longitude >= 6.3391 and raw_longitude < 6.3818);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

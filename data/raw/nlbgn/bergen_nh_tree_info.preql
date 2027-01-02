@@ -67,8 +67,8 @@ root partial datasource nlbgn_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLBGN' and nlbgn_source = 'OSM_NLBGN'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlbgn_osm_staging.parquet`
-where (raw_latitude >= 52.5737 and raw_latitude < 52.7584 and raw_longitude >= 4.594 and raw_longitude < 4.7525);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLBGN' and (raw_latitude >= 52.5737 and raw_latitude < 52.7584 and raw_longitude >= 4.594 and raw_longitude < 4.7525);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

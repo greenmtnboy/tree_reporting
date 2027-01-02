@@ -67,8 +67,8 @@ root partial datasource nlkam_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLKAM' and nlkam_source = 'OSM_NLKAM'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlkam_osm_staging.parquet`
-where (raw_latitude >= 52.474 and raw_latitude < 52.6284 and raw_longitude >= 5.7777 and raw_longitude < 6.0331);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLKAM' and (raw_latitude >= 52.474 and raw_latitude < 52.6284 and raw_longitude >= 5.7777 and raw_longitude < 6.0331);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

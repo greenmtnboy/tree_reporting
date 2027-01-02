@@ -77,8 +77,8 @@ root partial datasource nlass_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLASS' and nlass_source = 'OSM_NLASS'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlass_osm_staging.parquet`
-where (raw_latitude >= 52.9325 and raw_latitude < 53.062 and raw_longitude >= 6.4839 and raw_longitude < 6.6327);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLASS' and (raw_latitude >= 52.9325 and raw_latitude < 53.062 and raw_longitude >= 6.4839 and raw_longitude < 6.6327);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

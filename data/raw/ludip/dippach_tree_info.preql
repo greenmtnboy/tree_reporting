@@ -64,8 +64,8 @@ root partial datasource ludip_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUDIP' and ludip_source = 'OSM_LUDIP'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/ludip_osm_staging.parquet`
-where (raw_latitude >= 49.5625 and raw_latitude < 49.6105 and raw_longitude >= 5.93 and raw_longitude < 6.0147);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUDIP' and (raw_latitude >= 49.5625 and raw_latitude < 49.6105 and raw_longitude >= 5.93 and raw_longitude < 6.0147);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

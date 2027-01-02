@@ -45,16 +45,6 @@ The day after this city's OSM extract and three days later: one cron per
 extract hour, a dozen Dutch municipalities a tick.
 """
 
-[jobs.osm]
-schedule = "0 27 1 * * FRI"
-timeout_seconds = 1800
-memory_mb = 1024
-schedule_note = """
-Overpass allows two slots per client IP and answers an over-budget request
-with HTTP 200 carrying an error remark, so a collision looks like a city with
-no trees in OSM. This minute must be used by no other extract job.
-"""
-
 [jobs.landmarks]
 schedule = "0 2 9 * * SUN"
 timeout_seconds = 900

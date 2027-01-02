@@ -67,8 +67,8 @@ root partial datasource nlber_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'NLBER' and nlber_source = 'OSM_NLBER'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nlber_osm_staging.parquet`
-where (raw_latitude >= 51.741 and raw_latitude < 51.8817 and raw_longitude >= 5.879 and raw_longitude < 6.0635);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/nl_osm_staging.parquet`
+where city = 'NLBER' and (raw_latitude >= 51.741 and raw_latitude < 51.8817 and raw_longitude >= 5.879 and raw_longitude < 6.0635);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------

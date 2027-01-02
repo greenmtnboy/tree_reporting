@@ -16,6 +16,13 @@ with HTTP 200 carrying an error remark rather than a 4xx) and its database
 timestamp advances every minute, which is why extraction is decoupled from
 a city's refresh instead of fetching inline — see EXTENDING.md.
 
+**A country with many cities is one extract, not one per city**
+(`OSM_COUNTRY_EXTRACTS`): 342 Dutch towns were 342 Overpass queries a week.
+Its `osm-{country}` job reads Geofabrik's file of the whole country, gives
+each tree to the city whose territory holds it, and publishes one
+`{country}_osm_staging.parquet` that every city there reads its own rows of.
+What follows is the other countries' path, one Overpass query a city.
+
 Two callers, one body:
 
 * `stage_city_rows` is the scheduled path and the normal one.  Every city has
@@ -43,6 +50,10 @@ import os
 import re
 import sys
 import tempfile
+import time
+from collections.abc import Callable
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -57,9 +68,11 @@ from shared.ingest import (  # noqa: E402
     OSM_DATA_SOURCES,
     circumference_cm_to_dbh_inches,
     enforce_tree_schema,
+    head_with_retry,
     normalize_species,
     normalize_species_parts,
     SPECIES_SENTINELS,
+    UpstreamUnavailable,
     parse_plant_date_year,
     post_json_with_retry,
     upload_staging,
@@ -69,6 +82,17 @@ from shared.ingest import (  # noqa: E402
 # Default is the main instance; point OVERPASS_URL at a mirror (e.g.
 # https://overpass.kumi.systems/api/interpreter) when it is overloaded.
 OVERPASS_URL = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
+
+# The countries staged whole: two-letter code -> Geofabrik's path.  Adding one
+# needs `osm_staging/{country}_osm_staging.preql`, an `osm-{country}` job, its
+# first object (`raw/osm_extract.py NL`), and then `tools/sync_cities.py`, once
+# its cities' own staging models and [jobs.osm] are removed.  Worth it from a
+# couple of dozen cities; the file is the whole country's however few it has.
+GEOFABRIK_URL = "https://download.geofabrik.de"
+OSM_COUNTRY_EXTRACTS: dict[str, str] = {
+    "LU": "europe/luxembourg",
+    "NL": "europe/netherlands",
+}
 
 # Cities with no `natural=tree` node in their territory when they were wired,
 # so an empty answer is the true one and stages an empty object instead of
@@ -186,9 +210,22 @@ def osm_city_label(city_code: str) -> str:
 
 
 
-def staging_name(city_code: str) -> str:
-    """Staging object name for a city, e.g. `ussfo_osm_staging.parquet`."""
-    return f"{city_code.lower()}_osm_staging.parquet"
+def osm_country(city_code: str) -> str | None:
+    """The country whose one extract holds this city, or None when the city
+    has an extract of its own."""
+    return city_code[:2] if city_code[:2] in OSM_COUNTRY_EXTRACTS else None
+
+
+def country_cities(country: str) -> list[str]:
+    """Every city the country's extract assigns trees to."""
+    return sorted(code for code in OSM_DATA_SOURCES if code[:2] == country)
+
+
+def staging_name(code: str) -> str:
+    """The staging object a city's OSM trees are in: its own
+    (`ussfo_osm_staging.parquet`), or its country's (`nl_osm_staging.parquet`,
+    for any Dutch city and for `NL` itself)."""
+    return f"{(osm_country(code) or code).lower()}_osm_staging.parquet"
 
 
 def circumference_tag_to_cm(value: str | None) -> float | None:
@@ -280,6 +317,121 @@ def fetch_osm_trees(city_code: str, timeout_s: int = 300) -> list[dict]:
             "either the query drifted or the territory is wrong"
         )
     return elements
+
+
+def geofabrik_url(country: str) -> str:
+    return f"{GEOFABRIK_URL}/{OSM_COUNTRY_EXTRACTS[country]}-latest.osm.pbf"
+
+
+def country_updated_at(country: str) -> datetime:
+    """When Geofabrik last published the country's file (daily)."""
+    header = head_with_retry(geofabrik_url(country), timeout=30).headers.get("Last-Modified")
+    if not header:
+        raise UpstreamUnavailable(f"{geofabrik_url(country)} has no Last-Modified")
+    return parsedate_to_datetime(header).astimezone(timezone.utc)
+
+
+def download_file(url: str, path: Path, attempts: int = 4) -> None:
+    """Stream *url* to *path*; a body shorter than it was announced is retried."""
+    import requests
+
+    for attempt in range(attempts):
+        try:
+            with requests.get(url, stream=True, timeout=(30, 300), headers=OVERPASS_HEADERS) as response:
+                response.raise_for_status()
+                expected = int(response.headers.get("Content-Length") or 0)
+                with path.open("wb") as out:
+                    for block in response.iter_content(1 << 22):
+                        out.write(block)
+            if expected and path.stat().st_size != expected:
+                raise OSError(f"{path.stat().st_size} of {expected} bytes")
+            return
+        except (OSError, requests.RequestException) as err:
+            if attempt == attempts - 1:
+                raise UpstreamUnavailable(f"cannot download {url}: {err}") from err
+            print(f"{url}: {err}; retrying", file=sys.stderr)
+            time.sleep(10 * (attempt + 1))
+
+
+def read_country_nodes(con, country: str) -> None:
+    """The country's `natural=tree` nodes, as the table `nodes` of *con*."""
+    con.execute("INSTALL spatial; LOAD spatial;")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / f"{country.lower()}.osm.pbf"
+        download_file(geofabrik_url(country), path)
+        con.execute(
+            "CREATE TABLE nodes AS SELECT id, lat, lon, tags "
+            f"FROM ST_ReadOSM('{path.as_posix()}') "
+            "WHERE kind = 'node' AND tags['natural'] = 'tree'"
+        )
+
+
+def stage_country_rows(country: str, read_nodes: Callable = read_country_nodes) -> pa.Table:
+    """Every tree in the country's cities, each row under the city it stands in.
+
+    The same rows `stage_city_rows` makes for each city (the nodes
+    `in_city_territory` accepts, through `build_table`), cut from one file, so
+    from one moment: a tree moved over a border is in one city or the other.
+    A tree in no city is dropped.  A city that comes back empty is reported
+    and not raised, since one town must not hold back the rest; its own build
+    refuses the collapse (`@source_kept` on `OSM_{CODE}`).
+    """
+    import duckdb
+
+    cities = country_cities(country)
+    con = duckdb.connect(config={"memory_limit": "1GB", "threads": 2})
+    read_nodes(con, country)
+    (total,) = con.execute("SELECT count(*) FROM nodes").fetchone()
+    if not total:
+        raise RuntimeError(f"{geofabrik_url(country)} holds no natural=tree node")
+    tables, empty = [], []
+    for code in cities:
+        where = " OR ".join(
+            f"(lat >= {lat_min} AND lat < {lat_max} AND lon >= {lon_min} AND lon < {lon_max})"
+            for lat_min, lat_max, lon_min, lon_max in city_territory(code)
+        )
+        # OSM stores seven decimals; the file's integers come back as doubles
+        # with noise past them.
+        elements = [
+            {"id": node, "lat": lat, "lon": lon, "tags": tags}
+            for node, lat, lon, tags in con.execute(
+                f"SELECT id, round(lat, 7), round(lon, 7), tags FROM nodes WHERE {where} ORDER BY id"
+            ).fetchall()
+            if in_city_territory(code, lat, lon)
+        ]
+        if not elements:
+            empty.append(code)
+            continue
+        tables.append(
+            build_table(elements, code, osm_city_label(code), OSM_EXTRA_NULL_COLUMNS.get(code))
+        )
+    con.close()
+    if not tables:
+        raise RuntimeError(f"none of {country}'s {total} trees is in one of its cities")
+    table = pa.concat_tables(tables)
+    print(
+        f"{country} OSM: {table.num_rows} of {total} trees are in {len(tables)} of {len(cities)} cities",
+        file=sys.stderr,
+    )
+    unexpected = sorted(set(empty) - OSM_UNMAPPED_CITIES)
+    if unexpected:
+        print(f"{country} OSM: no trees in {' '.join(unexpected)}", file=sys.stderr)
+    return table
+
+
+def extract_country(country: str) -> pa.Table:
+    """Stage one country from a workstation: what `extract_city` is to a city.
+    A country needs its object before its first city can build."""
+    updated = country_updated_at(country)
+    table = stage_country_rows(country)
+    table = table.append_column(
+        "osm_extracted_through",
+        pa.array([updated] * table.num_rows, type=pa.timestamp("us", tz="UTC")),
+    )
+    out = Path(tempfile.gettempdir()) / staging_name(country)
+    pq.write_table(table, out, compression="zstd")
+    upload_staging(out, staging_name(country))
+    return table
 
 
 def build_table(
@@ -375,6 +527,10 @@ def extract_city(
     Publishing to GCS is the last step and the meaningful one: it is what
     marks the city's Parquet stale.
     """
+    if country := osm_country(city_code):
+        raise ValueError(
+            f"{city_code} is in {country}'s one extract; stage the country: osm_extract.py {country}"
+        )
     name = city_name or osm_city_label(city_code)
     if city_code not in OSM_DATA_SOURCES:
         raise ValueError(

@@ -64,8 +64,8 @@ root partial datasource lutro_osm_tree_info extends tree_partition (
     species: ?raw_species,
 )
 complete where city = 'LUTRO' and lutro_source = 'OSM_LUTRO'
-file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lutro_osm_staging.parquet`
-where (raw_latitude >= 50.1065 and raw_latitude < 50.1828 and raw_longitude >= 5.953 and raw_longitude < 6.0526);
+file `https://storage.googleapis.com/trilogy_public_models/duckdb/staging/lu_osm_staging.parquet`
+where city = 'LUTRO' and (raw_latitude >= 50.1065 and raw_latitude < 50.1828 and raw_longitude >= 5.953 and raw_longitude < 6.0526);
 
 
 # --- Cross-source dedup and attribute merge --------------------------------
