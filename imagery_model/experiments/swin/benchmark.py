@@ -13,7 +13,7 @@ import torch
 from tree_predictions import bulk_predict as bulk
 from tree_predictions import point_predict as point
 from tree_predictions.gpu_time import GpuTime
-from tree_predictions.swin_native import Swin
+from tree_predictions.swin_native import BATCH, Swin
 
 
 class Replay:
@@ -34,6 +34,18 @@ class Replay:
         wall = (time.perf_counter() - start) * 1000
         self.times.append([wall, self.clock.read() - gpu])
         return {k: torch.from_numpy(v) for k, v in result.items()}
+
+
+def check_paired_readback(run, sample):
+    """Compare every warm GPU output with the four-window CPU readback path."""
+    # Reverse the warmup input so stale data cannot pass by repeating the same batch.
+    windows = sample[::-1]
+    paired = run(windows)
+    for start in (0, BATCH):
+        rows = slice(start, start + BATCH)
+        single = run(windows[rows])
+        for key, values in paired.items():
+            np.testing.assert_array_equal(values[rows], single[key], err_msg=key)
 
 
 def compare(ref, test, threshold):
@@ -182,6 +194,8 @@ def main():
         try:
             for _ in range(3):
                 run(sample)
+            if native:
+                check_paired_readback(run, sample)
             clock = GpuTime()
             times = []
             for i in reversed(range(len(inputs))) if reverse else range(len(inputs)):

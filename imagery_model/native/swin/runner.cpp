@@ -11,6 +11,7 @@
 #include <mutex>
 #include <onnxruntime_cxx_api.h>
 #include <stdexcept>
+#include <utility>
 #include <windows.h>
 #include <wrl/client.h>
 
@@ -401,6 +402,53 @@ struct Runner {
         check(list->Close());
     }
 
+    // Native blocks have a fixed four-window input. Learn the actual map
+    // shapes from the first pair, since the exported heads can be dynamic.
+    Ort::IoBinding gpuHeads{nullptr};
+    std::vector<size_t> mapSizes;
+    ComPtr<ID3D12Resource> staging;
+    std::array<ComPtr<ID3D12GraphicsCommandList>, 2> copies;
+    ComPtr<ID3D12Fence> completed;
+    UINT64 sequence = 0;
+
+    void prepareReadback(const std::vector<Ort::Value> &maps) {
+        size_t bytes = 0;
+        mapSizes.resize(maps.size());
+        std::vector<ComPtr<ID3D12Resource>> sources(maps.size());
+        for (size_t i = 0; i < maps.size(); ++i) {
+            auto type = maps[i].GetTensorTypeAndShapeInfo();
+            auto &out = buffer("result" + std::to_string(i), type.GetShape());
+            gpuHeads.BindOutput(sessions.back().GetOutputNameAllocated(i, names).get(), out);
+            Ort::ThrowOnError(dml->GetD3D12ResourceFromAllocation(
+                alloc, out.GetTensorMutableRawData(), &sources[i]));
+            mapSizes[i] = type.GetElementCount();
+            bytes += mapSizes[i] * sizeof(float);
+        }
+        D3D12_RESOURCE_DESC desc{D3D12_RESOURCE_DIMENSION_BUFFER, 0, 2 * bytes, 1, 1, 1,
+                                 DXGI_FORMAT_UNKNOWN, {1, 0}, D3D12_TEXTURE_LAYOUT_ROW_MAJOR};
+        ComPtr<ID3D12Resource> destination;
+        D3D12_HEAP_PROPERTIES heap{D3D12_HEAP_TYPE_READBACK};
+        check(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+                                              D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                              IID_PPV_ARGS(&destination)));
+        check(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&completed)));
+
+        // The tensors in buffers own the sources. Buffers decay to COMMON
+        // between submissions and promote to COPY_SOURCE on use.
+        size_t offset = 0;
+        for (auto &list : copies) {
+            check(device->CreateCommandList(0, queue->GetDesc().Type, commands.Get(), nullptr,
+                                            IID_PPV_ARGS(&list)));
+            for (size_t i = 0; i < maps.size(); ++i) {
+                size_t size = mapSizes[i] * sizeof(float);
+                list->CopyBufferRegion(destination.Get(), offset, sources[i].Get(), 0, size);
+                offset += size;
+            }
+            check(list->Close());
+        }
+        staging = std::move(destination);
+    }
+
     void setupStages(const Path &dir) {
         constexpr int counts[] = {2, 2, 18, 2};
         std::vector<Ort::Value *> inputs;
@@ -435,10 +483,14 @@ struct Runner {
         if (s.GetInputCount() != inputs.size())
             throw std::runtime_error("Unexpected feature pyramid");
         auto &io = bindings.emplace_back(s);
+        gpuHeads = Ort::IoBinding(s);
         // The last stage is the first input, followed by detail and stages 0..2.
-        io.BindInput(s.GetInputNameAllocated(0, names).get(), *inputs.back());
-        for (size_t i = 1; i < inputs.size(); ++i)
-            io.BindInput(s.GetInputNameAllocated(i, names).get(), *inputs[i - 1]);
+        for (size_t i = 0; i < inputs.size(); ++i) {
+            auto name = s.GetInputNameAllocated(i, names);
+            auto &input = i ? *inputs[i - 1] : *inputs.back();
+            io.BindInput(name.get(), input);
+            gpuHeads.BindInput(name.get(), input);
+        }
         for (size_t i = 0; i < s.GetOutputCount(); ++i)
             io.BindOutput(s.GetOutputNameAllocated(i, names).get(), cpu);
     }
@@ -533,26 +585,83 @@ struct Runner {
     void run(float *pixels, float **outputs, size_t *sizes, size_t count, bool pair) {
         checkBudget(512ull << 20, true);
         bindInput(pixels);
-        dispatch(pair ? pixels + inputFloats : nullptr, outputs, sizes, count, 0);
-        if (pair) {
+        if (!pair) {
+            dispatch(nullptr, outputs, sizes, count, 0);
+            return;
+        }
+        if (staging) {
+            runPair(pixels + inputFloats, outputs, sizes, count);
+        } else {
+            dispatch(pixels + inputFloats, outputs, sizes, count, 0);
             checkBudget(512ull << 20, true);
             dispatch(nullptr, outputs, sizes, count, 1);
-            // Both sets of results belong to the caller. Validate them before
-            // returning to Python so any error retries the entire request.
-            for (size_t k = 0; k < count; ++k)
-                for (size_t j = 0; j < 2 * sizes[k]; ++j)
-                    if (!std::isfinite(outputs[k][j]))
-                        throw std::runtime_error("Non-finite shader output");
         }
+        // Both sets of results belong to the caller. Validate them before
+        // returning to Python so any error retries the entire request.
+        for (size_t k = 0; k < count; ++k)
+            for (size_t j = 0; j < 2 * sizes[k]; ++j)
+                if (!std::isfinite(outputs[k][j]))
+                    throw std::runtime_error("Non-finite shader output");
     }
 
-    void dispatch(float *next, float **outputs, size_t *sizes, size_t count, size_t offset) {
-        Ort::RunOptions run;
+    void backbone(Ort::RunOptions &run) {
         for (size_t i = 0; i < lists.size(); i++) {
             sessions[i].Run(run, bindings[i]);
             ID3D12CommandList *work[] = {lists[i].Get()};
             queue->ExecuteCommandLists(1, work);
         }
+    }
+
+    void runPair(float *next, float **outputs, size_t *sizes, size_t count) {
+        if (count != mapSizes.size())
+            throw std::runtime_error("Wrong output count");
+        for (size_t i = 0; i < count; ++i)
+            if (sizes[i] != mapSizes[i])
+                throw std::runtime_error("Wrong output size");
+
+        Ort::RunOptions run;
+        auto submitHeads = [&](size_t half) {
+            sessions.back().Run(run, gpuHeads);
+            ID3D12CommandList *work[] = {copies[half].Get()};
+            queue->ExecuteCommandLists(1, work);
+        };
+        auto wait = [&]() {
+            check(completed->SetEventOnCompletion(sequence, nullptr));
+            if (completed->GetCompletedValue() == UINT64_MAX)
+                throw std::runtime_error("Device removed during Swin readback");
+        };
+
+        // Wait only for the recorded backbone lists before replaying them.
+        // The first heads and copy can run while we submit the second batch.
+        backbone(run);
+        bindInput(next);
+        check(queue->Signal(completed.Get(), ++sequence));
+        submitHeads(0);
+        wait();
+
+        // Queue order protects the shared output tensors until the first
+        // copy finishes. Wait for both copies before mapping the buffer.
+        checkBudget(512ull << 20, true);
+        backbone(run);
+        submitHeads(1);
+        check(queue->Signal(completed.Get(), ++sequence));
+        wait();
+
+        void *ptr;
+        check(staging->Map(0, nullptr, &ptr));
+        auto src = static_cast<const float *>(ptr);
+        for (size_t half = 0; half < 2; ++half)
+            for (size_t i = 0; i < count; ++i) {
+                memcpy(outputs[i] + half * sizes[i], src, sizes[i] * sizeof(float));
+                src += sizes[i];
+            }
+        D3D12_RANGE written{0, 0};
+        staging->Unmap(0, &written);
+    }
+
+    void dispatch(float *next, float **outputs, size_t *sizes, size_t count, size_t offset) {
+        Ort::RunOptions run;
+        backbone(run);
         // Stage 0 has already submitted its work to our shared queue. Stage
         // the next input while the backbone runs, before the final session
         // waits for readback. Only the input binding changes here.
@@ -570,6 +679,8 @@ struct Runner {
             memcpy(outputs[i] + offset * sizes[i], maps[i].GetTensorData<float>(),
                    sizes[i] * sizeof(float));
         }
+        if (offset && gpuHeads)
+            prepareReadback(maps);
     }
 };
 
