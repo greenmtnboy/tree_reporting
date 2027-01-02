@@ -281,6 +281,66 @@ def test_native_shutdown_idempotent():
         runner.run(np.empty((1, 4, 512, 512), np.float32))
 
 
+@pytest.mark.parametrize("shared", [False, True])
+def test_swin_head_gathers_original_pixels_and_preserves_other_readers(shared):
+    onnx = pytest.importorskip("onnx")
+    ort = pytest.importorskip("onnxruntime")
+    from onnx import TensorProto, helper, numpy_helper
+
+    from tree_predictions.swin_partition import optimize_head_crops
+
+    make = helper.make_node
+    nodes = []
+
+    def const(name, values):
+        tensor = numpy_helper.from_array(np.array(values, dtype=np.int64))
+        nodes.append(make("Constant", [], [name], value=tensor))
+        return name
+
+    def crop(source, dest, axis, start, end):
+        inputs = [source]
+        for i, value in enumerate([start, end, axis, 1]):
+            inputs.append(const(f"{dest}_{i}", [value]))
+        nodes.append(make("Slice", inputs, [dest]))
+
+    crop("x", "rows", 2, 1, -1)
+    crop("rows", "core", 3, 2, 7)
+    nodes.append(make("Shape", ["core"], ["size"]))
+    nodes.append(make("Reshape", ["core", const("shape", [2, 3, -1])], ["pixels"]))
+    nodes.append(make("Expand", ["indices", const("target", [2, 3, 4])], ["all_channels"]))
+    nodes.append(make("GatherElements", ["pixels", "all_channels"], ["patches"], axis=2))
+
+    info = helper.make_tensor_value_info
+    inputs = [
+        info("x", TensorProto.FLOAT, [2, 3, 6, 8]),
+        info("indices", TensorProto.INT64, [2, 1, 4]),
+    ]
+    outputs = [info("patches", TensorProto.FLOAT, [2, 3, 4]), info("size", TensorProto.INT64, [4])]
+    if shared:
+        outputs.append(info("rows", TensorProto.FLOAT, [2, 3, 4, 8]))
+    model = helper.make_model(
+        helper.make_graph(nodes, "test", inputs, outputs),
+        opset_imports=[helper.make_opsetid("", 17)],
+        ir_version=8,
+    )
+    optimize_head_crops(model)
+    onnx.checker.check_model(model)
+    ops = [node.op_type for node in model.graph.node]
+    assert ops.count("Slice") == (2 if shared else 0)
+    assert ops.count("Gather") == (0 if shared else 1)
+
+    session = ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutionProvider"])
+    x = np.arange(2 * 3 * 6 * 8, dtype=np.float32).reshape(2, 3, 6, 8)
+    indices = np.array([[[0, 4, 15, 19]], [[-1, 1, 1, 17]]], dtype=np.int64)
+    patches, size, *rest = session.run(None, {"x": x, "indices": indices})
+    core = x[:, :, 1:-1, 2:7]
+    expected = np.take_along_axis(core.reshape(2, 3, -1), indices, axis=2)
+    np.testing.assert_array_equal(patches, expected)
+    np.testing.assert_array_equal(size, core.shape)
+    if shared:
+        np.testing.assert_array_equal(rest[0], x[:, :, 1:-1])
+
+
 def test_partition_refuses_unknown_graph_input(tmp_path):
     onnx = pytest.importorskip("onnx")
     from tree_predictions.swin_partition import split
