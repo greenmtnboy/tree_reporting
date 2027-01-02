@@ -18,6 +18,7 @@ from tree_predictions import swin_native  # noqa: E402
 def fake_runner():
     runner = object.__new__(swin_native.Swin)
     runner.closed = False
+    runner.batch = swin_native.BATCH
     runner.outputs = {"center_logits": np.empty((swin_native.BATCH, 2), np.float32)}
     return runner
 
@@ -68,6 +69,35 @@ def test_paired_dispatch_writes_all_maps_in_order_to_private_memory():
     np.testing.assert_array_equal(result["candidate_floor"], order + 1)
 
 
+@pytest.mark.parametrize("batch", [1, 2, 4])
+def test_native_pair_slices_keep_all_eight_windows_in_order(batch):
+    runner = fake_runner()
+    runner.batch = batch
+    runner.outputs = {"score": np.empty(batch, np.float32)}
+    calls = []
+
+    def pair(address, outputs, sizes, count):
+        assert count == 1 and sizes[0] == batch
+        rows = 2 * batch
+        x = np.ctypeslib.as_array((ct.c_float * (rows * 4 * 512 * 512)).from_address(address))
+        y = np.ctypeslib.as_array((ct.c_float * rows).from_address(outputs[0]))
+        y[:] = x.reshape(rows, -1)[:, 0]
+        calls.append(y.copy())
+
+    runner._predict_pair = pair
+    order = np.arange(8, dtype=np.float32)[::-1]
+    x = np.broadcast_to(order[:, None, None, None], (8, 4, 512, 512))
+    result = runner.run(x)
+    assert len(calls) == 4 // batch
+    np.testing.assert_array_equal(result["score"], order)
+    np.testing.assert_array_equal(np.concatenate(calls), order)
+
+
+def test_swin_batch_requires_native_blocks(tmp_path):
+    with pytest.raises(SystemExit, match="--swin-batch-size requires --swin-native-blocks"):
+        bulk_predict.main(["predict", "--out", str(tmp_path), "--swin-batch-size", "1"])
+
+
 def test_optional_headroom_export():
     runner = fake_runner()
     runner.lib = SimpleNamespace()
@@ -85,8 +115,8 @@ def test_shader_rejects_nonfinite_results():
         runner.run(np.zeros((1, 4, 512, 512), np.float32))
 
 
-@pytest.mark.parametrize("paired", [False, True])
-def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys, paired):
+@pytest.mark.parametrize("paired, batch", [(False, 4), (True, 4), (True, 2), (True, 1)])
+def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys, paired, batch):
     from tree_predictions.prediction_profile import PredictionProfile
 
     backend = point_predict.OnnxNetwork(None, tmp_path, "test")
@@ -102,9 +132,11 @@ def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys, 
 
     def failed_pair(*args):
         events.append("pair")
-        return b"out of GPU memory"
+        return b"out of GPU memory" if events.count("pair") == 4 // batch else None
 
     if paired:
+        backend.swin.batch = batch
+        backend.swin.outputs["center_logits"] = np.empty((batch, 2), np.float32)
         backend.swin._predict_pair = failed_pair
     else:
         backend.swin._dispatch = dispatch
@@ -123,7 +155,7 @@ def test_native_failure_releases_once_and_retries_all_windows(tmp_path, capsys, 
         result = backend(x, (30, 196), ranked=True, sparse=True)
         torch.testing.assert_close(result["scores"], x[:, 0, 0, 0])
     backend.close_swin()
-    native = ["pair"] if paired else ["shader", "shader"]
+    native = ["pair"] * (4 // batch) if paired else ["shader", "shader"]
     assert events == [*native, "stop", ("sparse", count), ("sparse", count)]
     assert "out of GPU memory" in capsys.readouterr().err
     assert backend.profile.report()["min_local_headroom_mib"] == 420
@@ -159,7 +191,8 @@ def test_insufficient_budget_keeps_stock_backend(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(swin_native, "sys", SimpleNamespace(platform="win32", stderr=sys.stderr))
     monkeypatch.setattr(backend, "graph_path", lambda *args, **kwargs: tmp_path / "model.onnx")
 
-    def fail(directory, path, adapter, *, mlp, grid_attention, blocks):
+    def fail(directory, path, adapter, *, mlp, grid_attention, blocks, batch):
+        assert batch == 4
         assert not blocks
         assert not grid_attention
         assert not mlp
@@ -201,8 +234,8 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(
     monkeypatch.setattr(
         swin_native,
         "enable",
-        lambda model, directory, *, mlp, grid_attention, blocks: events.append(
-            (directory, mlp, grid_attention, blocks)
+        lambda model, directory, *, mlp, grid_attention, blocks, batch: events.append(
+            (directory, mlp, grid_attention, blocks, batch)
         ),
     )
 
@@ -223,10 +256,10 @@ def test_cli_enables_sparse_and_closes_native_even_on_error(
                 str(tmp_path),
                 *(["--swin-mlp"] if mlp else []),
                 *(["--swin-grid-attention"] if grid_attention else []),
-                *(["--swin-native-blocks"] if blocks else []),
+                *(["--swin-native-blocks", "--swin-batch-size", "2"] if blocks else []),
             ]
         )
-    assert events == [(tmp_path, mlp, grid_attention, blocks), True, "close"]
+    assert events == [(tmp_path, mlp, grid_attention, blocks, 2 if blocks else 4), True, "close"]
 
 
 def test_grid_attention_requires_native_runner_and_new_shader(tmp_path, monkeypatch):
@@ -570,7 +603,8 @@ def test_native_blocks_enable_fusions_and_fall_back_on_unsupported_waves(
         swin_native.enable(pred, tmp_path, blocks=True)
     (tmp_path / "norm768.dxil").touch()
 
-    def unsupported(directory, graph, adapter, *, mlp, grid_attention, blocks):
+    def unsupported(directory, graph, adapter, *, mlp, grid_attention, blocks, batch):
+        assert batch == 4
         assert mlp and grid_attention and blocks
         assert adapter == 1
         raise RuntimeError("Need 32 wave lanes")

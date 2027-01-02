@@ -11,13 +11,13 @@ import numpy as np
 
 from tree_predictions.sparse_classification import CAPACITY, PACK_SIDE
 
-# Matches Runner::batch in native/swin. The bulk decoder still feeds up to
+# Default for the original start_swin_v1 ABI. The bulk decoder feeds up to
 # eight windows per call. Splitting here bounds the sessions' GPU arenas.
 BATCH = 4
 REGION = (30, 196)
 
 
-def output_shapes(outputs):
+def output_shapes(outputs, batch=BATCH):
     """Match native output order and allow additional scalar maps on the center grid."""
     from onnx import TensorProto
 
@@ -50,7 +50,7 @@ def output_shapes(outputs):
             or len(dims) != len(shape) + 1
             or any(
                 d.HasField("dim_value") and d.dim_value != size
-                for d, size in zip(dims, (BATCH, *shape), strict=True)
+                for d, size in zip(dims, (batch, *shape), strict=True)
             )
         ):
             raise ValueError(f"Unexpected ranked Swin output layout for {name}")
@@ -67,21 +67,42 @@ class Swin:
     region = REGION
     _predict_pair = None
 
-    def __init__(self, directory, graph, adapter, *, mlp=False, grid_attention=False, blocks=False):
+    def __init__(
+        self,
+        directory,
+        graph,
+        adapter,
+        *,
+        mlp=False,
+        grid_attention=False,
+        blocks=False,
+        batch=BATCH,
+    ):
         import onnxruntime as ort
 
         from tree_predictions.swin_partition import split
 
         if ort.__version__ != "1.24.4":
             raise ValueError("Swin attention requires onnxruntime-directml 1.24.4")
+        if batch != BATCH and (not blocks or batch not in (1, 2)):
+            raise ValueError("Smaller Swin batches require native blocks and one or two windows")
+        self.batch = batch
         directory = Path(directory).resolve()
         folder = Path(ort.__file__).parent / "capi"
         self.dml = ct.WinDLL(str(folder / "DirectML.dll"))
         self.runtime = ct.WinDLL(str(folder / "onnxruntime.dll"))
         self.runtime.OrtGetApiBase.restype = ct.c_void_p
         self.lib = ct.CDLL(str(directory / "swin.dll"))
+        extra = ()
+        types = [ct.c_void_p, ct.c_wchar_p, ct.c_wchar_p, ct.c_int]
         init = self.lib.start_swin_v1
-        init.argtypes = [ct.c_void_p, ct.c_wchar_p, ct.c_wchar_p, ct.c_int]
+        if batch != BATCH:
+            init = getattr(self.lib, "start_swin_v2", None)
+            if init is None:
+                raise ValueError("Rebuild native/swin/build.ps1 for --swin-batch-size")
+            types.append(ct.c_int)
+            extra = (batch,)
+        init.argtypes = types
         init.restype = ct.c_char_p
         self.lib.predict.argtypes = [
             ct.c_void_p,
@@ -101,13 +122,14 @@ class Swin:
         with tempfile.TemporaryDirectory(dir=graph.parent, ignore_cleanup_errors=True) as parts:
             shapes = output_shapes(
                 split(
-                    graph, Path(parts), BATCH, mlp=mlp, grid_attention=grid_attention, blocks=blocks
-                )
+                    graph, Path(parts), batch, mlp=mlp, grid_attention=grid_attention, blocks=blocks
+                ),
+                batch,
             )
             self.outputs = {
-                key: np.empty((BATCH, *shape), np.float32) for key, shape in shapes.items()
+                key: np.empty((batch, *shape), np.float32) for key, shape in shapes.items()
             }
-            error = init(self.runtime.OrtGetApiBase(), str(directory), parts, adapter)
+            error = init(self.runtime.OrtGetApiBase(), str(directory), parts, adapter, *extra)
             if error:
                 raise RuntimeError(error.decode(errors="replace"))
             self.closed = False
@@ -128,17 +150,21 @@ class Swin:
         # Workers release the lock before decoding. Never return a view of
         # shared scratch, even for a single full dispatch.
         result = {k: np.empty((len(x), *v.shape[1:]), np.float32) for k, v in self.outputs.items()}
-        if self._predict_pair is not None and len(x) == 2 * BATCH:
-            # Keep both dispatches inside one GIL release. The DLL validates
-            # each map and writes directly to the worker's private arrays.
-            self._dispatch(np.ascontiguousarray(x), pair=result)
+        pair = 2 * self.batch
+        if self._predict_pair is not None and len(x) % pair == 0:
+            # Each pair writes into its own rows. If any pair fails, the
+            # caller discards the entire result and retries every window.
+            for start in range(0, len(x), pair):
+                rows = slice(start, start + pair)
+                outputs = result if len(x) == pair else {k: v[rows] for k, v in result.items()}
+                self._dispatch(np.ascontiguousarray(x[rows]), pair=outputs)
             return result
-        for start in range(0, len(x), BATCH):
-            windows = np.ascontiguousarray(x[start : start + BATCH])
+        for start in range(0, len(x), self.batch):
+            windows = np.ascontiguousarray(x[start : start + self.batch])
             count = len(windows)
-            if count < BATCH:
+            if count < self.batch:
                 # Swin never attends across images. Pad only the final dispatch.
-                padded = np.zeros((BATCH, *x.shape[1:]), np.float32)
+                padded = np.zeros((self.batch, *x.shape[1:]), np.float32)
                 padded[:count] = windows
                 windows = padded
             self._dispatch(windows)
@@ -164,7 +190,7 @@ class Swin:
             self.lib.stop()
 
 
-def enable(predictor, directory, *, mlp=False, grid_attention=False, blocks=False):
+def enable(predictor, directory, *, mlp=False, grid_attention=False, blocks=False, batch=BATCH):
     """Prepare before fetching any tiles. Configuration errors must be visible."""
     import torch
 
@@ -197,6 +223,7 @@ def enable(predictor, directory, *, mlp=False, grid_attention=False, blocks=Fals
                 mlp=mlp,
                 grid_attention=grid_attention,
                 blocks=blocks,
+                batch=batch,
             )
         except (AttributeError, OSError, ValueError, KeyError) as error:
             raise SystemExit(f"Cannot load --swin-attention build or model: {error}") from error
@@ -208,4 +235,4 @@ def enable(predictor, directory, *, mlp=False, grid_attention=False, blocks=Fals
             mode = "native blocks"
         elif mlp:
             mode += " + MLP"
-        print(f"Swin {mode} enabled on dml:{backend.adapter}, batch {BATCH}", file=sys.stderr)
+        print(f"Swin {mode} enabled on dml:{backend.adapter}, batch {batch}", file=sys.stderr)

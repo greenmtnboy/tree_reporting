@@ -61,7 +61,7 @@ struct Runner {
     Ort::AllocatorWithDefaultOptions names;
     std::string image;
     ComPtr<IDXGIAdapter3> adapter;
-    static constexpr int batch = 4;
+    const int batch;
 
     // Reuse the existing DXGI samples. Exclude setup from the dispatch minimum.
     UINT64 minHeadroom = UINT64_MAX;
@@ -402,7 +402,7 @@ struct Runner {
         check(list->Close());
     }
 
-    // Native blocks have a fixed four-window input. Learn the actual map
+    // Native blocks have a fixed batch per runner. Learn the actual map
     // shapes from the first pair, since the exported heads can be dynamic.
     Ort::IoBinding gpuHeads{nullptr};
     std::vector<size_t> mapSizes;
@@ -495,10 +495,12 @@ struct Runner {
             io.BindOutput(s.GetOutputNameAllocated(i, names).get(), cpu);
     }
 
-    Runner(const Path &path, const Path &dir, int deviceId) {
+    Runner(const Path &path, const Path &dir, int deviceId, int windows) : batch(windows) {
         const bool mlp = std::filesystem::exists(dir / "mlp0.onnx");
         gridAttention = std::filesystem::exists(dir / "grid");
         const bool blocks = std::filesystem::exists(dir / "stage0.onnx");
+        if (batch != 4 && (!blocks || (batch != 1 && batch != 2)))
+            throw std::runtime_error("Unsupported Swin batch size");
         setup(path, deviceId, mlp, blocks);
         if (blocks) {
             setupStages(dir);
@@ -574,7 +576,7 @@ struct Runner {
         }
     }
 
-    static constexpr size_t inputFloats = batch * 4 * 512 * 512;
+    const size_t inputFloats = batch * 4 * 512 * 512;
 
     void bindInput(float *pixels) {
         int64_t shape[] = {batch, 4, 512, 512};
@@ -689,7 +691,8 @@ static thread_local std::string error;
 static std::unique_ptr<Runner> runner;
 
 extern "C" __declspec(dllexport) const char *
-start_swin_v1(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts, int deviceId) {
+start_swin_v2(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts, int deviceId,
+              int batch) {
     std::lock_guard<std::mutex> lock(guard);
     try {
         auto api = base->GetApi(ORT_API_VERSION);
@@ -698,13 +701,18 @@ start_swin_v1(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts,
         if (!api)
             throw std::runtime_error("Wrong ONNX Runtime version");
         Ort::InitApi(api);
-        runner = std::make_unique<Runner>(path, parts, deviceId);
+        runner = std::make_unique<Runner>(path, parts, deviceId, batch);
         return nullptr;
     } catch (const std::exception &e) {
         error = e.what();
         return error.c_str();
     }
 }
+extern "C" __declspec(dllexport) const char *
+start_swin_v1(const OrtApiBase *base, const wchar_t *path, const wchar_t *parts, int deviceId) {
+    return start_swin_v2(base, path, parts, deviceId, 4);
+}
+
 static const char *predictImpl(float *x, float **outputs, size_t *sizes, size_t count, bool pair) {
     std::lock_guard<std::mutex> lock(guard);
     try {

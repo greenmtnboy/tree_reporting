@@ -36,13 +36,13 @@ class Replay:
         return {k: torch.from_numpy(v) for k, v in result.items()}
 
 
-def check_paired_readback(run, sample):
-    """Compare every warm GPU output with the four-window CPU readback path."""
+def check_paired_readback(run, sample, batch=BATCH):
+    """Compare paired GPU outputs with single dispatches at the same batch size."""
     # Reverse the warmup input so stale data cannot pass by repeating the same batch.
     windows = sample[::-1]
     paired = run(windows)
-    for start in (0, BATCH):
-        rows = slice(start, start + BATCH)
+    for start in range(0, len(windows), batch):
+        rows = slice(start, start + batch)
         single = run(windows[rows])
         for key, values in paired.items():
             np.testing.assert_array_equal(values[rows], single[key], err_msg=key)
@@ -118,6 +118,11 @@ def main():
         metavar="DIR",
         help="Compare a baseline native build in DIR with the native build in --work",
     )
+    compare_modes.add_argument(
+        "--compare-batches",
+        action="store_true",
+        help="Compare four, two and one window per native dispatch in the same build",
+    )
     args = parser.parse_args()
     torch.set_num_threads(3)
     plan = json.loads(args.plan.read_text())
@@ -163,9 +168,11 @@ def main():
     baseline = []
     results = []
 
+    batches = {"batch4": 4, "batch2": 2, "batch1": 1}
+
     def measure(mode, reverse):
         runner = None
-        native = mode in ("native", "baseline")
+        native = mode in ("native", "baseline") or mode in batches
         if native or mode in ("shader", "mlp", "grid"):
             runner = Swin(
                 args.compare_native if mode == "baseline" else args.work,
@@ -174,6 +181,7 @@ def main():
                 mlp=mode != "shader",
                 grid_attention=native or mode == "grid",
                 blocks=native,
+                batch=batches.get(mode, BATCH),
             )
             run = runner.run
         else:
@@ -195,7 +203,7 @@ def main():
             for _ in range(3):
                 run(sample)
             if native:
-                check_paired_readback(run, sample)
+                check_paired_readback(run, sample, runner.batch)
             clock = GpuTime()
             times = []
             for i in reversed(range(len(inputs))) if reverse else range(len(inputs)):
@@ -260,6 +268,8 @@ def main():
             modes = ["grid", "native"]
         if args.compare_native:
             modes = ["baseline", "native"]
+        if args.compare_batches:
+            modes = list(batches)
         if trial % 2:
             modes.reverse()
         for mode in modes:

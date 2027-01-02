@@ -1156,6 +1156,9 @@ def predict(args: argparse.Namespace) -> int:
 def _predict(args, cleanup, profile) -> int:
     swin = getattr(args, "swin_attention", None)
     native_blocks = getattr(args, "swin_native_blocks", False)
+    batch_size = getattr(args, "swin_batch_size", None)
+    if batch_size is not None and not native_blocks:
+        raise SystemExit("--swin-batch-size requires --swin-native-blocks")
     if native_blocks and not swin:
         raise SystemExit("--swin-native-blocks requires --swin-attention DIR")
     mlp = getattr(args, "swin_mlp", False)
@@ -1218,10 +1221,11 @@ def _predict(args, cleanup, profile) -> int:
         raise SystemExit(f"{flag} needs --device dml, a run checkpoint with "
                          "512 px chips, stride 2, 5-cell NMS and a 64 px context margin")
     if swin:
-        from tree_predictions.swin_native import enable
+        from tree_predictions.swin_native import BATCH, enable
 
         cleanup.callback(predictor.onnx.close_swin)
-        enable(predictor, swin, mlp=mlp, grid_attention=grid_attention, blocks=native_blocks)
+        enable(predictor, swin, mlp=mlp, grid_attention=grid_attention, blocks=native_blocks,
+               batch=batch_size or BATCH)
     if block > 1 and block_tiles(predictor.chip_pixels, margin) != block:
         raise SystemExit(f"plan.json's {block}-tile blocks do not fit a {margin} px margin on "
                          f"{predictor.chip_pixels} px windows; plan again")
@@ -1874,6 +1878,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--swin-native-blocks", action="store_true",
                    help="run all 24 Swin blocks as FP32 shaders (requires --swin-attention DIR, "
                         "implies --swin-mlp and --swin-grid-attention)")
+    p.add_argument("--swin-batch-size", type=int, choices=(1, 2, 4),
+                   help="windows per native block dispatch (default 4). Smaller batches "
+                        "reduce memory use and can change FP32 rounding.")
     p.add_argument("--swin-grid-attention", action="store_true",
                    help="skip padded Swin projections (requires --swin-attention DIR, "
                         "can be combined with --swin-mlp)")
