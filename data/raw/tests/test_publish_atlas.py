@@ -87,11 +87,12 @@ def build(tmp_path, read_url=None):
             COPY (
                 SELECT 'Acer rubrum' AS species, i::varchar AS tree_id, d AS diameter_at_breast_height, {crown}
                        DATE '1994-05-01' AS plant_date, {lon} AS longitude, {lat} AS latitude,
-                       'AMSTERDAM_TREES' AS data_source
+                       'AMSTERDAM_TREES' AS data_source,
+                       TIMESTAMPTZ '2026-12-01 12:34:56+00' AS {code.lower()}_published_data_updated_through
                 FROM unnest($sizes) WITH ORDINALITY AS t(d, i)
-                UNION ALL SELECT 'Acer rubrum', 'p', 100, {'4.0,' if crown else ''} NULL, {lon}, {lat}, 'PREDICTED_NL'
-                UNION ALL SELECT 'Acer', 'g', 50, {'4.0,' if crown else ''} NULL, {lon}, {lat}, 'OSM_NL'
-                UNION ALL SELECT 'Unknown', 'c', NULL, {'4.0,' if crown else ''} NULL, NULL, NULL, 'COMMUNITY_NL'
+                UNION ALL SELECT 'Acer rubrum', 'p', 100, {'4.0,' if crown else ''} NULL, {lon}, {lat}, 'PREDICTED_NL', NULL
+                UNION ALL SELECT 'Acer', 'g', 50, {'4.0,' if crown else ''} NULL, {lon}, {lat}, 'OSM_NL', NULL
+                UNION ALL SELECT 'Unknown', 'c', NULL, {'4.0,' if crown else ''} NULL, NULL, NULL, 'COMMUNITY_NL', NULL
             ) TO '{(tmp_path / f"{code}.parquet").as_posix()}' (FORMAT PARQUET)
         """, {"sizes": sizes})
     return pa.build(con, cities(), read_url or (lambda code, again: (tmp_path / f"{code}.parquet").as_posix()),
@@ -101,6 +102,13 @@ def build(tmp_path, read_url=None):
 def test_numbers_merge_across_cities(tmp_path):
     index = build(tmp_path)
     pa.validate(index, cities(), None)
+    inventory = index["inventory"]["NLAMS"]
+    assert inventory["updated_through"] == "2026-12-01T12:34:56+00:00"
+    assert inventory["columns"][-1] == {"name": "nlams_published_data_updated_through",
+                                        "type": "TIMESTAMP WITH TIME ZONE"}
+    assert [s["data_source"] for s in inventory["sources"]] == [
+        "AMSTERDAM_TREES", "COMMUNITY_NL", "OSM_NL", "PREDICTED_NL"]
+    assert [s["trees"] for s in inventory["sources"]] == [6, 1, 1, 1]
     place = index["atlas"]["places"]["NLAMS"]
     assert (place["trees"], place["municipal"], place["osm"], place["predicted"]) == (9, 6, 1, 1)
     assert place["coordinates"] == [4.9, 52.37]
@@ -183,6 +191,42 @@ def test_a_failed_image_upload_never_moves_the_index(tmp_path):
     with pytest.raises(PublishError):
         pa.publish(bucket, index, None, 0, {}, tmp_path / "out")
     assert pa.INDEX not in [call.args[0] for call in bucket.put.call_args_list]
+
+
+def test_inventory_uses_the_listed_generation_and_repins_metadata(monkeypatch):
+    inputs = pa.Inputs(None)
+    inputs.listed["city"] = {"generation": 3, "size": 123, "modified": datetime(2026, 1, 1, tzinfo=timezone.utc)}
+    assert inputs.file_info("city", 3) == {"bytes": 123, "last_modified": "2026-01-01T00:00:00+00:00"}
+    response = BytesIO()
+    response.headers = {"Content-Length": "456", "Last-Modified": "Fri, 02 Jan 2026 00:00:00 GMT"}
+    request = Mock(return_value=response)
+    monkeypatch.setattr(pa, "urlopen", request)
+    assert inputs.file_info("city", 4) == {"bytes": 456, "last_modified": "2026-01-02T00:00:00+00:00"}
+    assert request.call_args.args[0].full_url.endswith("/city?generation=4")
+
+
+def test_species_key_only_tracks_fields_the_atlas_reads():
+    key = pa.species_key(CATALOGUE)
+    assert key == pa.species_key({**CATALOGUE, "revision": "next", "generated_at": "tomorrow",
+                                  "species": CATALOGUE["species"][::-1]})
+    for field in ("rank", "slug", "species", "common_name", "is_genus_only"):
+        row = {**CATALOGUE["species"][0], field: "different"}
+        assert key != pa.species_key({"species": [row, CATALOGUE["species"][1]]})
+
+
+def test_timestamp_only_republish_skips_the_scan(monkeypatch):
+    inputs = Mock()
+    inputs.generation.return_value = 1
+    generations = {key: 1 for key in ("NLAMS", "NLUTC", "ecoregions", "enrichment")}
+    key = pa.inputs_key(cities(), generations, pa.species_key(CATALOGUE), pa.builder_version())
+    feeds = {pa.INDEX: {"inputs_key": key, "generated_at": "yesterday"},
+             pa.HOMEPAGE: {"stats": {"cities": cities()}}}
+    inputs.read.side_effect = lambda name: (feeds[name], 1)
+    monkeypatch.setattr(pa.HmacClient, "from_env", lambda: None)
+    monkeypatch.setattr(pa, "Inputs", lambda bucket: inputs)
+    monkeypatch.setattr(pa, "read_catalogue", lambda _: {**CATALOGUE, "revision": "new", "generated_at": "today"})
+    monkeypatch.setattr(pa, "connect", lambda _: pytest.fail("unchanged atlas opened DuckDB"))
+    assert pa.main(["--dry-run"]) == 0
 
 
 def test_the_key_follows_the_inputs_not_the_homepage_counts():
