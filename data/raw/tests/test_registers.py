@@ -254,6 +254,11 @@ def _strings(path: Path) -> list[str]:
     ]
 
 
+# Not a register, and no city reads it: one hand-fired staging job
+# (lidar-segments-lulux) downloads this file, and its readers use the copy.
+STAGED_ELSEWHERE = {"shared/canopy.py": "https://download.data.public.lu/resources/lidar-2024-arbres/"}
+
+
 def test_no_city_reads_a_staged_registers_portal():
     """Hundreds of jobs a week asked these servers for one rectangle each; now
     one does.  A city that needs more of a register adds it to portals.py."""
@@ -265,6 +270,8 @@ def test_no_city_reads_a_staged_registers_portal():
         if not any(address in text for address in PORTAL_ADDRESSES):
             continue
         used = _strings(path) if path.suffix == ".py" else re.sub(r"(?m)#[^`'\n]*$", "", text).splitlines()
+        own = STAGED_ELSEWHERE.get(path.relative_to(RAW_DIR).as_posix())
+        used = [s for s in used if not (own and s.startswith(own))]
         offenders += [f"{path.relative_to(RAW_DIR)}: {a}" for a in PORTAL_ADDRESSES if any(a in s for s in used)]
     assert not offenders, "read the staged copy (shared/registers.py) instead:\n  " + "\n  ".join(offenders)
 
