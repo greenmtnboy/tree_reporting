@@ -1,7 +1,9 @@
 """Cut a ranked 512px Swin-S ONNX graph at each attention core."""
 
 import math
+from collections import Counter
 
+import numpy as np
 import onnx
 from onnx import helper, numpy_helper
 
@@ -38,6 +40,8 @@ def split(source, root, batch, *, mlp=False, grid_attention=False, blocks=False)
         sub = helper.make_model(
             graph, opset_imports=model.opset_import, ir_version=model.ir_version
         )
+        if blocks and index == 24:
+            optimize_head_crops(sub)
         onnx.checker.check_model(sub)
         onnx.save(sub, root / f"{index}.onnx")
 
@@ -116,6 +120,124 @@ def split(source, root, batch, *, mlp=False, grid_attention=False, blocks=False)
             idx += 1
     part(idx, {**inputs, **skip}, list(model.graph.output))
     return list(model.graph.output)
+
+
+def optimize_head_crops(model):
+    """Combine spatial slices and gather sparse patches directly from the full map."""
+    graph = model.graph
+    nodes = list(graph.node)
+    sources = {name: node for node in nodes for name in node.output}
+    uses = Counter(name for node in nodes for name in node.input)
+    uses.update(v.name for v in graph.output)
+    constants = {
+        node.output[0]: numpy_helper.to_array(node.attribute[0].t)
+        for node in nodes
+        if node.op_type == "Constant" and node.attribute and node.attribute[0].name == "value"
+    }
+
+    def add(name, values):
+        graph.initializer.append(numpy_helper.from_array(np.asarray(values, np.int64), name))
+        return name
+
+    # Torch exports a crop as two full tensor copies, one per axis. Only
+    # combine independent axes with unit stride and a private intermediate.
+    slices = {}
+    for node in nodes:
+        if node.op_type != "Slice" or len(node.input) != 5:
+            continue
+        args = [constants.get(k) for k in node.input[1:]]
+        if any(v is None or v.shape != (1,) for v in args):
+            continue
+        start, end, axis, step = (int(v.item()) for v in args)
+        if step != 1 or axis < 0:
+            continue
+        prev = slices.get(node.input[0])
+        if prev is None or uses[node.input[0]] != 1 or prev[2] == axis:
+            slices[node.output[0]] = (start, end, axis, step)
+            continue
+        node.input[0] = sources[node.input[0]].input[0]
+        for i, pair in enumerate(zip(prev, (start, end, axis, step), strict=True)):
+            node.input[i + 1] = add(f"{node.output[0]}_crop_{i}", pair)
+
+    # The sparse heads flatten a cropped NCHW map and gather the same
+    # pixels for every channel. Translate indices before expanding across
+    # channels. A 196x196 lookup replaces a 4x128x196x196 feature copy.
+    inferred = onnx.shape_inference.infer_shapes(model, data_prop=True)
+    shapes = {
+        v.name: tuple(dim.dim_value for dim in v.type.tensor_type.shape.dim)
+        for v in [*inferred.graph.input, *inferred.graph.value_info]
+    }
+    constants.update(
+        {
+            v.name: numpy_helper.to_array(v)
+            for v in graph.initializer
+            if v.data_type == onnx.TensorProto.INT64
+        }
+    )
+    bypassed = set()
+    for gather in nodes.copy():
+        if gather.op_type != "GatherElements" or not any(
+            a.name == "axis" and a.i == 2 for a in gather.attribute
+        ):
+            continue
+        flat, expand = (sources.get(k) for k in gather.input)
+        if (
+            flat is None
+            or flat.op_type != "Reshape"
+            or expand is None
+            or expand.op_type != "Expand"
+        ):
+            continue
+        crop = sources.get(flat.input[0])
+        if crop is None or crop.op_type != "Slice" or len(crop.input) != 5:
+            continue
+        args = [constants.get(k) for k in crop.input[1:]]
+        if any(v is None or v.shape != (2,) for v in args):
+            continue
+        starts, ends, axes, steps = args
+        if axes.tolist() != [2, 3] or steps.tolist() != [1, 1]:
+            continue
+        shape = shapes.get(crop.input[0], ())
+        if len(shape) != 4 or not all(shape) or max(shape[2:]) > 256:
+            continue
+        b, c, h, w = shape
+        grid = np.arange(h * w, dtype=np.int64).reshape(h, w)
+        pixels = grid[starts[0] : ends[0], starts[1] : ends[1]].flatten()
+        if not pixels.size or shapes.get(flat.output[0]) != (b, c, pixels.size):
+            continue
+        if uses[flat.output[0]] != 1 or uses[expand.output[0]] != 1:
+            continue
+        bypassed.add(crop.output[0])
+        name = gather.output[0]
+        flat.input[:] = [crop.input[0], add(name + "_shape", [b, c, h * w])]
+        remap = helper.make_node(
+            "Gather", [add(name + "_pixels", pixels), expand.input[0]], [name + "_indices"], axis=0
+        )
+        nodes.insert(nodes.index(expand), remap)
+        expand.input[0] = remap.output[0]
+
+    # Fold shape-only uses of a bypassed crop, preserving any other readers.
+    for i, node in enumerate(nodes):
+        if node.op_type == "Shape" and not node.attribute and node.input[0] in bypassed:
+            shape = shapes.get(node.input[0])
+            if shape and all(shape):
+                nodes[i] = helper.make_node(
+                    "Constant",
+                    [],
+                    node.output,
+                    value=numpy_helper.from_array(np.asarray(shape, np.int64)),
+                )
+    used = {v.name for v in graph.output}
+    live = []
+    for node in reversed(nodes):
+        if used.intersection(node.output):
+            live.append(node)
+            used.update(node.input)
+    del graph.node[:]
+    graph.node.extend(reversed(live))
+    keep = [v for v in graph.initializer if v.name in used]
+    del graph.initializer[:]
+    graph.initializer.extend(keep)
 
 
 def save_mlp(path, nodes, weights, pref, width):

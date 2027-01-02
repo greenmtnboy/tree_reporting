@@ -666,3 +666,93 @@ Each run completed 400 eight-window calls with no fallback or skipped
 tiles. All tile records, 118,929 detections and coverage manifests
 matched exactly. Assembly at 0.13 produced four byte-identical Parquet
 files containing 99,108 trees each.
+
+## Avoiding feature copies in the native prediction heads
+
+The final DirectML partition builds the feature pyramid and predicts the
+centers, dimensions and classes. The v7 export crops feature maps one
+axis at a time. When both slices use distinct axes, unit strides and a
+private intermediate, the native partitioner now combines them into one
+ONNX Slice. Other users of an intermediate keep their original data.
+
+The sparse heads only read selected pixels. For a 200 x 200 feature map,
+the original path cropped to 196 x 196, flattened the result, and gathered
+patches. The new path builds a lookup of 38,416 pixel offsets into the
+original map at partition time. It translates the patch indices before
+expanding them across 128 channels. This avoids materializing a 75 MiB
+crop per four windows. The center map and the candidate selection rules
+are unchanged. The private partition is regenerated on startup, so the
+DLL, shaders and cached ONNX export can all be reused.
+
+### Comparing the options on the RX 6800 XT
+
+An instrumented build based on #459 rotated five implementations over
+40 matched trials of eight windows each. D3D12 timestamps measured the
+second four-window dispatch. All nine raw outputs matched exactly.
+The table gives the median paired change across the 18 stage-three
+blocks. The last column includes QKV, attention output, expansion and
+contraction.
+
+| Change | Expansion + contraction | All four projections |
+| --- | ---: | ---: |
+| 16-channel strips | +0.436 ms | +0.402 ms |
+| 64-channel strips | +0.414 ms | +0.410 ms |
+| Transposed hidden features | -0.103 ms | -0.106 ms |
+| Weights packed in 64-column tiles | +0.685 ms | +0.846 ms |
+
+Transposing sped up contraction but made expansion slower. The combined
+saving was small compared with the cost of the last DirectML partition.
+On this busy workstation, median GPU intervals were 1.89 ms for the input
+stage, 1.55, 1.52 and 2.70 ms for patch merging, and 121.18 ms for the
+prediction partition. These intervals include scheduling delays. The
+prediction time was unusually high compared with earlier runs.
+
+In a separate screen with the production DLL, median elapsed time on ten
+warm calls fell from 310.74 ms per eight windows to 295.63 ms with the
+combined slices alone and 231.36 ms with the pixel lookup as well.
+Repeating the control gave 371.97 ms. Changing convolution padding or
+combining the four sparse convolutions changed some FP32 values, so
+both experiments were dropped.
+
+### Checking the final graph
+
+We ran only the last partition with fixed synthetic GPU inputs. Each
+build ran twice, reversing the order for the second comparison. We
+discarded four warmups per run. The medians below cover 48 timed calls
+per build. The smaller batch tests used the same graph operations with
+a different input batch dimension. They measure the heads in isolation.
+
+| Windows | Original 3D engine time | Optimized 3D engine time |
+| ---: | ---: | ---: |
+| 1 | 2.71 ms | 2.39 ms |
+| 2 | 70.29 ms | 51.11 ms |
+| 4 | 141.39 ms | 88.83 ms |
+
+The workstation was sharing the GPU with other applications. The
+disproportionate cost of the larger batch makes extrapolation to an
+idle GPU unreliable.
+
+The full CLI comparison used the same #459 DLL, shaders, v7 model and
+1,800 Amsterdam tiles as above. The only difference was the Python
+partitioner. Each job ran 400 eight-window calls with four workers, six
+prefetched blocks and one model thread.
+
+| Build | Model | Prediction loop | Predict process | Assembly |
+| --- | ---: | ---: | ---: | ---: |
+| #459 | 168.05 s | 169.91 s | 181.62 s | 13.72 s |
+| Combined crops and direct gather | 115.38 s | 118.07 s | 128.30 s | 5.19 s |
+
+This was one pair in control-first order. The 30.5% shorter prediction
+loop belongs to this loaded system. Even the unchanged assembly step
+varied substantially. All tiles completed without fallback, and all
+118,929 detections, tile records and coverage matched. Assembly at
+0.13 produced byte-identical Parquet files containing 99,108 trees.
+The final graph also matched all nine raw maps on 31 separate checks,
+including padded, single, paired and reversed inputs.
+
+A separate whole-model experiment rebuilt the DLL and graph for one
+window per dispatch. With the crop optimization enabled in both builds,
+median elapsed times for eight windows in memory were 287.46 and 273.92 ms
+at batch four, and 173.52 and 178.05 ms at batch one. Each run timed ten
+inputs after warmup. Smaller batches changed some FP32 outputs by up to
+1.42e-5 and were only tested under load. The production batch stays at four.
