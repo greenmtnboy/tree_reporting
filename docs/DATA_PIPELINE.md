@@ -84,6 +84,8 @@ the core, daily, reading only published parquets
   refresh-ecoregions-browser  raw/ecoregion_browser.preql -> ecoregion_browser_v{n}.parquet
   validate-core         raw/core_validate.preql
   publish-website       website_homepage.preql          -> arborary/website/v1/homepage.json
+  publish-website-atlas website_atlas.preql             -> arborary/website/v1/atlas/index.json
+                                                        arborary/website/v1/atlas/images/{sha256}.webp
   publish-landmarks     raw/full_landmark_publish.preql (weekly, Sun 05:00)
 
 reference data, weekly, outside the core
@@ -188,6 +190,34 @@ Merge this job, let Cloud Sync register it, and run/wait for its first successfu
 publication to activate the website's live species consumer. The matching site
 change preserves its static fallback until the feed exists. No website deploy
 is required for subsequent species updates or new shared-detail links.
+
+## The atlas feed (`website/publish_atlas.py`)
+
+`publish-website-atlas` publishes what the site needs from every tree: the
+country tree-dot maps, each city's counts by source and median position, its
+size, crown, planting and native-range breakdowns, each country's leading
+species and each species' largest trunks. The site downloads the feed; it does
+not read the city parquets.
+
+It runs after the homepage and species feeds, on `when = "always"` edges, and
+takes its cities from the first and its species from the second. Each city is
+read once. A run whose inputs (every generation, the roster, the species
+release) and code match the live index's `inputs_key` stops before reading.
+
+The index is
+`https://storage.googleapis.com/trilogy_public_models/arborary/website/v1/atlas/index.json`.
+Images are named by their SHA-256 and uploaded before it. An image no index
+has named for three days is deleted.
+
+`website/country_frames.json` fixes the projection of each country with
+published boundaries and lists its bordered cities. The index carries the
+projection, and the site draws its borders with it, so dots and borders agree.
+When a boundary release changes the site's drawings, regenerate the file with
+the site's `scripts/write_country_frames.mjs`. `test_publish_atlas.py` holds
+the Python projections to D3's.
+
+Local check of a few countries (no uploads), from `data/`:
+`uv run website/publish_atlas.py --dry-run --country Luxembourg --output-dir atlas`.
 
 ## The contributor feed
 

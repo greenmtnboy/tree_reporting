@@ -11,7 +11,7 @@ species enrichment, analytics dashboards and an agent chat over the same data.
 | Path | What it is |
 |---|---|
 | `src/` | The web app: Vite, Vue 3, TypeScript. DuckDB-WASM reads published parquets in the browser; the dashboards and chat compile PreQL through a hosted Trilogy resolver. |
-| `data/` | The Trilogy models and ingest scripts that build those parquets, and `trilogy.toml`, the job table trilogy-cloud runs them from. `website/` publishes the arborary.world feeds (homepage, species, contributors), `world/` the map's geo blocks and `context/` the heat and water sources. `data/raw/` holds the core model, one directory per city (its manifest `city.toml`, ingest, probes and models), `boundaries/` (the cities' real outlines), the shared ingest library and the tests; `osm_staging/`, `overture_staging/`, `canopy_staging/`, `landmark_staging/` and `register_staging/` the staging jobs. |
+| `data/` | The Trilogy models and ingest scripts that build those parquets, and `trilogy.toml`, the job table trilogy-cloud runs them from. `website/` publishes the arborary.world feeds (homepage, species, atlas, contributors), `world/` the map's geo blocks and `context/` the heat and water sources. `data/raw/` holds the core model, one directory per city (its manifest `city.toml`, ingest, probes and models), `boundaries/` (the cities' real outlines), the shared ingest library and the tests; `osm_staging/`, `overture_staging/`, `canopy_staging/`, `landmark_staging/` and `register_staging/` the staging jobs. |
 | `reviewer/` | The local reviewer for community submissions and aerial-imagery detections; the only path that publishes a submission. |
 | `imagery_model/` | Consumes the [versioned models package](https://github.com/arborary-world/models) for reviewer exports and bulk prediction runs (`urban_tree_ml.bulk_predict`) staged as a city's `PREDICTED_{code}` partition. |
 | `terraform/` | Infrastructure. |
@@ -43,7 +43,7 @@ pnpm bench:tiles     # time to settle after each zoom and pan, and how long tile
 pnpm bench:dashboard # the summary dashboard's first open on a phone: bytes per file, renderer memory, time until its queries stop
 
 # data, from data/raw
-uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb>=2" --with requests --with tifffile --with pyproj python -m pytest tests -q      # offline once DuckDB's spatial extension is cached; run after touching models or the job table
+uv run --no-project --with pytest --with pyarrow --with "pytrilogy>=0.3.562" --with "duckdb>=2" --with requests --with tifffile --with pyproj --with pillow python -m pytest tests -q      # offline once DuckDB's spatial extension is cached; run after touching models or the job table
 cd data && trilogy refresh --dry-run raw/{code}/{slug}_tree_info.preql   # must report exactly one asset
 ```
 

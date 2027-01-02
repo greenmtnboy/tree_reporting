@@ -394,6 +394,14 @@ def test_the_homepage_feed_waits_for_its_inputs_on_always_edges(key):
     assert edge.get("when") == "always", f"{feed!r}'s edge must be `when = \"always\"`"
 
 
+def test_the_atlas_follows_the_feeds_it_takes_its_cities_and_species_from():
+    config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+    edge = config["dependencies"][jobs_by_key()["publish-website-atlas"]["entrypoint"]]
+    assert set(edge["after"]) == {
+        jobs_by_key()[key]["entrypoint"] for key in ("publish-website", "publish-website-species")}
+    assert edge["when"] == "always"
+
+
 def test_call_entrypoints_sit_at_the_data_root():
     """pytrilogy resolves a `call` target against the entry file's directory
     and then also runs it from that directory, so with the relative entrypoint
@@ -470,7 +478,7 @@ def test_the_core_shares_one_cron():
         for key in (
             "publish-full", "refresh-enrichment", "refresh-ecoregions", "refresh-allometry-fits",
             "refresh-height-fits", "refresh-foliage-defaults", "validate-core",
-            "publish-website", "publish-website-species", "refresh-rollups",
+            "publish-website", "publish-website-species", "publish-website-atlas", "refresh-rollups",
             "refresh-ranking-lookups", "refresh-rankings",
         )
     }
