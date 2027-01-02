@@ -287,7 +287,7 @@ class Bucket:
         self.client = client
 
     def listing(self, prefix: str) -> dict[str, dict]:
-        """`{object name: {generation, modified}}` under `prefix`."""
+        """`{object name: {generation, modified, size}}` under `prefix`."""
         found: dict[str, dict] = {}
         marker = ""
         while True:
@@ -303,6 +303,7 @@ class Bucket:
                 name = item.findtext(tag("Key"), namespaces=ns)
                 found[name] = {
                     "generation": int(item.findtext(tag("Generation"), namespaces=ns)),
+                    "size": int(item.findtext(tag("Size"), namespaces=ns)),
                     "modified": datetime.fromisoformat(
                         item.findtext(tag("LastModified"), namespaces=ns).replace("Z", "+00:00")
                     ),

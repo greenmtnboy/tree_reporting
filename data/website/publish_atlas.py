@@ -46,7 +46,9 @@ import tempfile
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "world"))
@@ -121,6 +123,19 @@ class Inputs:
             raise PublishError(f"gs://{BUCKET}/{name} is missing")
         return read_json(pinned(f"{PUBLIC_HOST}/{BUCKET}/{name}", generation)), generation
 
+    def file_info(self, name: str, generation: int) -> dict:
+        """Match size and modification time to the exact generation used for the scan."""
+        meta = self.listed.get(name)
+        if meta and meta["generation"] == generation:
+            size, modified = meta["size"], meta["modified"]
+        else:
+            # Local dry runs and a city replaced after the initial listing.
+            url = pinned(f"{PUBLIC_HOST}/{BUCKET}/{name}", generation)
+            with urlopen(Request(url, method="HEAD"), timeout=60) as response:
+                size = int(response.headers["Content-Length"])
+                modified = parsedate_to_datetime(response.headers["Last-Modified"])
+        return {"bytes": size, "last_modified": modified.isoformat(timespec="seconds")}
+
 
 def read_catalogue(inputs: Inputs) -> dict:
     index, _ = inputs.read(SPECIES_INDEX)
@@ -128,10 +143,17 @@ def read_catalogue(inputs: Inputs) -> dict:
         "revision": index["revision"]}
 
 
-def inputs_key(cities: list[dict], generations: dict[str, int], revision: str, version: str) -> str:
+def species_key(catalogue: dict) -> str:
+    """Stable across timestamp-only republishes. Keep in sync with website/scripts/build_atlas.py."""
+    fields = ("species", "rank", "is_genus_only", "slug", "common_name")
+    rows = sorted([[s[k] for k in fields] for s in catalogue["species"]])
+    return hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+
+
+def inputs_key(cities: list[dict], generations: dict[str, int], species_digest: str, version: str) -> str:
     """What the output depends on. The homepage moves daily; only its roster matters here."""
-    roster = [[c["code"], c["name"], c["country"], (c.get("ecoregion") or {}).get("id")] for c in cities]
-    return hashlib.sha256(json.dumps([version, revision, roster, generations], sort_keys=True).encode()).hexdigest()
+    roster = [[c["code"], c["name"], c["country"], c.get("ecoregion")] for c in cities]
+    return hashlib.sha256(json.dumps([version, species_digest, roster, generations], sort_keys=True).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -146,31 +168,47 @@ def source_kind(data_source: str | None) -> str:
     return "municipal" if data_source else "unknown"
 
 
-def load_city(con, url: str) -> None:
+def load_city(con, url: str, code: str) -> list[dict]:
     # Older inventories can predate the crown width column.
-    columns = set(con.read_parquet(url).columns)
+    parquet = con.read_parquet(url)
+    columns = parquet.columns
+    stamp = f"{code.lower()}_published_data_updated_through"
+    if stamp not in columns or not code.isalnum():
+        raise PublishError(f"{code}: missing publication timestamp")
     crown = "crown_width_m::DOUBLE" if "crown_width_m" in columns else "NULL::DOUBLE"
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE records AS
-        SELECT species, tree_id::VARCHAR AS tree_id, diameter_at_breast_height::DOUBLE AS dbh, {crown} AS crown,
+        SELECT "{stamp}" AS updated_through, species, tree_id::VARCHAR AS tree_id,
+               diameter_at_breast_height::DOUBLE AS dbh, {crown} AS crown,
                plant_date, longitude::DOUBLE AS longitude, latitude::DOUBLE AS latitude, data_source,
                coalesce(starts_with(data_source, 'PREDICTED_'), false) AS predicted
         FROM read_parquet(?)
     """, [url])
+    return [{"name": name, "type": str(kind)} for name, kind in zip(columns, parquet.types)]
 
 
 def read_city(con, city: dict, url: str, context: dict, frame: dict | None) -> dict:
     """Everything the feed says about one city, from one read of its file."""
-    load_city(con, url)
+    columns = load_city(con, url, city["code"])
     sources = Counter()
-    for source, n in con.execute("SELECT data_source, count(*) FROM records GROUP BY 1").fetchall():
+    breakdown = con.execute("""
+        SELECT data_source, count(*) FROM records GROUP BY 1 ORDER BY 2 DESC, 1
+    """).fetchall()
+    for source, n in breakdown:
         sources[source_kind(source)] += n
-    trees, lon, lat = con.execute("""
-        SELECT count(*), round(median(longitude), 5), round(median(latitude), 5) FROM records
+    trees, lon, lat, updated = con.execute("""
+        SELECT count(*), round(median(longitude), 5), round(median(latitude), 5),
+               epoch(max(updated_through)) FROM records
     """).fetchone()
     if not trees:
         raise PublishError(f"{city['code']}: no trees, but the homepage counts them")
     result = {
+        "inventory": {
+            "columns": columns,
+            "updated_through": datetime.fromtimestamp(updated, timezone.utc).isoformat(timespec="seconds")
+            if updated is not None else None,
+            "sources": [{"data_source": source, "trees": n} for source, n in breakdown],
+        },
         "place": {
             "url": city_url(city["code"]), "name": city["name"], "country": city["country"], "trees": trees,
             "predicted": sources["predicted"], "osm": sources["osm"], "municipal": sources["municipal"],
@@ -293,7 +331,7 @@ def build(con, cities: list[dict], read_url, context: dict, catalogue: dict, fra
     first turned out to be replaced. One country at a time: its map is half a
     gigabyte while it is being drawn."""
     names = {s["species"]: s for s in catalogue["species"]}
-    places, profiles, maps, leading = {}, {}, {}, {}
+    places, profiles, maps, leading, inventory = {}, {}, {}, {}, {}
     largest = defaultdict(list)
     (out / "images").mkdir(parents=True, exist_ok=True)
 
@@ -325,6 +363,7 @@ def build(con, cities: list[dict], read_url, context: dict, catalogue: dict, fra
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             for city, result in zip(members, pool.map(read, members)):
                 code = city["code"]
+                inventory[code] = result["inventory"]
                 places[code], profiles[code] = result["place"], result["profile"]
                 for species, n in result["species"].items():
                     if species in names and not names[species]["is_genus_only"]:
@@ -355,6 +394,7 @@ def build(con, cities: list[dict], read_url, context: dict, catalogue: dict, fra
             },
         },
         "profiles": dict(sorted(profiles.items())),
+        "inventory": dict(sorted(inventory.items())),
         "maps": {"grid": country_maps.GRID, "countries": maps},
     }
 
@@ -368,11 +408,13 @@ def images(index: dict | None) -> set[str]:
 def validate(index: dict, cities: list[dict], live: dict | None) -> None:
     places, profiles = index["atlas"]["places"], index["profiles"]
     roster = {c["code"] for c in cities}
-    if places.keys() != roster or profiles.keys() != roster:
+    if places.keys() != roster or profiles.keys() != roster or index["inventory"].keys() != roster:
         raise PublishError("the atlas and the homepage cover different cities")
     for code, place in places.items():
         if place["predicted"] + place["osm"] + place["municipal"] > place["trees"]:
             raise PublishError(f"{code}: source counts exceed its trees")
+        if sum(s["trees"] for s in index["inventory"][code]["sources"]) != place["trees"]:
+            raise PublishError(f"{code}: source breakdown differs from tree count")
         if profiles[code]["trees"] != place["trees"]:
             raise PublishError(f"{code}: profile and atlas counts disagree")
     if not index["atlas"]["leading"] or not index["atlas"]["largest"]:
@@ -449,11 +491,14 @@ def main(argv: list[str] | None = None) -> int:
         raise PublishError(f"not published: {missing}")
 
     public_url = f"{PUBLIC_HOST}/{BUCKET}/{INDEX}"
-    key = inputs_key(cities, generations, catalogue["revision"], builder_version())
+    digest = species_key(catalogue)
+    key = inputs_key(cities, generations, digest, builder_version())
     if live and live.get("inputs_key") == key and not args.force:
         log(f"no input changed since {live['generated_at']}; not rebuilding")
         print(f"::trilogy-output name=atlas_feed kind=link value={public_url}", flush=True)
         return 0
+
+    file_info = {}
 
     def read_url(code: str, again: bool) -> str:
         if again:
@@ -463,8 +508,10 @@ def main(argv: list[str] | None = None) -> int:
             if generation is None:
                 raise PublishError(f"{code}: {urls[code]} was deleted during the run")
             log(f"{code}: generation {generations[code]} was replaced during the run; reading {generation}")
-            return pinned(urls[code], generation)
-        return pinned(urls[code], generations[code])
+        else:
+            generation = generations[code]
+        file_info[code] = inputs.file_info(object_name(urls[code]), generation)
+        return pinned(urls[code], generation)
 
     with tempfile.TemporaryDirectory(prefix="atlas-", ignore_cleanup_errors=True) as tmp:
         out = args.output_dir or Path(tmp) / "out"
@@ -476,8 +523,10 @@ def main(argv: list[str] | None = None) -> int:
                           json.loads(FRAMES.read_text(encoding="utf-8")), out)
         finally:
             con.close()
+        for code, info in file_info.items():
+            built["inventory"][code].update(info)
         index = {"schema_version": SCHEMA_VERSION, "generated_at": started, "inputs_key": key,
-                 "species_revision": catalogue["revision"], **built}
+                 "species_revision": catalogue["revision"], "species_key": digest, **built}
         validate(index, cities, None if args.country else live)
         body = dumps(index)
         (out / "index.json").write_bytes(body)

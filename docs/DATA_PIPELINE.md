@@ -196,13 +196,18 @@ is required for subsequent species updates or new shared-detail links.
 `publish-website-atlas` publishes what the site needs from every tree: the
 country tree-dot maps, each city's counts by source and median position, its
 size, crown, planting and native-range breakdowns, each country's leading
-species and each species' largest trunks. The site downloads the feed; it does
-not read the city parquets.
+species and each species' largest trunks. The index also contains an
+`inventory` entry for each populated city with the file size, last modification
+time, schema, freshness timestamp and counts by source. The website can add
+its license and attribution metadata without opening those Parquets.
 
 It runs after the homepage and species feeds, on `when = "always"` edges, and
 takes its cities from the first and its species from the second. Each city is
-read once. A run whose inputs (every generation, the roster, the species
-release) and code match the live index's `inputs_key` stops before reading.
+read once. The publisher checks the input generations, roster, code and the
+species index fields used in the atlas before scanning. The `species_key`
+covers names, ranks, genus flags, slugs and common names. Republishing a
+catalogue with only a new timestamp or revision leaves the key unchanged.
+The original species revision stays in the index for provenance.
 
 The index is
 `https://storage.googleapis.com/trilogy_public_models/arborary/website/v1/atlas/index.json`.
